@@ -242,7 +242,7 @@ export default function AdminDashboardPage() {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col lg:flex-row">
 
-      <aside className="lg:w-64 bg-brand text-white flex flex-col shrink-0">
+      <aside className="lg:w-max lg:min-w-64 bg-brand text-white flex flex-col shrink-0">
         <div className="p-5 flex items-center gap-2.5 border-b border-white/15">
           <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center"><CarFront className="w-5 h-5" /></div>
           <div>
@@ -255,7 +255,7 @@ export default function AdminDashboardPage() {
             <button
               key={id}
               onClick={() => setTab(id)}
-              className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition ${tab === id ? "bg-white text-brand font-bold shadow" : "text-white/85 hover:bg-white/10"}`}
+              className={`w-fit shrink-0 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition ${tab === id ? "bg-white text-brand font-bold shadow" : "text-white/85 hover:bg-white/10"}`}
             >
               <Icon className="w-4 h-4 shrink-0" />
               <span>{label}</span>

@@ -10,7 +10,6 @@ import {
   CarFront,
   Gauge,
   MapPin,
-  Sparkles,
   Users,
   Wallet,
 } from "lucide-react";
@@ -53,9 +52,6 @@ export default function HomePage() {
         <div className="hero-pattern rounded-[32px] p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center text-white overflow-hidden">
           <div className="lg:col-span-7 flex flex-col justify-between">
             <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold mb-5">
-                <Sparkles className="w-3.5 h-3.5 text-accent" /> Terpercaya &amp; Siap Jalan 24/7
-              </span>
               <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] mb-4">
                 {business.tagline}
               </h1>
@@ -176,25 +172,25 @@ export default function HomePage() {
       </section>
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="hero-pattern rounded-[32px] p-8 sm:p-12 text-center text-white">
+        <div className="hero-pattern rounded-[32px] p-6 sm:p-12 text-center text-white">
           <h2 className="text-2xl sm:text-4xl font-extrabold mb-2">Sekilas Dalam Angka</h2>
           <p className="text-white/80 text-sm max-w-lg mx-auto mb-8">Kepercayaan pelanggan menjadi prioritas utama kami dalam memberikan armada terbaik.</p>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            <div className="bg-white text-gray-900 rounded-2xl p-4 flex items-center gap-3.5 text-left">
-              <div className="w-12 h-12 rounded-xl bg-accent text-white flex items-center justify-center shrink-0"><CarFront className="w-6 h-6" /></div>
-              <div><div className="font-extrabold text-xl leading-none">{units.length * 10}+</div><div className="text-xs text-gray-500 mt-1">Unit Armada</div></div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+            <div className="bg-white text-gray-900 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-3.5 text-left">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-accent text-white flex items-center justify-center shrink-0"><CarFront className="w-5 h-5 sm:w-6 sm:h-6" /></div>
+              <div><div className="font-extrabold text-lg sm:text-xl leading-none">{units.length * 10}+</div><div className="text-[11px] sm:text-xs text-gray-500 mt-1">Unit Armada</div></div>
             </div>
-            <div className="bg-white text-gray-900 rounded-2xl p-4 flex items-center gap-3.5 text-left">
-              <div className="w-12 h-12 rounded-xl bg-accent text-white flex items-center justify-center shrink-0"><Users className="w-6 h-6" /></div>
-              <div><div className="font-extrabold text-xl leading-none">20 Rb+</div><div className="text-xs text-gray-500 mt-1">Pelanggan</div></div>
+            <div className="bg-white text-gray-900 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-3.5 text-left">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-accent text-white flex items-center justify-center shrink-0"><Users className="w-5 h-5 sm:w-6 sm:h-6" /></div>
+              <div><div className="font-extrabold text-lg sm:text-xl leading-none">20 Rb+</div><div className="text-[11px] sm:text-xs text-gray-500 mt-1">Pelanggan</div></div>
             </div>
-            <div className="bg-white text-gray-900 rounded-2xl p-4 flex items-center gap-3.5 text-left">
-              <div className="w-12 h-12 rounded-xl bg-accent text-white flex items-center justify-center shrink-0"><CalendarCheck className="w-6 h-6" /></div>
-              <div><div className="font-extrabold text-xl leading-none">10+</div><div className="text-xs text-gray-500 mt-1">Tahun Pengalaman</div></div>
+            <div className="bg-white text-gray-900 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-3.5 text-left">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-accent text-white flex items-center justify-center shrink-0"><CalendarCheck className="w-5 h-5 sm:w-6 sm:h-6" /></div>
+              <div><div className="font-extrabold text-lg sm:text-xl leading-none">10+</div><div className="text-[11px] sm:text-xs text-gray-500 mt-1">Tahun Pengalaman</div></div>
             </div>
-            <div className="bg-white text-gray-900 rounded-2xl p-4 flex items-center gap-3.5 text-left">
-              <div className="w-12 h-12 rounded-xl bg-accent text-white flex items-center justify-center shrink-0"><Gauge className="w-6 h-6" /></div>
-              <div><div className="font-extrabold text-xl leading-none">20 Jt+</div><div className="text-xs text-gray-500 mt-1">Kilometer</div></div>
+            <div className="bg-white text-gray-900 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-3.5 text-left">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-accent text-white flex items-center justify-center shrink-0"><Gauge className="w-5 h-5 sm:w-6 sm:h-6" /></div>
+              <div><div className="font-extrabold text-lg sm:text-xl leading-none">20 Jt+</div><div className="text-[11px] sm:text-xs text-gray-500 mt-1">Kilometer</div></div>
             </div>
           </div>
         </div>
@@ -205,9 +201,9 @@ export default function HomePage() {
           <div className="lg:col-span-7">
             <h2 className="text-2xl sm:text-4xl font-extrabold leading-tight mb-3">Nikmati perjalanan bersama teman terbaik.</h2>
             <p className="text-white/80 text-sm mb-6 max-w-lg">Cari nama mobil atau kategori favorit Anda dan langsung cek ketersediaannya.</p>
-            <form onSubmit={handleBannerSearch} className="bg-white rounded-2xl p-1.5 flex items-center gap-2 max-w-md">
-              <input value={bannerQuery} onChange={(e) => setBannerQuery(e.target.value)} type="text" placeholder="Cari Mercedes, SUV, Alphard..." className="flex-1 px-3 py-2 text-sm text-gray-900 focus:outline-none" />
-              <button type="submit" className="px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white font-semibold text-sm transition">Cari</button>
+            <form onSubmit={handleBannerSearch} className="bg-white rounded-2xl p-1.5 flex items-center gap-2 w-full max-w-md">
+              <input value={bannerQuery} onChange={(e) => setBannerQuery(e.target.value)} type="text" placeholder="Cari Mercedes, SUV, Alphard..." className="flex-1 min-w-0 px-3 py-2 text-sm text-gray-900 bg-transparent focus:outline-none" />
+              <button type="submit" className="shrink-0 px-4 sm:px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white font-semibold text-sm transition">Cari</button>
             </form>
           </div>
           <div className="lg:col-span-5 flex justify-center">

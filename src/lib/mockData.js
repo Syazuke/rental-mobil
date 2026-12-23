@@ -51,7 +51,7 @@ export const INITIAL_UNITS = [
     range_km: "480 km",
     service_type: "Lepas Kunci",
     price: 1200000,
-    availability_status: "available",
+    availability_status: "rented",
     active: true,
     image_url: "/images/sport-coupe.jpg",
     features: ["Sport Mode", "ABS", "Airbag", "Bucket Seat", "Bluetooth Audio", "Keyless Entry"],
@@ -131,6 +131,27 @@ export const INITIAL_UNITS = [
 ];
 
 export const INITIAL_BOOKINGS = [
+  {
+    booking_id: "BK-2026-006",
+    customer_name: "Dewi Kartika",
+    phone_number: "081234567890",
+    unit_id: "UNT-002",
+    start_date: "2026-12-21",
+    end_date: "2026-12-22",
+    duration: 1,
+    pickup_location: "Kantor Sewa Mobil Tasikmalaya",
+    return_location: "Kantor Sewa Mobil Tasikmalaya",
+    service_addon: "none",
+    addon_fee: 0,
+    unit_price_snapshot: 1200000,
+    estimated_price: 1200000,
+    booking_status: "Confirmed",
+    notes: "Sewa 1 hari untuk keperluan dokumentasi.",
+    history: [
+      { status: "Pending", time: "2026-12-19 10:15", note: "Booking dikirim pelanggan" },
+      { status: "Confirmed", time: "2026-12-19 11:02", note: "Dikonfirmasi oleh Admin" },
+    ],
+  },
   {
     booking_id: "BK-2026-001",
     customer_name: "Budi Santoso",

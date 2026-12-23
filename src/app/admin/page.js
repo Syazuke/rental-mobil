@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   Activity,
+  AlarmClock,
   BadgeCheck,
   BarChart3,
+  BellRing,
   CalendarCheck2,
   CalendarRange,
   CarFront,
@@ -40,7 +42,7 @@ import {
   YAxis,
 } from "recharts";
 import { useRental } from "@/context/RentalContext";
-import { buildWhatsAppUrl, formatRupiah, hasBookingConflict } from "@/lib/format";
+import { buildWhatsAppUrl, formatRupiah, getOverdueBookings, getOverdueDays, hasBookingConflict } from "@/lib/format";
 import { isSupabaseConfigured, supabase } from "@/lib/supabaseClient";
 import StatusBadge from "@/components/StatusBadge";
 
@@ -92,6 +94,12 @@ export default function AdminDashboardPage() {
   const [bForm, setBForm] = useState(business);
   useEffect(() => setBForm(business), [business]);
 
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+
   useEffect(() => {
     async function checkAuth() {
       if (isSupabaseConfigured && supabase) {
@@ -132,14 +140,22 @@ export default function AdminDashboardPage() {
   const rentedUnits = units.filter((u) => u.availability_status === "rented").length;
   const pendingCount = bookings.filter((b) => b.booking_status === "Pending").length;
   const completedCount = bookings.filter((b) => b.booking_status === "Completed").length;
+  const overdueBookings = useMemo(() => getOverdueBookings(bookings, now), [bookings, now]);
+  const overdueCount = overdueBookings.length;
   const estRevenue = bookings
     .filter((b) => ["Confirmed", "Completed"].includes(b.booking_status))
     .reduce((sum, b) => sum + (Number(b.estimated_price) || 0), 0);
   const utilPct = units.length ? Math.round((rentedUnits / units.length) * 100) : 0;
 
-  const filteredBookings = bookingFilter === "Semua" ? bookings : bookings.filter((b) => b.booking_status === bookingFilter);
+  const filteredBookings =
+    bookingFilter === "Semua"
+      ? bookings
+      : bookingFilter === "Terlambat"
+      ? overdueBookings.map((item) => item.booking)
+      : bookings.filter((b) => b.booking_status === bookingFilter);
   const detailBooking = bookings.find((b) => b.booking_id === detailBookingId);
   const detailUnit = detailBooking ? units.find((u) => u.unit_id === detailBooking.unit_id) : null;
+  const detailOverdueDays = detailBooking ? getOverdueDays(detailBooking, now) : 0;
   const detailConflict =
     detailBooking && detailBooking.booking_status === "Pending"
       ? hasBookingConflict(bookings, detailBooking.unit_id, detailBooking.start_date, detailBooking.end_date, detailBooking.booking_id)
@@ -244,8 +260,15 @@ export default function AdminDashboardPage() {
             >
               <Icon className="w-4 h-4 shrink-0" />
               <span>{label}</span>
-              {id === "bookings" && pendingCount > 0 && (
-                <span className="ml-auto px-1.5 py-0.5 text-[10px] rounded-full bg-accent text-white font-bold">{pendingCount}</span>
+              {id === "bookings" && (pendingCount > 0 || overdueCount > 0) && (
+                <span className="ml-auto flex items-center gap-1">
+                  {pendingCount > 0 && (
+                    <span className="px-1.5 py-0.5 text-[10px] rounded-full bg-accent text-white font-bold">{pendingCount}</span>
+                  )}
+                  {overdueCount > 0 && (
+                    <span className="px-1.5 py-0.5 text-[10px] rounded-full bg-red-500 text-white font-bold" title="Booking terlambat">{overdueCount}</span>
+                  )}
+                </span>
               )}
             </button>
           ))}
@@ -262,6 +285,60 @@ export default function AdminDashboardPage() {
 
       <main className="flex-1 p-5 sm:p-8 overflow-y-auto">
         <div className="max-w-6xl mx-auto">
+          {overdueBookings.length > 0 && (
+            <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 sm:p-5">
+              <div className="flex items-start gap-3.5">
+                <div className="w-11 h-11 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                  <BellRing className="w-5 h-5" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="font-bold text-red-800">Notifikasi Keterlambatan Pengembalian</h2>
+                    <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-bold">{overdueBookings.length} unit terlambat</span>
+                  </div>
+                  <p className="text-xs text-red-700/80 mt-1">
+                    Customer berikut sudah melewati batas waktu sewa dan belum mengembalikan unit.
+                  </p>
+                  <div className="mt-3 space-y-2">
+                    {overdueBookings.map(({ booking: b, days }) => {
+                      const unit = units.find((x) => x.unit_id === b.unit_id);
+                      return (
+                        <div key={b.booking_id} className="bg-white rounded-xl border border-red-100 p-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-bold text-sm text-gray-900">{b.customer_name}</span>
+                              <StatusBadge status="overdue" label={`Terlambat ${days} hari`} />
+                            </div>
+                            <div className="text-xs text-gray-600 mt-1.5">
+                              {unit ? unit.unit_name : b.unit_id} &bull; {b.booking_id} &bull; Jatuh tempo {b.end_date}
+                            </div>
+                            <div className="text-xs text-gray-500 mt-0.5">{b.phone_number}</div>
+                          </div>
+                          <div className="flex flex-wrap gap-2 shrink-0">
+                            <a
+                              href={buildWhatsAppUrl(business.wa_number, business.business_name, b, unit ? unit.unit_name : b.unit_id)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-emerald-100 transition"
+                            >
+                              <MessageCircle className="w-3.5 h-3.5" /> Hubungi
+                            </a>
+                            <button
+                              onClick={() => updateBookingStatus(b.booking_id, "Completed")}
+                              className="px-3 py-2 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700 transition inline-flex items-center gap-1.5"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" /> Tandai Dikembalikan
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {tab === "overview" && (
             <div className="space-y-6">
               <div className="hero-pattern rounded-[24px] p-6 sm:p-7 text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -393,11 +470,15 @@ export default function AdminDashboardPage() {
                       <tbody className="divide-y divide-gray-50">
                         {bookings.slice(0, 5).map((b) => {
                           const u = units.find((x) => x.unit_id === b.unit_id);
+                          const lateDays = getOverdueDays(b, now);
                           return (
                             <tr key={b.booking_id} onClick={() => setDetailBookingId(b.booking_id)} className="hover:bg-gray-50 cursor-pointer transition">
                               <td className="py-3 font-semibold text-xs text-brand whitespace-nowrap">{b.booking_id}</td>
                               <td className="py-3 font-medium text-gray-900 whitespace-nowrap">{b.customer_name}</td>
-                              <td className="py-3 text-gray-600 text-xs">{u ? u.unit_name : b.unit_id}</td>
+                              <td className="py-3 text-gray-600 text-xs">
+                                <div>{u ? u.unit_name : b.unit_id}</div>
+                                {lateDays > 0 && <StatusBadge status="overdue" label={`Terlambat ${lateDays} hari`} />}
+                              </td>
                               <td className="py-3 text-right font-semibold text-xs whitespace-nowrap">{formatRupiah(b.estimated_price)}</td>
                               <td className="py-3 text-right"><StatusBadge status={b.booking_status} /></td>
                             </tr>
@@ -461,9 +542,21 @@ export default function AdminDashboardPage() {
                 <p className="text-sm text-gray-500">Dilengkapi deteksi benturan jadwal (BR-06) dan riwayat perubahan status (BR-09).</p>
               </div>
               <div className="flex flex-wrap gap-2 mb-5">
-                {["Semua", ...STATUS_LIST].map((t) => (
-                  <button key={t} onClick={() => setBookingFilter(t)} className={`px-4 py-2 rounded-full text-xs font-semibold transition ${bookingFilter === t ? "bg-brand text-white" : "bg-white text-gray-700 border border-gray-200 hover:bg-brand-soft"}`}>
-                    {t}
+                {["Semua", ...STATUS_LIST, "Terlambat"].map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => setBookingFilter(t)}
+                    className={`px-4 py-2 rounded-full text-xs font-semibold transition ${
+                      bookingFilter === t
+                        ? t === "Terlambat"
+                          ? "bg-red-600 text-white"
+                          : "bg-brand text-white"
+                        : t === "Terlambat"
+                        ? "bg-red-50 text-red-700 border border-red-200 hover:bg-red-100"
+                        : "bg-white text-gray-700 border border-gray-200 hover:bg-brand-soft"
+                    }`}
+                  >
+                    {t}{t === "Terlambat" && overdueCount > 0 ? ` (${overdueCount})` : ""}
                   </button>
                 ))}
               </div>
@@ -475,8 +568,9 @@ export default function AdminDashboardPage() {
                   <tbody className="divide-y divide-gray-100">
                     {filteredBookings.map((b) => {
                       const u = units.find((x) => x.unit_id === b.unit_id);
+                      const lateDays = getOverdueDays(b, now);
                       return (
-                        <tr key={b.booking_id} className="hover:bg-gray-50/70">
+                        <tr key={b.booking_id} className={`hover:bg-gray-50/70 ${lateDays > 0 ? "bg-red-50/40" : ""}`}>
                           <td className="px-5 py-3.5 font-bold text-xs text-brand">{b.booking_id}</td>
                           <td className="px-5 py-3.5">
                             <div className="font-semibold text-gray-900">{b.customer_name}</div>
@@ -487,13 +581,23 @@ export default function AdminDashboardPage() {
                             <div className="text-xs text-gray-500">{b.start_date} s/d {b.end_date} ({b.duration} hari)</div>
                           </td>
                           <td className="px-5 py-3.5 font-semibold text-gray-900">{formatRupiah(b.estimated_price)}</td>
-                          <td className="px-5 py-3.5"><StatusBadge status={b.booking_status} /></td>
+                          <td className="px-5 py-3.5">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <StatusBadge status={b.booking_status} />
+                              {lateDays > 0 && <StatusBadge status="overdue" label={`Terlambat ${lateDays} hari`} />}
+                            </div>
+                          </td>
                           <td className="px-5 py-3.5 text-right">
                             <button onClick={() => setDetailBookingId(b.booking_id)} className="px-3 py-1.5 rounded-lg bg-brand-soft text-brand text-xs font-semibold hover:bg-brand hover:text-white transition">Kelola</button>
                           </td>
                         </tr>
                       );
                     })}
+                    {filteredBookings.length === 0 && (
+                      <tr>
+                        <td colSpan={6} className="px-5 py-10 text-center text-sm text-gray-500">Tidak ada booking untuk filter ini.</td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -637,8 +741,19 @@ export default function AdminDashboardPage() {
             <div className="p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div><div className="text-xs text-gray-500">Kode Booking</div><div className="text-lg font-extrabold text-brand">{detailBooking.booking_id}</div></div>
-                <StatusBadge status={detailBooking.booking_status} />
+                <div className="flex flex-wrap justify-end gap-1.5">
+                  <StatusBadge status={detailBooking.booking_status} />
+                  {detailOverdueDays > 0 && <StatusBadge status="overdue" label={`Terlambat ${detailOverdueDays} hari`} />}
+                </div>
               </div>
+              {detailOverdueDays > 0 && (
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2">
+                  <AlarmClock className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Batas waktu pengembalian sudah lewat ({detailBooking.end_date}).</strong> Unit belum ditandai dikembalikan. Hubungi customer atau tekan &ldquo;Selesai&rdquo; setelah unit kembali.
+                  </span>
+                </div>
+              )}
               {detailConflict && (
                 <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
                   <strong>Peringatan Double Booking (BR-06):</strong> Unit ini sudah dikonfirmasi pada {detailConflict.start_date} s/d {detailConflict.end_date} oleh {detailConflict.customer_name} ({detailConflict.booking_id}).

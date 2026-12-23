@@ -62,10 +62,12 @@ function KendaraanContent() {
           <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nama mobil, kategori, atau layanan..." className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30" />
         </div>
-        <div className="md:col-span-4 flex items-center gap-3">
-          <span className="text-xs font-medium text-gray-600 shrink-0">Maks. Harga:</span>
-          <input type="range" min={400000} max={2500000} step={50000} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="flex-1 accent-[#5937e0]" />
-          <span className="text-xs font-bold text-brand shrink-0">{formatRupiah(maxPrice)}</span>
+        <div className="md:col-span-4">
+          <div className="flex items-center justify-between gap-3 mb-2">
+            <span className="text-xs font-medium text-gray-600">Maks. Harga</span>
+            <span className="text-xs font-bold text-brand">{formatRupiah(maxPrice)}</span>
+          </div>
+          <input type="range" min={400000} max={2500000} step={50000} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="w-full accent-[#5937e0]" />
         </div>
         <div className="md:col-span-3 flex items-center justify-between md:justify-end gap-3">
           <label className="inline-flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer">

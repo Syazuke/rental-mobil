@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CarFront, Facebook, Instagram, Mail, MapPin, Phone, Play, Smartphone, Youtube } from "lucide-react";
+import { CarFront, Facebook, Instagram, Mail, MapPin, Phone, Youtube } from "lucide-react";
 import { useRental } from "@/context/RentalContext";
 
 export default function Footer() {
@@ -50,7 +50,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 py-10">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 py-10">
           <div>
             <p className="text-sm text-gray-600 leading-relaxed mb-5">{business.description}</p>
             <div className="flex items-center gap-2.5">
@@ -84,24 +84,10 @@ export default function Footer() {
             </ul>
           </div>
 
-          <div>
-            <h4 className="font-bold text-sm text-gray-900 mb-4">Pesan via Aplikasi</h4>
-            <div className="space-y-2.5">
-              <button onClick={() => showToast("Aplikasi mobile tersedia di Versi 2 (MVP berbasis Web)", "info")} className="w-full max-w-[190px] flex items-center gap-3 px-4 py-2.5 rounded-xl bg-black text-white hover:bg-gray-800 transition text-left">
-                <Smartphone className="w-5 h-5 shrink-0" />
-                <div className="leading-tight"><div className="text-[10px] text-gray-300">Download di</div><div className="text-xs font-semibold">App Store</div></div>
-              </button>
-              <button onClick={() => showToast("Aplikasi mobile tersedia di Versi 2 (MVP berbasis Web)", "info")} className="w-full max-w-[190px] flex items-center gap-3 px-4 py-2.5 rounded-xl bg-black text-white hover:bg-gray-800 transition text-left">
-                <Play className="w-5 h-5 shrink-0" />
-                <div className="leading-tight"><div className="text-[10px] text-gray-300">Temukan di</div><div className="text-xs font-semibold">Google Play</div></div>
-              </button>
-            </div>
-          </div>
         </div>
 
-        <div className="pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
-          <span>&copy; 2026 {business.business_name}. Next.js + TailwindCSS + Supabase.</span>
-          <span>Draft SRS v1.0 &bull; MVP Demo</span>
+        <div className="pt-6 border-t border-gray-100 text-xs text-gray-500 text-center">
+          <span>&copy; 2026 {business.business_name}. Semua hak dilindungi.</span>
         </div>
       </div>
     </footer>

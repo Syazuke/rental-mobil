@@ -36,6 +36,29 @@ export function buildWhatsAppUrl(waNumber, businessName, booking, unitName) {
   return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
+function parseLocalDate(dateStr, endOfDay = false) {
+  if (!dateStr) return null;
+  const [y, m, d] = String(dateStr).split("-").map(Number);
+  if (!y || !m || !d) return null;
+  return endOfDay ? new Date(y, m - 1, d, 23, 59, 59, 999) : new Date(y, m - 1, d);
+}
+
+export function getOverdueDays(booking, now = new Date()) {
+  if (!booking || booking.booking_status !== "Confirmed") return 0;
+  const deadline = parseLocalDate(booking.end_date, true);
+  if (!deadline || now.getTime() <= deadline.getTime()) return 0;
+  const endDay = parseLocalDate(booking.end_date);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.max(1, Math.round((today - endDay) / (1000 * 60 * 60 * 24)));
+}
+
+export function getOverdueBookings(bookings, now = new Date()) {
+  return (bookings || [])
+    .map((booking) => ({ booking, days: getOverdueDays(booking, now) }))
+    .filter((item) => item.days > 0)
+    .sort((a, b) => b.days - a.days);
+}
+
 export function hasBookingConflict(bookings, unitId, startDate, endDate, excludeId = null) {
   const s1 = new Date(startDate).getTime();
   const e1 = new Date(endDate).getTime();

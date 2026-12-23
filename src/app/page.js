@@ -8,14 +8,18 @@ import {
   CalendarCheck,
   Car,
   CarFront,
+  Clock,
   Gauge,
   MapPin,
+  Navigation,
   Users,
   Wallet,
 } from "lucide-react";
 import { useRental } from "@/context/RentalContext";
 import { formatRupiah, todayISO } from "@/lib/format";
+import { RENTAL_LOCATION } from "@/lib/location";
 import VehicleCard from "@/components/VehicleCard";
+import LocationMap from "@/components/LocationMap";
 
 export default function HomePage() {
   const router = useRouter();
@@ -192,6 +196,41 @@ export default function HomePage() {
               <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-accent text-white flex items-center justify-center shrink-0"><Gauge className="w-5 h-5 sm:w-6 sm:h-6" /></div>
               <div><div className="font-extrabold text-lg sm:text-xl leading-none">20 Jt+</div><div className="text-[11px] sm:text-xs text-gray-500 mt-1">Kilometer</div></div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="rounded-[32px] border border-gray-100 bg-white card-shadow overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          <div className="lg:col-span-5 p-7 sm:p-10 flex flex-col justify-center">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-brand mb-3">
+              <MapPin className="w-4 h-4" /> Lokasi Rental
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-900 mb-3">
+              Kunjungi lokasi kami
+            </h2>
+            <p className="text-sm text-gray-600 leading-relaxed mb-5">{business.address}</p>
+            <div className="space-y-2.5 text-sm text-gray-600 mb-6">
+              <div className="flex items-start gap-2.5">
+                <Clock className="w-4 h-4 text-brand mt-0.5 shrink-0" />
+                <span>{business.hours}</span>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <MapPin className="w-4 h-4 text-brand mt-0.5 shrink-0" />
+                <span>{business.service_area}</span>
+              </div>
+            </div>
+            <a
+              href={RENTAL_LOCATION.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-fit items-center gap-2 px-5 py-3 rounded-xl bg-brand hover:bg-brand-hover text-white font-semibold text-sm transition"
+            >
+              <Navigation className="w-4 h-4" /> Buka di Google Maps
+            </a>
+          </div>
+          <div className="relative lg:col-span-7 h-[320px] sm:h-[380px] lg:h-auto lg:min-h-[380px] bg-gray-100">
+            <LocationMap className="absolute inset-0 w-full h-full" />
           </div>
         </div>
       </section>

@@ -6,6 +6,8 @@ import { Clock, Mail, MapPin, Navigation, Phone } from "lucide-react";
 import { ARTICLES } from "@/lib/mockData";
 import { useRental } from "@/context/RentalContext";
 import { formatRupiah, todayISO } from "@/lib/format";
+import { RENTAL_LOCATION } from "@/lib/location";
+import LocationMap from "@/components/LocationMap";
 
 export default function HubungiKamiPage() {
   const { business, units, openBookingModal } = useRental();
@@ -51,19 +53,19 @@ export default function HubungiKamiPage() {
           </form>
         </div>
 
-        <div className="lg:col-span-7 rounded-[28px] overflow-hidden relative bg-gray-100 min-h-[280px] border border-gray-100">
-          <img src="/images/mercedes-sedan.jpg" alt="Lokasi Showroom Sewa Mobil" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex flex-col justify-end p-6 sm:p-8 text-white">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent mb-1">
-              <MapPin className="w-4 h-4" /> Area Layanan Utama
+        <div className="lg:col-span-7 rounded-[28px] overflow-hidden relative bg-gray-100 h-[400px] sm:h-[380px] lg:h-auto lg:min-h-[340px] border border-gray-100">
+          <LocationMap className="absolute inset-0 w-full h-full" />
+          <div className="absolute left-4 right-4 bottom-4 sm:right-auto sm:max-w-xs bg-white/95 backdrop-blur rounded-2xl p-4 shadow-lg border border-gray-100">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-brand mb-1">
+              <MapPin className="w-3.5 h-3.5" /> Area Layanan Utama
             </div>
-            <h3 className="text-xl font-bold mb-1">{business.address}</h3>
-            <p className="text-sm text-white/80 mb-3">{business.service_area}</p>
+            <div className="text-sm font-bold text-gray-900">{business.address}</div>
+            <p className="text-xs text-gray-500 mt-0.5 mb-2.5">{business.service_area}</p>
             <a
-              href={`https://maps.google.com/?q=${encodeURIComponent(business.address)}`}
+              href={RENTAL_LOCATION.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-fit items-center gap-2 px-4 py-2 rounded-xl bg-white text-gray-900 font-semibold text-xs hover:bg-accent hover:text-white transition"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand text-white font-semibold text-xs hover:bg-brand-hover transition"
             >
               <Navigation className="w-3.5 h-3.5" /> Buka Google Maps
             </a>

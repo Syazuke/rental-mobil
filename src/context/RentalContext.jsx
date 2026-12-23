@@ -12,7 +12,7 @@ import { hasBookingConflict } from "@/lib/format";
 import BookingForm from "@/components/BookingForm";
 
 const RentalContext = createContext(null);
-const STORAGE_KEY = "sewa_mobil_nextjs_state_v2";
+const STORAGE_KEY = "sewa_mobil_nextjs_state_v6";
 
 export function RentalProvider({ children }) {
   const [business, setBusiness] = useState(INITIAL_BUSINESS);

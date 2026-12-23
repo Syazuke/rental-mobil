@@ -16,7 +16,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useRental } from "@/context/RentalContext";
-import { formatRupiah, todayISO } from "@/lib/format";
+import { formatRupiah, todayISO, priceLabel } from "@/lib/format";
 import { RENTAL_LOCATION } from "@/lib/location";
 import VehicleCard from "@/components/VehicleCard";
 import LocationMap from "@/components/LocationMap";
@@ -84,7 +84,7 @@ export default function HomePage() {
                 <select value={heroUnit} onChange={(e) => setHeroUnit(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30">
                   {activeUnits.map((u) => (
                     <option key={u.unit_id} value={u.unit_id}>
-                      {u.unit_name} — {formatRupiah(u.price)}/hari
+                      {u.unit_name} — {priceLabel(u.price)}
                     </option>
                   ))}
                 </select>

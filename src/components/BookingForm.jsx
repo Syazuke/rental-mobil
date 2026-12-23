@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { CheckCircle2, MessageCircle, Send } from "lucide-react";
-import { buildWhatsAppUrl, calcDays, formatRupiah, todayISO } from "@/lib/format";
+import { buildWhatsAppUrl, calcDays, formatRupiah, todayISO, priceLabel } from "@/lib/format";
 import { useRental } from "@/context/RentalContext";
 import { isSupabaseConfigured, supabase } from "@/lib/supabaseClient";
 
@@ -29,7 +29,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
 
   const invalidDate = new Date(endDate) < new Date(startDate);
   const duration = invalidDate ? 0 : calcDays(startDate, endDate);
-  const addonFee = addon === "delivery" ? 75000 : addon === "driver" ? 150000 * duration : 0;
+  const addonFee = addon === "delivery" ? 75000 : addon === "driver" && selectedUnit?.service_type !== "Dengan Supir" ? 150000 * duration : 0;
   const totalEstimate = selectedUnit ? selectedUnit.price * duration + addonFee : 0;
 
   async function handleSubmit(e) {
@@ -174,7 +174,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
         <select value={unitId} onChange={(e) => setUnitId(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none">
           {activeUnits.map((u) => (
             <option key={u.unit_id} value={u.unit_id}>
-              {u.unit_name} ({formatRupiah(u.price)}/hari)
+              {u.unit_name} ({priceLabel(u.price)})
             </option>
           ))}
         </select>
@@ -218,7 +218,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
           <>
             <div className="flex justify-between text-xs text-gray-700 mb-1">
               <span>Sewa {selectedUnit.unit_name} &times; {duration} hari</span>
-              <span className="font-semibold">{formatRupiah(selectedUnit.price * duration)}</span>
+              <span className="font-semibold">{selectedUnit.price > 0 ? formatRupiah(selectedUnit.price * duration) : "Dikonfirmasi admin"}</span>
             </div>
             {addonFee > 0 && (
               <div className="flex justify-between text-xs text-gray-700 mb-2">
@@ -228,7 +228,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
             )}
             <div className="flex justify-between pt-2 border-t border-purple-200/80">
               <span className="text-sm font-bold text-gray-900">Estimasi Biaya</span>
-              <span className="text-lg font-extrabold text-brand">{formatRupiah(totalEstimate)}</span>
+              <span className="text-lg font-extrabold text-brand">{selectedUnit?.price > 0 ? formatRupiah(totalEstimate) : "Dikonfirmasi admin"}</span>
             </div>
             <p className="text-[11px] text-gray-600 mt-1">*Estimasi bukan tagihan final sebelum dikonfirmasi administrator.</p>
           </>

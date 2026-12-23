@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Clock, Mail, MapPin, Navigation, Phone } from "lucide-react";
 import { ARTICLES } from "@/lib/mockData";
 import { useRental } from "@/context/RentalContext";
-import { formatRupiah, todayISO } from "@/lib/format";
+import { formatRupiah, todayISO, priceLabel } from "@/lib/format";
 import { RENTAL_LOCATION } from "@/lib/location";
 import LocationMap from "@/components/LocationMap";
 
@@ -38,7 +38,7 @@ export default function HubungiKamiPage() {
             <select value={unitId} onChange={(e) => setUnitId(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-white/15 border border-white/25 text-white text-sm focus:outline-none">
               {activeUnits.map((u) => (
                 <option key={u.unit_id} value={u.unit_id} className="text-gray-900">
-                  {u.unit_name} — {formatRupiah(u.price)}/hari
+                  {u.unit_name} — {priceLabel(u.price)}
                 </option>
               ))}
             </select>

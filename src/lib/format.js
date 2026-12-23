@@ -3,6 +3,10 @@ export function formatRupiah(value) {
   return "Rp " + num.toLocaleString("id-ID");
 }
 
+export function priceLabel(price) {
+  return Number(price) > 0 ? `± ${formatRupiah(price)}/hari` : "Tanya harga";
+}
+
 export function calcDays(start, end) {
   if (!start || !end) return 1;
   const s = new Date(start);
@@ -29,7 +33,7 @@ export function buildWhatsAppUrl(waNumber, businessName, booking, unitName) {
     `Tanggal: ${booking.start_date} s/d ${booking.end_date}`,
     `Durasi: ${booking.duration} hari`,
     `Lokasi: ${booking.pickup_location || "-"}`,
-    `Estimasi Biaya: ${formatRupiah(booking.estimated_price)}`,
+    `Estimasi Biaya: ${booking.estimated_price > 0 ? formatRupiah(booking.estimated_price) : "Mohon diinfokan"}`,
     booking.notes ? `Catatan: ${booking.notes}` : "",
   ].filter(Boolean);
 

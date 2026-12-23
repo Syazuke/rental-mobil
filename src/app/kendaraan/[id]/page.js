@@ -16,20 +16,22 @@ import {
   Users,
 } from "lucide-react";
 import { useRental } from "@/context/RentalContext";
-import { formatRupiah } from "@/lib/format";
+import { priceLabel } from "@/lib/format";
 import StatusBadge from "@/components/StatusBadge";
 import VehicleCard from "@/components/VehicleCard";
 
 export default function DetailKendaraanPage() {
   const { id } = useParams();
   const { business, units, getCategoryName, openBookingModal } = useRental();
-  const unit = units.find((u) => u.unit_id === id) || units[0];
-  const [mainImg, setMainImg] = useState(null);
+  const unit = units.find((u) => u.unit_id === id && u.active);
+  const [mainImg, setMainImg] = useState({ id: null, src: null });
 
   if (!unit) return <div className="p-12 text-center">Unit tidak ditemukan.</div>;
 
-  const thumbs = [unit.image_url, "/images/mercedes-sedan.jpg", "/images/porsche-suv.jpg"];
-  const others = units.filter((u) => u.active && u.unit_id !== unit.unit_id).slice(0, 3);
+  const thumbs = unit.images?.includes(unit.image_url) ? unit.images : [unit.image_url];
+  const shown = mainImg.id === id ? mainImg.src : unit.image_url;
+  const others = units.filter((u) => u.active && u.unit_id !== unit.unit_id)
+    .sort((a, b) => Number(b.category_id === unit.category_id) - Number(a.category_id === unit.category_id)).slice(0, 3);
   const specs = [
     { icon: Settings2, label: "Transmisi", value: unit.transmission },
     { icon: Fuel, label: "Bahan Bakar", value: unit.fuel },
@@ -37,10 +39,10 @@ export default function DetailKendaraanPage() {
     { icon: Snowflake, label: "AC", value: unit.ac },
     { icon: Users, label: "Kursi", value: `${unit.seats} Penumpang` },
     { icon: Route, label: "Jarak Tempuh", value: unit.range_km },
-  ];
+  ].filter((s) => unit[{ Transmisi: "transmission", "Bahan Bakar": "fuel", Pintu: "doors", AC: "ac", Kursi: "seats", "Jarak Tempuh": "range_km" }[s.label]]);
 
   const waUrl = `https://wa.me/${business.wa_number}?text=${encodeURIComponent(
-    `Halo ${business.business_name}, saya tertarik dengan unit ${unit.unit_name} (${formatRupiah(unit.price)}/hari). Apakah tersedia?`
+    `Halo ${business.business_name}, saya tertarik dengan unit ${unit.unit_name} . Apakah tersedia, dan berapa harga sewanya?`
   )}`;
 
   return (
@@ -60,18 +62,17 @@ export default function DetailKendaraanPage() {
             <StatusBadge status={unit.availability_status} />
           </div>
           <div className="flex items-baseline gap-1.5 mb-6">
-            <span className="text-2xl sm:text-3xl font-extrabold text-brand">{formatRupiah(unit.price)}</span>
-            <span className="text-sm text-gray-500">/ hari</span>
+            <span className="text-2xl sm:text-3xl font-extrabold text-brand">{priceLabel(unit.price)}</span>
           </div>
-          <div className="bg-surface rounded-[24px] overflow-hidden aspect-[4/3] mb-4 border border-gray-100">
-            <img src={mainImg || unit.image_url} alt={unit.unit_name} className="w-full h-full object-cover" />
+          <div className="bg-surface rounded-[24px] overflow-hidden aspect-square mb-4 border border-gray-100">
+            <img src={shown} alt={unit.unit_name} className="w-full h-full object-contain bg-white" />
           </div>
           <div className="grid grid-cols-3 gap-3 mb-6">
-            {thumbs.map((src, i) => (
+            {thumbs.length > 1 && thumbs.map((src, i) => (
               <button
                 key={i}
-                onClick={() => setMainImg(src)}
-                className="rounded-xl overflow-hidden aspect-[4/3] border-2 border-transparent hover:border-brand transition"
+                onClick={() => setMainImg({ id, src })}
+                className={`rounded-xl overflow-hidden aspect-square border-2 ${src === shown ? "border-brand" : "border-transparent"} hover:border-brand transition`}
               >
                 <img src={src} alt={`Galeri ${unit.unit_name}`} className="w-full h-full object-cover" />
               </button>
@@ -81,14 +82,14 @@ export default function DetailKendaraanPage() {
             <h3 className="font-bold text-sm text-gray-900 mb-2">Deskripsi &amp; Ketentuan Sewa</h3>
             <p className="text-sm text-gray-600 leading-relaxed mb-3">{unit.description}</p>
             <div className="text-xs text-gray-500 space-y-1">
-              <div>&bull; Jenis Layanan: <strong className="text-gray-800">{unit.service_type}</strong></div>
-              <div>&bull; Ketentuan: KTP &amp; SIM A aktif untuk lepas kunci. BBM kembali sesuai posisi awal.</div>
+              {unit.service_type && <div>&bull; Jenis Layanan: <strong className="text-gray-800">{unit.service_type}</strong></div>}
+              <div>&bull; Ketentuan: KTP &amp; SIM sesuai jenis kendaraan untuk lepas kunci. BBM kembali sesuai posisi awal.</div>
             </div>
           </div>
         </div>
 
         <div className="lg:col-span-6">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Spesifikasi Teknis</h2>
+          <h2 className="text-xl font-bold text-gray-900 mb-4">{specs.length ? "Spesifikasi Teknis" : "Pemesanan"}</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 mb-6">
             {specs.map(({ icon: Icon, label, value }) => (
               <div key={label} className="bg-surface rounded-2xl p-4 border border-gray-100">
@@ -105,7 +106,7 @@ export default function DetailKendaraanPage() {
               className="flex-1 py-3.5 px-6 rounded-xl bg-brand hover:bg-brand-hover text-white font-semibold text-sm transition flex items-center justify-center gap-2"
             >
               <CalendarPlus className="w-4 h-4" />
-              <span>Sewa mobil ini</span>
+              <span>Ajukan sewa</span>
             </button>
             <a
               href={waUrl}
@@ -118,7 +119,7 @@ export default function DetailKendaraanPage() {
             </a>
           </div>
 
-          <h3 className="text-lg font-bold text-gray-900 mb-4">Fitur Mobil</h3>
+          <h3 className="text-lg font-bold text-gray-900 mb-4">{unit.features?.length ? "Fitur Kendaraan" : ""}</h3>
           <div className="grid grid-cols-2 gap-3 mb-6">
             {(unit.features || []).map((f) => (
               <div key={f} className="flex items-center gap-2.5 text-sm text-gray-700">
@@ -134,7 +135,7 @@ export default function DetailKendaraanPage() {
 
       <section className="mt-16">
         <div className="flex items-end justify-between mb-6">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Mobil lainnya</h2>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Kendaraan lainnya</h2>
           <Link href="/kendaraan" className="inline-flex items-center gap-1.5 text-sm font-bold hover:text-brand">
             <span>Lihat semua</span><ArrowRight className="w-4 h-4" />
           </Link>

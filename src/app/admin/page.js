@@ -163,7 +163,7 @@ export default function AdminDashboardPage() {
   function openUnitModal(unit = null) {
     setUName(unit?.unit_name || "");
     setUCat(unit?.category_id || categories[0]?.category_id || 1);
-    setUPrice(unit?.price || 500000);
+    setUPrice(unit ? unit.price : 500000);
     setUStatus(unit?.availability_status || "available");
     setUTrans(unit?.transmission || "Otomatis");
     setUFuel(unit?.fuel || "Pertamax 92");

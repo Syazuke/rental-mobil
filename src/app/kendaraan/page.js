@@ -22,7 +22,7 @@ function KendaraanContent() {
       if (!u.active) return false;
       if (catId !== "all" && String(u.category_id) !== catId) return false;
       if (q && !`${u.unit_name} ${u.description} ${getCategoryName(u.category_id)} ${u.service_type}`.toLowerCase().includes(q)) return false;
-      if (u.price > maxPrice) return false;
+      if (maxPrice < 2500000 && (!u.price || u.price > maxPrice)) return false;
       if (onlyAvailable && u.availability_status !== "available") return false;
       return true;
     });
@@ -38,13 +38,13 @@ function KendaraanContent() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div className="text-center max-w-2xl mx-auto mb-8">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-2">Pilih jenis kendaraan</h1>
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-2">Pilih kendaraan</h1>
         <p className="text-sm text-gray-500">Temukan armada sesuai kategori, anggaran harian, dan ketersediaan unit.</p>
       </div>
 
       <div className="flex flex-wrap justify-center gap-2.5 mb-7">
         <button onClick={() => setCatId("all")} className={`px-5 py-2.5 rounded-full text-sm font-semibold transition ${catId === "all" ? "bg-brand text-white shadow-md" : "bg-surface text-gray-700 hover:bg-brand-soft border border-gray-200"}`}>
-          Semua mobil
+          Semua kendaraan
         </button>
         {categories.map((c) => (
           <button
@@ -60,12 +60,12 @@ function KendaraanContent() {
       <div className="bg-surface rounded-2xl p-4 border border-gray-100 grid grid-cols-1 md:grid-cols-12 gap-4 items-center mb-8">
         <div className="md:col-span-5 relative">
           <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nama mobil, kategori, atau layanan..." className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nama kendaraan, kategori, atau layanan..." className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30" />
         </div>
-        <div className="md:col-span-4">
+        <div className={`md:col-span-4 ${units.some((u) => u.price > 0) ? "" : "invisible"}`}>
           <div className="flex items-center justify-between gap-3 mb-2">
             <span className="text-xs font-medium text-gray-600">Maks. Harga</span>
-            <span className="text-xs font-bold text-brand">{formatRupiah(maxPrice)}</span>
+            <span className="text-xs font-bold text-brand">{maxPrice < 2500000 ? formatRupiah(maxPrice) : "Semua harga"}</span>
           </div>
           <input type="range" min={400000} max={2500000} step={50000} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="w-full accent-[#5937e0]" />
         </div>
@@ -96,15 +96,6 @@ function KendaraanContent() {
           <button onClick={resetFilters} className="px-5 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold">Reset Filter</button>
         </div>
       )}
-
-      <div className="mt-14 bg-surface rounded-3xl p-6 sm:p-8 flex flex-wrap items-center justify-around gap-6 text-gray-800 font-extrabold text-lg tracking-wide opacity-80">
-        <span>TOYOTA</span>
-        <span className="italic font-serif text-xl">Ford</span>
-        <span>MERCEDES</span>
-        <span>Jeep</span>
-        <span>BMW</span>
-        <span>Audi</span>
-      </div>
     </div>
   );
 }

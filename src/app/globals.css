@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #5937e0;
+  --color-brand-hover: #4828c8;
+  --color-brand-dark: #3c1fa8;
+  --color-brand-soft: #ece8fd;
+  --color-accent: #ff9e0c;
+  --color-accent-hover: #e58b00;
+  --color-accent-soft: #fff4e0;
+  --color-surface: #fafafa;
+  --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
+}
+
+body {
+  background-color: #ffffff;
+  color: #111827;
+  overflow-x: hidden;
+}
+
+.hero-pattern {
+  background-color: #5937e0;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(255, 158, 12, 0.16) 0%, transparent 40%),
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 2px,
+      transparent 2px,
+      transparent 28px
+    );
+}
+
+.card-shadow {
+  box-shadow: 0 10px 30px -12px rgba(17, 24, 39, 0.08);
+}

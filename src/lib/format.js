@@ -1,0 +1,50 @@
+export function formatRupiah(value) {
+  const num = Number(value) || 0;
+  return "Rp " + num.toLocaleString("id-ID");
+}
+
+export function calcDays(start, end) {
+  if (!start || !end) return 1;
+  const s = new Date(start);
+  const e = new Date(end);
+  const diff = Math.ceil((e - s) / (1000 * 60 * 60 * 24));
+  return diff >= 1 ? diff : 1;
+}
+
+export function todayISO(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  return d.toISOString().split("T")[0];
+}
+
+export function buildWhatsAppUrl(waNumber, businessName, booking, unitName) {
+  const cleanNumber = String(waNumber || "6281234567890").replace(/[^0-9]/g, "");
+  const lines = [
+    `Halo ${businessName}, saya ingin konfirmasi pemesanan:`,
+    "",
+    `Kode Booking: ${booking.booking_id}`,
+    `Nama: ${booking.customer_name}`,
+    `No. WA: ${booking.phone_number}`,
+    `Unit: ${unitName}`,
+    `Tanggal: ${booking.start_date} s/d ${booking.end_date}`,
+    `Durasi: ${booking.duration} hari`,
+    `Lokasi: ${booking.pickup_location || "-"}`,
+    `Estimasi Biaya: ${formatRupiah(booking.estimated_price)}`,
+    booking.notes ? `Catatan: ${booking.notes}` : "",
+  ].filter(Boolean);
+
+  return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(lines.join("\n"))}`;
+}
+
+export function hasBookingConflict(bookings, unitId, startDate, endDate, excludeId = null) {
+  const s1 = new Date(startDate).getTime();
+  const e1 = new Date(endDate).getTime();
+  return bookings.find((b) => {
+    if (excludeId && b.booking_id === excludeId) return false;
+    if (b.unit_id !== unitId) return false;
+    if (b.booking_status !== "Confirmed") return false;
+    const s2 = new Date(b.start_date).getTime();
+    const e2 = new Date(b.end_date).getTime();
+    return s1 <= e2 && e1 >= s2;
+  });
+}

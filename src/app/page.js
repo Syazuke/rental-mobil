@@ -1,0 +1,222 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import {
+  ArrowRight,
+  CalendarCheck,
+  Car,
+  CarFront,
+  Gauge,
+  MapPin,
+  Sparkles,
+  Users,
+  Wallet,
+} from "lucide-react";
+import { useRental } from "@/context/RentalContext";
+import { formatRupiah, todayISO } from "@/lib/format";
+import VehicleCard from "@/components/VehicleCard";
+
+export default function HomePage() {
+  const router = useRouter();
+  const { business, units, getCategoryName, openBookingModal } = useRental();
+  const activeUnits = units.filter((u) => u.active);
+  const featured = activeUnits.slice(0, 6);
+
+  const [heroUnit, setHeroUnit] = useState(activeUnits[0]?.unit_id || "UNT-001");
+  const [heroPickup, setHeroPickup] = useState("Kantor Sewa Mobil Tasikmalaya");
+  const [heroReturn, setHeroReturn] = useState("Kantor Sewa Mobil Tasikmalaya");
+  const [heroStart, setHeroStart] = useState(todayISO(1));
+  const [heroEnd, setHeroEnd] = useState(todayISO(3));
+  const [bannerQuery, setBannerQuery] = useState("");
+
+  function handleQuickHero(e) {
+    e.preventDefault();
+    openBookingModal(heroUnit, {
+      pickup: heroPickup,
+      returnLoc: heroReturn,
+      start: heroStart,
+      end: heroEnd,
+    });
+  }
+
+  function handleBannerSearch(e) {
+    e.preventDefault();
+    router.push(`/kendaraan?q=${encodeURIComponent(bannerQuery.trim())}`);
+  }
+
+  return (
+    <div>
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12">
+        <div className="hero-pattern rounded-[32px] p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center text-white overflow-hidden">
+          <div className="lg:col-span-7 flex flex-col justify-between">
+            <div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold mb-5">
+                <Sparkles className="w-3.5 h-3.5 text-accent" /> Terpercaya &amp; Siap Jalan 24/7
+              </span>
+              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] mb-4">
+                {business.tagline}
+              </h1>
+              <p className="text-white/85 text-sm sm:text-base max-w-xl leading-relaxed mb-7">
+                {business.subtitle}
+              </p>
+              <div className="flex flex-wrap gap-3 mb-6">
+                <Link href="/kendaraan" className="px-6 py-3 rounded-xl bg-accent hover:bg-accent-hover text-white font-semibold text-sm transition shadow-lg">
+                  Lihat semua mobil
+                </Link>
+                <button onClick={() => openBookingModal()} className="px-6 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm transition">
+                  Pesan via WhatsApp
+                </button>
+              </div>
+            </div>
+            <div className="hidden sm:block mt-2">
+              <img src="/images/hero-car.jpg" alt="Mobil Rental Unggulan" className="w-full max-w-lg rounded-2xl object-cover shadow-2xl" />
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 bg-white text-gray-900 rounded-[24px] p-6 sm:p-7 card-shadow">
+            <h2 className="text-xl font-bold text-center mb-5">Pesan mobil</h2>
+            <form onSubmit={handleQuickHero} className="space-y-3.5">
+              <div>
+                <label className="text-xs font-medium text-gray-500 mb-1 block">Pilih unit kendaraan</label>
+                <select value={heroUnit} onChange={(e) => setHeroUnit(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30">
+                  {activeUnits.map((u) => (
+                    <option key={u.unit_id} value={u.unit_id}>
+                      {u.unit_name} — {formatRupiah(u.price)}/hari
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-medium text-gray-500 mb-1 block">Lokasi pengambilan</label>
+                <input value={heroPickup} onChange={(e) => setHeroPickup(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30" />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-gray-500 mb-1 block">Lokasi pengembalian</label>
+                <input value={heroReturn} onChange={(e) => setHeroReturn(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-medium text-gray-500 mb-1 block">Tanggal sewa</label>
+                  <input type="date" value={heroStart} onChange={(e) => setHeroStart(e.target.value)} className="w-full px-3 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30" />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-gray-500 mb-1 block">Tanggal kembali</label>
+                  <input type="date" value={heroEnd} onChange={(e) => setHeroEnd(e.target.value)} className="w-full px-3 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30" />
+                </div>
+              </div>
+              <button type="submit" className="w-full py-3 mt-1 rounded-xl bg-accent hover:bg-accent-hover text-white font-semibold text-sm transition">
+                Pesan sekarang
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+          <div className="px-4">
+            <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-brand-soft text-brand flex items-center justify-center"><MapPin className="w-7 h-7" /></div>
+            <h3 className="font-bold text-lg mb-2">Ketersediaan</h3>
+            <p className="text-sm text-gray-600 leading-relaxed">Temukan mobil yang tersedia sesuai tanggal perjalanan Anda dengan status real-time.</p>
+          </div>
+          <div className="px-4">
+            <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-brand-soft text-brand flex items-center justify-center"><Car className="w-7 h-7" /></div>
+            <h3 className="font-bold text-lg mb-2">Kenyamanan</h3>
+            <p className="text-sm text-gray-600 leading-relaxed">Armada terawat, bersih, dan nyaman untuk perjalanan dalam kota maupun luar kota.</p>
+          </div>
+          <div className="px-4">
+            <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-brand-soft text-brand flex items-center justify-center"><Wallet className="w-7 h-7" /></div>
+            <h3 className="font-bold text-lg mb-2">Hemat biaya</h3>
+            <p className="text-sm text-gray-600 leading-relaxed">Bandingkan tarif transparan dan hitung estimasi biaya sewa sebelum konfirmasi.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+          <div className="rounded-[28px] overflow-hidden bg-gray-100 aspect-[4/3] card-shadow">
+            <img src="/images/porsche-suv.jpg" alt="Langkah sewa mobil" className="w-full h-full object-cover" />
+          </div>
+          <div className="space-y-6">
+            {[
+              ["1", "Pilih mobil", "Jelajahi katalog kendaraan dan pilih unit yang sesuai kebutuhan perjalanan Anda."],
+              ["2", "Tentukan jadwal", "Atur tanggal mulai dan selesai sewa untuk mendapatkan estimasi biaya otomatis."],
+              ["3", "Konfirmasi WhatsApp", "Kirim permintaan booking dan lanjutkan konfirmasi jadwal bersama admin kami."],
+              ["4", "Siap berangkat", "Unit siap diambil atau diantar ke lokasi pilihan Anda tepat waktu."],
+            ].map(([num, title, desc]) => (
+              <div key={num} className="flex items-start gap-4">
+                <span className="w-8 h-8 rounded-full bg-brand text-white text-sm font-bold flex items-center justify-center shrink-0">{num}</span>
+                <div>
+                  <h4 className="font-bold text-base mb-1">{title}</h4>
+                  <p className="text-sm text-gray-600">{desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-gray-900">
+            Pilih mobil yang<br className="hidden sm:block" /> cocok untuk Anda
+          </h2>
+          <Link href="/kendaraan" className="inline-flex items-center gap-1.5 text-sm font-bold text-gray-900 hover:text-brand transition">
+            <span>Lihat semua</span><ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {featured.map((unit) => (
+            <VehicleCard key={unit.unit_id} unit={unit} categoryName={getCategoryName(unit.category_id)} />
+          ))}
+        </div>
+      </section>
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="hero-pattern rounded-[32px] p-8 sm:p-12 text-center text-white">
+          <h2 className="text-2xl sm:text-4xl font-extrabold mb-2">Sekilas Dalam Angka</h2>
+          <p className="text-white/80 text-sm max-w-lg mx-auto mb-8">Kepercayaan pelanggan menjadi prioritas utama kami dalam memberikan armada terbaik.</p>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <div className="bg-white text-gray-900 rounded-2xl p-4 flex items-center gap-3.5 text-left">
+              <div className="w-12 h-12 rounded-xl bg-accent text-white flex items-center justify-center shrink-0"><CarFront className="w-6 h-6" /></div>
+              <div><div className="font-extrabold text-xl leading-none">{units.length * 10}+</div><div className="text-xs text-gray-500 mt-1">Unit Armada</div></div>
+            </div>
+            <div className="bg-white text-gray-900 rounded-2xl p-4 flex items-center gap-3.5 text-left">
+              <div className="w-12 h-12 rounded-xl bg-accent text-white flex items-center justify-center shrink-0"><Users className="w-6 h-6" /></div>
+              <div><div className="font-extrabold text-xl leading-none">20 Rb+</div><div className="text-xs text-gray-500 mt-1">Pelanggan</div></div>
+            </div>
+            <div className="bg-white text-gray-900 rounded-2xl p-4 flex items-center gap-3.5 text-left">
+              <div className="w-12 h-12 rounded-xl bg-accent text-white flex items-center justify-center shrink-0"><CalendarCheck className="w-6 h-6" /></div>
+              <div><div className="font-extrabold text-xl leading-none">10+</div><div className="text-xs text-gray-500 mt-1">Tahun Pengalaman</div></div>
+            </div>
+            <div className="bg-white text-gray-900 rounded-2xl p-4 flex items-center gap-3.5 text-left">
+              <div className="w-12 h-12 rounded-xl bg-accent text-white flex items-center justify-center shrink-0"><Gauge className="w-6 h-6" /></div>
+              <div><div className="font-extrabold text-xl leading-none">20 Jt+</div><div className="text-xs text-gray-500 mt-1">Kilometer</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
+        <div className="hero-pattern rounded-[32px] p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center text-white">
+          <div className="lg:col-span-7">
+            <h2 className="text-2xl sm:text-4xl font-extrabold leading-tight mb-3">Nikmati perjalanan bersama teman terbaik.</h2>
+            <p className="text-white/80 text-sm mb-6 max-w-lg">Cari nama mobil atau kategori favorit Anda dan langsung cek ketersediaannya.</p>
+            <form onSubmit={handleBannerSearch} className="bg-white rounded-2xl p-1.5 flex items-center gap-2 max-w-md">
+              <input value={bannerQuery} onChange={(e) => setBannerQuery(e.target.value)} type="text" placeholder="Cari Mercedes, SUV, Alphard..." className="flex-1 px-3 py-2 text-sm text-gray-900 focus:outline-none" />
+              <button type="submit" className="px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white font-semibold text-sm transition">Cari</button>
+            </form>
+          </div>
+          <div className="lg:col-span-5 flex justify-center">
+            <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-white/10 flex items-center justify-center">
+              <CarFront className="w-20 h-20 text-white/40" />
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

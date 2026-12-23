@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  Activity,
   AlarmClock,
   BadgeCheck,
   BarChart3,
@@ -343,9 +342,6 @@ export default function AdminDashboardPage() {
             <div className="space-y-6">
               <div className="hero-pattern rounded-[24px] p-6 sm:p-7 text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-[11px] font-semibold mb-2">
-                    <Activity className="w-3.5 h-3.5 text-accent" /> Ringkasan Operasional Live
-                  </div>
                   <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Dashboard Admin {business.business_name}</h1>
                   <p className="text-white/80 text-xs sm:text-sm mt-1">
                     Estimasi pendapatan terkonfirmasi: <strong className="text-accent">{formatRupiah(estRevenue)}</strong> &bull; Utilisasi armada saat ini: <strong>{utilPct}%</strong>

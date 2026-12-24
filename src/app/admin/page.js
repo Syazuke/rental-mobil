@@ -701,7 +701,7 @@ export default function AdminDashboardPage() {
                   <div className="text-2xl font-extrabold text-accent">{bookings.length ? Math.round((completedCount / bookings.length) * 100) : 0}%</div>
                 </div>
                 <div className="bg-surface rounded-2xl p-5 border border-accent/25">
-                  <div className="text-xs text-zinc-400 mb-1">Selesai &amp; Sudah Diperbaiki (Baris Hijau)</div>
+                  <div className="text-xs text-zinc-400 mb-1">Selesai &amp; Sudah Diperbaiki</div>
                   <div className="text-2xl font-extrabold text-accent">{reportGreenCount} transaksi</div>
                 </div>
               </div>
@@ -711,16 +711,16 @@ export default function AdminDashboardPage() {
                   <div>
                     <h3 className="font-bold text-sm text-zinc-100">Pratinjau Laporan</h3>
                     <p className="text-xs text-zinc-400 mt-1">
-                      Baris <span className="text-accent font-semibold">hijau</span> = sewa sudah selesai dan kendaraan sudah diperbaiki.
-                      Baris <span className="text-zinc-200 font-semibold">putih</span> = belum selesai atau belum diperbaiki.
+                      Baris <span className="text-accent font-semibold">teal</span> = sewa sudah selesai dan kendaraan sudah diperbaiki; baris lainnya belum.
+                      Di file Excel, baris ini diberi warna <span className="text-accent font-semibold">hijau</span> dan sisanya <span className="text-zinc-200 font-semibold">putih</span>.
                     </p>
                   </div>
                   <div className="flex items-center gap-4 text-[11px] text-zinc-400 shrink-0">
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="w-3.5 h-3.5 rounded-sm bg-[#C6EFCE] border border-[#86EFAC]" /> Hijau
+                      <span className="w-3.5 h-3.5 rounded-sm bg-accent-soft border border-accent/40" /> Selesai &amp; Diperbaiki
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="w-3.5 h-3.5 rounded-sm bg-white border border-zinc-300" /> Putih
+                      <span className="w-3.5 h-3.5 rounded-sm bg-elevated border border-white/20" /> Belum Selesai
                     </span>
                   </div>
                 </div>
@@ -740,26 +740,22 @@ export default function AdminDashboardPage() {
                         <th className="px-4 py-3">Status Perbaikan</th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody className="divide-y divide-white/10">
                       {reportPreviewRows.map((r) => (
                         <tr
                           key={r.booking_id}
-                          className={
-                            r.green
-                              ? "bg-[#C6EFCE] text-[#065F46] border-b border-[#86EFAC]"
-                              : "bg-white text-zinc-900 border-b border-zinc-200"
-                          }
+                          className={r.green ? "bg-accent-soft/60 text-zinc-100" : "text-zinc-300 hover:bg-white/[0.03]"}
                         >
                           <td className="px-4 py-2.5 text-center font-semibold">{r.no}</td>
-                          <td className="px-4 py-2.5 font-bold whitespace-nowrap">{r.booking_id}</td>
-                          <td className="px-4 py-2.5 font-semibold whitespace-nowrap">{r.customer_name}</td>
+                          <td className="px-4 py-2.5 font-bold whitespace-nowrap text-zinc-100">{r.booking_id}</td>
+                          <td className="px-4 py-2.5 font-semibold whitespace-nowrap text-zinc-100">{r.customer_name}</td>
                           <td className="px-4 py-2.5">{r.unit_name}</td>
                           <td className="px-4 py-2.5 whitespace-nowrap">{r.start_date}</td>
                           <td className="px-4 py-2.5 whitespace-nowrap">{r.end_date}</td>
                           <td className="px-4 py-2.5 text-center whitespace-nowrap">{r.duration} hari</td>
-                          <td className="px-4 py-2.5 text-right font-semibold whitespace-nowrap">{formatRupiah(r.estimated_price)}</td>
-                          <td className="px-4 py-2.5 font-bold whitespace-nowrap">{r.rental_status}</td>
-                          <td className="px-4 py-2.5 font-bold whitespace-nowrap">{r.repair_status}</td>
+                          <td className="px-4 py-2.5 text-right font-semibold whitespace-nowrap text-brand">{formatRupiah(r.estimated_price)}</td>
+                          <td className={`px-4 py-2.5 font-bold whitespace-nowrap ${r.green ? "text-accent" : "text-zinc-400"}`}>{r.rental_status}</td>
+                          <td className={`px-4 py-2.5 font-bold whitespace-nowrap ${r.green ? "text-accent" : "text-zinc-400"}`}>{r.repair_status}</td>
                         </tr>
                       ))}
                       {reportPreviewRows.length === 0 && (

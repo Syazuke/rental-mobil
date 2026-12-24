@@ -269,7 +269,7 @@ export default function AdminDashboardPage() {
             <button
               key={id}
               onClick={() => setTab(id)}
-              className={`w-fit shrink-0 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition ${tab === id ? "bg-brand text-black font-bold shadow-lg shadow-brand/20" : "text-zinc-300 hover:bg-white/10 hover:text-white"}`}
+              className={`w-fit lg:w-full shrink-0 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition ${tab === id ? "bg-brand text-black font-bold shadow-lg shadow-brand/20" : "text-zinc-300 hover:bg-white/10 hover:text-white"}`}
             >
               <Icon className="w-4 h-4 shrink-0" />
               <span>{label}</span>
@@ -287,7 +287,7 @@ export default function AdminDashboardPage() {
           ))}
         </nav>
         <div className="mt-auto p-3 border-t border-white/10 flex lg:flex-col gap-1">
-          <Link href="/" className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm text-zinc-300 hover:bg-white/10 hover:text-white">
+          <Link href="/" className="lg:w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm text-zinc-300 hover:bg-white/10 hover:text-white lg:whitespace-nowrap">
             <ExternalLink className="w-4 h-4" /><span>Lihat Website</span>
           </Link>
           <button onClick={handleLogout} className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm text-zinc-300 hover:bg-white/10 hover:text-white text-left">

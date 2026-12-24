@@ -179,6 +179,7 @@ export const INITIAL_BOOKINGS = [
     estimated_price: 1300000,
     booking_status: "Completed",
     notes: "Acara pernikahan saudara.",
+    vehicle_repaired: true,
     history: [
       { status: "Pending", time: "2026-12-08 11:10", note: "Booking dikirim pelanggan" },
       { status: "Confirmed", time: "2026-12-08 11:30", note: "Unit siap digunakan" },

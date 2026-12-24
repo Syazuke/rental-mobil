@@ -83,6 +83,7 @@ export function RentalProvider({ children }) {
           ? {
               ...b,
               booking_status: newStatus,
+              ...(newStatus === "Completed" && b.booking_status !== "Completed" ? { vehicle_repaired: false } : {}),
               history: [
                 ...(b.history || []),
                 { status: newStatus, time: stamp, note: `Status diubah menjadi ${getStatusLabel(newStatus)} oleh Admin` },
@@ -100,6 +101,43 @@ export function RentalProvider({ children }) {
       })
     );
     showToast(`Booking ${bookingId} diperbarui ke ${getStatusLabel(newStatus)}.`);
+    return { ok: true };
+  }
+
+  function setVehicleRepaired(bookingId, repaired) {
+    const target = bookings.find((b) => b.booking_id === bookingId);
+    if (!target) return { ok: false, error: "Booking tidak ditemukan." };
+    if (target.booking_status !== "Completed") {
+      const msg = "Tandai sewa selesai (Dikembalikan) terlebih dahulu sebelum menandai kendaraan sudah diperbaiki.";
+      showToast(msg, "warning");
+      return { ok: false, error: msg };
+    }
+    const stamp = new Date().toLocaleString("id-ID");
+    setBookings((prev) =>
+      prev.map((b) =>
+        b.booking_id === bookingId
+          ? {
+              ...b,
+              vehicle_repaired: Boolean(repaired),
+              history: [
+                ...(b.history || []),
+                {
+                  status: b.booking_status,
+                  time: stamp,
+                  note: repaired
+                    ? "Kendaraan ditandai sudah diperbaiki oleh Admin"
+                    : "Tanda perbaikan kendaraan dibatalkan oleh Admin",
+                },
+              ],
+            }
+          : b
+      )
+    );
+    showToast(
+      repaired
+        ? `Kendaraan untuk ${bookingId} ditandai sudah diperbaiki.`
+        : `Tanda perbaikan kendaraan untuk ${bookingId} dibatalkan.`
+    );
     return { ok: true };
   }
 
@@ -165,6 +203,7 @@ export function RentalProvider({ children }) {
         closeBookingModal,
         addBooking,
         updateBookingStatus,
+        setVehicleRepaired,
         saveUnit,
         toggleUnitActive,
         addCategory,

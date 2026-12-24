@@ -13,8 +13,8 @@ import {
   CarFront,
   CheckCircle2,
   Clock,
-  Download,
   ExternalLink,
+  FileSpreadsheet,
   Hourglass,
   KeyRound,
   LayoutDashboard,
@@ -23,6 +23,7 @@ import {
   Plus,
   Settings,
   Tags,
+  Wrench,
   X,
 } from "lucide-react";
 import {
@@ -43,6 +44,7 @@ import {
 import { useRental } from "@/context/RentalContext";
 import { buildWhatsAppUrl, formatRupiah, getOverdueBookings, getOverdueDays, hasBookingConflict } from "@/lib/format";
 import { BOOKING_STATUS_GROUPS, getStatusLabel } from "@/lib/status";
+import { buildReportRows, downloadBookingReport } from "@/lib/report";
 import { isSupabaseConfigured, supabase } from "@/lib/supabaseClient";
 import StatusBadge from "@/components/StatusBadge";
 const PRESET_IMAGES = [
@@ -71,6 +73,7 @@ export default function AdminDashboardPage() {
     bookings,
     getCategoryName,
     updateBookingStatus,
+    setVehicleRepaired,
     saveUnit,
     toggleUnitActive,
     addCategory,
@@ -162,6 +165,8 @@ export default function AdminDashboardPage() {
       : activeStatusGroup
       ? bookings.filter((b) => activeStatusGroup.statuses.includes(b.booking_status))
       : bookings;
+  const reportPreviewRows = useMemo(() => buildReportRows(bookings, units), [bookings, units]);
+  const reportGreenCount = reportPreviewRows.filter((r) => r.green).length;
   const detailBooking = bookings.find((b) => b.booking_id === detailBookingId);
   const detailUnit = detailBooking ? units.find((u) => u.unit_id === detailBooking.unit_id) : null;
   const detailOverdueDays = detailBooking ? getOverdueDays(detailBooking, now) : 0;
@@ -215,23 +220,17 @@ export default function AdminDashboardPage() {
     updateBusiness({ ...bForm, wa_number: String(bForm.wa_number || "").replace(/[^0-9]/g, "") });
   }
 
-  function exportCsv() {
-    const headers = ["Kode Booking", "Pelanggan", "No WA", "Unit", "Mulai", "Selesai", "Durasi", "Estimasi Biaya", "Status"];
-    const rows = bookings.map((b) => {
-      const u = units.find((x) => x.unit_id === b.unit_id);
-      return [b.booking_id, b.customer_name, b.phone_number, u ? u.unit_name : b.unit_id, b.start_date, b.end_date, b.duration, b.estimated_price, getStatusLabel(b.booking_status)]
-        .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
-        .join(",");
-    });
-    const csv = [headers.join(","), ...rows].join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "laporan-booking-arshakarentcar.csv";
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast("Laporan CSV berhasil diunduh.");
+  function exportReport() {
+    try {
+      const summary = downloadBookingReport({
+        bookings,
+        units,
+        businessName: business.business_name,
+      });
+      showToast(`Laporan Excel berhasil diunduh (${summary.green} baris hijau, ${summary.total - summary.green} baris putih).`);
+    } catch (err) {
+      showToast("Gagal mengunduh laporan. Silakan coba lagi.", "error");
+    }
   }
 
   async function handleLogout() {
@@ -595,6 +594,17 @@ export default function AdminDashboardPage() {
                             <div className="flex flex-wrap items-center gap-1.5">
                               <StatusBadge status={b.booking_status} />
                               {lateDays > 0 && <StatusBadge status="overdue" label={`Belum Dikembalikan (${lateDays} hari)`} />}
+                              {b.booking_status === "Completed" && (
+                                <span
+                                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                    b.vehicle_repaired
+                                      ? "bg-accent-soft text-accent border-accent/30"
+                                      : "bg-brand-soft text-brand border-brand/30"
+                                  }`}
+                                >
+                                  {b.vehicle_repaired ? "Sudah Diperbaiki" : "Belum Diperbaiki"}
+                                </span>
+                              )}
                             </div>
                           </td>
                           <td className="px-5 py-3.5 text-right">
@@ -673,11 +683,11 @@ export default function AdminDashboardPage() {
                   <h1 className="text-2xl font-extrabold text-zinc-100">Laporan Pemesanan</h1>
                   <p className="text-sm text-zinc-400">Ringkasan jumlah transaksi dan estimasi pendapatan berdasarkan status.</p>
                 </div>
-                <button onClick={exportCsv} className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-black text-sm font-semibold inline-flex items-center gap-2 w-fit">
-                  <Download className="w-4 h-4" /> Export CSV
+                <button onClick={exportReport} className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-black text-sm font-semibold inline-flex items-center gap-2 w-fit">
+                  <FileSpreadsheet className="w-4 h-4" /> Export Laporan (Excel)
                 </button>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
                 <div className="bg-surface rounded-2xl p-5 border border-white/10">
                   <div className="text-xs text-zinc-400 mb-1">Total Estimasi Pendapatan (Dikonfirmasi + Dikembalikan)</div>
                   <div className="text-2xl font-extrabold text-brand">{formatRupiah(estRevenue)}</div>
@@ -690,7 +700,78 @@ export default function AdminDashboardPage() {
                   <div className="text-xs text-zinc-400 mb-1">Tingkat Penyelesaian</div>
                   <div className="text-2xl font-extrabold text-accent">{bookings.length ? Math.round((completedCount / bookings.length) * 100) : 0}%</div>
                 </div>
+                <div className="bg-surface rounded-2xl p-5 border border-accent/25">
+                  <div className="text-xs text-zinc-400 mb-1">Selesai &amp; Sudah Diperbaiki (Baris Hijau)</div>
+                  <div className="text-2xl font-extrabold text-accent">{reportGreenCount} transaksi</div>
+                </div>
               </div>
+
+              <div className="bg-surface rounded-2xl border border-white/10 overflow-hidden mb-6">
+                <div className="p-5 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-bold text-sm text-zinc-100">Pratinjau Laporan</h3>
+                    <p className="text-xs text-zinc-400 mt-1">
+                      Baris <span className="text-accent font-semibold">hijau</span> = sewa sudah selesai dan kendaraan sudah diperbaiki.
+                      Baris <span className="text-zinc-200 font-semibold">putih</span> = belum selesai atau belum diperbaiki.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-4 text-[11px] text-zinc-400 shrink-0">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-3.5 h-3.5 rounded-sm bg-[#C6EFCE] border border-[#86EFAC]" /> Hijau
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-3.5 h-3.5 rounded-sm bg-white border border-zinc-300" /> Putih
+                    </span>
+                  </div>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead className="bg-elevated text-left text-zinc-400">
+                      <tr>
+                        <th className="px-4 py-3">No</th>
+                        <th className="px-4 py-3">Kode Booking</th>
+                        <th className="px-4 py-3">Pelanggan</th>
+                        <th className="px-4 py-3">Unit</th>
+                        <th className="px-4 py-3">Mulai</th>
+                        <th className="px-4 py-3">Selesai</th>
+                        <th className="px-4 py-3">Durasi</th>
+                        <th className="px-4 py-3 text-right">Estimasi Biaya</th>
+                        <th className="px-4 py-3">Status Sewa</th>
+                        <th className="px-4 py-3">Status Perbaikan</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {reportPreviewRows.map((r) => (
+                        <tr
+                          key={r.booking_id}
+                          className={
+                            r.green
+                              ? "bg-[#C6EFCE] text-[#065F46] border-b border-[#86EFAC]"
+                              : "bg-white text-zinc-900 border-b border-zinc-200"
+                          }
+                        >
+                          <td className="px-4 py-2.5 text-center font-semibold">{r.no}</td>
+                          <td className="px-4 py-2.5 font-bold whitespace-nowrap">{r.booking_id}</td>
+                          <td className="px-4 py-2.5 font-semibold whitespace-nowrap">{r.customer_name}</td>
+                          <td className="px-4 py-2.5">{r.unit_name}</td>
+                          <td className="px-4 py-2.5 whitespace-nowrap">{r.start_date}</td>
+                          <td className="px-4 py-2.5 whitespace-nowrap">{r.end_date}</td>
+                          <td className="px-4 py-2.5 text-center whitespace-nowrap">{r.duration} hari</td>
+                          <td className="px-4 py-2.5 text-right font-semibold whitespace-nowrap">{formatRupiah(r.estimated_price)}</td>
+                          <td className="px-4 py-2.5 font-bold whitespace-nowrap">{r.rental_status}</td>
+                          <td className="px-4 py-2.5 font-bold whitespace-nowrap">{r.repair_status}</td>
+                        </tr>
+                      ))}
+                      {reportPreviewRows.length === 0 && (
+                        <tr>
+                          <td colSpan={10} className="px-4 py-8 text-center text-zinc-400">Belum ada data pemesanan untuk dilaporkan.</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
               <div className="bg-surface rounded-2xl p-5 border border-white/10">
                 <h3 className="font-bold text-sm text-zinc-100 mb-4">Jumlah Booking Berdasarkan Status</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -779,10 +860,49 @@ export default function AdminDashboardPage() {
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <button onClick={() => { if (updateBookingStatus(detailBooking.booking_id, "Confirmed").ok) setDetailBookingId(null); }} className="py-2 rounded-xl bg-accent hover:bg-accent-hover text-black text-xs font-semibold">Konfirmasi</button>
-                <button onClick={() => { updateBookingStatus(detailBooking.booking_id, "Completed"); setDetailBookingId(null); }} className="py-2 rounded-xl bg-brand hover:bg-brand-hover text-black text-xs font-semibold">Dikembalikan</button>
+                <button onClick={() => updateBookingStatus(detailBooking.booking_id, "Completed")} className="py-2 rounded-xl bg-brand hover:bg-brand-hover text-black text-xs font-semibold">Dikembalikan</button>
                 <button onClick={() => { updateBookingStatus(detailBooking.booking_id, "Rejected"); setDetailBookingId(null); }} className="py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">Tolak</button>
                 <button onClick={() => { updateBookingStatus(detailBooking.booking_id, "Cancelled"); setDetailBookingId(null); }} className="py-2 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-white text-xs font-semibold">Batalkan</button>
               </div>
+
+              {detailBooking.booking_status === "Completed" ? (
+                <div
+                  className={`p-4 rounded-2xl border ${
+                    detailBooking.vehicle_repaired
+                      ? "bg-accent-soft border-accent/30"
+                      : "bg-brand-soft border-brand/30"
+                  }`}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+                    <div className="flex items-start gap-2.5">
+                      <Wrench className={`w-4 h-4 mt-0.5 shrink-0 ${detailBooking.vehicle_repaired ? "text-accent" : "text-brand"}`} />
+                      <div>
+                        <div className="text-sm font-bold text-zinc-100">Status Perbaikan Kendaraan</div>
+                        <p className="text-xs text-zinc-400 mt-0.5">
+                          {detailBooking.vehicle_repaired
+                            ? "Kendaraan sudah diperbaiki. Baris laporan Excel akan berwarna hijau."
+                            : "Sewa sudah selesai, tetapi kendaraan belum ditandai diperbaiki. Baris laporan Excel masih putih."}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setVehicleRepaired(detailBooking.booking_id, !detailBooking.vehicle_repaired)}
+                      className={`px-4 py-2 rounded-xl text-xs font-bold shrink-0 transition ${
+                        detailBooking.vehicle_repaired
+                          ? "bg-elevated text-zinc-200 border border-white/10 hover:bg-white/10"
+                          : "bg-accent hover:bg-accent-hover text-black"
+                      }`}
+                    >
+                      {detailBooking.vehicle_repaired ? "Batalkan Tanda Perbaikan" : "Tandai Sudah Diperbaiki"}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-3.5 rounded-2xl bg-elevated border border-white/10 text-xs text-zinc-400 flex items-start gap-2">
+                  <Wrench className="w-4 h-4 mt-0.5 shrink-0 text-zinc-500" />
+                  <span>Tandai booking sebagai <strong className="text-zinc-200">Dikembalikan</strong> terlebih dahulu, lalu Anda dapat menandai kendaraan sudah diperbaiki agar baris laporan berwarna hijau.</span>
+                </div>
+              )}
               <a
                 href={buildWhatsAppUrl(business.wa_number, business.business_name, detailBooking, detailUnit ? detailUnit.unit_name : detailBooking.unit_id)}
                 target="_blank"

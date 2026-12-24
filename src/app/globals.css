@@ -1,37 +1,43 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand: #5937e0;
-  --color-brand-hover: #4828c8;
-  --color-brand-dark: #3c1fa8;
-  --color-brand-soft: #ece8fd;
-  --color-accent: #ff9e0c;
-  --color-accent-hover: #e58b00;
-  --color-accent-soft: #fff4e0;
-  --color-surface: #fafafa;
+  --color-brand: #d4af37;
+  --color-brand-hover: #e6c554;
+  --color-brand-dark: #a8862a;
+  --color-brand-soft: #2a2310;
+  --color-accent: #14b8a6;
+  --color-accent-hover: #0f9e8f;
+  --color-accent-soft: #0d2c29;
+  --color-surface: #131316;
+  --color-elevated: #1b1b20;
+  --color-line: #2a2a31;
   --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
 }
 
+html {
+  color-scheme: dark;
+}
+
 body {
-  background-color: #ffffff;
-  color: #111827;
+  background-color: #08080a;
+  color: #f4f4f5;
   overflow-x: hidden;
 }
 
 .hero-pattern {
-  background-color: #5937e0;
+  background-color: #0b0b0d;
   background-image:
-    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.08) 0%, transparent 45%),
-    radial-gradient(circle at 85% 80%, rgba(255, 158, 12, 0.16) 0%, transparent 40%),
+    radial-gradient(circle at 20% 20%, rgba(212, 175, 55, 0.2) 0%, transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(20, 184, 166, 0.1) 0%, transparent 40%),
     repeating-linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.025) 0px,
-      rgba(255, 255, 255, 0.025) 2px,
+      rgba(212, 175, 55, 0.05) 0px,
+      rgba(212, 175, 55, 0.05) 2px,
       transparent 2px,
       transparent 28px
     );
 }
 
 .card-shadow {
-  box-shadow: 0 10px 30px -12px rgba(17, 24, 39, 0.08);
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.85);
 }

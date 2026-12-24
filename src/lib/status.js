@@ -26,8 +26,8 @@ export function getStatusLabel(status) {
 }
 
 export const BOOKING_STATUS_GROUPS = [
-  { label: "Menunggu Konfirmasi", statuses: ["Pending"], color: "#FF9E0C" },
-  { label: "Dikonfirmasi", statuses: ["Confirmed"], color: "#10B981" },
-  { label: "Dikembalikan", statuses: ["Completed"], color: "#5937E0" },
+  { label: "Menunggu Konfirmasi", statuses: ["Pending"], color: "#D4AF37" },
+  { label: "Dikonfirmasi", statuses: ["Confirmed"], color: "#14B8A6" },
+  { label: "Dikembalikan", statuses: ["Completed"], color: "#0F766E" },
   { label: "Dibatalkan", statuses: ["Rejected", "Cancelled"], color: "#EF4444" },
 ];

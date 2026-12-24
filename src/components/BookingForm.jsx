@@ -122,33 +122,33 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
 
     return (
       <div className="text-center py-4 space-y-5">
-        <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+        <div className="w-16 h-16 rounded-full bg-accent-soft text-accent border border-accent/30 flex items-center justify-center mx-auto">
           <CheckCircle2 className="w-9 h-9" />
         </div>
         <div>
-          <h3 className="text-xl font-extrabold text-gray-900">Permintaan Booking Terkirim!</h3>
-          <p className="text-sm text-gray-500 mt-1">
+          <h3 className="text-xl font-extrabold text-zinc-100">Permintaan Booking Terkirim!</h3>
+          <p className="text-sm text-zinc-400 mt-1">
             Kode booking Anda: <strong className="text-brand">{submitted.booking_id}</strong> &bull; Status: <strong>{getStatusLabel(submitted.booking_status)}</strong>
           </p>
         </div>
-        <div className="bg-surface rounded-2xl p-4 text-left text-sm space-y-2 border border-gray-100">
-          <div className="flex justify-between"><span className="text-gray-500">Pelanggan</span><span className="font-semibold">{submitted.customer_name}</span></div>
-          <div className="flex justify-between"><span className="text-gray-500">Unit</span><span className="font-semibold">{selectedUnit.unit_name}</span></div>
-          <div className="flex justify-between"><span className="text-gray-500">Tanggal</span><span className="font-semibold">{submitted.start_date} s/d {submitted.end_date} ({submitted.duration} hari)</span></div>
-          <div className="flex justify-between pt-2 border-t border-gray-200"><span className="font-bold">Estimasi Biaya</span><span className="font-extrabold text-brand">{formatRupiah(submitted.estimated_price)}</span></div>
+        <div className="bg-surface rounded-2xl p-4 text-left text-sm space-y-2 border border-white/10">
+          <div className="flex justify-between"><span className="text-zinc-400">Pelanggan</span><span className="font-semibold">{submitted.customer_name}</span></div>
+          <div className="flex justify-between"><span className="text-zinc-400">Unit</span><span className="font-semibold">{selectedUnit.unit_name}</span></div>
+          <div className="flex justify-between"><span className="text-zinc-400">Tanggal</span><span className="font-semibold">{submitted.start_date} s/d {submitted.end_date} ({submitted.duration} hari)</span></div>
+          <div className="flex justify-between pt-2 border-t border-white/10"><span className="font-bold">Estimasi Biaya</span><span className="font-extrabold text-brand">{formatRupiah(submitted.estimated_price)}</span></div>
         </div>
         <div className="space-y-2.5">
           <a
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition flex items-center justify-center gap-2"
+            className="w-full py-3.5 rounded-xl bg-accent hover:bg-accent-hover text-black font-semibold text-sm transition flex items-center justify-center gap-2"
           >
             <MessageCircle className="w-4 h-4" />
             Lanjutkan ke WhatsApp Admin
           </a>
           {onDone && (
-            <button onClick={onDone} className="w-full py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-sm transition">
+            <button onClick={onDone} className="w-full py-3 rounded-xl bg-elevated hover:bg-white/10 text-zinc-200 font-semibold text-sm transition">
               Selesai
             </button>
           )}
@@ -161,18 +161,18 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-xs font-semibold text-gray-700 mb-1 block">Nama Lengkap *</label>
-          <input value={name} onChange={(e) => setName(e.target.value)} required className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none" placeholder="Contoh: Budi Santoso" />
+          <label className="text-xs font-semibold text-zinc-300 mb-1 block">Nama Lengkap *</label>
+          <input value={name} onChange={(e) => setName(e.target.value)} required className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none" placeholder="Contoh: Budi Santoso" />
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-700 mb-1 block">Nomor WhatsApp *</label>
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} required className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none" placeholder="0812xxxxxxxx" />
+          <label className="text-xs font-semibold text-zinc-300 mb-1 block">Nomor WhatsApp *</label>
+          <input value={phone} onChange={(e) => setPhone(e.target.value)} required className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none" placeholder="0812xxxxxxxx" />
         </div>
       </div>
 
       <div>
-        <label className="text-xs font-semibold text-gray-700 mb-1 block">Pilih Unit Kendaraan *</label>
-        <select value={unitId} onChange={(e) => setUnitId(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none">
+        <label className="text-xs font-semibold text-zinc-300 mb-1 block">Pilih Unit Kendaraan *</label>
+        <select value={unitId} onChange={(e) => setUnitId(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none">
           {activeUnits.map((u) => (
             <option key={u.unit_id} value={u.unit_id}>
               {u.unit_name} ({priceLabel(u.price)})
@@ -183,23 +183,23 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-xs font-semibold text-gray-700 mb-1 block">Tanggal Mulai *</label>
-          <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} required className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none" />
+          <label className="text-xs font-semibold text-zinc-300 mb-1 block">Tanggal Mulai *</label>
+          <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} required className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none" />
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-700 mb-1 block">Tanggal Selesai *</label>
-          <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} required className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none" />
+          <label className="text-xs font-semibold text-zinc-300 mb-1 block">Tanggal Selesai *</label>
+          <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} required className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none" />
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-xs font-semibold text-gray-700 mb-1 block">Lokasi Pengambilan</label>
-          <input value={pickupLocation} onChange={(e) => setPickupLocation(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none" />
+          <label className="text-xs font-semibold text-zinc-300 mb-1 block">Lokasi Pengambilan</label>
+          <input value={pickupLocation} onChange={(e) => setPickupLocation(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none" />
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-700 mb-1 block">Layanan Tambahan</label>
-          <select value={addon} onChange={(e) => setAddon(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none">
+          <label className="text-xs font-semibold text-zinc-300 mb-1 block">Layanan Tambahan</label>
+          <select value={addon} onChange={(e) => setAddon(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none">
             <option value="none">Lepas Kunci (Rp 0)</option>
             <option value="delivery">Antar-Jemput Unit (+Rp 75.000)</option>
             <option value="driver">Dengan Supir (+Rp 150.000 / hari)</option>
@@ -208,40 +208,40 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
       </div>
 
       <div>
-        <label className="text-xs font-semibold text-gray-700 mb-1 block">Catatan Tambahan</label>
-        <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="Jam pengambilan, permintaan khusus, dll." className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none" />
+        <label className="text-xs font-semibold text-zinc-300 mb-1 block">Catatan Tambahan</label>
+        <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="Jam pengambilan, permintaan khusus, dll." className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none" />
       </div>
 
-      <div className="bg-brand-soft rounded-2xl p-4 border border-purple-200">
+      <div className="bg-brand-soft rounded-2xl p-4 border border-brand/30">
         {invalidDate || !selectedUnit ? (
-          <p className="text-xs font-semibold text-red-600">Tanggal selesai tidak boleh lebih awal dari tanggal mulai.</p>
+          <p className="text-xs font-semibold text-red-400">Tanggal selesai tidak boleh lebih awal dari tanggal mulai.</p>
         ) : (
           <>
-            <div className="flex justify-between text-xs text-gray-700 mb-1">
+            <div className="flex justify-between text-xs text-zinc-300 mb-1">
               <span>Sewa {selectedUnit.unit_name} &times; {duration} hari</span>
               <span className="font-semibold">{selectedUnit.price > 0 ? formatRupiah(selectedUnit.price * duration) : "Dikonfirmasi admin"}</span>
             </div>
             {addonFee > 0 && (
-              <div className="flex justify-between text-xs text-gray-700 mb-2">
+              <div className="flex justify-between text-xs text-zinc-300 mb-2">
                 <span>Biaya layanan tambahan</span>
                 <span className="font-semibold">{formatRupiah(addonFee)}</span>
               </div>
             )}
-            <div className="flex justify-between pt-2 border-t border-purple-200/80">
-              <span className="text-sm font-bold text-gray-900">Estimasi Biaya</span>
+            <div className="flex justify-between pt-2 border-t border-brand/20">
+              <span className="text-sm font-bold text-zinc-100">Estimasi Biaya</span>
               <span className="text-lg font-extrabold text-brand">{selectedUnit?.price > 0 ? formatRupiah(totalEstimate) : "Dikonfirmasi admin"}</span>
             </div>
-            <p className="text-[11px] text-gray-600 mt-1">*Estimasi bukan tagihan final sebelum dikonfirmasi administrator.</p>
+            <p className="text-[11px] text-zinc-400 mt-1">*Estimasi bukan tagihan final sebelum dikonfirmasi administrator.</p>
           </>
         )}
       </div>
 
-      {error && <div className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">{error}</div>}
+      {error && <div className="text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl p-3">{error}</div>}
 
       <button
         type="submit"
         disabled={submitting}
-        className="w-full py-3.5 rounded-xl bg-accent hover:bg-accent-hover text-white font-semibold text-sm transition flex items-center justify-center gap-2 disabled:opacity-60"
+        className="w-full py-3.5 rounded-xl bg-brand hover:bg-brand-hover text-black font-semibold text-sm transition flex items-center justify-center gap-2 disabled:opacity-60"
       >
         <Send className="w-4 h-4" />
         {submitting ? "Mengirim..." : "Kirim Permintaan Booking"}

@@ -174,16 +174,16 @@ export function RentalProvider({ children }) {
       {children}
 
       {bookingModal.open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0f0a23]/55 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
-            <div className="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between rounded-t-3xl z-10">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+          <div className="bg-surface border border-brand/20 rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
+            <div className="sticky top-0 bg-surface border-b border-white/10 px-6 py-4 flex items-center justify-between rounded-t-3xl z-10">
               <div>
-                <h3 className="font-bold text-lg text-gray-900">Formulir Pemesanan Unit</h3>
-                <p className="text-xs text-gray-500">Estimasi harga dihitung otomatis. Status awal: {getStatusLabel("Pending")}.</p>
+                <h3 className="font-bold text-lg text-zinc-100">Formulir Pemesanan Unit</h3>
+                <p className="text-xs text-zinc-400">Estimasi harga dihitung otomatis. Status awal: {getStatusLabel("Pending")}.</p>
               </div>
               <button
                 onClick={closeBookingModal}
-                className="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600"
+                className="w-9 h-9 rounded-full bg-elevated hover:bg-white/10 flex items-center justify-center text-zinc-400"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -205,10 +205,10 @@ export function RentalProvider({ children }) {
             t.type === "error"
               ? "bg-red-600 text-white"
               : t.type === "warning"
-              ? "bg-amber-500 text-white"
+              ? "bg-brand text-black"
               : t.type === "info"
-              ? "bg-gray-900 text-white"
-              : "bg-emerald-600 text-white";
+              ? "bg-elevated text-zinc-100 border border-brand/30"
+              : "bg-accent text-black";
           return (
             <div key={t.id} className={`px-4 py-3 rounded-2xl shadow-lg text-sm font-medium ${cls}`}>
               {t.message}

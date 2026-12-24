@@ -47,25 +47,25 @@ export default function DetailKendaraanPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <div className="text-xs text-gray-500 mb-6 flex items-center gap-1.5">
+      <div className="text-xs text-zinc-400 mb-6 flex items-center gap-1.5">
         <Link href="/" className="hover:text-brand">Beranda</Link>
         <span>/</span>
         <Link href="/kendaraan" className="hover:text-brand">Kendaraan</Link>
         <span>/</span>
-        <span className="text-gray-900 font-semibold">{unit.unit_name}</span>
+        <span className="text-zinc-100 font-semibold">{unit.unit_name}</span>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
         <div className="lg:col-span-6">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900">{unit.unit_name}</h1>
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-zinc-100">{unit.unit_name}</h1>
             <StatusBadge status={unit.availability_status} />
           </div>
           <div className="flex items-baseline gap-1.5 mb-6">
             <span className="text-2xl sm:text-3xl font-extrabold text-brand">{priceLabel(unit.price)}</span>
           </div>
-          <div className="bg-surface rounded-[24px] overflow-hidden aspect-square mb-4 border border-gray-100">
-            <img src={shown} alt={unit.unit_name} className="w-full h-full object-contain bg-white" />
+          <div className="bg-surface rounded-[24px] overflow-hidden aspect-square mb-4 border border-white/10">
+            <img src={shown} alt={unit.unit_name} className="w-full h-full object-contain bg-surface" />
           </div>
           <div className="grid grid-cols-3 gap-3 mb-6">
             {thumbs.length > 1 && thumbs.map((src, i) => (
@@ -78,24 +78,24 @@ export default function DetailKendaraanPage() {
               </button>
             ))}
           </div>
-          <div className="bg-surface rounded-2xl p-5 border border-gray-100">
-            <h3 className="font-bold text-sm text-gray-900 mb-2">Deskripsi &amp; Ketentuan Sewa</h3>
-            <p className="text-sm text-gray-600 leading-relaxed mb-3">{unit.description}</p>
-            <div className="text-xs text-gray-500 space-y-1">
-              {unit.service_type && <div>&bull; Jenis Layanan: <strong className="text-gray-800">{unit.service_type}</strong></div>}
+          <div className="bg-surface rounded-2xl p-5 border border-white/10">
+            <h3 className="font-bold text-sm text-zinc-100 mb-2">Deskripsi &amp; Ketentuan Sewa</h3>
+            <p className="text-sm text-zinc-400 leading-relaxed mb-3">{unit.description}</p>
+            <div className="text-xs text-zinc-400 space-y-1">
+              {unit.service_type && <div>&bull; Jenis Layanan: <strong className="text-zinc-200">{unit.service_type}</strong></div>}
               <div>&bull; Ketentuan: KTP &amp; SIM sesuai jenis kendaraan untuk lepas kunci. BBM kembali sesuai posisi awal.</div>
             </div>
           </div>
         </div>
 
         <div className="lg:col-span-6">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">{specs.length ? "Spesifikasi Teknis" : "Pemesanan"}</h2>
+          <h2 className="text-xl font-bold text-zinc-100 mb-4">{specs.length ? "Spesifikasi Teknis" : "Pemesanan"}</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 mb-6">
             {specs.map(({ icon: Icon, label, value }) => (
-              <div key={label} className="bg-surface rounded-2xl p-4 border border-gray-100">
-                <Icon className="w-5 h-5 text-gray-700 mb-3" />
-                <div className="text-xs font-bold text-gray-900">{label}</div>
-                <div className="text-xs text-gray-500 mt-0.5">{value}</div>
+              <div key={label} className="bg-surface rounded-2xl p-4 border border-white/10">
+                <Icon className="w-5 h-5 text-zinc-300 mb-3" />
+                <div className="text-xs font-bold text-zinc-100">{label}</div>
+                <div className="text-xs text-zinc-400 mt-0.5">{value}</div>
               </div>
             ))}
           </div>
@@ -103,7 +103,7 @@ export default function DetailKendaraanPage() {
           <div className="flex flex-col sm:flex-row gap-3 mb-8">
             <button
               onClick={() => openBookingModal(unit.unit_id)}
-              className="flex-1 py-3.5 px-6 rounded-xl bg-brand hover:bg-brand-hover text-white font-semibold text-sm transition flex items-center justify-center gap-2"
+              className="flex-1 py-3.5 px-6 rounded-xl bg-brand hover:bg-brand-hover text-black font-semibold text-sm transition flex items-center justify-center gap-2"
             >
               <CalendarPlus className="w-4 h-4" />
               <span>Ajukan sewa</span>
@@ -112,18 +112,18 @@ export default function DetailKendaraanPage() {
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition flex items-center justify-center gap-2"
+              className="py-3.5 px-6 rounded-xl bg-accent hover:bg-accent-hover text-black font-semibold text-sm transition flex items-center justify-center gap-2"
             >
               <MessageCircle className="w-4 h-4" />
               <span>Tanya via WA</span>
             </a>
           </div>
 
-          <h3 className="text-lg font-bold text-gray-900 mb-4">{unit.features?.length ? "Fitur Kendaraan" : ""}</h3>
+          <h3 className="text-lg font-bold text-zinc-100 mb-4">{unit.features?.length ? "Fitur Kendaraan" : ""}</h3>
           <div className="grid grid-cols-2 gap-3 mb-6">
             {(unit.features || []).map((f) => (
-              <div key={f} className="flex items-center gap-2.5 text-sm text-gray-700">
-                <span className="w-5 h-5 rounded-full bg-brand text-white flex items-center justify-center shrink-0">
+              <div key={f} className="flex items-center gap-2.5 text-sm text-zinc-300">
+                <span className="w-5 h-5 rounded-full bg-accent text-black flex items-center justify-center shrink-0">
                   <Check className="w-3 h-3" />
                 </span>
                 <span>{f}</span>
@@ -135,7 +135,7 @@ export default function DetailKendaraanPage() {
 
       <section className="mt-16">
         <div className="flex items-end justify-between mb-6">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Kendaraan lainnya</h2>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-zinc-100">Kendaraan lainnya</h2>
           <Link href="/kendaraan" className="inline-flex items-center gap-1.5 text-sm font-bold hover:text-brand">
             <span>Lihat semua</span><ArrowRight className="w-4 h-4" />
           </Link>

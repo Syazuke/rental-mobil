@@ -42,11 +42,9 @@ import {
 } from "recharts";
 import { useRental } from "@/context/RentalContext";
 import { buildWhatsAppUrl, formatRupiah, getOverdueBookings, getOverdueDays, hasBookingConflict } from "@/lib/format";
+import { BOOKING_STATUS_GROUPS, getStatusLabel } from "@/lib/status";
 import { isSupabaseConfigured, supabase } from "@/lib/supabaseClient";
 import StatusBadge from "@/components/StatusBadge";
-
-const STATUS_LIST = ["Pending", "Confirmed", "Completed", "Rejected", "Cancelled"];
-const STATUS_COLORS = ["#FF9E0C", "#10B981", "#5937E0", "#EF4444", "#9CA3AF"];
 const PRESET_IMAGES = [
   { label: "Sedan Silver (Mercedes)", value: "/images/mercedes-sedan.jpg" },
   { label: "SUV Putih (Porsche)", value: "/images/porsche-suv.jpg" },
@@ -113,13 +111,13 @@ export default function AdminDashboardPage() {
 
   const opsSummary = useMemo(
     () =>
-      STATUS_LIST.map((status, idx) => {
-        const items = bookings.filter((b) => b.booking_status === status);
+      BOOKING_STATUS_GROUPS.map((group) => {
+        const items = bookings.filter((b) => group.statuses.includes(b.booking_status));
         return {
-          status,
+          status: group.label,
           jumlah: items.length,
           nilai: items.reduce((sum, b) => sum + (Number(b.estimated_price) || 0), 0),
-          color: STATUS_COLORS[idx],
+          color: group.color,
         };
       }),
     [bookings]
@@ -146,12 +144,15 @@ export default function AdminDashboardPage() {
     .reduce((sum, b) => sum + (Number(b.estimated_price) || 0), 0);
   const utilPct = units.length ? Math.round((rentedUnits / units.length) * 100) : 0;
 
+  const activeStatusGroup = BOOKING_STATUS_GROUPS.find((g) => g.label === bookingFilter);
   const filteredBookings =
     bookingFilter === "Semua"
       ? bookings
-      : bookingFilter === "Terlambat"
+      : bookingFilter === "Belum Dikembalikan"
       ? overdueBookings.map((item) => item.booking)
-      : bookings.filter((b) => b.booking_status === bookingFilter);
+      : activeStatusGroup
+      ? bookings.filter((b) => activeStatusGroup.statuses.includes(b.booking_status))
+      : bookings;
   const detailBooking = bookings.find((b) => b.booking_id === detailBookingId);
   const detailUnit = detailBooking ? units.find((u) => u.unit_id === detailBooking.unit_id) : null;
   const detailOverdueDays = detailBooking ? getOverdueDays(detailBooking, now) : 0;
@@ -209,7 +210,7 @@ export default function AdminDashboardPage() {
     const headers = ["Kode Booking", "Pelanggan", "No WA", "Unit", "Mulai", "Selesai", "Durasi", "Estimasi Biaya", "Status"];
     const rows = bookings.map((b) => {
       const u = units.find((x) => x.unit_id === b.unit_id);
-      return [b.booking_id, b.customer_name, b.phone_number, u ? u.unit_name : b.unit_id, b.start_date, b.end_date, b.duration, b.estimated_price, b.booking_status]
+      return [b.booking_id, b.customer_name, b.phone_number, u ? u.unit_name : b.unit_id, b.start_date, b.end_date, b.duration, b.estimated_price, getStatusLabel(b.booking_status)]
         .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
         .join(",");
     });
@@ -282,8 +283,8 @@ export default function AdminDashboardPage() {
         </div>
       </aside>
 
-      <main className="flex-1 p-5 sm:p-8 overflow-y-auto">
-        <div className="max-w-6xl mx-auto">
+      <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+        <div className="w-full">
           {overdueBookings.length > 0 && (
             <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 sm:p-5">
               <div className="flex items-start gap-3.5">
@@ -306,7 +307,7 @@ export default function AdminDashboardPage() {
                           <div className="flex-1 min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="font-bold text-sm text-gray-900">{b.customer_name}</span>
-                              <StatusBadge status="overdue" label={`Terlambat ${days} hari`} />
+                              <StatusBadge status="overdue" label={`Belum Dikembalikan (${days} hari)`} />
                             </div>
                             <div className="text-xs text-gray-600 mt-1.5">
                               {unit ? unit.unit_name : b.unit_id} &bull; {b.booking_id} &bull; Jatuh tempo {b.end_date}
@@ -352,7 +353,7 @@ export default function AdminDashboardPage() {
                     <Plus className="w-4 h-4" /> Tambah Unit
                   </button>
                   <button onClick={() => setTab("bookings")} className="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2">
-                    <Clock className="w-4 h-4" /> Pending ({pendingCount})
+                    <Clock className="w-4 h-4" /> Menunggu Konfirmasi ({pendingCount})
                   </button>
                 </div>
               </div>
@@ -361,10 +362,10 @@ export default function AdminDashboardPage() {
                 {[
                   { label: "Total Unit", val: units.length, sub: "Terdaftar di katalog", icon: CarFront, cls: "bg-gray-100 text-gray-800" },
                   { label: "Unit Tersedia", val: availableUnits, sub: "Siap dipesan", icon: CheckCircle2, cls: "bg-emerald-50 text-emerald-600" },
-                  { label: "Sedang Disewa", val: rentedUnits, sub: `${utilPct}% dari total armada`, icon: KeyRound, cls: "bg-amber-50 text-amber-500" },
+                  { label: "Disewa", val: rentedUnits, sub: `${utilPct}% dari total armada`, icon: KeyRound, cls: "bg-amber-50 text-amber-500" },
                   { label: "Total Booking", val: bookings.length, sub: "Semua status", icon: CalendarRange, cls: "bg-brand-soft text-brand" },
                   { label: "Menunggu Konfirmasi", val: pendingCount, sub: "Perlu tindak lanjut", icon: Hourglass, cls: "bg-accent-soft text-accent" },
-                  { label: "Booking Selesai", val: completedCount, sub: "Transaksi rampung", icon: BadgeCheck, cls: "bg-purple-50 text-brand-dark" },
+                  { label: "Booking Dikembalikan", val: completedCount, sub: "Transaksi selesai", icon: BadgeCheck, cls: "bg-purple-50 text-brand-dark" },
                 ].map(({ label, val, sub, icon: Icon, cls }) => (
                   <div key={label} className="bg-white rounded-2xl p-5 border border-gray-100 card-shadow flex items-center gap-4">
                     <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${cls}`}><Icon className="w-6 h-6" /></div>
@@ -473,7 +474,7 @@ export default function AdminDashboardPage() {
                               <td className="py-3 font-medium text-gray-900 whitespace-nowrap">{b.customer_name}</td>
                               <td className="py-3 text-gray-600 text-xs">
                                 <div>{u ? u.unit_name : b.unit_id}</div>
-                                {lateDays > 0 && <StatusBadge status="overdue" label={`Terlambat ${lateDays} hari`} />}
+                                {lateDays > 0 && <StatusBadge status="overdue" label={`Belum Dikembalikan (${lateDays} hari)`} />}
                               </td>
                               <td className="py-3 text-right font-semibold text-xs whitespace-nowrap">{formatRupiah(b.estimated_price)}</td>
                               <td className="py-3 text-right"><StatusBadge status={b.booking_status} /></td>
@@ -538,21 +539,21 @@ export default function AdminDashboardPage() {
                 <p className="text-sm text-gray-500">Dilengkapi deteksi benturan jadwal (BR-06) dan riwayat perubahan status (BR-09).</p>
               </div>
               <div className="flex flex-wrap gap-2 mb-5">
-                {["Semua", ...STATUS_LIST, "Terlambat"].map((t) => (
+                {["Semua", ...BOOKING_STATUS_GROUPS.map((g) => g.label), "Belum Dikembalikan"].map((t) => (
                   <button
                     key={t}
                     onClick={() => setBookingFilter(t)}
                     className={`px-4 py-2 rounded-full text-xs font-semibold transition ${
                       bookingFilter === t
-                        ? t === "Terlambat"
+                        ? t === "Belum Dikembalikan"
                           ? "bg-red-600 text-white"
                           : "bg-brand text-white"
-                        : t === "Terlambat"
+                        : t === "Belum Dikembalikan"
                         ? "bg-red-50 text-red-700 border border-red-200 hover:bg-red-100"
                         : "bg-white text-gray-700 border border-gray-200 hover:bg-brand-soft"
                     }`}
                   >
-                    {t}{t === "Terlambat" && overdueCount > 0 ? ` (${overdueCount})` : ""}
+                    {t}{t === "Belum Dikembalikan" && overdueCount > 0 ? ` (${overdueCount})` : ""}
                   </button>
                 ))}
               </div>
@@ -580,7 +581,7 @@ export default function AdminDashboardPage() {
                           <td className="px-5 py-3.5">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <StatusBadge status={b.booking_status} />
-                              {lateDays > 0 && <StatusBadge status="overdue" label={`Terlambat ${lateDays} hari`} />}
+                              {lateDays > 0 && <StatusBadge status="overdue" label={`Belum Dikembalikan (${lateDays} hari)`} />}
                             </div>
                           </td>
                           <td className="px-5 py-3.5 text-right">
@@ -634,7 +635,7 @@ export default function AdminDashboardPage() {
                 <h1 className="text-2xl font-extrabold text-gray-900">Manajemen Konten Bisnis</h1>
                 <p className="text-sm text-gray-500">Perubahan akan langsung memperbarui header, hero, kontak, dan footer website publik.</p>
               </div>
-              <form onSubmit={handleSaveBusiness} className="bg-white rounded-2xl p-6 border border-gray-100 space-y-4 max-w-2xl">
+              <form onSubmit={handleSaveBusiness} className="bg-white rounded-2xl p-6 border border-gray-100 space-y-4 w-full">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div><label className="text-xs font-semibold text-gray-700 mb-1 block">Nama Bisnis</label><input value={bForm.business_name} onChange={(e) => setBForm({ ...bForm, business_name: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm" /></div>
                   <div><label className="text-xs font-semibold text-gray-700 mb-1 block">Nomor WhatsApp (62...)</label><input value={bForm.wa_number} onChange={(e) => setBForm({ ...bForm, wa_number: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm" /></div>
@@ -665,7 +666,7 @@ export default function AdminDashboardPage() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                 <div className="bg-white rounded-2xl p-5 border border-gray-100">
-                  <div className="text-xs text-gray-500 mb-1">Total Estimasi Pendapatan (Confirmed + Completed)</div>
+                  <div className="text-xs text-gray-500 mb-1">Total Estimasi Pendapatan (Dikonfirmasi + Dikembalikan)</div>
                   <div className="text-2xl font-extrabold text-brand">{formatRupiah(estRevenue)}</div>
                 </div>
                 <div className="bg-white rounded-2xl p-5 border border-gray-100">
@@ -679,11 +680,11 @@ export default function AdminDashboardPage() {
               </div>
               <div className="bg-white rounded-2xl p-5 border border-gray-100">
                 <h3 className="font-bold text-sm text-gray-900 mb-4">Jumlah Booking Berdasarkan Status</h3>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                  {STATUS_LIST.map((s) => (
-                    <div key={s} className="bg-surface rounded-xl p-3.5 text-center border border-gray-100">
-                      <div className="mb-1"><StatusBadge status={s} /></div>
-                      <div className="text-2xl font-extrabold text-gray-900">{bookings.filter((b) => b.booking_status === s).length}</div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {BOOKING_STATUS_GROUPS.map((group) => (
+                    <div key={group.label} className="bg-surface rounded-xl p-3.5 text-center border border-gray-100">
+                      <div className="mb-1 flex justify-center"><StatusBadge status={group.statuses[0]} /></div>
+                      <div className="text-2xl font-extrabold text-gray-900">{bookings.filter((b) => group.statuses.includes(b.booking_status)).length}</div>
                     </div>
                   ))}
                 </div>
@@ -695,7 +696,7 @@ export default function AdminDashboardPage() {
 
       {unitModal.open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0f0a23]/55 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
+          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
             <div className="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between rounded-t-3xl">
               <h3 className="font-bold text-lg text-gray-900">{unitModal.unit ? "Edit Data Unit" : "Tambah Unit Baru"}</h3>
               <button onClick={() => setUnitModal({ open: false, unit: null })} className="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center"><X className="w-4 h-4" /></button>
@@ -707,7 +708,7 @@ export default function AdminDashboardPage() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div><label className="text-xs font-semibold text-gray-700 mb-1 block">Harga per Hari (Rp) *</label><input type="number" min={50000} step={10000} required value={uPrice} onChange={(e) => setUPrice(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm" /></div>
-                <div><label className="text-xs font-semibold text-gray-700 mb-1 block">Status Ketersediaan</label><select value={uStatus} onChange={(e) => setUStatus(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm"><option value="available">Tersedia</option><option value="rented">Sedang Disewa</option><option value="maintenance">Perawatan</option></select></div>
+                <div><label className="text-xs font-semibold text-gray-700 mb-1 block">Status Ketersediaan</label><select value={uStatus} onChange={(e) => setUStatus(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm"><option value="available">Tersedia</option><option value="rented">Disewa</option><option value="maintenance">Perawatan</option></select></div>
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <div><label className="text-xs font-semibold text-gray-700 mb-1 block">Transmisi</label><select value={uTrans} onChange={(e) => setUTrans(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-sm"><option value="Otomatis">Otomatis</option><option value="Manual">Manual</option></select></div>
@@ -729,7 +730,7 @@ export default function AdminDashboardPage() {
 
       {detailBooking && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0f0a23]/55 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
+          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
             <div className="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between rounded-t-3xl">
               <h3 className="font-bold text-lg text-gray-900">Detail Permintaan Booking</h3>
               <button onClick={() => setDetailBookingId(null)} className="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center"><X className="w-4 h-4" /></button>
@@ -739,14 +740,14 @@ export default function AdminDashboardPage() {
                 <div><div className="text-xs text-gray-500">Kode Booking</div><div className="text-lg font-extrabold text-brand">{detailBooking.booking_id}</div></div>
                 <div className="flex flex-wrap justify-end gap-1.5">
                   <StatusBadge status={detailBooking.booking_status} />
-                  {detailOverdueDays > 0 && <StatusBadge status="overdue" label={`Terlambat ${detailOverdueDays} hari`} />}
+                  {detailOverdueDays > 0 && <StatusBadge status="overdue" label={`Belum Dikembalikan (${detailOverdueDays} hari)`} />}
                 </div>
               </div>
               {detailOverdueDays > 0 && (
                 <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2">
                   <AlarmClock className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>
-                    <strong>Batas waktu pengembalian sudah lewat ({detailBooking.end_date}).</strong> Unit belum ditandai dikembalikan. Hubungi customer atau tekan &ldquo;Selesai&rdquo; setelah unit kembali.
+                    <strong>Batas waktu pengembalian sudah lewat ({detailBooking.end_date}).</strong> Unit belum ditandai dikembalikan. Hubungi customer atau tekan &ldquo;Dikembalikan&rdquo; setelah unit kembali.
                   </span>
                 </div>
               )}
@@ -765,7 +766,7 @@ export default function AdminDashboardPage() {
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <button onClick={() => { if (updateBookingStatus(detailBooking.booking_id, "Confirmed").ok) setDetailBookingId(null); }} className="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Konfirmasi</button>
-                <button onClick={() => { updateBookingStatus(detailBooking.booking_id, "Completed"); setDetailBookingId(null); }} className="py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold">Selesai</button>
+                <button onClick={() => { updateBookingStatus(detailBooking.booking_id, "Completed"); setDetailBookingId(null); }} className="py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold">Dikembalikan</button>
                 <button onClick={() => { updateBookingStatus(detailBooking.booking_id, "Rejected"); setDetailBookingId(null); }} className="py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">Tolak</button>
                 <button onClick={() => { updateBookingStatus(detailBooking.booking_id, "Cancelled"); setDetailBookingId(null); }} className="py-2 rounded-xl bg-gray-600 hover:bg-gray-700 text-white text-xs font-semibold">Batalkan</button>
               </div>
@@ -782,7 +783,7 @@ export default function AdminDashboardPage() {
                 <div className="space-y-2 border-l-2 border-purple-200 pl-3">
                   {(detailBooking.history || []).map((h, i) => (
                     <div key={i} className="text-xs">
-                      <span className="font-bold text-gray-900">{h.status}</span>
+                      <span className="font-bold text-gray-900">{getStatusLabel(h.status)}</span>
                       <span className="text-gray-400"> &bull; {h.time}</span>
                       <div className="text-gray-600">{h.note}</div>
                     </div>

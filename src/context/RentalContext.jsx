@@ -9,6 +9,7 @@ import {
   INITIAL_UNITS,
 } from "@/lib/mockData";
 import { hasBookingConflict } from "@/lib/format";
+import { getStatusLabel } from "@/lib/status";
 import BookingForm from "@/components/BookingForm";
 
 const RentalContext = createContext(null);
@@ -84,7 +85,7 @@ export function RentalProvider({ children }) {
               booking_status: newStatus,
               history: [
                 ...(b.history || []),
-                { status: newStatus, time: stamp, note: `Status diubah menjadi ${newStatus} oleh Admin` },
+                { status: newStatus, time: stamp, note: `Status diubah menjadi ${getStatusLabel(newStatus)} oleh Admin` },
               ],
             }
           : b
@@ -98,7 +99,7 @@ export function RentalProvider({ children }) {
         return u;
       })
     );
-    showToast(`Booking ${bookingId} diperbarui ke ${newStatus}.`);
+    showToast(`Booking ${bookingId} diperbarui ke ${getStatusLabel(newStatus)}.`);
     return { ok: true };
   }
 
@@ -178,7 +179,7 @@ export function RentalProvider({ children }) {
             <div className="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between rounded-t-3xl z-10">
               <div>
                 <h3 className="font-bold text-lg text-gray-900">Formulir Pemesanan Unit</h3>
-                <p className="text-xs text-gray-500">Estimasi harga dihitung otomatis. Status awal: Pending.</p>
+                <p className="text-xs text-gray-500">Estimasi harga dihitung otomatis. Status awal: {getStatusLabel("Pending")}.</p>
               </div>
               <button
                 onClick={closeBookingModal}

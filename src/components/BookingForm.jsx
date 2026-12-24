@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { CheckCircle2, MessageCircle, Send } from "lucide-react";
 import { buildWhatsAppUrl, calcDays, formatRupiah, todayISO, priceLabel } from "@/lib/format";
+import { getStatusLabel } from "@/lib/status";
 import { useRental } from "@/context/RentalContext";
 import { isSupabaseConfigured, supabase } from "@/lib/supabaseClient";
 
@@ -127,7 +128,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
         <div>
           <h3 className="text-xl font-extrabold text-gray-900">Permintaan Booking Terkirim!</h3>
           <p className="text-sm text-gray-500 mt-1">
-            Kode booking Anda: <strong className="text-brand">{submitted.booking_id}</strong> &bull; Status: <strong>Pending</strong>
+            Kode booking Anda: <strong className="text-brand">{submitted.booking_id}</strong> &bull; Status: <strong>{getStatusLabel(submitted.booking_status)}</strong>
           </p>
         </div>
         <div className="bg-surface rounded-2xl p-4 text-left text-sm space-y-2 border border-gray-100">

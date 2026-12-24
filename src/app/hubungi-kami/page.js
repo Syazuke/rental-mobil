@@ -13,7 +13,7 @@ export default function HubungiKamiPage() {
   const { business, units, openBookingModal } = useRental();
   const activeUnits = units.filter((u) => u.active);
   const [unitId, setUnitId] = useState(activeUnits[0]?.unit_id || "UNT-001");
-  const [pickup, setPickup] = useState("Kantor Sewa Mobil Tasikmalaya");
+  const [pickup, setPickup] = useState("Kantor cv.arshakarentcar Tasikmalaya");
   const [start, setStart] = useState(todayISO(1));
   const [end, setEnd] = useState(todayISO(3));
 

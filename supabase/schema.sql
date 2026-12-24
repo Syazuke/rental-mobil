@@ -74,12 +74,12 @@ CREATE TABLE IF NOT EXISTS public.booking_status_logs (
 
 CREATE TABLE IF NOT EXISTS public.business_settings (
   setting_id INT PRIMARY KEY DEFAULT 1,
-  business_name TEXT NOT NULL DEFAULT 'Sewa Mobil',
+  business_name TEXT NOT NULL DEFAULT 'cv.arshakarentcar',
   tagline TEXT DEFAULT 'Nikmati pengalaman berkendara baru',
   subtitle TEXT DEFAULT 'Pilih mobil sesuai tujuan perjalanan, lalu atur jadwal dan lokasi yang nyaman untuk Anda.',
   phone TEXT DEFAULT '+62 812-3456-7890',
   wa_number TEXT DEFAULT '6281234567890',
-  email TEXT DEFAULT 'halo@sewamobil.id',
+  email TEXT DEFAULT 'halo@arshakarentcar.id',
   address TEXT DEFAULT 'Jl. Siliwangi No. 45, Tasikmalaya, Jawa Barat',
   hours TEXT DEFAULT 'Sen-Min: 08.00-22.00 WIB',
   service_area TEXT DEFAULT 'Tasikmalaya, Ciamis, Garut, Bandung & Bandara',

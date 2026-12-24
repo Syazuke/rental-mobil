@@ -28,8 +28,8 @@ export default function HomePage() {
   const featured = activeUnits.slice(0, 6);
 
   const [heroUnit, setHeroUnit] = useState(activeUnits[0]?.unit_id || "UNT-001");
-  const [heroPickup, setHeroPickup] = useState("Kantor Sewa Mobil Tasikmalaya");
-  const [heroReturn, setHeroReturn] = useState("Kantor Sewa Mobil Tasikmalaya");
+  const [heroPickup, setHeroPickup] = useState("Kantor cv.arshakarentcar Tasikmalaya");
+  const [heroReturn, setHeroReturn] = useState("Kantor cv.arshakarentcar Tasikmalaya");
   const [heroStart, setHeroStart] = useState(todayISO(1));
   const [heroEnd, setHeroEnd] = useState(todayISO(3));
   const [bannerQuery, setBannerQuery] = useState("");

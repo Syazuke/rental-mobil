@@ -219,7 +219,7 @@ export default function AdminDashboardPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "laporan-booking-sewamobil.csv";
+    a.download = "laporan-booking-arshakarentcar.csv";
     a.click();
     URL.revokeObjectURL(url);
     showToast("Laporan CSV berhasil diunduh.");

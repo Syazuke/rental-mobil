@@ -11,7 +11,7 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: "Sewa Mobil — Rental Management & Booking System",
+  title: "cv.arshakarentcar — Rental Management & Booking System",
   description: "Layanan sewa mobil terpercaya dengan katalog lengkap, estimasi biaya otomatis, dan konfirmasi langsung via WhatsApp.",
 };
 

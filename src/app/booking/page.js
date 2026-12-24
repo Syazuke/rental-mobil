@@ -1,7 +1,7 @@
 import BookingForm from "@/components/BookingForm";
 
 export const metadata = {
-  title: "Formulir Pemesanan | Sewa Mobil",
+  title: "Formulir Pemesanan | cv.arshakarentcar",
   description: "Ajukan permintaan booking unit sewa mobil dengan estimasi harga otomatis dan konfirmasi WhatsApp.",
 };
 

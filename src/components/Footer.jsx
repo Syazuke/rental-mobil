@@ -54,9 +54,9 @@ export default function Footer() {
           <div>
             <p className="text-sm text-gray-600 leading-relaxed mb-5">{business.description}</p>
             <div className="flex items-center gap-2.5">
-              <button onClick={() => showToast("Membuka Instagram resmi Sewa Mobil", "info")} className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center hover:bg-brand transition"><Instagram className="w-4 h-4" /></button>
-              <button onClick={() => showToast("Membuka Facebook resmi Sewa Mobil", "info")} className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center hover:bg-brand transition"><Facebook className="w-4 h-4" /></button>
-              <button onClick={() => showToast("Membuka YouTube resmi Sewa Mobil", "info")} className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center hover:bg-brand transition"><Youtube className="w-4 h-4" /></button>
+              <button onClick={() => showToast("Membuka Instagram resmi cv.arshakarentcar", "info")} className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center hover:bg-brand transition"><Instagram className="w-4 h-4" /></button>
+              <button onClick={() => showToast("Membuka Facebook resmi cv.arshakarentcar", "info")} className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center hover:bg-brand transition"><Facebook className="w-4 h-4" /></button>
+              <button onClick={() => showToast("Membuka YouTube resmi cv.arshakarentcar", "info")} className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center hover:bg-brand transition"><Youtube className="w-4 h-4" /></button>
             </div>
           </div>
 

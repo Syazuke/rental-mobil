@@ -1,4 +1,4 @@
-# Sewa Mobil — Rental Management & Booking System
+# cv.arshakarentcar — Rental Management & Booking System
 
 Implementasi prototipe **Next.js (JavaScript / App Router) + TailwindCSS v4 + Supabase** berdasarkan dokumen **SRS v1.0** dan desain antarmuka dari file zip.
 

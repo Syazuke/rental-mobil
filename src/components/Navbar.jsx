@@ -8,16 +8,14 @@ import { useRental } from "@/context/RentalContext";
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { business, units } = useRental();
+  const { business } = useRental();
   const [open, setOpen] = useState(false);
 
   if (pathname?.startsWith("/admin")) return null;
 
-  const firstUnitId = units.find((u) => u.active)?.unit_id || "UNT-001";
   const navLinks = [
     { href: "/", label: "Beranda" },
     { href: "/kendaraan", label: "Kendaraan" },
-    { href: `/kendaraan/${firstUnitId}`, label: "Detail" },
     { href: "/tentang-kami", label: "Tentang Kami" },
     { href: "/hubungi-kami", label: "Hubungi Kami" },
   ];

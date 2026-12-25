@@ -1,23 +1,95 @@
-# cv.arshakarentcar — Rental Management & Booking System
+# cv.arshakarentcar
 
-Implementasi prototipe **Next.js (JavaScript / App Router) + TailwindCSS v4 + Supabase** berdasarkan dokumen **SRS v1.0** dan desain antarmuka dari file zip.
+Website rental mobil berbasis Next.js (App Router), Tailwind CSS v4, dan MySQL.
 
-## Fitur Utama (Sesuai SRS)
-- **Public Website**: Beranda (`/`), Katalog & Filter (`/kendaraan`), Detail Unit (`/kendaraan/[id]`), Tentang Kami (`/tentang-kami`), Hubungi Kami (`/hubungi-kami`), SEO (`sitemap.js` & `robots.js`).
-- **Modul Booking (`/booking`)**: Validasi nomor WA & tanggal (BR-03), estimasi harga otomatis + layanan tambahan, penyimpanan status `Pending` (BR-04), dan redirect ke WhatsApp Admin.
-- **Admin Dashboard (`/admin/login` & `/admin`)**: Autentikasi admin, Overview KPI, Manajemen Unit, Manajemen Booking dengan deteksi benturan jadwal (BR-06).
+## Kebutuhan
 
-## Cara Menjalankan Lokal
-```bash
+- Node.js 20.6 atau lebih baru
+- XAMPP (MySQL/MariaDB dan phpMyAdmin)
+
+## Setup Lokal
+
+### 1. Install dependensi
+
+```bat
 npm install
-cp .env.local.example .env.local
+```
+
+### 2. Jalankan MySQL
+
+Buka XAMPP Control Panel, lalu klik **Start** pada **Apache** dan **MySQL**.
+
+### 3. Buat database
+
+1. Buka `http://localhost/phpmyadmin`. Jika Apache memakai port lain, sertakan port tersebut, misalnya `http://localhost:8080/phpmyadmin`.
+2. Klik **New**, isi nama `rental_mobil`, pilih collation `utf8mb4_general_ci`, lalu klik **Create**.
+3. Pilih database `rental_mobil`, buka tab **Import**, lalu impor `database/schema.sql`.
+4. Ulangi **Import** untuk `database/seed.sql` (data awal unit, kategori, dan info usaha).
+
+Tanpa `seed.sql`, website tampil kosong sampai data diisi lewat halaman admin.
+
+### 4. Buat file `.env.local`
+
+Buat file `.env.local` di folder utama proyek:
+
+```env
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=rental_mobil
+DB_SSL=false
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_WHATSAPP_NUMBER=6281234567890
+```
+
+Sesuaikan `DB_PORT` dan `DB_PASSWORD` dengan pengaturan MySQL Anda.
+
+### 5. Buat akun admin
+
+```bat
+node --env-file=.env.local scripts/create-admin.mjs
+```
+
+Username minimal 3 karakter dan password minimal 10 karakter. Ketikan password tidak ditampilkan di layar.
+
+Untuk mengganti password, jalankan perintah yang sama dengan username yang sama.
+
+### 6. Jalankan website
+
+```bat
 npm run dev
 ```
 
-Buka `http://localhost:3000`. Tanpa konfigurasi `.env.local`, aplikasi berjalan otomatis dalam **mode demo** menggunakan data awal (`admin@sewamobil.id` / `admin123`).
+- Website: `http://localhost:3000`
+- Login admin: `http://localhost:3000/admin/login`
 
-## Setup Database Supabase
-1. Buat project baru di [Supabase](https://supabase.com).
-2. Buka **SQL Editor**, jalankan isi file `supabase/schema.sql`.
-3. Buat user admin di **Authentication → Users**.
-4. Isi `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` di `.env.local`.
+## Struktur Database
+
+| Tabel | Isi |
+|---|---|
+| `categories` | Kategori kendaraan |
+| `units` | Data kendaraan |
+| `bookings` | Data pemesanan |
+| `business_settings` | Info usaha |
+| `admin_users` | Akun admin |
+| `admin_sessions` | Sesi login admin |
+| `login_attempts` | Pembatasan percobaan login |
+
+## Keamanan Login
+
+- Password disimpan sebagai hash scrypt dengan salt.
+- Sesi memakai cookie `httpOnly` yang berlaku 8 jam.
+- Setelah 5 kali gagal, login dikunci sementara selama 15 menit.
+- File `.env.local` berisi data rahasia dan tidak boleh di-commit.
+
+## Masalah Umum
+
+| Pesan | Penyebab dan solusi |
+|---|---|
+| `ECONNREFUSED` | MySQL belum di-Start, atau `DB_PORT` salah |
+| `Access denied for user` | `DB_USER` atau `DB_PASSWORD` salah |
+| `Unknown database` | Database `rental_mobil` belum dibuat |
+| `Table ... doesn't exist` | `schema.sql` belum diimpor |
+| `Gagal memuat data dari server` | Periksa pesan error di terminal `npm run dev` |
+| `Terlalu banyak percobaan` | Tunggu 15 menit, atau kosongkan tabel `login_attempts` |

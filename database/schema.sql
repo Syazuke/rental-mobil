@@ -1,0 +1,75 @@
+CREATE TABLE IF NOT EXISTS categories (
+  category_id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  category_name VARCHAR(100) NOT NULL UNIQUE,
+  description VARCHAR(255) NOT NULL DEFAULT ''
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS units (
+  unit_id VARCHAR(20) NOT NULL PRIMARY KEY,
+  category_id INT UNSIGNED NOT NULL,
+  unit_name VARCHAR(150) NOT NULL,
+  description TEXT,
+  price INT UNSIGNED NOT NULL DEFAULT 0,
+  transmission VARCHAR(30) NOT NULL DEFAULT '',
+  fuel VARCHAR(50) NOT NULL DEFAULT '',
+  seats INT NOT NULL DEFAULT 0,
+  doors INT NOT NULL DEFAULT 0,
+  ac VARCHAR(10) NOT NULL DEFAULT '',
+  range_km VARCHAR(30) NOT NULL DEFAULT '',
+  service_type VARCHAR(60) NOT NULL DEFAULT '',
+  features LONGTEXT,
+  images LONGTEXT,
+  image_url VARCHAR(255) NOT NULL DEFAULT '',
+  availability_status VARCHAR(20) NOT NULL DEFAULT 'available',
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  FOREIGN KEY (category_id) REFERENCES categories(category_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS bookings (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  booking_id VARCHAR(30) UNIQUE,
+  customer_name VARCHAR(100) NOT NULL,
+  phone_number VARCHAR(20) NOT NULL,
+  unit_id VARCHAR(20) NOT NULL,
+  start_date DATE NOT NULL,
+  end_date DATE NOT NULL,
+  duration INT NOT NULL,
+  pickup_location VARCHAR(255) NOT NULL DEFAULT '',
+  return_location VARCHAR(255) NOT NULL DEFAULT '',
+  service_package VARCHAR(50) NOT NULL DEFAULT '',
+  service_addon VARCHAR(20) NOT NULL DEFAULT 'none',
+  addon_fee INT UNSIGNED NOT NULL DEFAULT 0,
+  unit_price_snapshot INT UNSIGNED NOT NULL DEFAULT 0,
+  estimated_price INT UNSIGNED NOT NULL DEFAULT 0,
+  booking_status VARCHAR(20) NOT NULL DEFAULT 'Pending',
+  vehicle_repaired TINYINT(1) NOT NULL DEFAULT 0,
+  notes TEXT,
+  history LONGTEXT,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX (unit_id, booking_status, start_date, end_date),
+  FOREIGN KEY (unit_id) REFERENCES units(unit_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS business_settings (
+  setting_id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+  data LONGTEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS admin_users (
+  user_id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(50) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS admin_sessions (
+  token_hash CHAR(64) NOT NULL PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  expires_at DATETIME NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES admin_users(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+  attempt_key CHAR(64) NOT NULL PRIMARY KEY,
+  attempts INT NOT NULL,
+  window_start DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

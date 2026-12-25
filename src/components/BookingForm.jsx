@@ -4,17 +4,15 @@ import { useMemo, useState } from "react";
 import { Send } from "lucide-react";
 import { calcDays, formatRupiah, todayISO, priceLabel } from "@/lib/format";
 import { DEFAULT_PICKUP_LOCATION } from "@/lib/constants";
-import { DEFAULT_SERVICE_PACKAGE, SERVICES, getServiceLabel } from "@/lib/services";
+import { DEFAULT_SERVICE_PACKAGE, SERVICES } from "@/lib/services";
 import { useRental } from "@/context/RentalContext";
-import { isSupabaseConfigured, supabase } from "@/lib/supabaseClient";
 import BookingSuccess from "@/components/BookingSuccess";
 
 const ADDON_FEES = { delivery: 75000, driverDaily: 150000 };
 const PHONE_PATTERN = /^(\+62|62|0)8[1-9][0-9]{6,11}$/;
-const BOOKING_ID_PREFIX = "BK-2026-";
 
 export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
-  const { business, units, bookings, addBooking } = useRental();
+  const { business, units, addBooking } = useRental();
   const activeUnits = useMemo(() => units.filter((u) => u.active), [units]);
 
   const [name, setName] = useState("");
@@ -68,9 +66,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
     }
 
     setSubmitting(true);
-    const bookingId = `${BOOKING_ID_PREFIX}${String(bookings.length + 1).padStart(3, "0")}`;
     const bookingPayload = {
-      booking_id: bookingId,
       customer_name: name.trim(),
       phone_number: cleanPhone,
       unit_id: selectedUnit.unit_id,
@@ -81,48 +77,16 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
       return_location: prefill.returnLoc || pickupLocation.trim(),
       service_package: servicePackage,
       service_addon: addon,
-      addon_fee: addonFee,
-      unit_price_snapshot: selectedUnit.price,
-      estimated_price: totalEstimate,
-      booking_status: "Pending",
       notes: notes.trim(),
-      history: [{ status: "Pending", time: new Date().toLocaleString("id-ID"), note: "Booking dikirim pelanggan" }],
     };
 
-    try {
-      if (isSupabaseConfigured && supabase) {
-        const { data: customer, error: cErr } = await supabase
-          .from("customers")
-          .insert({ customer_name: bookingPayload.customer_name, phone_number: bookingPayload.phone_number })
-          .select("customer_id")
-          .single();
-        if (cErr) throw cErr;
-
-        const { error: bErr } = await supabase.from("bookings").insert({
-          booking_id: bookingPayload.booking_id,
-          customer_id: customer.customer_id,
-          unit_id: bookingPayload.unit_id,
-          start_date: bookingPayload.start_date,
-          end_date: bookingPayload.end_date,
-          duration: bookingPayload.duration,
-          pickup_location: bookingPayload.pickup_location,
-          return_location: bookingPayload.return_location,
-          service_addon: bookingPayload.service_addon,
-          addon_fee: bookingPayload.addon_fee,
-          unit_price_snapshot: bookingPayload.unit_price_snapshot,
-          estimated_price: bookingPayload.estimated_price,
-          booking_status: "Pending",
-          notes: [`Layanan: ${getServiceLabel(bookingPayload.service_package)}`, bookingPayload.notes].filter(Boolean).join("\n"),
-        });
-        if (bErr) throw bErr;
-      }
-      addBooking(bookingPayload);
-      setSubmitted(bookingPayload);
-    } catch (err) {
-      setError(err.message || "Gagal menyimpan booking.");
-    } finally {
-      setSubmitting(false);
-    }
+  try {
+    setSubmitted(await addBooking(bookingPayload));
+  } catch (err) {
+    setError(err.message || "Gagal menyimpan booking.");
+  } finally {
+    setSubmitting(false);
+  }
   }
 
   if (submitted && selectedUnit) {

@@ -5,8 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRental } from "@/context/RentalContext";
 import { buildReportRows, downloadBookingReport } from "@/lib/report";
 import { filterBookingsByStatus, getBookingStats } from "@/lib/adminMetrics";
-import { isSupabaseConfigured, supabase } from "@/lib/supabaseClient";
-import { ADMIN_DEMO_SESSION_KEY } from "@/lib/constants";
+import { api } from "@/lib/api";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import OverdueAlert from "@/components/admin/OverdueAlert";
 import OverviewTab from "@/components/admin/OverviewTab";
@@ -33,8 +32,10 @@ export default function AdminDashboardPage() {
     addCategory,
     updateBusiness,
     showToast,
+    reload,
   } = useRental();
 
+  const [authorized, setAuthorized] = useState(false);
   const [tab, setTab] = useState("overview");
   const [bookingFilter, setBookingFilter] = useState("Semua");
 
@@ -54,15 +55,9 @@ export default function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
-    async function checkAuth() {
-      if (isSupabaseConfigured && supabase) {
-        const { data } = await supabase.auth.getSession();
-        if (!data.session) router.push("/admin/login");
-      } else if (sessionStorage.getItem(ADMIN_DEMO_SESSION_KEY) !== "true") {
-        router.push("/admin/login");
-      }
-    }
-    checkAuth();
+  api("/api/auth/me")
+    .then(() => setAuthorized(true))
+    .catch(() => router.replace("/admin/login"));
   }, [router]);
 
   const stats = useMemo(() => getBookingStats(bookings, units, now), [bookings, units, now]);
@@ -113,9 +108,17 @@ export default function AdminDashboardPage() {
   }
 
   async function handleLogout() {
-    if (isSupabaseConfigured && supabase) await supabase.auth.signOut();
-    sessionStorage.removeItem(ADMIN_DEMO_SESSION_KEY);
-    router.push("/admin/login");
+    try {
+      await api("/api/auth/logout", "POST");
+      await reload();
+      router.push("/admin/login");
+    } catch {
+      showToast("Gagal keluar. Coba lagi.", "error");
+    }
+  }
+
+  if (!authorized) {
+    return <div className="min-h-screen flex items-center justify-center text-sm text-zinc-400">Memeriksa sesi...</div>;
   }
 
   return (

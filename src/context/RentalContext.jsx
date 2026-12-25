@@ -1,50 +1,40 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import {
-  INITIAL_BOOKINGS,
   INITIAL_BUSINESS,
   INITIAL_CATEGORIES,
   INITIAL_UNITS,
 } from "@/lib/mockData";
-import { hasBookingConflict } from "@/lib/format";
+import { api } from "@/lib/api";
 import { getStatusLabel } from "@/lib/status";
 import BookingModal from "@/components/BookingModal";
 import ToastContainer from "@/components/ToastContainer";
 
 const RentalContext = createContext(null);
-const STORAGE_KEY = "sewa_mobil_nextjs_state_v8";
 
 export function RentalProvider({ children }) {
   const [business, setBusiness] = useState(INITIAL_BUSINESS);
   const [categories, setCategories] = useState(INITIAL_CATEGORIES);
   const [units, setUnits] = useState(INITIAL_UNITS);
-  const [bookings, setBookings] = useState(INITIAL_BOOKINGS);
-  const [hydrated, setHydrated] = useState(false);
+  const [bookings, setBookings] = useState([]);
+  const pathname = usePathname();
 
   const [toasts, setToasts] = useState([]);
   const [bookingModal, setBookingModal] = useState({ open: false, unitId: null, prefill: {} });
 
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const p = JSON.parse(raw);
-        if (p.business) setBusiness(p.business);
-        if (Array.isArray(p.categories)) setCategories(p.categories);
-        if (Array.isArray(p.units)) setUnits(p.units);
-        if (Array.isArray(p.bookings)) setBookings(p.bookings);
-      }
-    } catch {}
-    setHydrated(true);
+  const reload = useCallback(async () => {
+    const data = await api("/api/data");
+    setCategories(data.categories);
+    setUnits(data.units);
+    setBookings(data.bookings);
+    if (data.business) setBusiness(data.business);
   }, []);
 
   useEffect(() => {
-    if (!hydrated) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ business, categories, units, bookings }));
-    } catch {}
-  }, [business, categories, units, bookings, hydrated]);
+    reload().catch(() => showToast("Gagal memuat data dari server.", "error"));
+  }, [reload, pathname]);
 
   function showToast(message, type = "success") {
     const id = Date.now() + Math.random();
@@ -60,130 +50,71 @@ export function RentalProvider({ children }) {
     setBookingModal({ open: false, unitId: null, prefill: {} });
   }
 
-  function addBooking(booking) {
-    setBookings((prev) => [booking, ...prev]);
-    showToast(`Booking ${booking.booking_id} berhasil disimpan!`);
+  async function mutate(url, method, body, message, type = "success") {
+    try {
+      await api(url, method, body);
+      await reload();
+      showToast(message, type);
+      return { ok: true };
+    } catch (err) {
+      showToast(err.message, "error");
+      return { ok: false, error: err.message };
+    }
   }
 
-  function updateBookingStatus(bookingId, newStatus) {
-    const target = bookings.find((b) => b.booking_id === bookingId);
-    if (!target) return { ok: false, error: "Booking tidak ditemukan." };
-    if (newStatus === "Confirmed") {
-      const conflict = hasBookingConflict(bookings, target.unit_id, target.start_date, target.end_date, bookingId);
-      if (conflict) {
-        const msg = `Gagal! Benturan jadwal dengan ${conflict.booking_id} (BR-06).`;
-        showToast(msg, "error");
-        return { ok: false, error: msg };
-      }
-    }
-    const stamp = new Date().toLocaleString("id-ID");
-    setBookings((prev) =>
-      prev.map((b) =>
-        b.booking_id === bookingId
-          ? {
-              ...b,
-              booking_status: newStatus,
-              ...(newStatus === "Completed" && b.booking_status !== "Completed" ? { vehicle_repaired: false } : {}),
-              history: [
-                ...(b.history || []),
-                { status: newStatus, time: stamp, note: `Status diubah menjadi ${getStatusLabel(newStatus)} oleh Admin` },
-              ],
-            }
-          : b
-      )
+  async function addBooking(payload) {
+    const { booking } = await api("/api/bookings", "POST", payload);
+    showToast(`Booking ${booking.booking_id} berhasil disimpan!`);
+    return booking;
+  }
+
+  function updateBookingStatus(bookingId, status) {
+    return mutate(
+      `/api/bookings/${encodeURIComponent(bookingId)}`,
+      "PATCH",
+      { status },
+      `Booking ${bookingId} diperbarui ke ${getStatusLabel(status)}.`
     );
-    setUnits((prev) =>
-      prev.map((u) => {
-        if (u.unit_id !== target.unit_id) return u;
-        if (newStatus === "Confirmed") return { ...u, availability_status: "rented" };
-        if (["Completed", "Cancelled", "Rejected"].includes(newStatus)) return { ...u, availability_status: "available" };
-        return u;
-      })
-    );
-    showToast(`Booking ${bookingId} diperbarui ke ${getStatusLabel(newStatus)}.`);
-    return { ok: true };
   }
 
   function setVehicleRepaired(bookingId, repaired) {
-    const target = bookings.find((b) => b.booking_id === bookingId);
-    if (!target) return { ok: false, error: "Booking tidak ditemukan." };
-    if (target.booking_status !== "Completed") {
-      const msg = "Tandai sewa selesai (Dikembalikan) terlebih dahulu sebelum menandai kendaraan sudah diperbaiki.";
-      showToast(msg, "warning");
-      return { ok: false, error: msg };
-    }
-    const stamp = new Date().toLocaleString("id-ID");
-    setBookings((prev) =>
-      prev.map((b) =>
-        b.booking_id === bookingId
-          ? {
-              ...b,
-              vehicle_repaired: Boolean(repaired),
-              history: [
-                ...(b.history || []),
-                {
-                  status: b.booking_status,
-                  time: stamp,
-                  note: repaired
-                    ? "Kendaraan ditandai sudah diperbaiki oleh Admin"
-                    : "Tanda perbaikan kendaraan dibatalkan oleh Admin",
-                },
-              ],
-            }
-          : b
-      )
-    );
-    showToast(
+    return mutate(
+      `/api/bookings/${encodeURIComponent(bookingId)}`,
+      "PATCH",
+      { vehicle_repaired: Boolean(repaired) },
       repaired
         ? `Kendaraan untuk ${bookingId} ditandai sudah diperbaiki.`
         : `Tanda perbaikan kendaraan untuk ${bookingId} dibatalkan.`
     );
-    return { ok: true };
   }
 
   function saveUnit(data, existingId = null) {
-    if (Number(data.price) <= 0) {
-      showToast("Harga unit harus bernilai positif (BR-02).", "error");
-      return;
-    }
-    if (existingId) {
-      setUnits((prev) => prev.map((u) => (u.unit_id === existingId ? { ...u, ...data } : u)));
-      showToast(`Unit ${data.unit_name} diperbarui.`);
-    } else {
-      const newId = `UNT-${String(units.length + 1).padStart(3, "0")}`;
-      setUnits((prev) => [
-        ...prev,
-        {
-          unit_id: newId,
-          ...data,
-          doors: 4,
-          ac: "Ya",
-          range_km: "550 km",
-          service_type: "Lepas Kunci / Dengan Supir",
-          active: true,
-          features: ["ABS", "Airbag", "AC Digital", "Bluetooth Audio"],
-        },
-      ]);
-      showToast(`Unit baru ${newId} berhasil ditambahkan.`);
-    }
+    return mutate(
+      "/api/admin/units",
+      "POST",
+      { ...data, unit_id: existingId },
+      existingId ? `Unit ${data.unit_name} diperbarui.` : `Unit ${data.unit_name} berhasil ditambahkan.`
+    );
   }
 
   function toggleUnitActive(unitId) {
     const u = units.find((x) => x.unit_id === unitId);
     if (!u) return;
-    setUnits((prev) => prev.map((x) => (x.unit_id === unitId ? { ...x, active: !x.active } : x)));
-    showToast(`${u.unit_name} ${!u.active ? "diaktifkan" : "dinonaktifkan"}.`, "info");
+    return mutate(
+      "/api/admin/units",
+      "POST",
+      { unit_id: unitId, active: !u.active },
+      `${u.unit_name} ${!u.active ? "diaktifkan" : "dinonaktifkan"}.`,
+      "info"
+    );
   }
 
   function addCategory(name, description = "") {
-    const nextId = Math.max(0, ...categories.map((c) => c.category_id)) + 1;
-    setCategories((prev) => [...prev, { category_id: nextId, category_name: name, description }]);
-    showToast(`Kategori "${name}" ditambahkan.`);
+    return mutate("/api/admin/categories", "POST", { category_name: name, description }, `Kategori "${name}" ditambahkan.`);
   }
 
   function updateBusiness(patch) {
-    setBusiness((prev) => ({ ...prev, ...patch }));
-    showToast("Konten bisnis berhasil diperbarui.");
+    return mutate("/api/admin/business", "POST", { ...business, ...patch }, "Konten bisnis berhasil diperbarui.");
   }
 
   function getCategoryName(catId) {
@@ -198,6 +129,7 @@ export function RentalProvider({ children }) {
         units,
         bookings,
         getCategoryName,
+        reload,
         showToast,
         openBookingModal,
         closeBookingModal,

@@ -62,7 +62,7 @@ export default function BookingDetailModal({
             <div className="flex justify-between pt-2 border-t border-white/10"><span className="font-bold">Estimasi Biaya</span><span className="font-extrabold text-brand">{formatRupiah(booking.estimated_price)}</span></div>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <button onClick={() => { if (onUpdateStatus(booking.booking_id, "Confirmed").ok) onClose(); }} className="py-2 rounded-xl bg-accent hover:bg-accent-hover text-black text-xs font-semibold">Konfirmasi</button>
+            <button onClick={async () => { if ((await onUpdateStatus(booking.booking_id, "Confirmed")).ok) onClose(); }} className="py-2 rounded-xl bg-accent hover:bg-accent-hover text-black text-xs font-semibold">Konfirmasi</button>
             <button onClick={() => onUpdateStatus(booking.booking_id, "Completed")} className="py-2 rounded-xl bg-brand hover:bg-brand-hover text-black text-xs font-semibold">Dikembalikan</button>
             <button onClick={() => { onUpdateStatus(booking.booking_id, "Rejected"); onClose(); }} className="py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">Tolak</button>
             <button onClick={() => { onUpdateStatus(booking.booking_id, "Cancelled"); onClose(); }} className="py-2 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-white text-xs font-semibold">Batalkan</button>

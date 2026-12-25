@@ -20,7 +20,6 @@ export const INITIAL_CATEGORIES = [
   { category_id: 6, category_name: "Motor", description: "" },
 ];
 
-// Harga, kursi, dan layanan ada di BASE_UNITS; spesifikasi lain di SPECS.
 const unit = (no, unit_name, category_id, images) => ({
   unit_id: `UNT-${String(no).padStart(3, "0")}`,
   unit_name, category_id, images, image_url: images[0],
@@ -29,7 +28,6 @@ const unit = (no, unit_name, category_id, images) => ({
   features: [], availability_status: "available", active: true,
 });
 
-// DATA CONTOH: sesuaikan dengan kondisi unit asli (cek STNK / kendaraannya).
 const SPECS = {
   "UNT-001": { transmission: "Manual", fuel: "Pertalite", doors: 2, ac: "Tidak", range_km: "± 450 km", features: ["Power Steering", "Sabuk Pengaman", "Ban Cadangan", "Bak Terbuka"] },
   "UNT-002": { transmission: "Manual", fuel: "Pertalite", doors: 5, ac: "Ya", range_km: "± 450 km", features: ["AC", "Audio USB", "Pintu Geser", "Power Steering", "Sabuk Pengaman"] },

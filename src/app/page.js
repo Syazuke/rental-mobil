@@ -100,7 +100,6 @@ export default function HomePage() {
                 src="/images/hero-car.jpg"
                 alt="Mobil Rental Unggulan"
                 className="w-full max-w-lg rounded-2xl object-cover shadow-2xl ring-1 ring-brand/30"
-                style={{ filter: "grayscale(1) sepia(0.9) saturate(2) hue-rotate(352deg) brightness(0.92) contrast(1.05)" }}
               />
             </div>
           </div>
@@ -157,6 +156,11 @@ export default function HomePage() {
       </section>
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="text-center mb-10">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-brand mb-2">Tahapan Sewa</span>
+          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-zinc-100">Empat langkah mudah menyewa mobil</h2>
+          <p className="text-sm text-zinc-400 mt-2 max-w-xl mx-auto">Proses cepat dan transparan, dari memilih unit hingga kendaraan siap berangkat.</p>
+        </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
           <div className="rounded-[28px] overflow-hidden bg-elevated aspect-[4/3] card-shadow">
             <img src="/images/porsche-suv.jpg" alt="Langkah sewa mobil" className="w-full h-full object-cover" />

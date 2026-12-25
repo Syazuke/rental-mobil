@@ -4,11 +4,17 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { isSupabaseConfigured, supabase } from "@/lib/supabaseClient";
+import {
+  ADMIN_DEMO_SESSION_KEY,
+  BRAND_LOGO,
+  DEMO_ADMIN_EMAIL,
+  DEMO_ADMIN_PASSWORD,
+} from "@/lib/constants";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@sewamobil.id");
-  const [password, setPassword] = useState("admin123");
+  const [email, setEmail] = useState(DEMO_ADMIN_EMAIL);
+  const [password, setPassword] = useState(DEMO_ADMIN_PASSWORD);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -21,11 +27,11 @@ export default function AdminLoginPage() {
         const { error: err } = await supabase.auth.signInWithPassword({ email, password });
         if (err) throw err;
         router.push("/admin");
-      } else if (email === "admin@sewamobil.id" && password === "admin123") {
-        sessionStorage.setItem("demo_admin_logged_in", "true");
+      } else if (email === DEMO_ADMIN_EMAIL && password === DEMO_ADMIN_PASSWORD) {
+        sessionStorage.setItem(ADMIN_DEMO_SESSION_KEY, "true");
         router.push("/admin");
       } else {
-        setError("Kredensial demo: admin@sewamobil.id / admin123");
+        setError(`Kredensial demo: ${DEMO_ADMIN_EMAIL} / ${DEMO_ADMIN_PASSWORD}`);
       }
     } catch (err) {
       setError(err.message || "Login gagal.");
@@ -39,7 +45,7 @@ export default function AdminLoginPage() {
       <div className="bg-surface border border-brand/20 rounded-[28px] max-w-md w-full p-8 shadow-2xl">
         <div className="flex items-center gap-3 mb-6">
           <img
-            src="/images/logo-arshakarentcar.jpeg"
+            src={BRAND_LOGO}
             alt="Logo cv.arshakarentcar"
             className="w-12 h-12 rounded-full object-cover ring-1 ring-brand/50"
           />
@@ -65,7 +71,7 @@ export default function AdminLoginPage() {
         </form>
 
         <div className="mt-4 p-3 rounded-xl bg-brand-soft text-xs text-brand">
-          <strong>Mode Demo (tanpa env Supabase):</strong> admin@sewamobil.id / admin123
+          <strong>Mode Demo (tanpa env Supabase):</strong> {DEMO_ADMIN_EMAIL} / {DEMO_ADMIN_PASSWORD}
         </div>
         <Link href="/" className="block text-center mt-4 text-xs font-semibold text-zinc-400 hover:text-brand">
           &larr; Kembali ke Website Publik

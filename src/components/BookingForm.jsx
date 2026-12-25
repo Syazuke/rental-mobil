@@ -1,11 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CheckCircle2, MessageCircle, Send } from "lucide-react";
-import { buildWhatsAppUrl, calcDays, formatRupiah, todayISO, priceLabel } from "@/lib/format";
-import { getStatusLabel } from "@/lib/status";
+import { Send } from "lucide-react";
+import { calcDays, formatRupiah, todayISO, priceLabel } from "@/lib/format";
+import { DEFAULT_PICKUP_LOCATION } from "@/lib/constants";
 import { useRental } from "@/context/RentalContext";
 import { isSupabaseConfigured, supabase } from "@/lib/supabaseClient";
+import BookingSuccess from "@/components/BookingSuccess";
+
+const ADDON_FEES = { delivery: 75000, driverDaily: 150000 };
+const PHONE_PATTERN = /^(\+62|62|0)8[1-9][0-9]{6,11}$/;
+const BOOKING_ID_PREFIX = "BK-2026-";
 
 export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
   const { business, units, bookings, addBooking } = useRental();
@@ -16,7 +21,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
   const [unitId, setUnitId] = useState(defaultUnitId || activeUnits[0]?.unit_id || "UNT-001");
   const [startDate, setStartDate] = useState(prefill.start || todayISO(1));
   const [endDate, setEndDate] = useState(prefill.end || todayISO(3));
-  const [pickupLocation, setPickupLocation] = useState(prefill.pickup || "Kantor cv.arshakarentcar Tasikmalaya");
+  const [pickupLocation, setPickupLocation] = useState(prefill.pickup || DEFAULT_PICKUP_LOCATION);
   const [addon, setAddon] = useState("none");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
@@ -30,7 +35,12 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
 
   const invalidDate = new Date(endDate) < new Date(startDate);
   const duration = invalidDate ? 0 : calcDays(startDate, endDate);
-  const addonFee = addon === "delivery" ? 75000 : addon === "driver" && selectedUnit?.service_type !== "Dengan Supir" ? 150000 * duration : 0;
+  const addonFee =
+    addon === "delivery"
+      ? ADDON_FEES.delivery
+      : addon === "driver" && selectedUnit?.service_type !== "Dengan Supir"
+      ? ADDON_FEES.driverDaily * duration
+      : 0;
   const totalEstimate = selectedUnit ? selectedUnit.price * duration + addonFee : 0;
 
   async function handleSubmit(e) {
@@ -42,7 +52,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
       setError("Nama lengkap minimal 2 karakter.");
       return;
     }
-    if (!/^(\+62|62|0)8[1-9][0-9]{6,11}$/.test(cleanPhone)) {
+    if (!PHONE_PATTERN.test(cleanPhone)) {
       setError("Format nomor WhatsApp tidak valid. Gunakan format 08xx atau +628xx.");
       return;
     }
@@ -56,7 +66,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
     }
 
     setSubmitting(true);
-    const bookingId = `BK-2026-${String(bookings.length + 1).padStart(3, "0")}`;
+    const bookingId = `${BOOKING_ID_PREFIX}${String(bookings.length + 1).padStart(3, "0")}`;
     const bookingPayload = {
       booking_id: bookingId,
       customer_name: name.trim(),
@@ -113,48 +123,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
   }
 
   if (submitted && selectedUnit) {
-    const waUrl = buildWhatsAppUrl(
-      business.wa_number,
-      business.business_name,
-      submitted,
-      selectedUnit.unit_name
-    );
-
-    return (
-      <div className="text-center py-4 space-y-5">
-        <div className="w-16 h-16 rounded-full bg-accent-soft text-accent border border-accent/30 flex items-center justify-center mx-auto">
-          <CheckCircle2 className="w-9 h-9" />
-        </div>
-        <div>
-          <h3 className="text-xl font-extrabold text-zinc-100">Permintaan Booking Terkirim!</h3>
-          <p className="text-sm text-zinc-400 mt-1">
-            Kode booking Anda: <strong className="text-brand">{submitted.booking_id}</strong> &bull; Status: <strong>{getStatusLabel(submitted.booking_status)}</strong>
-          </p>
-        </div>
-        <div className="bg-surface rounded-2xl p-4 text-left text-sm space-y-2 border border-white/10">
-          <div className="flex justify-between"><span className="text-zinc-400">Pelanggan</span><span className="font-semibold">{submitted.customer_name}</span></div>
-          <div className="flex justify-between"><span className="text-zinc-400">Unit</span><span className="font-semibold">{selectedUnit.unit_name}</span></div>
-          <div className="flex justify-between"><span className="text-zinc-400">Tanggal</span><span className="font-semibold">{submitted.start_date} s/d {submitted.end_date} ({submitted.duration} hari)</span></div>
-          <div className="flex justify-between pt-2 border-t border-white/10"><span className="font-bold">Estimasi Biaya</span><span className="font-extrabold text-brand">{formatRupiah(submitted.estimated_price)}</span></div>
-        </div>
-        <div className="space-y-2.5">
-          <a
-            href={waUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full py-3.5 rounded-xl bg-accent hover:bg-accent-hover text-black font-semibold text-sm transition flex items-center justify-center gap-2"
-          >
-            <MessageCircle className="w-4 h-4" />
-            Lanjutkan ke WhatsApp Admin
-          </a>
-          {onDone && (
-            <button onClick={onDone} className="w-full py-3 rounded-xl bg-elevated hover:bg-white/10 text-zinc-200 font-semibold text-sm transition">
-              Selesai
-            </button>
-          )}
-        </div>
-      </div>
-    );
+    return <BookingSuccess submitted={submitted} selectedUnit={selectedUnit} business={business} onDone={onDone} />;
   }
 
   return (

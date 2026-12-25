@@ -33,13 +33,13 @@ export default function DetailKendaraanPage() {
   const others = units.filter((u) => u.active && u.unit_id !== unit.unit_id)
     .sort((a, b) => Number(b.category_id === unit.category_id) - Number(a.category_id === unit.category_id)).slice(0, 3);
   const specs = [
-    { icon: Settings2, label: "Transmisi", value: unit.transmission },
-    { icon: Fuel, label: "Bahan Bakar", value: unit.fuel },
-    { icon: DoorOpen, label: "Pintu", value: `${unit.doors} Pintu` },
-    { icon: Snowflake, label: "AC", value: unit.ac },
-    { icon: Users, label: "Kursi", value: `${unit.seats} Penumpang` },
-    { icon: Route, label: "Jarak Tempuh", value: unit.range_km },
-  ].filter((s) => unit[{ Transmisi: "transmission", "Bahan Bakar": "fuel", Pintu: "doors", AC: "ac", Kursi: "seats", "Jarak Tempuh": "range_km" }[s.label]]);
+    { icon: Settings2, label: "Transmisi", field: "transmission", value: unit.transmission },
+    { icon: Fuel, label: "Bahan Bakar", field: "fuel", value: unit.fuel },
+    { icon: DoorOpen, label: "Pintu", field: "doors", value: `${unit.doors} Pintu` },
+    { icon: Snowflake, label: "AC", field: "ac", value: unit.ac },
+    { icon: Users, label: "Kursi", field: "seats", value: `${unit.seats} Penumpang` },
+    { icon: Route, label: "Jarak Tempuh", field: "range_km", value: unit.range_km },
+  ].filter((spec) => unit[spec.field]);
 
   const waUrl = `https://wa.me/${business.wa_number}?text=${encodeURIComponent(
     `Halo ${business.business_name}, saya tertarik dengan unit ${unit.unit_name} . Apakah tersedia, dan berapa harga sewanya?`

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Fuel, Settings2, Snowflake } from "lucide-react";
 import { priceLabel } from "@/lib/format";
+import { DEFAULT_UNIT_IMAGE } from "@/lib/constants";
 import StatusBadge from "./StatusBadge";
 
 export default function VehicleCard({ unit, categoryName }) {
@@ -8,7 +9,7 @@ export default function VehicleCard({ unit, categoryName }) {
     <article className="bg-surface rounded-[20px] p-5 border border-white/10 hover:border-brand/40 hover:shadow-lg transition flex flex-col">
       <div className="relative bg-surface rounded-2xl overflow-hidden aspect-square mb-4">
         <img
-          src={unit.image_url || "/images/mercedes-sedan.jpg"}
+          src={unit.image_url || DEFAULT_UNIT_IMAGE}
           alt={unit.unit_name}
           className="w-full h-full object-cover hover:scale-105 transition duration-300"
         />

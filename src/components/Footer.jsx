@@ -4,6 +4,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Facebook, Instagram, Mail, MapPin, Phone, Youtube } from "lucide-react";
 import { useRental } from "@/context/RentalContext";
+import { BRAND_LOGO, BRAND_NAME } from "@/lib/constants";
+
+const CONTACT_ITEMS = [
+  { icon: MapPin, label: "Alamat", field: "address" },
+  { icon: Mail, label: "Email", field: "email" },
+  { icon: Phone, label: "Telepon / WhatsApp", field: "phone" },
+];
+
+const SOCIAL_LINKS = [
+  { icon: Instagram, label: "Instagram" },
+  { icon: Facebook, label: "Facebook" },
+  { icon: Youtube, label: "YouTube" },
+];
 
 export default function Footer() {
   const pathname = usePathname();
@@ -17,48 +30,38 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 pb-10 border-b border-white/10">
           <div className="flex items-center gap-3">
             <img
-              src="/images/logo-arshakarentcar.jpeg"
+              src={BRAND_LOGO}
               alt="Logo cv.arshakarentcar"
               className="w-11 h-11 rounded-full object-cover ring-1 ring-brand/50"
             />
             <span className="font-bold text-lg text-zinc-100">{business.business_name}</span>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-brand text-black flex items-center justify-center shrink-0">
-              <MapPin className="w-4 h-4" />
+          {CONTACT_ITEMS.map(({ icon: Icon, label, field }) => (
+            <div key={field} className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-brand text-black flex items-center justify-center shrink-0">
+                <Icon className="w-4 h-4" />
+              </div>
+              <div className="text-xs leading-snug">
+                <div className="text-zinc-400">{label}</div>
+                <div className="font-semibold text-zinc-100">{business[field]}</div>
+              </div>
             </div>
-            <div className="text-xs leading-snug">
-              <div className="text-zinc-400">Alamat</div>
-              <div className="font-semibold text-zinc-100">{business.address}</div>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-brand text-black flex items-center justify-center shrink-0">
-              <Mail className="w-4 h-4" />
-            </div>
-            <div className="text-xs leading-snug">
-              <div className="text-zinc-400">Email</div>
-              <div className="font-semibold text-zinc-100">{business.email}</div>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-brand text-black flex items-center justify-center shrink-0">
-              <Phone className="w-4 h-4" />
-            </div>
-            <div className="text-xs leading-snug">
-              <div className="text-zinc-400">Telepon / WhatsApp</div>
-              <div className="font-semibold text-zinc-100">{business.phone}</div>
-            </div>
-          </div>
+          ))}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 py-10">
           <div>
             <p className="text-sm text-zinc-400 leading-relaxed mb-5">{business.description}</p>
             <div className="flex items-center gap-2.5">
-              <button onClick={() => showToast("Membuka Instagram resmi cv.arshakarentcar", "info")} className="w-8 h-8 rounded-full bg-black border border-brand/30 text-brand flex items-center justify-center hover:bg-brand hover:text-black transition"><Instagram className="w-4 h-4" /></button>
-              <button onClick={() => showToast("Membuka Facebook resmi cv.arshakarentcar", "info")} className="w-8 h-8 rounded-full bg-black border border-brand/30 text-brand flex items-center justify-center hover:bg-brand hover:text-black transition"><Facebook className="w-4 h-4" /></button>
-              <button onClick={() => showToast("Membuka YouTube resmi cv.arshakarentcar", "info")} className="w-8 h-8 rounded-full bg-black border border-brand/30 text-brand flex items-center justify-center hover:bg-brand hover:text-black transition"><Youtube className="w-4 h-4" /></button>
+              {SOCIAL_LINKS.map(({ icon: Icon, label }) => (
+                <button
+                  key={label}
+                  onClick={() => showToast(`Membuka ${label} resmi ${BRAND_NAME}`, "info")}
+                  className="w-8 h-8 rounded-full bg-black border border-brand/30 text-brand flex items-center justify-center hover:bg-brand hover:text-black transition"
+                >
+                  <Icon className="w-4 h-4" />
+                </button>
+              ))}
             </div>
           </div>
 
@@ -85,7 +88,6 @@ export default function Footer() {
               ))}
             </ul>
           </div>
-
         </div>
 
         <div className="pt-6 border-t border-white/10 text-xs text-zinc-500 text-center">

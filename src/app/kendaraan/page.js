@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Search, SearchX } from "lucide-react";
 import { useRental } from "@/context/RentalContext";
 import { formatRupiah } from "@/lib/format";
+import { DEFAULT_MAX_PRICE, MIN_PRICE, PRICE_STEP } from "@/lib/kendaraanFilters";
 import VehicleCard from "@/components/VehicleCard";
 
 function KendaraanContent() {
@@ -13,7 +14,7 @@ function KendaraanContent() {
 
   const [query, setQuery] = useState(sp.get("q") || "");
   const [catId, setCatId] = useState(sp.get("kategori") || "all");
-  const [maxPrice, setMaxPrice] = useState(2500000);
+  const [maxPrice, setMaxPrice] = useState(DEFAULT_MAX_PRICE);
   const [onlyAvailable, setOnlyAvailable] = useState(false);
 
   const filtered = useMemo(() => {
@@ -22,7 +23,7 @@ function KendaraanContent() {
       if (!u.active) return false;
       if (catId !== "all" && String(u.category_id) !== catId) return false;
       if (q && !`${u.unit_name} ${u.description} ${getCategoryName(u.category_id)} ${u.service_type}`.toLowerCase().includes(q)) return false;
-      if (maxPrice < 2500000 && (!u.price || u.price > maxPrice)) return false;
+      if (maxPrice < DEFAULT_MAX_PRICE && (!u.price || u.price > maxPrice)) return false;
       if (onlyAvailable && u.availability_status !== "available") return false;
       return true;
     });
@@ -31,7 +32,7 @@ function KendaraanContent() {
   function resetFilters() {
     setQuery("");
     setCatId("all");
-    setMaxPrice(2500000);
+    setMaxPrice(DEFAULT_MAX_PRICE);
     setOnlyAvailable(false);
   }
 
@@ -65,9 +66,9 @@ function KendaraanContent() {
         <div className={`md:col-span-4 ${units.some((u) => u.price > 0) ? "" : "invisible"}`}>
           <div className="flex items-center justify-between gap-3 mb-2">
             <span className="text-xs font-medium text-zinc-400">Maks. Harga</span>
-            <span className="text-xs font-bold text-brand">{maxPrice < 2500000 ? formatRupiah(maxPrice) : "Semua harga"}</span>
+            <span className="text-xs font-bold text-brand">{maxPrice < DEFAULT_MAX_PRICE ? formatRupiah(maxPrice) : "Semua harga"}</span>
           </div>
-          <input type="range" min={400000} max={2500000} step={50000} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="w-full accent-[#d4af37]" />
+          <input type="range" min={MIN_PRICE} max={DEFAULT_MAX_PRICE} step={PRICE_STEP} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="w-full accent-[#d4af37]" />
         </div>
         <div className="md:col-span-3 flex items-center justify-between md:justify-end gap-3">
           <label className="inline-flex items-center gap-2 text-xs font-medium text-zinc-300 cursor-pointer">

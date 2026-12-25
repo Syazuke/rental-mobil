@@ -1,3 +1,10 @@
+export const CHART_COLORS = {
+  gold: "#D4AF37",
+  teal: "#14B8A6",
+  tealDark: "#0F766E",
+  red: "#EF4444",
+};
+
 const STATUS_LABELS = {
   available: "Tersedia",
   rented: "Disewa",
@@ -26,8 +33,8 @@ export function getStatusLabel(status) {
 }
 
 export const BOOKING_STATUS_GROUPS = [
-  { label: "Menunggu Konfirmasi", statuses: ["Pending"], color: "#D4AF37" },
-  { label: "Dikonfirmasi", statuses: ["Confirmed"], color: "#14B8A6" },
-  { label: "Dikembalikan", statuses: ["Completed"], color: "#0F766E" },
-  { label: "Dibatalkan", statuses: ["Rejected", "Cancelled"], color: "#EF4444" },
+  { label: "Menunggu Konfirmasi", statuses: ["Pending"], color: CHART_COLORS.gold },
+  { label: "Dikonfirmasi", statuses: ["Confirmed"], color: CHART_COLORS.teal },
+  { label: "Dikembalikan", statuses: ["Completed"], color: CHART_COLORS.tealDark },
+  { label: "Dibatalkan", statuses: ["Rejected", "Cancelled"], color: CHART_COLORS.red },
 ];

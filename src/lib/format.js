@@ -1,3 +1,5 @@
+const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
 export function formatRupiah(value) {
   const num = Number(value) || 0;
   return "Rp " + num.toLocaleString("id-ID");
@@ -11,7 +13,7 @@ export function calcDays(start, end) {
   if (!start || !end) return 1;
   const s = new Date(start);
   const e = new Date(end);
-  const diff = Math.ceil((e - s) / (1000 * 60 * 60 * 24));
+  const diff = Math.ceil((e - s) / MS_PER_DAY);
   return diff >= 1 ? diff : 1;
 }
 
@@ -53,7 +55,7 @@ export function getOverdueDays(booking, now = new Date()) {
   if (!deadline || now.getTime() <= deadline.getTime()) return 0;
   const endDay = parseLocalDate(booking.end_date);
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.max(1, Math.round((today - endDay) / (1000 * 60 * 60 * 24)));
+  return Math.max(1, Math.round((today - endDay) / MS_PER_DAY));
 }
 
 export function getOverdueBookings(bookings, now = new Date()) {

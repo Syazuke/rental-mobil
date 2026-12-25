@@ -5,6 +5,21 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu, PhoneCall, ShieldCheck, X } from "lucide-react";
 import { useRental } from "@/context/RentalContext";
+import { BRAND_LOGO } from "@/lib/constants";
+
+const NAV_LINKS = [
+  { href: "/", label: "Beranda" },
+  { href: "/kendaraan", label: "Kendaraan" },
+  { href: "/tentang-kami", label: "Tentang Kami" },
+  { href: "/hubungi-kami", label: "Hubungi Kami" },
+];
+
+function isNavLinkActive(pathname, link) {
+  if (link.href === "/") return pathname === "/";
+  const section = link.href.split("/")[1];
+  if (!pathname?.startsWith(section ? `/${section}` : link.href)) return false;
+  return !(link.label === "Kendaraan" && pathname?.startsWith("/kendaraan/"));
+}
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -13,19 +28,12 @@ export default function Navbar() {
 
   if (pathname?.startsWith("/admin")) return null;
 
-  const navLinks = [
-    { href: "/", label: "Beranda" },
-    { href: "/kendaraan", label: "Kendaraan" },
-    { href: "/tentang-kami", label: "Tentang Kami" },
-    { href: "/hubungi-kami", label: "Hubungi Kami" },
-  ];
-
   return (
     <header className="sticky top-0 z-40 bg-[#0b0b0d]/95 backdrop-blur border-b border-brand/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2.5 group shrink-0">
           <img
-            src="/images/logo-arshakarentcar.jpeg"
+            src={BRAND_LOGO}
             alt="Logo cv.arshakarentcar"
             className="w-11 h-11 rounded-full object-cover ring-1 ring-brand/50 group-hover:ring-brand transition"
           />
@@ -36,10 +44,8 @@ export default function Navbar() {
         </Link>
 
         <nav className="hidden md:flex items-center gap-7 text-sm font-medium">
-          {navLinks.map((link) => {
-            const active =
-              link.href === "/" ? pathname === "/" : pathname?.startsWith(link.href.split("/")[1] ? `/${link.href.split("/")[1]}` : link.href) &&
-              !(link.label === "Kendaraan" && pathname?.startsWith("/kendaraan/"));
+          {NAV_LINKS.map((link) => {
+            const active = isNavLinkActive(pathname, link);
             return (
               <Link
                 key={link.label}
@@ -88,7 +94,7 @@ export default function Navbar() {
 
       {open && (
         <div className="md:hidden border-t border-white/10 bg-surface px-4 py-3 space-y-1">
-          {navLinks.map((link) => (
+          {NAV_LINKS.map((link) => (
             <Link
               key={link.label}
               href={link.href}

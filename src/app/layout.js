@@ -3,6 +3,7 @@ import "./globals.css";
 import { RentalProvider } from "@/context/RentalContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { BRAND_LOGO, BRAND_NAME } from "@/lib/constants";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -11,10 +12,10 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: "cv.arshakarentcar — Rental Management & Booking System",
+  title: `${BRAND_NAME} — Rental Management & Booking System`,
   description: "Layanan sewa mobil terpercaya dengan katalog lengkap, estimasi biaya otomatis, dan konfirmasi langsung via WhatsApp.",
   icons: {
-    icon: "/images/logo-arshakarentcar.jpeg",
+    icon: BRAND_LOGO,
   },
 };
 

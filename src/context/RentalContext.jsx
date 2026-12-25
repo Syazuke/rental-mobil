@@ -1,7 +1,6 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { X } from "lucide-react";
 import {
   INITIAL_BOOKINGS,
   INITIAL_BUSINESS,
@@ -10,7 +9,8 @@ import {
 } from "@/lib/mockData";
 import { hasBookingConflict } from "@/lib/format";
 import { getStatusLabel } from "@/lib/status";
-import BookingForm from "@/components/BookingForm";
+import BookingModal from "@/components/BookingModal";
+import ToastContainer from "@/components/ToastContainer";
 
 const RentalContext = createContext(null);
 const STORAGE_KEY = "sewa_mobil_nextjs_state_v8";
@@ -212,49 +212,14 @@ export function RentalProvider({ children }) {
     >
       {children}
 
-      {bookingModal.open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="bg-surface border border-brand/20 rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
-            <div className="sticky top-0 bg-surface border-b border-white/10 px-6 py-4 flex items-center justify-between rounded-t-3xl z-10">
-              <div>
-                <h3 className="font-bold text-lg text-zinc-100">Formulir Pemesanan Unit</h3>
-                <p className="text-xs text-zinc-400">Estimasi harga dihitung otomatis. Status awal: {getStatusLabel("Pending")}.</p>
-              </div>
-              <button
-                onClick={closeBookingModal}
-                className="w-9 h-9 rounded-full bg-elevated hover:bg-white/10 flex items-center justify-center text-zinc-400"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="p-6">
-              <BookingForm
-                defaultUnitId={bookingModal.unitId}
-                prefill={bookingModal.prefill}
-                onDone={closeBookingModal}
-              />
-            </div>
-          </div>
-        </div>
-      )}
+      <BookingModal
+        open={bookingModal.open}
+        unitId={bookingModal.unitId}
+        prefill={bookingModal.prefill}
+        onClose={closeBookingModal}
+      />
 
-      <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm">
-        {toasts.map((t) => {
-          const cls =
-            t.type === "error"
-              ? "bg-red-600 text-white"
-              : t.type === "warning"
-              ? "bg-brand text-black"
-              : t.type === "info"
-              ? "bg-elevated text-zinc-100 border border-brand/30"
-              : "bg-accent text-black";
-          return (
-            <div key={t.id} className={`px-4 py-3 rounded-2xl shadow-lg text-sm font-medium ${cls}`}>
-              {t.message}
-            </div>
-          );
-        })}
-      </div>
+      <ToastContainer toasts={toasts} />
     </RentalContext.Provider>
   );
 }

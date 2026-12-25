@@ -18,6 +18,7 @@ import {
 import { useRental } from "@/context/RentalContext";
 import { formatRupiah, todayISO, priceLabel } from "@/lib/format";
 import { RENTAL_LOCATION } from "@/lib/location";
+import { DEFAULT_PICKUP_LOCATION } from "@/lib/constants";
 import VehicleCard from "@/components/VehicleCard";
 import LocationMap from "@/components/LocationMap";
 
@@ -28,8 +29,8 @@ export default function HomePage() {
   const featured = activeUnits.slice(0, 6);
 
   const [heroUnit, setHeroUnit] = useState(activeUnits[0]?.unit_id || "UNT-001");
-  const [heroPickup, setHeroPickup] = useState("Kantor cv.arshakarentcar Tasikmalaya");
-  const [heroReturn, setHeroReturn] = useState("Kantor cv.arshakarentcar Tasikmalaya");
+  const [heroPickup, setHeroPickup] = useState(DEFAULT_PICKUP_LOCATION);
+  const [heroReturn, setHeroReturn] = useState(DEFAULT_PICKUP_LOCATION);
   const [heroStart, setHeroStart] = useState(todayISO(1));
   const [heroEnd, setHeroEnd] = useState(todayISO(3));
   const [bannerQuery, setBannerQuery] = useState("");

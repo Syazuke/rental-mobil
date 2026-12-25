@@ -7,13 +7,14 @@ import { ARTICLES } from "@/lib/mockData";
 import { useRental } from "@/context/RentalContext";
 import { formatRupiah, todayISO, priceLabel } from "@/lib/format";
 import { RENTAL_LOCATION } from "@/lib/location";
+import { DEFAULT_PICKUP_LOCATION } from "@/lib/constants";
 import LocationMap from "@/components/LocationMap";
 
 export default function HubungiKamiPage() {
   const { business, units, openBookingModal } = useRental();
   const activeUnits = units.filter((u) => u.active);
   const [unitId, setUnitId] = useState(activeUnits[0]?.unit_id || "UNT-001");
-  const [pickup, setPickup] = useState("Kantor cv.arshakarentcar Tasikmalaya");
+  const [pickup, setPickup] = useState(DEFAULT_PICKUP_LOCATION);
   const [start, setStart] = useState(todayISO(1));
   const [end, setEnd] = useState(todayISO(3));
 

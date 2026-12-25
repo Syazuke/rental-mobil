@@ -1,7 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import WalkInForm from "./WalkInForm";
+import FinanceExtras from "./FinanceExtras";
 import { api } from "@/lib/api";
+import { downloadFinanceReport } from "@/lib/financeExport";
 import { formatRupiah } from "@/lib/format";
 import { billing, BOOKING_REQUIRED, CATEGORIES, EXPENSES, OLD_DP, summarize } from "@/lib/finance";
 
@@ -9,7 +12,7 @@ const URL = "/api/admin/finance";
 const FIELD = "bg-elevated border border-line rounded-lg px-3 py-2 text-sm text-zinc-100 min-w-0";
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
 
-function Table({ title, head, rows }) {
+export function Table({ title, head, rows }) {
   return (
     <section className="bg-surface border border-line rounded-2xl p-4">
       <h2 className="font-bold mb-3">{title}</h2>
@@ -36,9 +39,11 @@ export default function FinanceTab({ bookings, showToast }) {
   const [rows, setRows] = useState([]);
   const [month, setMonth] = useState(today().slice(0, 7));
   const [form, setForm] = useState({ trx_date: today(), category: "DP", booking_id: "", method: "Transfer", amount: "", description: "" });
+  const [more, setMore] = useState({ extras: [], payroll: [] });
+  const [walkIn, setWalkIn] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const load = useCallback(() => api(URL).then((d) => setRows(d.rows)).catch((e) => showToast(e.message, "error")), [showToast]);
+  const load = useCallback(() => api(URL).then((d) => { setRows(d.rows); setMore(d); }).catch((e) => showToast(e.message, "error")), [showToast]);
   useEffect(() => { load(); }, []);
 
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
@@ -69,13 +74,17 @@ export default function FinanceTab({ bookings, showToast }) {
 
   const s = summarize(rows, month);
   const cards = [["Pendapatan sewa", s.income], ["Total pengeluaran", s.expense], ["Laba bersih", s.profit], ["Saldo awal", s.opening], ["Di luar laba", s.other], ["Saldo tunai", s.cash], ["Saldo bank", s.bank], ["Saldo akhir", s.closing]];
-  const bills = bookings.map((b) => ({ ...b, ...billing(b, rows) })).filter((b) => b.due > 0);
+  const bills = bookings.map((b) => ({ ...b, ...billing(b, rows, more.extras) })).filter((b) => b.due > 0);
 
   return (
     <div className="space-y-5 text-zinc-100">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-extrabold">Keuangan</h1>
-        <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className={FIELD} />
+        <div className="flex flex-wrap gap-2">
+          <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className={FIELD} />
+          <button type="button" onClick={() => setWalkIn(!walkIn)} className="border border-brand text-brand font-bold rounded-lg px-4 py-2 text-sm">{walkIn ? "Tutup Form" : "+ Pesanan di Tempat"}</button>
+          <button onClick={() => downloadFinanceReport({ ...more, rows, bookings, month, businessName: "CV Arshaka Rent Car" })} className="bg-brand text-black font-bold rounded-lg px-4 py-2 text-sm">Export Excel</button>
+        </div>
       </div>
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
         {cards.map(([label, value]) => (
@@ -85,6 +94,7 @@ export default function FinanceTab({ bookings, showToast }) {
           </div>
         ))}
       </div>
+      {walkIn && <WalkInForm onSaved={load} />}
       <form onSubmit={submit} className="bg-surface border border-line rounded-2xl p-4 grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
         <input type="date" required value={form.trx_date} onChange={set("trx_date")} className={FIELD} />
         <select value={form.category} onChange={set("category")} className={FIELD}>
@@ -118,6 +128,7 @@ export default function FinanceTab({ bookings, showToast }) {
         head={["Booking", "Penyewa", "Total", "Dibayar", "Sisa"]}
         rows={bills.map((b) => ({ key: b.booking_id, cells: [b.booking_id, b.customer_name, formatRupiah(b.total), formatRupiah(b.paid), formatRupiah(b.due)] }))}
       />
+      <FinanceExtras bookings={bookings} rows={rows} extras={more.extras} payroll={more.payroll} month={month} send={send} />
       <Table title="Rincian Pengeluaran" head={["Kategori", "Jumlah"]} rows={EXPENSES.map((c) => ({ key: c, cells: [c, formatRupiah(s.expenses[c])] }))} />
     </div>
   );

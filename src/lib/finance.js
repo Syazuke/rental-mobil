@@ -5,7 +5,7 @@ const OTHER_IN = ["Jaminan Diterima", "Setoran Owner", "Saldo Awal"];
 const OTHER_OUT = ["Jaminan Dikembalikan", "Ambil Owner"];
 export const OLD_DP = "DP Sebelum Sistem";
 export const CATEGORIES = [...INCOME, OLD_DP, ...REFUNDS, ...EXPENSES, ...OTHER_IN, ...OTHER_OUT];
-export const BOOKING_REQUIRED = [...INCOME, ...REFUNDS, OLD_DP];
+export const BOOKING_REQUIRED = [...INCOME, ...REFUNDS, OLD_DP, "Sewa unit rekanan"];
 
 export function cashSign(category) {
   if (category === OLD_DP) return 0;
@@ -31,14 +31,20 @@ export function summarize(rows, month) {
   return s;
 }
 
-export function billing(booking, rows) {
+export const payTotal = (p) => p.salary + p.allowance + p.bonus - p.deduction;
+
+export function billing(booking, rows, extras = []) {
+  const add = extras.find((e) => e.booking_id === booking.booking_id) || { extra: 0, partner_cost: 0, note: "" };
   let paid = 0;
+  let partnerPaid = 0;
   for (const r of rows) {
     if (r.cancel_reason || r.booking_id !== booking.booking_id) continue;
     if (INCOME.includes(r.category) || r.category === OLD_DP) paid += r.amount;
+    if (r.category === "Sewa unit rekanan") partnerPaid += r.amount;
     if (REFUNDS.includes(r.category)) paid -= r.amount;
   }
   const status = booking.booking_status;
-  const total = ["Confirmed", "Completed"].includes(status) ? booking.estimated_price : status === "Pending" ? 0 : paid;
-  return { total, paid, due: Math.max(0, total - paid) };
+  const total = ["Confirmed", "Completed"].includes(status) ? booking.estimated_price + add.extra : status === "Pending" ? 0 : paid;
+  const owed = ["Cancelled", "Rejected"].includes(status) ? 0 : Math.max(0, add.partner_cost - partnerPaid);
+  return { total, paid, due: Math.max(0, total - paid), extra: add.extra, note: add.note, partnerCost: add.partner_cost, owed };
 }

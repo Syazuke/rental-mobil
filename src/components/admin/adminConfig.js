@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   Settings,
   Tags,
+  Wallet,
 } from "lucide-react";
 import { DEFAULT_UNIT_IMAGE } from "@/lib/constants";
 
@@ -12,6 +13,7 @@ export const ADMIN_NAV_ITEMS = [
   { id: "overview", icon: LayoutDashboard, label: "Overview" },
   { id: "units", icon: CarFront, label: "Manajemen Unit" },
   { id: "bookings", icon: CalendarCheck2, label: "Manajemen Booking" },
+  { id: "finance", icon: Wallet, label: "Keuangan" },
   { id: "categories", icon: Tags, label: "Kategori" },
   { id: "content", icon: Settings, label: "Konten Bisnis" },
   { id: "reports", icon: BarChart3, label: "Laporan" },

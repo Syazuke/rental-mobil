@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS finance_transactions (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  trx_date DATE NOT NULL,
+  category VARCHAR(40) NOT NULL,
+  booking_id VARCHAR(30) NULL,
+  description VARCHAR(255) NOT NULL DEFAULT '',
+  method VARCHAR(10) NOT NULL,
+  amount INT UNSIGNED NOT NULL,
+  cancel_reason VARCHAR(255) NULL,
+  created_by VARCHAR(50) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX (trx_date),
+  INDEX (booking_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -156,25 +156,27 @@ export default function HomePage() {
       </section>
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="text-center mb-10">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-brand mb-2">Tahapan Sewa</span>
-          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-zinc-100">Empat langkah mudah menyewa mobil</h2>
-          <p className="text-sm text-zinc-400 mt-2 max-w-xl mx-auto">Proses cepat dan transparan, dari memilih unit hingga kendaraan siap berangkat.</p>
-        </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
           <div className="rounded-[28px] overflow-hidden bg-elevated aspect-[4/3] card-shadow">
             <img src="/images/porsche-suv.jpg" alt="Langkah sewa mobil" className="w-full h-full object-cover" />
           </div>
-          <div className="space-y-6">
-            {HOME_STEPS.map(([num, title, desc]) => (
-              <div key={num} className="flex items-start gap-4">
-                <span className="w-8 h-8 rounded-full bg-brand text-black text-sm font-bold flex items-center justify-center shrink-0">{num}</span>
-                <div>
-                  <h4 className="font-bold text-base mb-1">{title}</h4>
-                  <p className="text-sm text-zinc-400">{desc}</p>
+          <div>
+            <div className="mb-6">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-brand mb-2">Tahapan Sewa</span>
+              <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-zinc-100">Empat langkah mudah menyewa mobil</h2>
+              <p className="text-sm text-zinc-400 mt-2 max-w-xl">Proses cepat dan transparan, dari memilih unit hingga kendaraan siap berangkat.</p>
+            </div>
+            <div className="space-y-6">
+              {HOME_STEPS.map(([num, title, desc]) => (
+                <div key={num} className="flex items-start gap-4">
+                  <span className="w-8 h-8 rounded-full bg-brand text-black text-sm font-bold flex items-center justify-center shrink-0">{num}</span>
+                  <div>
+                    <h4 className="font-bold text-base mb-1">{title}</h4>
+                    <p className="text-sm text-zinc-400">{desc}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </section>

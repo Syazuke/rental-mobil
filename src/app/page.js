@@ -12,7 +12,6 @@ import {
   Gauge,
   MapPin,
   Navigation,
-  Users,
   Wallet,
 } from "lucide-react";
 import { useRental } from "@/context/RentalContext";
@@ -21,6 +20,25 @@ import { RENTAL_LOCATION } from "@/lib/location";
 import { DEFAULT_PICKUP_LOCATION } from "@/lib/constants";
 import VehicleCard from "@/components/VehicleCard";
 import LocationMap from "@/components/LocationMap";
+
+const HOME_FEATURES = [
+  { icon: MapPin, title: "Ketersediaan", text: "Temukan mobil yang tersedia sesuai tanggal perjalanan Anda dengan status real-time.", accent: true },
+  { icon: Car, title: "Kenyamanan", text: "Armada terawat, bersih, dan nyaman untuk perjalanan dalam kota maupun luar kota.", accent: false },
+  { icon: Wallet, title: "Hemat biaya", text: "Bandingkan tarif transparan dan hitung estimasi biaya sewa sebelum konfirmasi.", accent: false },
+];
+
+const HOME_STEPS = [
+  ["1", "Pilih mobil", "Jelajahi katalog kendaraan dan pilih unit yang sesuai kebutuhan perjalanan Anda."],
+  ["2", "Tentukan jadwal", "Atur tanggal mulai dan selesai sewa untuk mendapatkan estimasi biaya otomatis."],
+  ["3", "Konfirmasi WhatsApp", "Kirim permintaan booking dan lanjutkan konfirmasi jadwal bersama admin kami."],
+  ["4", "Siap berangkat", "Unit siap diambil atau diantar ke lokasi pilihan Anda tepat waktu."],
+];
+
+const HOME_STATS = [
+  { icon: CarFront, value: "20 Rb+", label: "Pelanggan" },
+  { icon: CalendarCheck, value: "10+", label: "Tahun Pengalaman" },
+  { icon: Gauge, value: "20 Jt+", label: "Kilometer" },
+];
 
 export default function HomePage() {
   const router = useRouter();
@@ -34,6 +52,11 @@ export default function HomePage() {
   const [heroStart, setHeroStart] = useState(todayISO(1));
   const [heroEnd, setHeroEnd] = useState(todayISO(3));
   const [bannerQuery, setBannerQuery] = useState("");
+
+  const stats = [
+    { icon: CarFront, value: `${units.length * 10}+`, label: "Unit Armada" },
+    ...HOME_STATS,
+  ];
 
   function handleQuickHero(e) {
     e.preventDefault();
@@ -123,21 +146,13 @@ export default function HomePage() {
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-          <div className="px-4">
-            <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-accent-soft text-accent flex items-center justify-center"><MapPin className="w-7 h-7" /></div>
-            <h3 className="font-bold text-lg mb-2">Ketersediaan</h3>
-            <p className="text-sm text-zinc-400 leading-relaxed">Temukan mobil yang tersedia sesuai tanggal perjalanan Anda dengan status real-time.</p>
-          </div>
-          <div className="px-4">
-            <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-brand-soft text-brand flex items-center justify-center"><Car className="w-7 h-7" /></div>
-            <h3 className="font-bold text-lg mb-2">Kenyamanan</h3>
-            <p className="text-sm text-zinc-400 leading-relaxed">Armada terawat, bersih, dan nyaman untuk perjalanan dalam kota maupun luar kota.</p>
-          </div>
-          <div className="px-4">
-            <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-brand-soft text-brand flex items-center justify-center"><Wallet className="w-7 h-7" /></div>
-            <h3 className="font-bold text-lg mb-2">Hemat biaya</h3>
-            <p className="text-sm text-zinc-400 leading-relaxed">Bandingkan tarif transparan dan hitung estimasi biaya sewa sebelum konfirmasi.</p>
-          </div>
+          {HOME_FEATURES.map(({ icon: Icon, title, text, accent }) => (
+            <div key={title} className="px-4">
+              <div className={`w-14 h-14 mx-auto mb-4 rounded-2xl flex items-center justify-center ${accent ? "bg-accent-soft text-accent" : "bg-brand-soft text-brand"}`}><Icon className="w-7 h-7" /></div>
+              <h3 className="font-bold text-lg mb-2">{title}</h3>
+              <p className="text-sm text-zinc-400 leading-relaxed">{text}</p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -147,12 +162,7 @@ export default function HomePage() {
             <img src="/images/porsche-suv.jpg" alt="Langkah sewa mobil" className="w-full h-full object-cover" />
           </div>
           <div className="space-y-6">
-            {[
-              ["1", "Pilih mobil", "Jelajahi katalog kendaraan dan pilih unit yang sesuai kebutuhan perjalanan Anda."],
-              ["2", "Tentukan jadwal", "Atur tanggal mulai dan selesai sewa untuk mendapatkan estimasi biaya otomatis."],
-              ["3", "Konfirmasi WhatsApp", "Kirim permintaan booking dan lanjutkan konfirmasi jadwal bersama admin kami."],
-              ["4", "Siap berangkat", "Unit siap diambil atau diantar ke lokasi pilihan Anda tepat waktu."],
-            ].map(([num, title, desc]) => (
+            {HOME_STEPS.map(([num, title, desc]) => (
               <div key={num} className="flex items-start gap-4">
                 <span className="w-8 h-8 rounded-full bg-brand text-black text-sm font-bold flex items-center justify-center shrink-0">{num}</span>
                 <div>
@@ -186,22 +196,12 @@ export default function HomePage() {
           <h2 className="text-2xl sm:text-4xl font-extrabold mb-2">Sekilas Dalam Angka</h2>
           <p className="text-white/80 text-sm max-w-lg mx-auto mb-8">Kepercayaan pelanggan menjadi prioritas utama kami dalam memberikan armada terbaik.</p>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-            <div className="bg-surface border border-brand/15 text-zinc-100 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-3.5 text-left">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-brand text-black flex items-center justify-center shrink-0"><CarFront className="w-5 h-5 sm:w-6 sm:h-6" /></div>
-              <div><div className="font-extrabold text-lg sm:text-xl leading-none">{units.length * 10}+</div><div className="text-[11px] sm:text-xs text-zinc-400 mt-1">Unit Armada</div></div>
-            </div>
-            <div className="bg-surface border border-brand/15 text-zinc-100 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-3.5 text-left">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-brand text-black flex items-center justify-center shrink-0"><Users className="w-5 h-5 sm:w-6 sm:h-6" /></div>
-              <div><div className="font-extrabold text-lg sm:text-xl leading-none">20 Rb+</div><div className="text-[11px] sm:text-xs text-zinc-400 mt-1">Pelanggan</div></div>
-            </div>
-            <div className="bg-surface border border-brand/15 text-zinc-100 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-3.5 text-left">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-brand text-black flex items-center justify-center shrink-0"><CalendarCheck className="w-5 h-5 sm:w-6 sm:h-6" /></div>
-              <div><div className="font-extrabold text-lg sm:text-xl leading-none">10+</div><div className="text-[11px] sm:text-xs text-zinc-400 mt-1">Tahun Pengalaman</div></div>
-            </div>
-            <div className="bg-surface border border-brand/15 text-zinc-100 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-3.5 text-left">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-brand text-black flex items-center justify-center shrink-0"><Gauge className="w-5 h-5 sm:w-6 sm:h-6" /></div>
-              <div><div className="font-extrabold text-lg sm:text-xl leading-none">20 Jt+</div><div className="text-[11px] sm:text-xs text-zinc-400 mt-1">Kilometer</div></div>
-            </div>
+            {stats.map(({ icon: Icon, value, label }) => (
+              <div key={label} className="bg-surface border border-brand/15 text-zinc-100 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-3.5 text-left">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-brand text-black flex items-center justify-center shrink-0"><Icon className="w-5 h-5 sm:w-6 sm:h-6" /></div>
+                <div><div className="font-extrabold text-lg sm:text-xl leading-none">{value}</div><div className="text-[11px] sm:text-xs text-zinc-400 mt-1">{label}</div></div>
+              </div>
+            ))}
           </div>
         </div>
       </section>

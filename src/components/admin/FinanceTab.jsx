@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import WalkInForm from "./WalkInForm";
 import FinanceExtras from "./FinanceExtras";
 import { api } from "@/lib/api";
 import { downloadFinanceReport } from "@/lib/financeExport";
@@ -40,7 +39,6 @@ export default function FinanceTab({ bookings, showToast }) {
   const [month, setMonth] = useState(today().slice(0, 7));
   const [form, setForm] = useState({ trx_date: today(), category: "DP", booking_id: "", method: "Transfer", amount: "", description: "" });
   const [more, setMore] = useState({ extras: [], payroll: [] });
-  const [walkIn, setWalkIn] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(() => api(URL).then((d) => { setRows(d.rows); setMore(d); }).catch((e) => showToast(e.message, "error")), [showToast]);
@@ -82,7 +80,6 @@ export default function FinanceTab({ bookings, showToast }) {
         <h1 className="text-2xl font-extrabold">Keuangan</h1>
         <div className="flex flex-wrap gap-2">
           <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className={FIELD} />
-          <button type="button" onClick={() => setWalkIn(!walkIn)} className="border border-brand text-brand font-bold rounded-lg px-4 py-2 text-sm">{walkIn ? "Tutup Form" : "+ Pesanan di Tempat"}</button>
           <button onClick={() => downloadFinanceReport({ ...more, rows, bookings, month, businessName: "CV Arshaka Rent Car" })} className="bg-brand text-black font-bold rounded-lg px-4 py-2 text-sm">Export Excel</button>
         </div>
       </div>
@@ -94,7 +91,6 @@ export default function FinanceTab({ bookings, showToast }) {
           </div>
         ))}
       </div>
-      {walkIn && <WalkInForm onSaved={load} />}
       <form onSubmit={submit} className="bg-surface border border-line rounded-2xl p-4 grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
         <input type="date" required value={form.trx_date} onChange={set("trx_date")} className={FIELD} />
         <select value={form.category} onChange={set("category")} className={FIELD}>

@@ -1,5 +1,6 @@
 "use client";
 
+import WalkInButton from "./WalkInButton";
 import { formatRupiah, getOverdueDays } from "@/lib/format";
 import { BOOKING_STATUS_GROUPS } from "@/lib/status";
 import StatusBadge from "@/components/StatusBadge";
@@ -35,6 +36,7 @@ export default function BookingsTab({
         <h1 className="text-2xl font-extrabold text-zinc-100">Manajemen Booking</h1>
         <p className="text-sm text-zinc-400">Dilengkapi deteksi benturan jadwal (BR-06) dan riwayat perubahan status (BR-09).</p>
       </div>
+      <WalkInButton />
       <div className="flex flex-wrap gap-2 mb-5">
         {filters.map((filter) => (
           <button

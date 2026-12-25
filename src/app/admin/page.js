@@ -14,6 +14,7 @@ import BookingsTab from "@/components/admin/BookingsTab";
 import CategoriesTab from "@/components/admin/CategoriesTab";
 import ContentTab from "@/components/admin/ContentTab";
 import ReportsTab from "@/components/admin/ReportsTab";
+import FinanceTab from "@/components/admin/FinanceTab";
 import UnitFormModal from "@/components/admin/UnitFormModal";
 import BookingDetailModal from "@/components/admin/BookingDetailModal";
 
@@ -192,6 +193,8 @@ export default function AdminDashboardPage() {
           {tab === "content" && (
             <ContentTab bForm={bForm} setBForm={setBForm} onSubmit={handleSaveBusiness} />
           )}
+
+          {tab === "finance" && <FinanceTab bookings={bookings} showToast={showToast} />}
 
           {tab === "reports" && (
             <ReportsTab

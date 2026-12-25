@@ -38,8 +38,12 @@ export default function Navbar() {
             className="w-11 h-11 rounded-full object-cover ring-1 ring-brand/50 group-hover:ring-brand transition"
           />
           <div className="leading-tight">
-            <div className="font-bold text-base text-zinc-100">{business.business_name}</div>
-            <div className="text-[11px] text-brand hidden sm:block">Rental &amp; Booking System</div>
+            <div className="font-bold text-base text-zinc-100">
+              {business.business_name}
+            </div>
+            <div className="text-[11px] text-brand hidden sm:block">
+              Rental &amp; Booking System
+            </div>
           </div>
         </Link>
 
@@ -73,14 +77,6 @@ export default function Navbar() {
               <div className="font-bold text-zinc-100">{business.phone}</div>
             </div>
           </a>
-
-          <Link
-            href="/admin"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-soft text-brand border border-brand/30 hover:bg-brand hover:text-black text-xs sm:text-sm font-semibold transition"
-          >
-            <ShieldCheck className="w-4 h-4" />
-            <span>Admin</span>
-          </Link>
 
           <button
             onClick={() => setOpen((v) => !v)}

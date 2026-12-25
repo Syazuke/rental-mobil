@@ -1,6 +1,7 @@
 import { CheckCircle2, MessageCircle } from "lucide-react";
 import { buildWhatsAppUrl, formatRupiah } from "@/lib/format";
 import { getStatusLabel } from "@/lib/status";
+import { getServiceLabel } from "@/lib/services";
 
 export default function BookingSuccess({ submitted, selectedUnit, business, onDone }) {
   const waUrl = buildWhatsAppUrl(
@@ -24,6 +25,9 @@ export default function BookingSuccess({ submitted, selectedUnit, business, onDo
       <div className="bg-surface rounded-2xl p-4 text-left text-sm space-y-2 border border-white/10">
         <div className="flex justify-between"><span className="text-zinc-400">Pelanggan</span><span className="font-semibold">{submitted.customer_name}</span></div>
         <div className="flex justify-between"><span className="text-zinc-400">Unit</span><span className="font-semibold">{selectedUnit.unit_name}</span></div>
+        {submitted.service_package && (
+          <div className="flex justify-between"><span className="text-zinc-400">Layanan</span><span className="font-semibold">{getServiceLabel(submitted.service_package)}</span></div>
+        )}
         <div className="flex justify-between"><span className="text-zinc-400">Tanggal</span><span className="font-semibold">{submitted.start_date} s/d {submitted.end_date} ({submitted.duration} hari)</span></div>
         <div className="flex justify-between pt-2 border-t border-white/10"><span className="font-bold">Estimasi Biaya</span><span className="font-extrabold text-brand">{formatRupiah(submitted.estimated_price)}</span></div>
       </div>

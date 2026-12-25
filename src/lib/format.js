@@ -1,3 +1,5 @@
+import { getServiceLabel } from "@/lib/services";
+
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
 export function formatRupiah(value) {
@@ -32,6 +34,7 @@ export function buildWhatsAppUrl(waNumber, businessName, booking, unitName) {
     `Nama: ${booking.customer_name}`,
     `No. WA: ${booking.phone_number}`,
     `Unit: ${unitName}`,
+    booking.service_package ? `Layanan: ${getServiceLabel(booking.service_package)}` : "",
     `Tanggal: ${booking.start_date} s/d ${booking.end_date}`,
     `Durasi: ${booking.duration} hari`,
     `Lokasi: ${booking.pickup_location || "-"}`,

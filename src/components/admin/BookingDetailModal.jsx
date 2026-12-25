@@ -3,6 +3,7 @@
 import { AlarmClock, MessageCircle, Wrench, X } from "lucide-react";
 import { buildWhatsAppUrl, formatRupiah, getOverdueDays, hasBookingConflict } from "@/lib/format";
 import { getStatusLabel } from "@/lib/status";
+import { getServiceLabel } from "@/lib/services";
 import StatusBadge from "@/components/StatusBadge";
 
 export default function BookingDetailModal({
@@ -52,6 +53,9 @@ export default function BookingDetailModal({
           <div className="bg-surface rounded-2xl p-4 text-sm space-y-2 border border-white/10">
             <div className="flex justify-between"><span className="text-zinc-400">Pelanggan</span><span className="font-semibold">{booking.customer_name} ({booking.phone_number})</span></div>
             <div className="flex justify-between"><span className="text-zinc-400">Unit</span><span className="font-semibold">{unit ? unit.unit_name : booking.unit_id}</span></div>
+            {booking.service_package && (
+              <div className="flex justify-between"><span className="text-zinc-400">Layanan</span><span className="font-semibold">{getServiceLabel(booking.service_package)}</span></div>
+            )}
             <div className="flex justify-between"><span className="text-zinc-400">Periode</span><span className="font-semibold">{booking.start_date} s/d {booking.end_date} ({booking.duration} hari)</span></div>
             <div className="flex justify-between"><span className="text-zinc-400">Lokasi</span><span className="font-semibold">{booking.pickup_location || "-"}</span></div>
             <div className="flex justify-between"><span className="text-zinc-400">Catatan</span><span className="text-right">{booking.notes || "-"}</span></div>

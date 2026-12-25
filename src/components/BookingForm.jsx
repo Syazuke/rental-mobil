@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Send } from "lucide-react";
 import { calcDays, formatRupiah, todayISO, priceLabel } from "@/lib/format";
 import { DEFAULT_PICKUP_LOCATION } from "@/lib/constants";
+import { DEFAULT_SERVICE_PACKAGE, SERVICES, getServiceLabel } from "@/lib/services";
 import { useRental } from "@/context/RentalContext";
 import { isSupabaseConfigured, supabase } from "@/lib/supabaseClient";
 import BookingSuccess from "@/components/BookingSuccess";
@@ -22,6 +23,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
   const [startDate, setStartDate] = useState(prefill.start || todayISO(1));
   const [endDate, setEndDate] = useState(prefill.end || todayISO(3));
   const [pickupLocation, setPickupLocation] = useState(prefill.pickup || DEFAULT_PICKUP_LOCATION);
+  const [servicePackage, setServicePackage] = useState(prefill.service || DEFAULT_SERVICE_PACKAGE);
   const [addon, setAddon] = useState("none");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
@@ -77,6 +79,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
       duration,
       pickup_location: pickupLocation.trim(),
       return_location: prefill.returnLoc || pickupLocation.trim(),
+      service_package: servicePackage,
       service_addon: addon,
       addon_fee: addonFee,
       unit_price_snapshot: selectedUnit.price,
@@ -109,7 +112,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
           unit_price_snapshot: bookingPayload.unit_price_snapshot,
           estimated_price: bookingPayload.estimated_price,
           booking_status: "Pending",
-          notes: bookingPayload.notes,
+          notes: [`Layanan: ${getServiceLabel(bookingPayload.service_package)}`, bookingPayload.notes].filter(Boolean).join("\n"),
         });
         if (bErr) throw bErr;
       }
@@ -150,6 +153,18 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
         </select>
       </div>
 
+      <div>
+        <label className="text-xs font-semibold text-zinc-300 mb-1 block">Jenis Layanan *</label>
+        <select value={servicePackage} onChange={(e) => setServicePackage(e.target.value)} required className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none">
+          {SERVICES.map((service) => (
+            <option key={service.id} value={service.id}>
+              {service.label}
+            </option>
+          ))}
+        </select>
+        <p className="text-[11px] text-zinc-400 mt-1">Biaya layanan tertentu akan dikonfirmasi admin melalui WhatsApp.</p>
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="text-xs font-semibold text-zinc-300 mb-1 block">Tanggal Mulai *</label>
@@ -169,7 +184,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
         <div>
           <label className="text-xs font-semibold text-zinc-300 mb-1 block">Layanan Tambahan</label>
           <select value={addon} onChange={(e) => setAddon(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none">
-            <option value="none">Lepas Kunci (Rp 0)</option>
+            <option value="none">Tanpa Tambahan (Rp 0)</option>
             <option value="delivery">Antar-Jemput Unit (+Rp 75.000)</option>
             <option value="driver">Dengan Supir (+Rp 150.000 / hari)</option>
           </select>

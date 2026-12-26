@@ -12,6 +12,7 @@
   --color-elevated: #1b1b20;
   --color-line: #2a2a31;
   --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
+  --font-display: var(--font-playfair), "Playfair Display", Georgia, serif;
 }
 
 html {
@@ -40,4 +41,28 @@ body {
 
 .card-shadow {
   box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.85);
+}
+
+.about-dark-surface {
+  background-color: #070708;
+  background-image:
+    radial-gradient(circle at 82% 18%, rgba(212, 175, 55, 0.22) 0%, transparent 34%),
+    radial-gradient(circle at 10% 88%, rgba(212, 175, 55, 0.09) 0%, transparent 36%),
+    linear-gradient(135deg, #070708 0%, #121008 52%, #070708 100%);
+}
+
+.about-page {
+  --about-canvas: var(--theme-canvas, #08080a);
+  --about-line: var(--theme-line, #2a2a31);
+  --about-ink: var(--theme-ink, #f4f4f5);
+  --about-ink-muted: var(--theme-ink-muted, #a1a1aa);
+  --about-ink-subtle: var(--theme-ink-subtle, #71717a);
+  --about-brand-text: var(--theme-brand-text, #d4af37);
+  --about-brand-fg: var(--theme-brand-fg, #08080a);
+  background-color: var(--about-canvas);
+  color: var(--about-ink);
+}
+
+html[data-theme="light"] .about-page {
+  --about-brand-text: #7a5a08;
 }

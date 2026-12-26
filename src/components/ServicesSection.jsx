@@ -1,7 +1,7 @@
 import { Compass, Heart, KeyRound, Landmark, Plane, UserCheck, Users } from "lucide-react";
 import { SERVICES } from "@/lib/services";
 
-const SERVICE_ICONS = {
+export const SERVICE_ICONS = {
   "sopir": UserCheck,
   "paket-tour": Compass,
   "acara-keluarga": Users,

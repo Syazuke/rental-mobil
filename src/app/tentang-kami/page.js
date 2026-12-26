@@ -46,7 +46,7 @@ export default function TentangKamiPage() {
   const { hero, story, quote, visionMission, timeline, cta } = content;
 
   return (
-    <div className="about-page overflow-hidden">
+    <div className="about-page overflow-x-clip">
       <section className="relative isolate overflow-hidden bg-[#070708] text-white">
         <img
           src="/images/porsche-suv.jpg"

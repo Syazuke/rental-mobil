@@ -15,7 +15,14 @@ import {
   Wallet,
 } from "lucide-react";
 import { useRental } from "@/context/RentalContext";
-import { formatRupiah, todayISO, priceLabel } from "@/lib/format";
+import {
+  addDaysISO,
+  calcDays,
+  formatRupiah,
+  isValidDateStr,
+  priceLabel,
+  todayISO,
+} from "@/lib/format";
 import { RENTAL_LOCATION } from "@/lib/location";
 import { DEFAULT_PICKUP_LOCATION } from "@/lib/constants";
 import VehicleCard from "@/components/VehicleCard";
@@ -83,14 +90,27 @@ export default function HomePage() {
   );
   const [heroPickup, setHeroPickup] = useState(DEFAULT_PICKUP_LOCATION);
   const [heroReturn, setHeroReturn] = useState(DEFAULT_PICKUP_LOCATION);
-  const [heroStart, setHeroStart] = useState(todayISO(1));
-  const [heroEnd, setHeroEnd] = useState(todayISO(3));
+  const [heroStart, setHeroStart] = useState(todayISO(0));
+  const [heroEnd, setHeroEnd] = useState(todayISO(1));
   const [bannerQuery, setBannerQuery] = useState("");
 
   const stats = [
     { icon: CarFront, value: `${units.length * 10}+`, label: "Unit Armada" },
     ...HOME_STATS,
   ];
+
+  function handleHeroStartChange(val) {
+    if (
+      isValidDateStr(heroStart) &&
+      isValidDateStr(heroEnd) &&
+      heroEnd >= heroStart &&
+      isValidDateStr(val)
+    ) {
+      const days = calcDays(heroStart, heroEnd);
+      setHeroEnd(addDaysISO(val, days));
+    }
+    setHeroStart(val);
+  }
 
   function handleQuickHero(e) {
     e.preventDefault();
@@ -190,7 +210,7 @@ export default function HomePage() {
                   <input
                     type="date"
                     value={heroStart}
-                    onChange={(e) => setHeroStart(e.target.value)}
+                    onChange={(e) => handleHeroStartChange(e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30"
                   />
                 </div>
@@ -201,6 +221,7 @@ export default function HomePage() {
                   <input
                     type="date"
                     value={heroEnd}
+                    min={heroStart || undefined}
                     onChange={(e) => setHeroEnd(e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30"
                   />

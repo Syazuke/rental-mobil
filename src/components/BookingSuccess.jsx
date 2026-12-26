@@ -1,9 +1,13 @@
 import { CheckCircle2, MessageCircle } from "lucide-react";
-import { buildWhatsAppUrl, formatRupiah } from "@/lib/format";
+import { buildWhatsAppUrl, formatDateTimeDisplay, formatRupiah } from "@/lib/format";
 import { getStatusLabel } from "@/lib/status";
 import { getServiceLabel } from "@/lib/services";
 
 export default function BookingSuccess({ submitted, selectedUnit, business, onDone }) {
+  const isHourly = submitted.duration_unit === "hour";
+  const periodText = isHourly
+    ? `${formatDateTimeDisplay(submitted.start_datetime)} s/d ${formatDateTimeDisplay(submitted.end_datetime)} (${submitted.duration_value} jam)`
+    : `${submitted.start_date} s/d ${submitted.end_date} (${submitted.duration} hari)`;
   const waUrl = buildWhatsAppUrl(
     business.wa_number,
     business.business_name,
@@ -28,8 +32,8 @@ export default function BookingSuccess({ submitted, selectedUnit, business, onDo
         {submitted.service_package && (
           <div className="flex justify-between"><span className="text-zinc-400">Layanan</span><span className="font-semibold">{getServiceLabel(submitted.service_package)}</span></div>
         )}
-        <div className="flex justify-between"><span className="text-zinc-400">Tanggal</span><span className="font-semibold">{submitted.start_date} s/d {submitted.end_date} ({submitted.duration} hari)</span></div>
-        <div className="flex justify-between pt-2 border-t border-white/10"><span className="font-bold">Estimasi Biaya</span><span className="font-extrabold text-brand">{formatRupiah(submitted.estimated_price)}</span></div>
+        <div className="flex justify-between gap-4"><span className="text-zinc-400 shrink-0">{isHourly ? "Waktu Sewa" : "Tanggal"}</span><span className="font-semibold text-right">{periodText}</span></div>
+        <div className="flex justify-between pt-2 border-t border-white/10"><span className="font-bold">Estimasi Biaya</span><span className="font-extrabold text-brand">{submitted.estimated_price > 0 ? formatRupiah(submitted.estimated_price) : "Dikonfirmasi admin"}</span></div>
       </div>
       <div className="space-y-2.5">
         <a

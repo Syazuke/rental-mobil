@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Clock, Mail, MapPin, Navigation, Phone } from "lucide-react";
 import { ARTICLES } from "@/lib/mockData";
 import { useRental } from "@/context/RentalContext";
-import { formatRupiah, todayISO, priceLabel } from "@/lib/format";
+import { addDaysISO, calcDays, formatRupiah, isValidDateStr, priceLabel, todayISO } from "@/lib/format";
 import { RENTAL_LOCATION } from "@/lib/location";
 import { DEFAULT_PICKUP_LOCATION } from "@/lib/constants";
 import LocationMap from "@/components/LocationMap";
@@ -15,8 +15,16 @@ export default function HubungiKamiPage() {
   const activeUnits = units.filter((u) => u.active);
   const [unitId, setUnitId] = useState(activeUnits[0]?.unit_id || "UNT-001");
   const [pickup, setPickup] = useState(DEFAULT_PICKUP_LOCATION);
-  const [start, setStart] = useState(todayISO(1));
-  const [end, setEnd] = useState(todayISO(3));
+  const [start, setStart] = useState(todayISO(0));
+  const [end, setEnd] = useState(todayISO(1));
+
+  function handleStartChange(val) {
+    if (isValidDateStr(start) && isValidDateStr(end) && end >= start && isValidDateStr(val)) {
+      const days = calcDays(start, end);
+      setEnd(addDaysISO(val, days));
+    }
+    setStart(val);
+  }
 
   function handleQuick(e) {
     e.preventDefault();
@@ -45,8 +53,8 @@ export default function HubungiKamiPage() {
             </select>
             <input value={pickup} onChange={(e) => setPickup(e.target.value)} placeholder="Lokasi pengambilan" className="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white placeholder-white/70 text-sm focus:outline-none" />
             <div className="grid grid-cols-2 gap-3">
-              <input type="date" value={start} onChange={(e) => setStart(e.target.value)} className="w-full px-3 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white text-sm focus:outline-none" />
-              <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} className="w-full px-3 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white text-sm focus:outline-none" />
+              <input type="date" value={start} onChange={(e) => handleStartChange(e.target.value)} className="w-full px-3 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white text-sm focus:outline-none" />
+              <input type="date" value={end} min={start || undefined} onChange={(e) => setEnd(e.target.value)} className="w-full px-3 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white text-sm focus:outline-none" />
             </div>
             <button type="submit" className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-black font-semibold text-sm transition">
               Lanjutkan Pemesanan

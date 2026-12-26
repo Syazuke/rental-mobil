@@ -24,6 +24,8 @@ test("menggabungkan data bisnis dan armada aktif", () => {
   assert.equal(content.hero.summary.find((i) => i.label === "Kategori").value, "2 pilihan");
   assert.match(content.story.intro, /cv\.arshakarentcar/);
   assert.match(content.story.intro, /Tasikmalaya, Ciamis/);
+  assert.equal(content.story.badgeValue, "Sen–Min: 08.00–22.00 WIB");
+  assert.equal(content.story.location, "Jl. Siliwangi No. 45, Tasikmalaya, Jawa Barat");
   assert.equal(content.cta.whatsappUrl, `https://wa.me/6281234567890?text=${encodeURIComponent("Halo cv.arshakarentcar, saya ingin bertanya tentang sewa mobil.")}`);
   assert.equal(content.cta.phoneUrl, "tel:+6281234567890");
   assert.equal(content.cta.phone, "+62 812-3456-7890");
@@ -39,6 +41,7 @@ test("tetap aman saat data bisnis kosong", () => {
 
   assert.equal(content.hero.summary.find((i) => i.label === "Armada").value, "0 unit");
   assert.equal(content.hero.summary.find((i) => i.label === "Kantor pusat").value, "-");
+  assert.equal(content.story.location, "-");
   assert.equal(content.cta.whatsappUrl, "#");
   assert.equal(content.cta.phoneUrl, "#");
   assert.ok(!JSON.stringify(content).includes("undefined"));

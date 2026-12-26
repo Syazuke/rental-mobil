@@ -20,6 +20,8 @@ export const ABOUT_CONTENT = {
     image: "/images/luxury-mpv.jpg",
     imageAlt: "Unit MPV hitam siap untuk perjalanan keluarga dan bisnis",
     badgeLabel: "Jam operasional",
+    badgeValue: "{hours}",
+    location: "{address}",
   },
   servicesHeading: "Layanan yang tersedia",
   quote: {

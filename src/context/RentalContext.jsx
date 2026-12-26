@@ -25,6 +25,7 @@ export function RentalProvider({ children }) {
   const [categories, setCategories] = useState(INITIAL_CATEGORIES);
   const [units, setUnits] = useState(INITIAL_UNITS);
   const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(true);
   const pathname = usePathname();
 
   const [toasts, setToasts] = useState([]);
@@ -35,12 +36,16 @@ export function RentalProvider({ children }) {
   });
 
   const reload = useCallback(async () => {
-    const data = await api("/api/data");
-    setCategories(data.categories);
-    setUnits(data.units);
-    setBookings(data.bookings);
-    setTestimonials(data.testimonials || []);
-    if (data.business) setBusiness(data.business);
+    try {
+      const data = await api("/api/data");
+      setCategories(data.categories);
+      setUnits(data.units);
+      setBookings(data.bookings);
+      setTestimonials(data.testimonials || []);
+      if (data.business) setBusiness(data.business);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -169,6 +174,7 @@ export function RentalProvider({ children }) {
         toggleUnitActive,
         addCategory,
         updateBusiness,
+        loading,
       }}
     >
       {children}

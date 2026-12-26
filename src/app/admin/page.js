@@ -17,6 +17,7 @@ import ReportsTab from "@/components/admin/ReportsTab";
 import FinanceTab from "@/components/admin/FinanceTab";
 import UnitFormModal from "@/components/admin/UnitFormModal";
 import BookingDetailModal from "@/components/admin/BookingDetailModal";
+import { AdminSkeleton } from "@/components/Skeletons";
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -34,6 +35,7 @@ export default function AdminDashboardPage() {
     updateBusiness,
     showToast,
     reload,
+    loading,
   } = useRental();
 
   const [authorized, setAuthorized] = useState(false);
@@ -135,12 +137,8 @@ export default function AdminDashboardPage() {
     }
   }
 
-  if (!authorized) {
-    return (
-      <div className="min-h-screen flex items-center justify-center text-sm text-ink-muted">
-        Memeriksa sesi...
-      </div>
-    );
+  if (!authorized || loading) {
+    return <AdminSkeleton />;
   }
 
   return (

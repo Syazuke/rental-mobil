@@ -28,6 +28,7 @@ import VehicleCard from "@/components/VehicleCard";
 import LocationMap from "@/components/LocationMap";
 import RentalStepsSection from "@/components/RentalStepsSection";
 import StatsAndTestimonials from "@/components/Testimonial";
+import { HomeSkeleton } from "@/components/Skeletons";
 
 const HOME_STATS = [
   { icon: CarFront, value: "20 Rb+", label: "Pelanggan" },
@@ -37,7 +38,8 @@ const HOME_STATS = [
 
 export default function HomePage() {
   const router = useRouter();
-  const { business, units, getCategoryName, openBookingModal } = useRental();
+  const { business, units, getCategoryName, openBookingModal, loading } =
+    useRental();
   const activeUnits = units.filter((u) => u.active);
   const featured = activeUnits.slice(0, 6);
 
@@ -76,6 +78,8 @@ export default function HomePage() {
       end: heroEnd,
     });
   }
+
+  if (loading) return <HomeSkeleton />;
 
   return (
     <div>

@@ -36,7 +36,7 @@ export const SERVICES = [
   },
 ];
 
-export const DEFAULT_SERVICE_PACKAGE = "lepas-kunci";
+export const DEFAULT_SERVICE_PACKAGE = "sopir";
 
 export function getServiceLabel(serviceId) {
   return SERVICES.find((service) => service.id === serviceId)?.label || "-";

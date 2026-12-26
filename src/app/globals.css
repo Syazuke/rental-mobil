@@ -134,13 +134,11 @@ body {
   background-image:
     radial-gradient(circle at 20% 20%, var(--theme-hero-glow-a) 0%, transparent 46%),
     radial-gradient(circle at 85% 85%, var(--theme-hero-glow-b) 0%, transparent 42%),
-    repeating-linear-gradient(
-      135deg,
+    repeating-linear-gradient(135deg,
       var(--theme-hero-stripe) 0px,
       var(--theme-hero-stripe) 2px,
       transparent 2px,
-      transparent 28px
-    );
+      transparent 28px);
 }
 
 .card-shadow {
@@ -203,4 +201,33 @@ html[data-theme="light"] .btn-hero-secondary:hover {
 
 html[data-theme="light"] .about-page {
   --about-brand-text: #7a5a08;
+}
+
+@keyframes skel-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skel {
+  background: linear-gradient(90deg,
+      var(--theme-elevated) 25%,
+      rgba(212, 175, 55, 0.12) 50%,
+      var(--theme-elevated) 75%);
+  background-size: 200% 100%;
+  animation: skel-shimmer 1.4s ease-in-out infinite;
+  border-radius: 0.75rem;
+}
+
+.skel-gold {
+  background: linear-gradient(90deg,
+      rgba(212, 175, 55, 0.12) 25%,
+      rgba(212, 175, 55, 0.28) 50%, rgba(212, 175, 55, 0.12) 75%);
+  background-size: 200% 100%;
+  animation: skel-shimmer 1.4s ease-in-out infinite;
+  border-radius: 0.75rem;
 }

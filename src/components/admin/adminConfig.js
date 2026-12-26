@@ -13,16 +13,16 @@ import {
 import { DEFAULT_UNIT_IMAGE } from "@/lib/constants";
 
 export const ADMIN_NAV_ITEMS = [
-  { group: "Operasional", id: "overview", icon: LayoutDashboard, label: "Overview" },
-  { id: "bookings", icon: CalendarCheck2, label: "Manajemen Booking" },
-  { id: "units", icon: CarFront, label: "Manajemen Unit" },
-  { id: "evaluation", icon: BarChart3, label: "Evaluasi Mobil" },
-  { id: "categories", icon: Tags, label: "Kategori" },
-  { group: "Keuangan", id: "finance", icon: Wallet, label: "Ringkasan & Grafik" },
-  { id: "transactions", icon: ArrowLeftRight, label: "Transaksi" },
-  { id: "bills", icon: Receipt, label: "Tagihan & Rekanan" },
-  { id: "payroll", icon: Banknote, label: "Penggajian" },
-  { group: "Pengaturan", id: "content", icon: Settings, label: "Konten Bisnis" },
+  { group: "Operasional", id: "overview", icon: LayoutDashboard, label: "Overview", shortLabel: "Overview" },
+  { id: "bookings", icon: CalendarCheck2, label: "Manajemen Booking", shortLabel: "Booking" },
+  { id: "units", icon: CarFront, label: "Manajemen Unit", shortLabel: "Unit" },
+  { id: "evaluation", icon: BarChart3, label: "Evaluasi Mobil", shortLabel: "Evaluasi" },
+  { id: "categories", icon: Tags, label: "Kategori", shortLabel: "Kategori" },
+  { group: "Keuangan", id: "finance", icon: Wallet, label: "Ringkasan & Grafik", shortLabel: "Ringkasan" },
+  { id: "transactions", icon: ArrowLeftRight, label: "Transaksi", shortLabel: "Transaksi" },
+  { id: "bills", icon: Receipt, label: "Tagihan & Rekanan", shortLabel: "Tagihan" },
+  { id: "payroll", icon: Banknote, label: "Penggajian", shortLabel: "Gaji" },
+  { group: "Pengaturan", id: "content", icon: Settings, label: "Konten Bisnis", shortLabel: "Konten" },
 ];
 
 export const FINANCE_TABS = ["finance", "transactions", "bills", "payroll"];
@@ -36,15 +36,51 @@ export const PRESET_IMAGES = [
 ];
 
 export const CHART_TOOLTIP = {
-  contentStyle: { backgroundColor: "#1b1b20", border: "1px solid rgba(212,175,55,0.35)", borderRadius: 12, color: "#f4f4f5" },
-  labelStyle: { color: "#e4e4e7" },
-  itemStyle: { color: "#f4f4f5" },
+  contentStyle: {
+    backgroundColor: "#1a1a1f",
+    border: "1px solid rgba(212,175,55,0.4)",
+    borderRadius: 12,
+    color: "#f5f2e9",
+  },
+  labelStyle: { color: "#e2d8ba" },
+  itemStyle: { color: "#f5f2e9" },
 };
-export const CHART_TICK = { fontSize: 11, fill: "#a1a1aa" };
-export const CHART_GRID = "rgba(255,255,255,0.08)";
-export const CHART_LEGEND = { fontSize: 11, color: "#d4d4d8" };
+export const CHART_TICK = { fontSize: 11, fill: "#c2b285" };
+export const CHART_GRID = "rgba(212,175,55,0.14)";
+export const CHART_LEGEND = { fontSize: 11, color: "#e2d8ba" };
 
-const DEFAULT_UNIT_DESCRIPTION = "Unit bersih, terawat, siap digunakan untuk perjalanan Anda.";
+export function getChartTheme(theme) {
+  if (theme === "light") {
+    return {
+      tooltip: {
+        contentStyle: {
+          backgroundColor: "#ffffff",
+          border: "1px solid rgba(11,11,13,0.18)",
+          borderRadius: 12,
+          color: "#0b0b0d",
+        },
+        labelStyle: { color: "#1e1e22" },
+        itemStyle: { color: "#0b0b0d" },
+      },
+      tick: { fontSize: 11, fill: "#45454d" },
+      grid: "rgba(11,11,13,0.1)",
+      legend: { fontSize: 11, color: "#1e1e22" },
+      primary: "#d4af37",
+      secondary: "#111114",
+    };
+  }
+  return {
+    tooltip: CHART_TOOLTIP,
+    tick: CHART_TICK,
+    grid: CHART_GRID,
+    legend: CHART_LEGEND,
+    primary: "#d4af37",
+    secondary: "#14b8a6",
+  };
+}
+
+const DEFAULT_UNIT_DESCRIPTION =
+  "Unit bersih, terawat, siap digunakan untuk perjalanan Anda.";
 
 export function getUnitFormValues(unit, categories) {
   return {

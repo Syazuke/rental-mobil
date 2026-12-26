@@ -1,9 +1,13 @@
 import { CheckCircle2, MessageCircle } from "lucide-react";
-import { buildWhatsAppUrl, formatRupiah } from "@/lib/format";
+import { buildWhatsAppUrl, formatDateTimeDisplay, formatRupiah } from "@/lib/format";
 import { getStatusLabel } from "@/lib/status";
 import { getServiceLabel } from "@/lib/services";
 
 export default function BookingSuccess({ submitted, selectedUnit, business, onDone }) {
+  const isHourly = submitted.duration_unit === "hour";
+  const periodText = isHourly
+    ? `${formatDateTimeDisplay(submitted.start_datetime)} s/d ${formatDateTimeDisplay(submitted.end_datetime)} (${submitted.duration_value} jam)`
+    : `${submitted.start_date} s/d ${submitted.end_date} (${submitted.duration} hari)`;
   const waUrl = buildWhatsAppUrl(
     business.wa_number,
     business.business_name,
@@ -13,36 +17,36 @@ export default function BookingSuccess({ submitted, selectedUnit, business, onDo
 
   return (
     <div className="text-center py-4 space-y-5">
-      <div className="w-16 h-16 rounded-full bg-accent-soft text-accent border border-accent/30 flex items-center justify-center mx-auto">
+      <div className="w-16 h-16 rounded-full bg-accent-soft text-accent-text border border-accent/30 flex items-center justify-center mx-auto">
         <CheckCircle2 className="w-9 h-9" />
       </div>
       <div>
-        <h3 className="text-xl font-extrabold text-zinc-100">Permintaan Booking Terkirim!</h3>
-        <p className="text-sm text-zinc-400 mt-1">
-          Kode booking Anda: <strong className="text-brand">{submitted.booking_id}</strong> &bull; Status: <strong>{getStatusLabel(submitted.booking_status)}</strong>
+        <h3 className="text-xl font-extrabold text-ink">Permintaan Booking Terkirim!</h3>
+        <p className="text-sm text-ink-muted mt-1">
+          Kode booking Anda: <strong className="text-brand-text">{submitted.booking_id}</strong> &bull; Status: <strong className="text-ink">{getStatusLabel(submitted.booking_status)}</strong>
         </p>
       </div>
-      <div className="bg-surface rounded-2xl p-4 text-left text-sm space-y-2 border border-white/10">
-        <div className="flex justify-between"><span className="text-zinc-400">Pelanggan</span><span className="font-semibold">{submitted.customer_name}</span></div>
-        <div className="flex justify-between"><span className="text-zinc-400">Unit</span><span className="font-semibold">{selectedUnit.unit_name}</span></div>
+      <div className="bg-elevated rounded-2xl p-4 text-left text-sm space-y-2 border border-line text-ink">
+        <div className="flex justify-between"><span className="text-ink-muted">Pelanggan</span><span className="font-semibold">{submitted.customer_name}</span></div>
+        <div className="flex justify-between"><span className="text-ink-muted">Unit</span><span className="font-semibold">{selectedUnit.unit_name}</span></div>
         {submitted.service_package && (
-          <div className="flex justify-between"><span className="text-zinc-400">Layanan</span><span className="font-semibold">{getServiceLabel(submitted.service_package)}</span></div>
+          <div className="flex justify-between"><span className="text-ink-muted">Layanan</span><span className="font-semibold">{getServiceLabel(submitted.service_package)}</span></div>
         )}
-        <div className="flex justify-between"><span className="text-zinc-400">Tanggal</span><span className="font-semibold">{submitted.start_date} s/d {submitted.end_date} ({submitted.duration} hari)</span></div>
-        <div className="flex justify-between pt-2 border-t border-white/10"><span className="font-bold">Estimasi Biaya</span><span className="font-extrabold text-brand">{formatRupiah(submitted.estimated_price)}</span></div>
+        <div className="flex justify-between gap-4"><span className="text-ink-muted shrink-0">{isHourly ? "Waktu Sewa" : "Tanggal"}</span><span className="font-semibold text-right">{periodText}</span></div>
+        <div className="flex justify-between pt-2 border-t border-line-subtle"><span className="font-bold">Estimasi Biaya</span><span className="font-extrabold text-brand-text">{submitted.estimated_price > 0 ? formatRupiah(submitted.estimated_price) : "Dikonfirmasi admin"}</span></div>
       </div>
       <div className="space-y-2.5">
         <a
           href={waUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full py-3.5 rounded-xl bg-accent hover:bg-accent-hover text-black font-semibold text-sm transition flex items-center justify-center gap-2"
+          className="w-full py-3.5 rounded-xl bg-accent hover:bg-accent-hover text-accent-fg font-semibold text-sm transition flex items-center justify-center gap-2"
         >
           <MessageCircle className="w-4 h-4" />
           Lanjutkan ke WhatsApp Admin
         </a>
         {onDone && (
-          <button onClick={onDone} className="w-full py-3 rounded-xl bg-elevated hover:bg-white/10 text-zinc-200 font-semibold text-sm transition">
+          <button onClick={onDone} className="w-full py-3 rounded-xl bg-elevated hover:bg-hover text-ink-secondary font-semibold text-sm transition border border-line cursor-pointer">
             Selesai
           </button>
         )}

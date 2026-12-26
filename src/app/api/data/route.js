@@ -8,10 +8,16 @@ export const dynamic = "force-dynamic";
 
 export const GET = handle(async () => {
   const admin = await getAdmin();
-  const categories = await query("SELECT category_id, category_name, description FROM categories ORDER BY category_id");
+  const categories = await query(
+    "SELECT category_id, category_name, description FROM categories ORDER BY category_id",
+  );
   const units = await query("SELECT * FROM units ORDER BY unit_id");
-  const [settings] = await query("SELECT data FROM business_settings WHERE setting_id = 1");
-  const bookings = admin ? await query("SELECT * FROM bookings ORDER BY id DESC") : [];
+  const [settings] = await query(
+    "SELECT data FROM business_settings WHERE setting_id = 1",
+  );
+  const bookings = admin
+    ? await query("SELECT * FROM bookings ORDER BY id DESC")
+    : [];
 
   const ledger = admin ? await query("SELECT * FROM finance_transactions") : [];
   const extras = admin ? await query("SELECT * FROM finance_booking_extras") : [];

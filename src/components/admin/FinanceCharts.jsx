@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { CHART_GRID, CHART_LEGEND, CHART_TICK, CHART_TOOLTIP } from "./adminConfig";
+import { getChartTheme } from "./adminConfig";
+import { useTheme } from "@/context/ThemeContext";
 import { formatRupiah } from "@/lib/format";
 import { periodsOf, recap } from "@/lib/finance";
 
@@ -16,16 +17,18 @@ function result(label, payload) {
 }
 
 function Chart({ title, data, series }) {
+  const { theme } = useTheme();
+  const chart = getChartTheme(theme);
   return (
     <section className="bg-surface border border-line rounded-2xl p-4">
       <h2 className="font-bold mb-3">{title}</h2>
       <ResponsiveContainer width="100%" height={260}>
         <BarChart data={data}>
-          <CartesianGrid stroke={CHART_GRID} vertical={false} />
-          <XAxis dataKey="label" tick={CHART_TICK} />
-          <YAxis tick={CHART_TICK} tickFormatter={short} />
-          <Tooltip {...CHART_TOOLTIP} formatter={(v) => formatRupiah(v)} labelFormatter={result} cursor={{ fill: "rgba(255,255,255,0.05)" }} />
-          <Legend wrapperStyle={CHART_LEGEND} />
+          <CartesianGrid stroke={chart.grid} vertical={false} />
+          <XAxis dataKey="label" tick={chart.tick} />
+          <YAxis tick={chart.tick} tickFormatter={short} />
+          <Tooltip {...chart.tooltip} formatter={(v) => formatRupiah(v)} labelFormatter={result} cursor={{ fill: "rgba(128,128,128,0.12)" }} />
+          <Legend wrapperStyle={chart.legend} />
           {series.map(([key, color]) => <Bar key={key} dataKey={key} fill={color} />)}
         </BarChart>
       </ResponsiveContainer>
@@ -40,7 +43,7 @@ export default function FinanceCharts({ rows, month }) {
     <div className="space-y-3">
       <div className="flex gap-2">
         {Object.keys(periods).map((key) => (
-          <button key={key} onClick={() => setMode(key)} className={`px-4 py-2 rounded-full text-xs font-semibold ${mode === key ? "bg-brand text-black" : "border border-line"}`}>{key}</button>
+          <button key={key} onClick={() => setMode(key)} className={`px-4 py-2 rounded-full text-xs font-semibold ${mode === key ? "bg-brand text-brand-fg" : "border border-line"}`}>{key}</button>
         ))}
       </div>
       <Chart title={`Keuangan ${mode}`} data={recap(rows, periods[mode])} series={[["Uang Masuk", "#34d399"], ["Uang Keluar", "#f87171"]]} />

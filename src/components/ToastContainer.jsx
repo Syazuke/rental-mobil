@@ -1,8 +1,8 @@
 const TOAST_STYLES = {
   error: "bg-red-600 text-white",
-  warning: "bg-brand text-black",
-  info: "bg-elevated text-zinc-100 border border-brand/30",
-  success: "bg-accent text-black",
+  warning: "bg-brand text-brand-fg",
+  info: "bg-elevated text-ink border border-line",
+  success: "bg-accent text-accent-fg",
 };
 
 export default function ToastContainer({ toasts }) {

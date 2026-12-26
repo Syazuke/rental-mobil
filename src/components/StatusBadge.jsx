@@ -1,13 +1,12 @@
 import { getStatusLabel } from "@/lib/status";
 
-const GOLD = "bg-brand-soft text-brand border-brand/30";
-const TEAL = "bg-accent-soft text-accent border-accent/30";
-const RED = "bg-red-500/10 text-red-400 border-red-500/30";
-const NEUTRAL = "bg-elevated text-zinc-300 border-white/10";
+const GOLD = "bg-brand-soft text-brand-text border-brand/40";
+const TEAL = "bg-accent-soft text-accent-text border-accent/30";
+const RED = "bg-danger-soft text-danger-text border-danger-border";
+const NEUTRAL = "bg-elevated text-ink-secondary border-line";
 
 const STATUS_STYLES = {
-  available: TEAL,
-  rented: GOLD,
+  active: TEAL,
   maintenance: NEUTRAL,
   inactive: RED,
   Pending: GOLD,

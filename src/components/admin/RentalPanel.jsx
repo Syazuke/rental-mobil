@@ -16,7 +16,7 @@ const FIELDS = [
   ["plate_number", "Plat nomor", "text"],
   ["driver_name", "Sopir", "text"],
 ];
-const INPUT = "w-full mt-1 px-3 py-2 rounded-lg bg-elevated border border-white/10 text-zinc-100";
+const INPUT = "w-full mt-1 px-3 py-2 rounded-lg bg-elevated border border-line text-ink";
 
 export default function RentalPanel({ booking, unitName, businessName }) {
   const { reload, showToast } = useRental();
@@ -48,7 +48,7 @@ export default function RentalPanel({ booking, unitName, businessName }) {
   }
 
   return (
-    <div className="p-4 rounded-xl border border-white/10 space-y-3 text-xs text-zinc-400">
+    <div className="p-4 rounded-xl border border-line space-y-3 text-xs text-ink-muted">
       {late > 0 && (
         <div className="text-red-400 font-semibold">
           Terlambat {late} jam: {late >= 6 ? "kena denda (nominal ditentukan owner)" : "belum kena denda"}
@@ -70,11 +70,11 @@ export default function RentalPanel({ booking, unitName, businessName }) {
         </label>
       </div>
       <div className="flex flex-wrap gap-2">
-        <button onClick={() => save()} className="px-4 py-2 rounded-lg bg-brand text-black font-semibold">Simpan</button>
+        <button onClick={() => save()} className="px-4 py-2 rounded-lg bg-brand text-brand-fg font-semibold">Simpan</button>
         {booking.booking_status === "Confirmed" && !isRunning(booking) && (
           <button onClick={() => save(true)} className="px-4 py-2 rounded-lg bg-sky-600 text-white font-semibold">Mulai Sewa</button>
         )}
-        <button onClick={invoice} className="px-4 py-2 rounded-lg border border-white/10 text-zinc-200">Invoice PDF</button>
+        <button onClick={invoice} className="px-4 py-2 rounded-lg border border-line text-ink-secondary">Invoice PDF</button>
       </div>
     </div>
   );

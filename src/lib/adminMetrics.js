@@ -1,14 +1,14 @@
 import { getOverdueBookings } from "@/lib/format";
-import { BOOKING_STATUS_GROUPS } from "@/lib/status";
+import { BOOKING_STATUS_GROUPS, getStatusGroupColor } from "@/lib/status";
 
-export function buildOpsSummary(bookings) {
+export function buildOpsSummary(bookings, theme = "dark") {
   return BOOKING_STATUS_GROUPS.map((group) => {
     const items = bookings.filter((b) => group.statuses.includes(b.booking_status));
     return {
       status: group.label,
       jumlah: items.length,
       nilai: items.reduce((sum, b) => sum + (Number(b.estimated_price) || 0), 0),
-      color: group.color,
+      color: getStatusGroupColor(group.label, theme),
     };
   });
 }
@@ -16,35 +16,27 @@ export function buildOpsSummary(bookings) {
 export function buildFleetByCategory(categories, units) {
   return categories.map((c) => ({
     kategori: c.category_name,
-    tersedia: units.filter(
-      (u) => u.category_id === c.category_id && u.active && u.availability_status === "available"
-    ).length,
-    sibuk: units.filter(
-      (u) => u.category_id === c.category_id && (!u.active || u.availability_status !== "available")
-    ).length,
+    aktif: units.filter((u) => u.category_id === c.category_id && u.active).length,
+    nonaktif: units.filter((u) => u.category_id === c.category_id && !u.active).length,
   }));
 }
 
 export function getBookingStats(bookings, units, now) {
   const overdueBookings = getOverdueBookings(bookings, now);
-  const availableUnits = units.filter((u) => u.active && u.availability_status === "available").length;
-  const rentedUnits = units.filter((u) => u.availability_status === "rented").length;
+  const activeUnits = units.filter((u) => u.active).length;
   const pendingCount = bookings.filter((b) => b.booking_status === "Pending").length;
   const completedCount = bookings.filter((b) => b.booking_status === "Completed").length;
   const estRevenue = bookings
     .filter((b) => ["Confirmed", "Completed"].includes(b.booking_status))
     .reduce((sum, b) => sum + (Number(b.estimated_price) || 0), 0);
-  const utilPct = units.length ? Math.round((rentedUnits / units.length) * 100) : 0;
 
   return {
-    availableUnits,
-    rentedUnits,
+    activeUnits,
     pendingCount,
     completedCount,
     overdueBookings,
     overdueCount: overdueBookings.length,
     estRevenue,
-    utilPct,
   };
 }
 

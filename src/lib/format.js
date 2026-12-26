@@ -1,6 +1,71 @@
 import { getServiceLabel } from "@/lib/services";
 
-const MS_PER_DAY = 1000 * 60 * 60 * 24;
+const MS_PER_HOUR = 1000 * 60 * 60;
+const MS_PER_DAY = MS_PER_HOUR * 24;
+const JAKARTA_TZ = "Asia/Jakarta";
+const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+const DATETIME_PATTERN = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
+
+function pad2(num) {
+  return String(num).padStart(2, "0");
+}
+
+function datePartsInJakarta(date) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: JAKARTA_TZ,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  return {
+    year: map.year,
+    month: map.month,
+    day: map.day,
+    hour: map.hour === "24" ? "00" : map.hour,
+    minute: map.minute,
+  };
+}
+
+function parseDateUTC(value) {
+  const m = DATE_PATTERN.exec(String(value || ""));
+  if (!m) return null;
+  const [, y, mo, d] = m.map(Number);
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) {
+    return null;
+  }
+  return dt.getTime();
+}
+
+function parseDateTimeUTC(value) {
+  const m = DATETIME_PATTERN.exec(String(value || ""));
+  if (!m) return null;
+  const [, y, mo, d, h, min] = m.map(Number);
+  if (h > 23 || min > 59) return null;
+  const dt = new Date(Date.UTC(y, mo - 1, d, h, min));
+  if (
+    dt.getUTCFullYear() !== y ||
+    dt.getUTCMonth() !== mo - 1 ||
+    dt.getUTCDate() !== d ||
+    dt.getUTCHours() !== h ||
+    dt.getUTCMinutes() !== min
+  ) {
+    return null;
+  }
+  return dt.getTime();
+}
+
+export function isValidDateStr(value) {
+  return parseDateUTC(value) !== null;
+}
+
+export function isValidDateTimeStr(value) {
+  return parseDateTimeUTC(value) !== null;
+}
 
 export function formatRupiah(value) {
   const num = Number(value) || 0;
@@ -13,20 +78,64 @@ export function priceLabel(price) {
 
 export function calcDays(start, end) {
   if (!start || !end) return 1;
+  const sUtc = parseDateUTC(start);
+  const eUtc = parseDateUTC(end);
+  if (sUtc !== null && eUtc !== null) {
+    const diff = Math.round((eUtc - sUtc) / MS_PER_DAY);
+    return diff >= 1 ? diff : 1;
+  }
   const s = new Date(start);
   const e = new Date(end);
   const diff = Math.ceil((e - s) / MS_PER_DAY);
   return diff >= 1 ? diff : 1;
 }
 
+export function calcHours(startDt, endDt) {
+  const sUtc = parseDateTimeUTC(startDt);
+  const eUtc = parseDateTimeUTC(endDt);
+  if (sUtc === null || eUtc === null || eUtc <= sUtc) return 0;
+  return Math.ceil((eUtc - sUtc) / MS_PER_HOUR);
+}
+
+export function addDaysISO(dateStr, days) {
+  const base = parseDateUTC(dateStr);
+  if (base === null) return "";
+  const dt = new Date(base + (Number(days) || 0) * MS_PER_DAY);
+  return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
+}
+
+export function addHoursDateTime(dtStr, hours) {
+  const base = parseDateTimeUTC(dtStr);
+  if (base === null) return "";
+  const dt = new Date(base + (Number(hours) || 0) * MS_PER_HOUR);
+  return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}T${pad2(dt.getUTCHours())}:${pad2(dt.getUTCMinutes())}`;
+}
+
+export function formatDateTimeDisplay(dtStr) {
+  return String(dtStr || "").replace("T", " ");
+}
+
 export function todayISO(offsetDays = 0) {
-  const d = new Date();
-  d.setDate(d.getDate() + offsetDays);
-  return d.toISOString().split("T")[0];
+  const { year, month, day } = datePartsInJakarta(new Date());
+  const base = `${year}-${month}-${day}`;
+  return offsetDays ? addDaysISO(base, offsetDays) : base;
+}
+
+export function nowDateTimeLocal(offsetHours = 0) {
+  const { year, month, day, hour, minute } = datePartsInJakarta(new Date());
+  const base = `${year}-${month}-${day}T${hour}:${minute}`;
+  return offsetHours ? addHoursDateTime(base, offsetHours) : base;
 }
 
 export function buildWhatsAppUrl(waNumber, businessName, booking, unitName) {
   const cleanNumber = String(waNumber || "6281234567890").replace(/[^0-9]/g, "");
+  const isHourly = booking.duration_unit === "hour";
+  const periodLine = isHourly
+    ? `Waktu Sewa: ${formatDateTimeDisplay(booking.start_datetime)} s/d ${formatDateTimeDisplay(booking.end_datetime)}`
+    : `Tanggal: ${booking.start_date} s/d ${booking.end_date}`;
+  const durationLine = isHourly
+    ? `Durasi: ${booking.duration_value} jam`
+    : `Durasi: ${booking.duration} hari`;
   const lines = [
     `Halo ${businessName}, saya ingin konfirmasi pemesanan:`,
     "",
@@ -35,8 +144,8 @@ export function buildWhatsAppUrl(waNumber, businessName, booking, unitName) {
     `No. WA: ${booking.phone_number}`,
     `Unit: ${unitName}`,
     booking.service_package ? `Layanan: ${getServiceLabel(booking.service_package)}` : "",
-    `Tanggal: ${booking.start_date} s/d ${booking.end_date}`,
-    `Durasi: ${booking.duration} hari`,
+    periodLine,
+    durationLine,
     `Lokasi: ${booking.pickup_location || "-"}`,
     `Estimasi Biaya: ${booking.estimated_price > 0 ? formatRupiah(booking.estimated_price) : "Mohon diinfokan"}`,
     booking.notes ? `Catatan: ${booking.notes}` : "",

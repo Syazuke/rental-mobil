@@ -30,3 +30,10 @@ INSERT IGNORE INTO units (unit_id, category_id, unit_name, description, price, t
   ('UNT-021', 6, 'Yamaha NMAX', 'Yamaha NMAX tersedia untuk disewa. Harga dan spesifikasi bersifat perkiraan; konfirmasikan ke admin.', 175000, 'Otomatis', 'Pertamax 92', 2, 0, 'Tidak', '± 280 km', 'Lepas Kunci', '["2 Helm","Jas Hujan","Bagasi Bawah Jok","Charger HP","ABS"]', '["/images/units/motor_yamaha_nmax_u21-v01.png"]', '/images/units/motor_yamaha_nmax_u21-v01.png', 'available', 1);
 
 INSERT IGNORE INTO business_settings (setting_id, data) VALUES (1, '{"business_name":"cv.arshakarentcar","tagline":"Nikmati pengalaman berkendara baru","subtitle":"Pilih mobil sesuai tujuan perjalanan, lalu atur jadwal dan lokasi yang nyaman untuk Anda.","phone":"+62 812-3456-7890","wa_number":"6281234567890","email":"halo@arshakarentcar.id","address":"Jl. Siliwangi No. 45, Tasikmalaya, Jawa Barat","hours":"Sen–Min: 08.00–22.00 WIB","service_area":"Tasikmalaya, Ciamis, Garut, Bandung & Bandara","description":"Temukan mobil terbaik untuk perjalanan sehari-hari, liburan keluarga, atau keperluan bisnis dengan harga transparan dan layanan cepat."}');
+
+INSERT INTO testimonials (title, location, handover_date, image_url, sort_order) VALUES
+('Serah Terima SUV Putih', 'Singaparna, Tasikmalaya', '2 Januari 2026', '/images/testimonials/testimonial1.jpg', 1),
+('Serah Terima Daihatsu Luxio', 'Singaparna, Tasikmalaya', '2 Januari 2026', '/images/testimonials/testimonial2.jpg', 2),
+('Serah Terima Honda Brio', 'Singaparna, Tasikmalaya', '2 Januari 2026', '/images/testimonials/testimonial3.jpg', 3),
+('Serah Terima Unit Malam', 'Singaparna, Tasikmalaya', '25 November 2025', '/images/testimonials/testimonial4.jpg', 4),
+('Serah Terima Honda Brio', 'Singaparna, Tasikmalaya', '12 Desember 2025', '/images/testimonials/testimonial5.jpg', 5);

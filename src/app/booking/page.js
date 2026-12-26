@@ -10,10 +10,10 @@ export default async function BookingPage({ searchParams }) {
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="text-center mb-8">
-        <h1 className="text-3xl font-extrabold text-zinc-100 mb-2">Formulir Pemesanan Unit</h1>
-        <p className="text-sm text-zinc-400">Isi detail jadwal Anda untuk mendapatkan estimasi harga dan terhubung ke WhatsApp admin.</p>
+        <h1 className="text-3xl font-extrabold text-ink mb-2">Formulir Pemesanan Unit</h1>
+        <p className="text-sm text-ink-muted">Isi detail jadwal Anda untuk mendapatkan estimasi harga dan terhubung ke WhatsApp admin.</p>
       </div>
-      <div className="bg-surface rounded-[28px] p-6 sm:p-8 border border-white/10 shadow-sm">
+      <div className="bg-surface rounded-[28px] p-6 sm:p-8 border border-line card-shadow">
         <BookingForm defaultUnitId={sp?.unit} />
       </div>
     </div>

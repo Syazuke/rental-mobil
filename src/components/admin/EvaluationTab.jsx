@@ -24,22 +24,22 @@ function totals(items) {
 
 function Ranking({ title, note, rows, max }) {
   return (
-    <section className="bg-surface border border-white/10 rounded-2xl p-5">
-      <h2 className="font-bold text-zinc-100">{title}</h2>
-      <p className="text-xs text-zinc-400 mb-4">{note}</p>
+    <section className="bg-surface border border-line rounded-2xl p-5">
+      <h2 className="font-bold text-ink">{title}</h2>
+      <p className="text-xs text-ink-muted mb-4">{note}</p>
       <div className="space-y-3">
         {rows.map((r) => (
           <div key={r.key}>
             <div className="flex justify-between gap-3 text-sm">
-              <span className="font-semibold text-zinc-100">{r.name}</span>
-              <span className="text-zinc-400 whitespace-nowrap">{r.count} sewa &bull; <b className="text-brand">{formatRupiah(r.revenue)}</b></span>
+              <span className="font-semibold text-ink">{r.name}</span>
+              <span className="text-ink-muted whitespace-nowrap">{r.count} sewa &bull; <b className="text-brand">{formatRupiah(r.revenue)}</b></span>
             </div>
             <div className="h-2 rounded-full bg-elevated mt-1.5">
               <div className="h-2 rounded-full bg-brand" style={{ width: `${max ? (r.revenue / max) * 100 : 0}%` }} />
             </div>
           </div>
         ))}
-        {rows.length === 0 && <p className="text-sm text-zinc-500">Belum ada data.</p>}
+        {rows.length === 0 && <p className="text-sm text-ink-muted">Belum ada data.</p>}
       </div>
     </section>
   );
@@ -71,12 +71,12 @@ export default function EvaluationTab({ units, bookings }) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-zinc-100">Evaluasi Mobil</h1>
-          <p className="text-sm text-zinc-400">Dihitung dari nilai booking yang dikonfirmasi dan selesai, berdasarkan tanggal mulai sewa.</p>
+          <h1 className="text-2xl font-extrabold text-ink">Evaluasi Mobil</h1>
+          <p className="text-sm text-ink-muted">Dihitung dari nilai booking yang dikonfirmasi dan selesai, berdasarkan tanggal mulai sewa.</p>
         </div>
         <div className="flex gap-2">
           {PERIODS.map((p) => (
-            <button key={p.id} onClick={() => setPeriod(p.id)} className={`px-4 py-2 rounded-full text-xs font-semibold ${period === p.id ? "bg-brand text-black" : "bg-surface text-zinc-300 border border-white/10"}`}>
+            <button key={p.id} onClick={() => setPeriod(p.id)} className={`px-4 py-2 rounded-full text-xs font-semibold ${period === p.id ? "bg-brand text-brand-fg" : "bg-surface text-ink-secondary border border-line"}`}>
               {p.label}
             </button>
           ))}

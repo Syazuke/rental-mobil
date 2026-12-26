@@ -13,7 +13,7 @@ export function printInvoice(b, unitName, businessName) {
     ["Sopir", b.driver_name],
     ["Mulai", `${b.start_date} ${b.start_time} WIB`],
     ["Kembali", `${b.end_date} ${b.end_time} WIB`],
-    ["Paket", `${b.package_hours} jam`],
+    ["Durasi", Number(b.package_hours) === 12 ? "Paket 12 jam" : `${b.duration} hari`],
     ["Status Pembayaran", b.payment_status],
     ["Biaya Sewa", formatRupiah(b.estimated_price)],
     ["Total Tagihan (termasuk denda)", formatRupiah(b.total)],

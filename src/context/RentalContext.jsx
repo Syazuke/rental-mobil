@@ -68,11 +68,15 @@ export function RentalProvider({ children }) {
     return booking;
   }
 
-  function updateBookingStatus(bookingId, status) {
+  function changeBookingUnit(bookingId, unitId) {
+    return mutate(`/api/bookings/${encodeURIComponent(bookingId)}`, "PATCH", { unit_id: unitId }, `Unit untuk ${bookingId} diganti.`);
+  }
+
+  function updateBookingStatus(bookingId, status, options = {}) {
     return mutate(
       `/api/bookings/${encodeURIComponent(bookingId)}`,
       "PATCH",
-      { status },
+      { status, ...options },
       `Booking ${bookingId} diperbarui ke ${getStatusLabel(status)}.`
     );
   }
@@ -135,6 +139,7 @@ export function RentalProvider({ children }) {
         closeBookingModal,
         addBooking,
         updateBookingStatus,
+        changeBookingUnit,
         setVehicleRepaired,
         saveUnit,
         toggleUnitActive,

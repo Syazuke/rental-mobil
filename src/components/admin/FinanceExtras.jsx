@@ -10,7 +10,7 @@ const BUTTON = "bg-brand text-black font-bold rounded-lg px-4 py-2 text-sm";
 const EXTRA = { booking_id: "", extra: "", partner_cost: "", note: "" };
 const PAY = { name: "", salary: "", allowance: "", bonus: "", deduction: "" };
 
-export default function FinanceExtras({ bookings, rows, extras, payroll, month, send }) {
+export default function FinanceExtras({ section, bookings, rows, extras, payroll, month, send }) {
   const [extra, setExtra] = useState(EXTRA);
   const [pay, setPay] = useState(PAY);
 
@@ -26,6 +26,8 @@ export default function FinanceExtras({ bookings, rows, extras, payroll, month, 
 
   return (
     <>
+      {section === "bills" && (
+        <>
       <form onSubmit={(e) => { e.preventDefault(); send({ action: "extra", ...extra }, () => setExtra(EXTRA)); }} className="bg-surface border border-line rounded-2xl p-4 grid sm:grid-cols-2 xl:grid-cols-5 gap-3">
         <select required value={extra.booking_id} onChange={(e) => pick(e.target.value)} className={FIELD}>
           <option value="">Booking untuk denda / rekanan</option>
@@ -41,6 +43,10 @@ export default function FinanceExtras({ bookings, rows, extras, payroll, month, 
         head={["Booking", "Penyewa", "Denda / Tambahan", "Tarif Rekanan", "Utang Rekanan", "Catatan"]}
         rows={partners.map((b) => ({ key: b.booking_id, cells: [b.booking_id, b.customer_name, formatRupiah(b.extra), formatRupiah(b.partnerCost), formatRupiah(b.owed), b.note] }))}
       />
+        </>
+      )}
+      {section === "payroll" && (
+        <>
       <form onSubmit={(e) => { e.preventDefault(); send({ action: "payroll", period: month, ...pay }, () => setPay(PAY)); }} className="bg-surface border border-line rounded-2xl p-4 grid sm:grid-cols-2 xl:grid-cols-6 gap-3">
         <input required placeholder="Nama karyawan" value={pay.name} onChange={(e) => setPay({ ...pay, name: e.target.value })} className={FIELD} />
         {number(pay, setPay, "salary", "Gaji")}
@@ -62,6 +68,8 @@ export default function FinanceExtras({ bookings, rows, extras, payroll, month, 
           };
         })}
       />
+        </>
+      )}
     </>
   );
 }

@@ -14,7 +14,7 @@ export default function VehicleCard({ unit, categoryName }) {
           className="w-full h-full object-cover hover:scale-105 transition duration-300"
         />
         <div className="absolute top-3 left-3">
-          <StatusBadge status={unit.availability_status} />
+          <StatusBadge status="available" />
         </div>
       </div>
 

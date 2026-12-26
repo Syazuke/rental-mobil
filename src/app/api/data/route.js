@@ -1,6 +1,8 @@
 import { handle } from "@/lib/server/http";
 import { getAdmin } from "@/lib/server/auth";
 import { query } from "@/lib/server/db";
+import { billing } from "@/lib/finance";
+import { isPartnerBooking } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -11,10 +13,30 @@ export const GET = handle(async () => {
   const [settings] = await query("SELECT data FROM business_settings WHERE setting_id = 1");
   const bookings = admin ? await query("SELECT * FROM bookings ORDER BY id DESC") : [];
 
+  const ledger = admin ? await query("SELECT * FROM finance_transactions") : [];
+  const extras = admin ? await query("SELECT * FROM finance_booking_extras") : [];
+  const payment = (b) => {
+    const { total, paid, due } = billing(b, ledger, extras);
+    return { total, paid, due, payment_status: total > 0 && due === 0 ? "Lunas" : paid > 0 ? "DP" : "Belum Bayar" };
+  };
+
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+  const out = new Set(
+    bookings
+      .filter((b) => b.booking_status === "Confirmed" && b.start_date <= today && !isPartnerBooking({ history: JSON.parse(b.history || "[]") }))
+      .map((b) => b.unit_id)
+  );
+  const availability = (u) => {
+    if (!admin) return "available";
+    if (u.availability_status === "maintenance") return "maintenance";
+    return out.has(u.unit_id) ? "rented" : "available";
+  };
+
   return {
     categories,
     units: units.map((u) => ({
       ...u,
+      availability_status: availability(u),
       active: Boolean(u.active),
       features: JSON.parse(u.features || "[]"),
       images: JSON.parse(u.images || "[]"),
@@ -22,6 +44,7 @@ export const GET = handle(async () => {
     business: settings ? JSON.parse(settings.data) : null,
     bookings: bookings.map(({ id, created_at, ...b }) => ({
       ...b,
+      ...payment(b),
       vehicle_repaired: Boolean(b.vehicle_repaired),
       history: JSON.parse(b.history || "[]"),
     })),

@@ -16,6 +16,14 @@ export const POST = handle(async (request) => {
   if (!PHONE_PATTERN.test(phone)) throw new HttpError(400, "Format nomor WhatsApp tidak valid.");
   if (!isDate(start) || !isDate(end) || end < start) throw new HttpError(400, "Tanggal sewa tidak valid (BR-03).");
 
+  const time = (v) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : "08:00");
+  const startTime = time(body.start_time);
+  const endTime = time(body.end_time);
+  if (start === end && endTime <= startTime) throw new HttpError(400, "Jam kembali harus setelah jam mulai.");
+
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+  if (start < today) throw new HttpError(400, "Tanggal mulai sewa sudah lewat.");
+
   const addon = ["delivery", "driver"].includes(body.service_addon) ? body.service_addon : "none";
   const duration = calcDays(start, end);
   if (duration > 365) throw new HttpError(400, "Durasi sewa terlalu panjang.");
@@ -33,6 +41,8 @@ export const POST = handle(async (request) => {
       start_date: start,
       end_date: end,
       duration,
+      start_time: startTime,
+      end_time: endTime,
       pickup_location: text(body.pickup_location),
       return_location: text(body.return_location),
       service_package: text(body.service_package, 50),

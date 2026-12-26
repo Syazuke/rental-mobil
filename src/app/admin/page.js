@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useRental } from "@/context/RentalContext";
-import { buildReportRows, downloadBookingReport } from "@/lib/report";
+import { downloadBookingReport } from "@/lib/report";
 import { filterBookingsByStatus, getBookingStats } from "@/lib/adminMetrics";
 import { api } from "@/lib/api";
 import AdminSidebar from "@/components/admin/AdminSidebar";
@@ -13,8 +13,9 @@ import UnitsTab from "@/components/admin/UnitsTab";
 import BookingsTab from "@/components/admin/BookingsTab";
 import CategoriesTab from "@/components/admin/CategoriesTab";
 import ContentTab from "@/components/admin/ContentTab";
-import ReportsTab from "@/components/admin/ReportsTab";
 import FinanceTab from "@/components/admin/FinanceTab";
+import EvaluationTab from "@/components/admin/EvaluationTab";
+import { ADMIN_NAV_ITEMS, FINANCE_TABS } from "@/components/admin/adminConfig";
 import UnitFormModal from "@/components/admin/UnitFormModal";
 import BookingDetailModal from "@/components/admin/BookingDetailModal";
 
@@ -27,6 +28,7 @@ export default function AdminDashboardPage() {
     bookings,
     getCategoryName,
     updateBookingStatus,
+    changeBookingUnit,
     setVehicleRepaired,
     saveUnit,
     toggleUnitActive,
@@ -63,8 +65,6 @@ export default function AdminDashboardPage() {
 
   const stats = useMemo(() => getBookingStats(bookings, units, now), [bookings, units, now]);
   const filteredBookings = filterBookingsByStatus(bookings, bookingFilter, stats.overdueBookings);
-  const reportPreviewRows = useMemo(() => buildReportRows(bookings, units), [bookings, units]);
-  const reportGreenCount = reportPreviewRows.filter((r) => r.green).length;
 
   const detailBooking = bookings.find((b) => b.booking_id === detailBookingId);
   const detailUnit = detailBooking ? units.find((u) => u.unit_id === detailBooking.unit_id) : null;
@@ -175,6 +175,7 @@ export default function AdminDashboardPage() {
               onFilterChange={setBookingFilter}
               overdueCount={stats.overdueCount}
               onOpenDetail={setDetailBookingId}
+              onExport={exportReport}
             />
           )}
 
@@ -194,18 +195,17 @@ export default function AdminDashboardPage() {
             <ContentTab bForm={bForm} setBForm={setBForm} onSubmit={handleSaveBusiness} />
           )}
 
-          {tab === "finance" && <FinanceTab bookings={bookings} showToast={showToast} />}
+          {tab === "evaluation" && <EvaluationTab units={units} bookings={bookings} />}
 
-          {tab === "reports" && (
-            <ReportsTab
-              reportPreviewRows={reportPreviewRows}
-              reportGreenCount={reportGreenCount}
-              estRevenue={stats.estRevenue}
+          {FINANCE_TABS.includes(tab) && (
+            <FinanceTab
+              section={tab}
+              title={ADMIN_NAV_ITEMS.find((item) => item.id === tab).label}
               bookings={bookings}
-              completedCount={stats.completedCount}
-              onExport={exportReport}
+              showToast={showToast}
             />
           )}
+
         </div>
       </main>
 
@@ -223,8 +223,10 @@ export default function AdminDashboardPage() {
           booking={detailBooking}
           unit={detailUnit}
           bookings={bookings}
+          units={units}
           business={business}
           now={now}
+          onChangeUnit={changeBookingUnit}
           onClose={() => setDetailBookingId(null)}
           onUpdateStatus={updateBookingStatus}
           onSetVehicleRepaired={setVehicleRepaired}

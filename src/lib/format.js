@@ -45,6 +45,19 @@ export function buildWhatsAppUrl(waNumber, businessName, booking, unitName) {
   return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
+export function buildCustomerWhatsAppUrl(businessName, booking, unitName) {
+  let number = String(booking.phone_number || "").replace(/[^0-9]/g, "");
+  if (number.startsWith("0")) number = "62" + number.slice(1);
+  else if (number.startsWith("8")) number = "62" + number;
+
+  const overdue = getOverdueDays(booking) > 0;
+  const message = overdue
+    ? `Halo ${booking.customer_name}, kami dari ${businessName}. Masa sewa ${unitName} (kode booking ${booking.booking_id}) sudah jatuh tempo pada ${booking.end_date}. Mohon konfirmasi pengembalian unit. Terima kasih.`
+    : `Halo ${booking.customer_name}, kami dari ${businessName}. Kami ingin mengonfirmasi pemesanan ${unitName} (kode booking ${booking.booking_id}) tanggal ${booking.start_date} s/d ${booking.end_date}. Terima kasih.`;
+
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+}
+
 function parseLocalDate(dateStr, endOfDay = false) {
   if (!dateStr) return null;
   const [y, m, d] = String(dateStr).split("-").map(Number);
@@ -68,15 +81,43 @@ export function getOverdueBookings(bookings, now = new Date()) {
     .sort((a, b) => b.days - a.days);
 }
 
+export function isPartnerBooking(booking) {
+  return (booking.history || []).some((h) => h.partner);
+}
+
 export function hasBookingConflict(bookings, unitId, startDate, endDate, excludeId = null) {
   const s1 = new Date(startDate).getTime();
   const e1 = new Date(endDate).getTime();
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
   return bookings.find((b) => {
     if (excludeId && b.booking_id === excludeId) return false;
     if (b.unit_id !== unitId) return false;
-    if (b.booking_status !== "Confirmed") return false;
+    if (b.booking_status !== "Confirmed" || isPartnerBooking(b)) return false;
     const s2 = new Date(b.start_date).getTime();
-    const e2 = new Date(b.end_date).getTime();
+    const e2 = new Date(b.end_date < today ? today : b.end_date).getTime();
     return s1 <= e2 && e1 >= s2;
   });
+}
+
+export function findSimilarUnits(units, bookings, booking) {
+  const wanted = units.find((u) => u.unit_id === booking.unit_id);
+  if (!wanted) return [];
+  const free = units.filter(
+    (u) =>
+      u.unit_id !== wanted.unit_id &&
+      u.active &&
+      u.availability_status !== "maintenance" &&
+      u.seats >= wanted.seats &&
+      !hasBookingConflict(bookings, u.unit_id, booking.start_date, booking.end_date, booking.booking_id)
+  );
+  const score = (u) => (u.category_id === wanted.category_id ? 0 : 2) + (u.transmission === wanted.transmission ? 0 : 1);
+  return free
+    .sort((a, b) => score(a) - score(b) || Math.abs(a.price - wanted.price) - Math.abs(b.price - wanted.price))
+    .slice(0, 3);
+}
+
+export function buildOfferWhatsAppUrl(businessName, booking, wantedName, offer) {
+  const total = offer.price * booking.duration + (booking.addon_fee || 0);
+  const message = `Halo ${booking.customer_name}, kami dari ${businessName}. Terima kasih sudah memesan ${wantedName} untuk tanggal ${booking.start_date} s/d ${booking.end_date}. Untuk tanggal tersebut kami menawarkan ${offer.unit_name} (${offer.transmission}, ${offer.seats} kursi) dengan estimasi ${formatRupiah(total)}. Apakah berkenan?`;
+  return buildCustomerWhatsAppUrl(businessName, booking, wantedName).split("?")[0] + `?text=${encodeURIComponent(message)}`;
 }

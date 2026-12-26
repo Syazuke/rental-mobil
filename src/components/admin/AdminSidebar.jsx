@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import Link from "next/link";
 import { ExternalLink, LogOut } from "lucide-react";
 import { BRAND_LOGO } from "@/lib/constants";
@@ -20,9 +21,10 @@ export default function AdminSidebar({ business, tab, onSelectTab, pendingCount,
         </div>
       </div>
       <nav className="p-3 flex lg:flex-col gap-1 overflow-x-auto">
-        {ADMIN_NAV_ITEMS.map(({ id, icon: Icon, label }) => (
+        {ADMIN_NAV_ITEMS.map(({ id, icon: Icon, label, group }) => (
+          <Fragment key={id}>
+          {group && <div className="hidden lg:block px-3.5 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">{group}</div>}
           <button
-            key={id}
             onClick={() => onSelectTab(id)}
             className={`w-fit lg:w-full shrink-0 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition ${tab === id ? "bg-brand text-black font-bold shadow-lg shadow-brand/20" : "text-zinc-300 hover:bg-white/10 hover:text-white"}`}
           >
@@ -39,6 +41,7 @@ export default function AdminSidebar({ business, tab, onSelectTab, pendingCount,
               </span>
             )}
           </button>
+          </Fragment>
         ))}
       </nav>
       <div className="mt-auto p-3 border-t border-white/10 flex lg:flex-col gap-1">

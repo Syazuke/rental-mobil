@@ -20,6 +20,8 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
   const [unitId, setUnitId] = useState(defaultUnitId || activeUnits[0]?.unit_id || "UNT-001");
   const [startDate, setStartDate] = useState(prefill.start || todayISO(1));
   const [endDate, setEndDate] = useState(prefill.end || todayISO(3));
+  const [startTime, setStartTime] = useState("08:00");
+  const [endTime, setEndTime] = useState("08:00");
   const [pickupLocation, setPickupLocation] = useState(prefill.pickup || DEFAULT_PICKUP_LOCATION);
   const [servicePackage, setServicePackage] = useState(prefill.service || DEFAULT_SERVICE_PACKAGE);
   const [addon, setAddon] = useState("none");
@@ -73,6 +75,8 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
       start_date: startDate,
       end_date: endDate,
       duration,
+      start_time: startTime,
+      end_time: endTime,
       pickup_location: pickupLocation.trim(),
       return_location: prefill.returnLoc || pickupLocation.trim(),
       service_package: servicePackage,
@@ -95,6 +99,14 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="grid grid-cols-2 gap-4">
+        {[["Jam Mulai", startTime, setStartTime], ["Jam Kembali", endTime, setEndTime]].map(([label, value, setValue]) => (
+          <label key={label} className="text-xs font-semibold text-zinc-300">
+            {label} (WIB)
+            <input type="time" required value={value} onChange={(e) => setValue(e.target.value)} className="w-full mt-1 px-3 py-2 rounded-xl bg-elevated border border-white/10 text-zinc-100" />
+          </label>
+        ))}
+      </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="text-xs font-semibold text-zinc-300 mb-1 block">Nama Lengkap *</label>

@@ -15,7 +15,6 @@ function KendaraanContent() {
   const [query, setQuery] = useState(sp.get("q") || "");
   const [catId, setCatId] = useState(sp.get("kategori") || "all");
   const [maxPrice, setMaxPrice] = useState(DEFAULT_MAX_PRICE);
-  const [onlyAvailable, setOnlyAvailable] = useState(false);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -24,16 +23,14 @@ function KendaraanContent() {
       if (catId !== "all" && String(u.category_id) !== catId) return false;
       if (q && !`${u.unit_name} ${u.description} ${getCategoryName(u.category_id)} ${u.service_type}`.toLowerCase().includes(q)) return false;
       if (maxPrice < DEFAULT_MAX_PRICE && (!u.price || u.price > maxPrice)) return false;
-      if (onlyAvailable && u.availability_status !== "available") return false;
       return true;
     });
-  }, [units, query, catId, maxPrice, onlyAvailable, getCategoryName]);
+  }, [units, query, catId, maxPrice, getCategoryName]);
 
   function resetFilters() {
     setQuery("");
     setCatId("all");
     setMaxPrice(DEFAULT_MAX_PRICE);
-    setOnlyAvailable(false);
   }
 
   return (
@@ -71,10 +68,6 @@ function KendaraanContent() {
           <input type="range" min={MIN_PRICE} max={DEFAULT_MAX_PRICE} step={PRICE_STEP} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="w-full accent-[#d4af37]" />
         </div>
         <div className="md:col-span-3 flex items-center justify-between md:justify-end gap-3">
-          <label className="inline-flex items-center gap-2 text-xs font-medium text-zinc-300 cursor-pointer">
-            <input type="checkbox" checked={onlyAvailable} onChange={(e) => setOnlyAvailable(e.target.checked)} className="rounded accent-[#d4af37]" />
-            <span>Hanya tersedia</span>
-          </label>
           <button onClick={resetFilters} className="text-xs font-semibold text-zinc-400 hover:text-brand">Reset</button>
         </div>
       </div>

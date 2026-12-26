@@ -59,7 +59,7 @@ export default function DetailKendaraanPage() {
         <div className="lg:col-span-6">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
             <h1 className="text-3xl sm:text-4xl font-extrabold text-zinc-100">{unit.unit_name}</h1>
-            <StatusBadge status={unit.availability_status} />
+            <StatusBadge status="available" />
           </div>
           <div className="flex items-baseline gap-1.5 mb-6">
             <span className="text-2xl sm:text-3xl font-extrabold text-brand">{priceLabel(unit.price)}</span>

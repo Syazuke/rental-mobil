@@ -1,4 +1,7 @@
 import {
+  ArrowLeftRight,
+  Banknote,
+  Receipt,
   BarChart3,
   CalendarCheck2,
   CarFront,
@@ -10,14 +13,19 @@ import {
 import { DEFAULT_UNIT_IMAGE } from "@/lib/constants";
 
 export const ADMIN_NAV_ITEMS = [
-  { id: "overview", icon: LayoutDashboard, label: "Overview" },
-  { id: "units", icon: CarFront, label: "Manajemen Unit" },
+  { group: "Operasional", id: "overview", icon: LayoutDashboard, label: "Overview" },
   { id: "bookings", icon: CalendarCheck2, label: "Manajemen Booking" },
-  { id: "finance", icon: Wallet, label: "Keuangan" },
+  { id: "units", icon: CarFront, label: "Manajemen Unit" },
+  { id: "evaluation", icon: BarChart3, label: "Evaluasi Mobil" },
   { id: "categories", icon: Tags, label: "Kategori" },
-  { id: "content", icon: Settings, label: "Konten Bisnis" },
-  { id: "reports", icon: BarChart3, label: "Laporan" },
+  { group: "Keuangan", id: "finance", icon: Wallet, label: "Ringkasan & Grafik" },
+  { id: "transactions", icon: ArrowLeftRight, label: "Transaksi" },
+  { id: "bills", icon: Receipt, label: "Tagihan & Rekanan" },
+  { id: "payroll", icon: Banknote, label: "Penggajian" },
+  { group: "Pengaturan", id: "content", icon: Settings, label: "Konten Bisnis" },
 ];
+
+export const FINANCE_TABS = ["finance", "transactions", "bills", "payroll"];
 
 export const PRESET_IMAGES = [
   { label: "Sedan Silver (Mercedes)", value: DEFAULT_UNIT_IMAGE },

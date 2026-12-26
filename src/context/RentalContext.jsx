@@ -41,7 +41,6 @@ export function RentalProvider({ children }) {
       setCategories(data.categories);
       setUnits(data.units);
       setBookings(data.bookings);
-      setTestimonials(data.testimonials || []);
       if (data.business) setBusiness(data.business);
     } finally {
       setLoading(false);

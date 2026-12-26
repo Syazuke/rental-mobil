@@ -119,11 +119,11 @@ export default function AdminDashboardPage() {
   }
 
   if (!authorized) {
-    return <div className="min-h-screen flex items-center justify-center text-sm text-zinc-400">Memeriksa sesi...</div>;
+    return <div className="min-h-screen flex items-center justify-center text-sm text-ink-muted">Memeriksa sesi...</div>;
   }
 
   return (
-    <div className="min-h-screen bg-[#08080a] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-canvas flex flex-col lg:flex-row transition-colors">
       <AdminSidebar
         business={business}
         tab={tab}

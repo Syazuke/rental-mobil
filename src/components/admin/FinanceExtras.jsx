@@ -5,8 +5,8 @@ import { formatRupiah } from "@/lib/format";
 import { billing, payTotal } from "@/lib/finance";
 import { Table } from "./FinanceTab";
 
-const FIELD = "bg-elevated border border-line rounded-lg px-3 py-2 text-sm text-zinc-100 min-w-0";
-const BUTTON = "bg-brand text-black font-bold rounded-lg px-4 py-2 text-sm";
+const FIELD = "bg-elevated border border-line rounded-lg px-3 py-2 text-sm text-ink placeholder:text-ink-subtle min-w-0";
+const BUTTON = "bg-brand hover:bg-brand-hover text-brand-fg font-bold rounded-lg px-4 py-2 text-sm cursor-pointer";
 const EXTRA = { booking_id: "", extra: "", partner_cost: "", note: "" };
 const PAY = { name: "", salary: "", allowance: "", bonus: "", deduction: "" };
 
@@ -57,7 +57,7 @@ export default function FinanceExtras({ bookings, rows, extras, payroll, month, 
           return {
             key: p.id,
             cells: [p.name, formatRupiah(payTotal(p)), paid ? "Dibayar" : "Menunggu", !paid && ["Tunai", "Transfer"].map((method) => (
-              <button key={method} type="button" onClick={() => send({ action: "pay", id: p.id, method })} className="text-brand mr-3">{method}</button>
+              <button key={method} type="button" onClick={() => send({ action: "pay", id: p.id, method })} className="text-brand-text mr-3 cursor-pointer">{method}</button>
             ))],
           };
         })}

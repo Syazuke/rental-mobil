@@ -6,8 +6,7 @@ export const CHART_COLORS = {
 };
 
 const STATUS_LABELS = {
-  available: "Tersedia",
-  rented: "Disewa",
+  active: "Aktif",
   maintenance: "Perawatan",
   inactive: "Nonaktif",
   Pending: "Menunggu Konfirmasi",
@@ -38,3 +37,14 @@ export const BOOKING_STATUS_GROUPS = [
   { label: "Dikembalikan", statuses: ["Completed"], color: CHART_COLORS.tealDark },
   { label: "Dibatalkan", statuses: ["Rejected", "Cancelled"], color: CHART_COLORS.red },
 ];
+
+export function getStatusGroupColor(label, theme) {
+  if (theme === "light") {
+    if (label === "Menunggu Konfirmasi") return "#d4af37";
+    if (label === "Dikonfirmasi") return "#111114";
+    if (label === "Dikembalikan") return "#52525b";
+    return "#dc2626";
+  }
+  const group = BOOKING_STATUS_GROUPS.find((g) => g.label === label);
+  return group ? group.color : CHART_COLORS.gold;
+}

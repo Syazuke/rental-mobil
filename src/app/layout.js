@@ -1,5 +1,6 @@
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
+import { ThemeProvider } from "@/context/ThemeContext";
 import { RentalProvider } from "@/context/RentalContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -17,6 +18,8 @@ const playfair = Playfair_Display({
   display: "swap",
 });
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("theme");document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();`;
+
 export const metadata = {
   title: `${BRAND_NAME} — Rental Management & Booking System`,
   description: "Layanan sewa mobil terpercaya dengan katalog lengkap, estimasi biaya otomatis, dan konfirmasi langsung via WhatsApp.",
@@ -27,13 +30,18 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="id" className={`${inter.variable} ${playfair.variable}`}>
+    <html lang="id" className={`${inter.variable} ${playfair.variable}`} data-theme="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="font-sans min-h-screen flex flex-col">
-        <RentalProvider>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </RentalProvider>
+        <ThemeProvider>
+          <RentalProvider>
+            <Navbar />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </RentalProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -300,39 +300,39 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-xs font-semibold text-zinc-300 mb-1 block">
+          <label className="text-xs font-semibold text-ink-secondary mb-1 block">
             Nama Lengkap *
           </label>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
-            className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink placeholder:text-ink-subtle text-sm focus:ring-2 focus:ring-brand/40 focus:outline-none"
             placeholder="Contoh: Budi Santoso"
           />
         </div>
         <div>
-          <label className="text-xs font-semibold text-zinc-300 mb-1 block">
+          <label className="text-xs font-semibold text-ink-secondary mb-1 block">
             Nomor WhatsApp *
           </label>
           <input
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             required
-            className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink placeholder:text-ink-subtle text-sm focus:ring-2 focus:ring-brand/40 focus:outline-none"
             placeholder="0812xxxxxxxx"
           />
         </div>
       </div>
 
       <div>
-        <label className="text-xs font-semibold text-zinc-300 mb-1 block">
+        <label className="text-xs font-semibold text-ink-secondary mb-1 block">
           Pilih Unit Kendaraan *
         </label>
         <select
           value={unitId}
           onChange={(e) => setUnitId(e.target.value)}
-          className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none"
+          className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:ring-2 focus:ring-brand/40 focus:outline-none"
         >
           {activeUnits.map((u) => (
             <option key={u.unit_id} value={u.unit_id}>
@@ -343,14 +343,14 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
       </div>
 
       <div>
-        <label className="text-xs font-semibold text-zinc-300 mb-1 block">
+        <label className="text-xs font-semibold text-ink-secondary mb-1 block">
           Jenis Layanan *
         </label>
         <select
           value={servicePackage}
           onChange={(e) => setServicePackage(e.target.value)}
           required
-          className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none"
+          className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:ring-2 focus:ring-brand/40 focus:outline-none"
         >
           {SERVICES.map((service) => (
             <option key={service.id} value={service.id}>
@@ -363,17 +363,17 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
       <div className="space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
           <div>
-            <label className="text-xs font-semibold text-zinc-300 mb-1 block">
+            <label className="text-xs font-semibold text-ink-secondary mb-1 block">
               Tipe Waktu Sewa *
             </label>
-            <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-elevated border border-white/10">
+            <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-elevated border border-line">
               <button
                 type="button"
                 onClick={() => handleUnitChange("day")}
-                className={`py-2 rounded-lg text-xs font-semibold transition ${
+                className={`py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
                   !isHourly
-                    ? "bg-brand text-black"
-                    : "text-zinc-300 hover:text-white"
+                    ? "bg-brand text-brand-fg"
+                    : "text-ink-secondary hover:text-ink"
                 }`}
               >
                 Per Hari
@@ -381,10 +381,10 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
               <button
                 type="button"
                 onClick={() => handleUnitChange("hour")}
-                className={`py-2 rounded-lg text-xs font-semibold transition ${
+                className={`py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
                   isHourly
-                    ? "bg-brand text-black"
-                    : "text-zinc-300 hover:text-white"
+                    ? "bg-brand text-brand-fg"
+                    : "text-ink-secondary hover:text-ink"
                 }`}
               >
                 Per Jam
@@ -393,16 +393,16 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-zinc-300 mb-1 block">
+            <label className="text-xs font-semibold text-ink-secondary mb-1 block">
               Durasi Sewa ({unitLabel}) *
             </label>
-            <div className="flex items-center rounded-xl bg-elevated border border-white/10 overflow-hidden focus-within:ring-2 focus-within:ring-brand/30">
+            <div className="flex items-center rounded-xl bg-elevated border border-line overflow-hidden focus-within:ring-2 focus-within:ring-brand/40">
               <button
                 type="button"
                 onClick={() => applyDuration(durationValue - 1)}
                 disabled={durationValue <= 1}
                 aria-label={`Kurangi durasi ${unitLabel}`}
-                className="px-3 py-2.5 text-zinc-300 hover:bg-white/5 disabled:opacity-40 transition"
+                className="px-3 py-2.5 text-ink-secondary hover:bg-hover disabled:opacity-40 transition cursor-pointer"
               >
                 <Minus className="w-4 h-4" />
               </button>
@@ -413,15 +413,15 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
                 value={durationInput}
                 onChange={handleDurationInputChange}
                 onBlur={() => setDurationInput(String(durationValue))}
-                className="w-full py-2.5 bg-transparent text-center text-sm font-semibold focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-full py-2.5 bg-transparent text-ink text-center text-sm font-semibold focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
-              <span className="text-xs text-zinc-400 pr-2">{unitLabel}</span>
+              <span className="text-xs text-ink-muted pr-2">{unitLabel}</span>
               <button
                 type="button"
                 onClick={() => applyDuration(durationValue + 1)}
                 disabled={durationValue >= maxDuration}
                 aria-label={`Tambah durasi ${unitLabel}`}
-                className="px-3 py-2.5 text-zinc-300 hover:bg-white/5 disabled:opacity-40 transition"
+                className="px-3 py-2.5 text-ink-secondary hover:bg-hover disabled:opacity-40 transition cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -431,7 +431,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="text-xs font-semibold text-zinc-300 mb-1 block">
+            <label className="text-xs font-semibold text-ink-secondary mb-1 block">
               {isHourly ? "Tanggal & Jam Mulai *" : "Tanggal Mulai *"}
             </label>
             <input
@@ -439,11 +439,11 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
               value={isHourly ? startDateTime : startDate}
               onChange={handleStartChange}
               required
-              className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:ring-2 focus:ring-brand/40 focus:outline-none"
             />
           </div>
           <div>
-            <label className="text-xs font-semibold text-zinc-300 mb-1 block">
+            <label className="text-xs font-semibold text-ink-secondary mb-1 block">
               {isHourly ? "Tanggal & Jam Selesai *" : "Tanggal Selesai *"}
             </label>
             <input
@@ -452,7 +452,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
               min={(isHourly ? startDateTime : startDate) || undefined}
               onChange={handleEndChange}
               required
-              className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:ring-2 focus:ring-brand/40 focus:outline-none"
             />
           </div>
         </div>
@@ -460,23 +460,23 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-xs font-semibold text-zinc-300 mb-1 block">
+          <label className="text-xs font-semibold text-ink-secondary mb-1 block">
             Lokasi Pengambilan
           </label>
           <input
             value={pickupLocation}
             onChange={(e) => setPickupLocation(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:ring-2 focus:ring-brand/40 focus:outline-none"
           />
         </div>
         <div>
-          <label className="text-xs font-semibold text-zinc-300 mb-1 block">
+          <label className="text-xs font-semibold text-ink-secondary mb-1 block">
             Layanan Tambahan
           </label>
           <select
             value={addon}
             onChange={(e) => setAddon(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:ring-2 focus:ring-brand/40 focus:outline-none"
           >
             <option value="none">Tanpa Tambahan (Rp 0)</option>
             <option value="delivery">Antar-Jemput Unit (+Rp 75.000)</option>
@@ -490,7 +490,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
       </div>
 
       <div>
-        <label className="text-xs font-semibold text-zinc-300 mb-1 block">
+        <label className="text-xs font-semibold text-ink-secondary mb-1 block">
           Catatan Tambahan
         </label>
         <textarea
@@ -498,22 +498,22 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
           onChange={(e) => setNotes(e.target.value)}
           rows={2}
           placeholder="Jam pengambilan, permintaan khusus, dll."
-          className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none"
+          className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink placeholder:text-ink-subtle text-sm focus:ring-2 focus:ring-brand/40 focus:outline-none"
         />
       </div>
 
-      <div className="bg-brand-soft rounded-2xl p-4 border border-brand/30">
+      <div className="bg-brand-soft rounded-2xl p-4 border border-brand/35">
         {!scheduleReady || !selectedUnit ? (
-          <p className="text-xs text-zinc-300">Menyiapkan jadwal sewa...</p>
+          <p className="text-xs text-ink-secondary">Menyiapkan jadwal sewa...</p>
         ) : invalidDate ? (
-          <p className="text-xs font-semibold text-red-400">
+          <p className="text-xs font-semibold text-danger-text">
             {isHourly
               ? "Waktu selesai harus lebih akhir dari waktu mulai."
               : "Tanggal selesai tidak boleh lebih awal dari tanggal mulai."}
           </p>
         ) : (
           <>
-            <div className="flex justify-between text-xs text-zinc-300 mb-1">
+            <div className="flex justify-between text-xs text-ink-secondary mb-1">
               <span>
                 Sewa {selectedUnit.unit_name} &times; {duration} {unitLabel}
               </span>
@@ -524,16 +524,16 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
               </span>
             </div>
             {addonFee > 0 && (
-              <div className="flex justify-between text-xs text-zinc-300 mb-2">
+              <div className="flex justify-between text-xs text-ink-secondary mb-2">
                 <span>Biaya layanan tambahan</span>
                 <span className="font-semibold">{formatRupiah(addonFee)}</span>
               </div>
             )}
-            <div className="flex justify-between pt-2 border-t border-brand/20">
-              <span className="text-sm font-bold text-zinc-100">
+            <div className="flex justify-between pt-2 border-t border-brand/25">
+              <span className="text-sm font-bold text-ink">
                 Total Biaya
               </span>
-              <span className="text-lg font-extrabold text-brand">
+              <span className="text-lg font-extrabold text-brand-text">
                 {hasKnownEstimate
                   ? formatRupiah(totalEstimate)
                   : "Dikonfirmasi admin"}
@@ -544,7 +544,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
       </div>
 
       {error && (
-        <div className="text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl p-3">
+        <div className="text-xs text-danger-text bg-danger-soft border border-danger-border rounded-xl p-3">
           {error}
         </div>
       )}
@@ -552,7 +552,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
       <button
         type="submit"
         disabled={submitting}
-        className="w-full py-3.5 rounded-xl bg-brand hover:bg-brand-hover text-black font-semibold text-sm transition flex items-center justify-center gap-2 disabled:opacity-60"
+        className="w-full py-3.5 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
       >
         <Send className="w-4 h-4" />
         {submitting ? "Mengirim..." : "Kirim Permintaan Booking"}

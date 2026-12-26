@@ -8,28 +8,28 @@ import { formatRupiah } from "@/lib/format";
 import { billing, BOOKING_REQUIRED, CATEGORIES, EXPENSES, OLD_DP, summarize } from "@/lib/finance";
 
 const URL = "/api/admin/finance";
-const FIELD = "bg-elevated border border-line rounded-lg px-3 py-2 text-sm text-zinc-100 min-w-0";
+const FIELD = "bg-elevated border border-line rounded-lg px-3 py-2 text-sm text-ink placeholder:text-ink-subtle min-w-0";
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
 
 export function Table({ title, head, rows }) {
   return (
-    <section className="bg-surface border border-line rounded-2xl p-4">
-      <h2 className="font-bold mb-3">{title}</h2>
+    <section className="bg-surface border border-line rounded-2xl p-4 card-shadow">
+      <h2 className="font-bold text-ink mb-3">{title}</h2>
       <div className="overflow-x-auto">
         <table className="w-full text-sm whitespace-nowrap">
-          <thead className="text-zinc-400 text-left">
+          <thead className="text-ink-muted text-left">
             <tr>{head.map((h) => <th key={h} className="py-2 pr-4">{h}</th>)}</tr>
           </thead>
           <tbody>
             {rows.map(({ key, cells, muted }) => (
-              <tr key={key} className={`border-t border-line ${muted ? "opacity-40 line-through" : ""}`}>
+              <tr key={key} className={`border-t border-line-subtle ${muted ? "opacity-40 line-through" : ""}`}>
                 {cells.map((c, i) => <td key={i} className="py-2 pr-4">{c}</td>)}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {!rows.length && <p className="text-sm text-zinc-500 pt-2">Belum ada data.</p>}
+      {!rows.length && <p className="text-sm text-ink-subtle pt-2">Belum ada data.</p>}
     </section>
   );
 }
@@ -75,23 +75,23 @@ export default function FinanceTab({ bookings, showToast }) {
   const bills = bookings.map((b) => ({ ...b, ...billing(b, rows, more.extras) })).filter((b) => b.due > 0);
 
   return (
-    <div className="space-y-5 text-zinc-100">
+    <div className="space-y-5 text-ink">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-extrabold">Keuangan</h1>
         <div className="flex flex-wrap gap-2">
           <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className={FIELD} />
-          <button onClick={() => downloadFinanceReport({ ...more, rows, bookings, month, businessName: "CV Arshaka Rent Car" })} className="bg-brand text-black font-bold rounded-lg px-4 py-2 text-sm">Export Excel</button>
+          <button onClick={() => downloadFinanceReport({ ...more, rows, bookings, month, businessName: "CV Arshaka Rent Car" })} className="bg-brand hover:bg-brand-hover text-brand-fg font-bold rounded-lg px-4 py-2 text-sm cursor-pointer">Export Excel</button>
         </div>
       </div>
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
         {cards.map(([label, value]) => (
-          <div key={label} className="bg-surface border border-line rounded-2xl p-4">
-            <div className="text-xs text-zinc-400">{label}</div>
-            <div className="text-lg font-bold text-brand">{formatRupiah(value)}</div>
+          <div key={label} className="bg-surface border border-line rounded-2xl p-4 card-shadow">
+            <div className="text-xs text-ink-muted">{label}</div>
+            <div className="text-lg font-bold text-brand-text">{formatRupiah(value)}</div>
           </div>
         ))}
       </div>
-      <form onSubmit={submit} className="bg-surface border border-line rounded-2xl p-4 grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
+      <form onSubmit={submit} className="bg-surface border border-line rounded-2xl p-4 grid sm:grid-cols-2 xl:grid-cols-3 gap-3 card-shadow">
         <input type="date" required value={form.trx_date} onChange={set("trx_date")} className={FIELD} />
         <select value={form.category} onChange={set("category")} className={FIELD}>
           {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
@@ -108,7 +108,7 @@ export default function FinanceTab({ bookings, showToast }) {
         )}
         <input type="number" min="1" required placeholder="Jumlah (Rp)" value={form.amount} onChange={set("amount")} className={FIELD} />
         <input placeholder="Keterangan" value={form.description} onChange={set("description")} className={FIELD} />
-        <button disabled={saving} className="bg-brand text-black font-bold rounded-lg px-4 py-2 text-sm disabled:opacity-50">Simpan transaksi</button>
+        <button disabled={saving} className="bg-brand hover:bg-brand-hover text-brand-fg font-bold rounded-lg px-4 py-2 text-sm disabled:opacity-50 cursor-pointer">Simpan transaksi</button>
       </form>
       <Table
         title="Buku Transaksi"
@@ -116,7 +116,7 @@ export default function FinanceTab({ bookings, showToast }) {
         rows={rows.filter((r) => r.trx_date.startsWith(month)).map((r) => ({
           key: r.id,
           muted: Boolean(r.cancel_reason),
-          cells: [r.trx_date, r.category, r.booking_id || "-", r.cancel_reason ? `Batal: ${r.cancel_reason}` : r.description, r.method, formatRupiah(r.amount), !r.cancel_reason && <button onClick={() => cancel(r.id)} className="text-red-400">Batalkan</button>],
+          cells: [r.trx_date, r.category, r.booking_id || "-", r.cancel_reason ? `Batal: ${r.cancel_reason}` : r.description, r.method, formatRupiah(r.amount), !r.cancel_reason && <button onClick={() => cancel(r.id)} className="text-danger-text cursor-pointer">Batalkan</button>],
         }))}
       />
       <Table

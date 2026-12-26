@@ -28,6 +28,7 @@ import { DEFAULT_PICKUP_LOCATION } from "@/lib/constants";
 import VehicleCard from "@/components/VehicleCard";
 import LocationMap from "@/components/LocationMap";
 import ServicesSection from "@/components/ServicesSection";
+import RentalStepsSection from "@/components/RentalStepsSection";
 
 const HOME_FEATURES = [
   {
@@ -142,13 +143,13 @@ export default function HomePage() {
               <div className="flex flex-wrap gap-3 mb-6">
                 <Link
                   href="/kendaraan"
-                  className="px-6 py-3 rounded-xl bg-brand hover:bg-brand-hover text-black font-semibold text-sm transition shadow-lg"
+                  className="px-6 py-3 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition shadow-lg"
                 >
                   Lihat semua mobil
                 </Link>
                 <button
                   onClick={() => openBookingModal()}
-                  className="px-6 py-3 rounded-xl bg-accent hover:bg-accent-hover text-black font-semibold text-sm transition"
+                  className="px-6 py-3 rounded-xl btn-hero-secondary font-semibold text-sm transition cursor-pointer"
                 >
                   Pesan via WhatsApp
                 </button>
@@ -163,17 +164,17 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-surface text-zinc-100 rounded-[24px] p-6 sm:p-7 card-shadow border border-brand/20">
+          <div className="lg:col-span-5 bg-surface text-ink rounded-[24px] p-6 sm:p-7 card-shadow border border-line">
             <h2 className="text-xl font-bold text-center mb-5">Pesan mobil</h2>
             <form onSubmit={handleQuickHero} className="space-y-3.5">
               <div>
-                <label className="text-xs font-medium text-zinc-400 mb-1 block">
+                <label className="text-xs font-medium text-ink-muted mb-1 block">
                   Pilih unit kendaraan
                 </label>
                 <select
                   value={heroUnit}
                   onChange={(e) => setHeroUnit(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
                 >
                   {activeUnits.map((u) => (
                     <option key={u.unit_id} value={u.unit_id}>
@@ -183,39 +184,39 @@ export default function HomePage() {
                 </select>
               </div>
               <div>
-                <label className="text-xs font-medium text-zinc-400 mb-1 block">
+                <label className="text-xs font-medium text-ink-muted mb-1 block">
                   Lokasi pengambilan
                 </label>
                 <input
                   value={heroPickup}
                   onChange={(e) => setHeroPickup(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-zinc-400 mb-1 block">
+                <label className="text-xs font-medium text-ink-muted mb-1 block">
                   Lokasi pengembalian
                 </label>
                 <input
                   value={heroReturn}
                   onChange={(e) => setHeroReturn(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-medium text-zinc-400 mb-1 block">
+                  <label className="text-xs font-medium text-ink-muted mb-1 block">
                     Tanggal sewa
                   </label>
                   <input
                     type="date"
                     value={heroStart}
                     onChange={(e) => handleHeroStartChange(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30"
+                    className="w-full px-3 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-zinc-400 mb-1 block">
+                  <label className="text-xs font-medium text-ink-muted mb-1 block">
                     Tanggal kembali
                   </label>
                   <input
@@ -223,13 +224,13 @@ export default function HomePage() {
                     value={heroEnd}
                     min={heroStart || undefined}
                     onChange={(e) => setHeroEnd(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-elevated border border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30"
+                    className="w-full px-3 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
                   />
                 </div>
               </div>
               <button
                 type="submit"
-                className="w-full py-3 mt-1 rounded-xl bg-brand hover:bg-brand-hover text-black font-semibold text-sm transition"
+                className="w-full py-3 mt-1 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition cursor-pointer"
               >
                 Pesan sekarang
               </button>
@@ -238,64 +239,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-          {HOME_FEATURES.map(({ icon: Icon, title, text, accent }) => (
-            <div key={title} className="px-4">
-              <div
-                className={`w-14 h-14 mx-auto mb-4 rounded-2xl flex items-center justify-center ${accent ? "bg-accent-soft text-accent" : "bg-brand-soft text-brand"}`}
-              >
-                <Icon className="w-7 h-7" />
-              </div>
-              <h3 className="font-bold text-lg mb-2">{title}</h3>
-              <p className="text-sm text-zinc-400 leading-relaxed">{text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-          <div className="rounded-[28px] overflow-hidden bg-elevated aspect-[4/3] card-shadow">
-            <img
-              src="/images/porsche-suv.jpg"
-              alt="Langkah sewa mobil"
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <div>
-            <div className="mb-4">
-              <h3 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-zinc-100">
-                Empat langkah mudah menyewa mobil
-              </h3>
-            </div>
-            <div className="space-y-4">
-              {HOME_STEPS.map(([num, title, desc]) => (
-                <div key={num} className="flex items-start gap-4">
-                  <span className="w-8 h-8 rounded-full bg-brand text-black text-sm font-bold flex items-center justify-center shrink-0">
-                    {num}
-                  </span>
-                  <div>
-                    <h4 className="font-bold text-base mb-1">{title}</h4>
-                    <p className="text-sm text-zinc-400">{desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <ServicesSection />
+      <RentalStepsSection />
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-zinc-100">
+          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-ink">
             Pilih mobil yang cocok untuk Anda
           </h2>
           <Link
             href="/kendaraan"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-zinc-100 hover:text-brand transition"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-ink hover:text-brand-text transition"
           >
             <span>Lihat semua</span>
             <ArrowRight className="w-4 h-4" />
@@ -325,16 +278,16 @@ export default function HomePage() {
             {stats.map(({ icon: Icon, value, label }) => (
               <div
                 key={label}
-                className="bg-surface border border-brand/15 text-zinc-100 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-3.5 text-left"
+                className="bg-surface border border-line text-ink rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-3.5 text-left"
               >
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-brand text-black flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-brand text-brand-fg flex items-center justify-center shrink-0">
                   <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
                 <div>
                   <div className="font-extrabold text-lg sm:text-xl leading-none">
                     {value}
                   </div>
-                  <div className="text-[11px] sm:text-xs text-zinc-400 mt-1">
+                  <div className="text-[11px] sm:text-xs text-ink-muted mt-1">
                     {label}
                   </div>
                 </div>
@@ -345,24 +298,24 @@ export default function HomePage() {
       </section>
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="rounded-[32px] border border-brand/20 bg-surface card-shadow overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div className="rounded-[32px] border border-line bg-surface card-shadow overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           <div className="lg:col-span-5 p-7 sm:p-10 flex flex-col justify-center">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-brand mb-3">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-text mb-3">
               <MapPin className="w-4 h-4" /> Lokasi Rental
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-100 mb-3">
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink mb-3">
               Kunjungi lokasi kami
             </h2>
-            <p className="text-sm text-zinc-400 leading-relaxed mb-5">
+            <p className="text-sm text-ink-muted leading-relaxed mb-5">
               {business.address}
             </p>
-            <div className="space-y-2.5 text-sm text-zinc-400 mb-6">
+            <div className="space-y-2.5 text-sm text-ink-muted mb-6">
               <div className="flex items-start gap-2.5">
-                <Clock className="w-4 h-4 text-brand mt-0.5 shrink-0" />
+                <Clock className="w-4 h-4 text-brand-text mt-0.5 shrink-0" />
                 <span>{business.hours}</span>
               </div>
               <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-brand mt-0.5 shrink-0" />
+                <MapPin className="w-4 h-4 text-brand-text mt-0.5 shrink-0" />
                 <span>{business.service_area}</span>
               </div>
             </div>
@@ -370,50 +323,13 @@ export default function HomePage() {
               href={RENTAL_LOCATION.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-fit items-center gap-2 px-5 py-3 rounded-xl bg-brand hover:bg-brand-hover text-black font-semibold text-sm transition"
+              className="inline-flex w-fit items-center gap-2 px-5 py-3 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition"
             >
               <Navigation className="w-4 h-4" /> Buka di Google Maps
             </a>
           </div>
           <div className="relative lg:col-span-7 h-[320px] sm:h-[380px] lg:h-auto lg:min-h-[380px] bg-elevated">
             <LocationMap className="absolute inset-0 w-full h-full" />
-          </div>
-        </div>
-      </section>
-
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
-        <div className="hero-pattern rounded-[32px] p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center text-white">
-          <div className="lg:col-span-7">
-            <h2 className="text-2xl sm:text-4xl font-extrabold leading-tight mb-3">
-              Nikmati perjalanan bersama teman terbaik.
-            </h2>
-            <p className="text-white/80 text-sm mb-6 max-w-lg">
-              Cari nama mobil atau kategori favorit Anda dan langsung cek
-              ketersediaannya.
-            </p>
-            <form
-              onSubmit={handleBannerSearch}
-              className="bg-surface border border-brand/30 rounded-2xl p-1.5 flex items-center gap-2 w-full max-w-md"
-            >
-              <input
-                value={bannerQuery}
-                onChange={(e) => setBannerQuery(e.target.value)}
-                type="text"
-                placeholder="Cari Mercedes, SUV, Alphard..."
-                className="flex-1 min-w-0 px-3 py-2 text-sm text-zinc-100 bg-transparent focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="shrink-0 px-4 sm:px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-black font-semibold text-sm transition"
-              >
-                Cari
-              </button>
-            </form>
-          </div>
-          <div className="lg:col-span-5 flex justify-center">
-            <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-white/10 flex items-center justify-center">
-              <CarFront className="w-20 h-20 text-white/40" />
-            </div>
           </div>
         </div>
       </section>

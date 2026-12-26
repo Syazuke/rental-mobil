@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, PhoneCall, ShieldCheck, X } from "lucide-react";
+import { Menu, PhoneCall, X } from "lucide-react";
 import { useRental } from "@/context/RentalContext";
 import { BRAND_LOGO } from "@/lib/constants";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const NAV_LINKS = [
   { href: "/", label: "Beranda" },
@@ -29,19 +30,19 @@ export default function Navbar() {
   if (pathname?.startsWith("/admin")) return null;
 
   return (
-    <header className="sticky top-0 z-40 bg-[#0b0b0d]/95 backdrop-blur border-b border-brand/20">
+    <header className="sticky top-0 z-40 bg-chrome-blur backdrop-blur border-b border-line transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2.5 group shrink-0">
           <img
             src={BRAND_LOGO}
             alt="Logo cv.arshakarentcar"
-            className="w-11 h-11 rounded-full object-cover ring-1 ring-brand/50 group-hover:ring-brand transition"
+            className="w-11 h-11 rounded-full object-cover ring-1 ring-brand/60 group-hover:ring-brand transition"
           />
           <div className="leading-tight">
-            <div className="font-bold text-base text-zinc-100">
+            <div className="font-bold text-base text-ink">
               {business.business_name}
             </div>
-            <div className="text-[11px] text-brand hidden sm:block">
+            <div className="text-[11px] text-brand-text hidden sm:block">
               Rental &amp; Booking System
             </div>
           </div>
@@ -54,7 +55,7 @@ export default function Navbar() {
               <Link
                 key={link.label}
                 href={link.href}
-                className={`transition hover:text-brand ${active ? "text-brand font-bold" : "text-zinc-300"}`}
+                className={`transition hover:text-brand-text ${active ? "text-brand-text font-bold" : "text-ink-secondary"}`}
               >
                 {link.label}
               </Link>
@@ -62,25 +63,27 @@ export default function Navbar() {
           })}
         </nav>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
+          <ThemeToggle />
+
           <a
             href={`https://wa.me/${business.wa_number}`}
             target="_blank"
             rel="noopener noreferrer"
             className="hidden lg:flex items-center gap-2.5 group"
           >
-            <div className="w-10 h-10 rounded-full bg-brand text-black flex items-center justify-center group-hover:bg-brand-hover transition">
+            <div className="w-10 h-10 rounded-full bg-brand text-brand-fg flex items-center justify-center group-hover:bg-brand-hover transition">
               <PhoneCall className="w-4 h-4" />
             </div>
             <div className="leading-tight text-xs">
-              <div className="text-zinc-400">Butuh bantuan?</div>
-              <div className="font-bold text-zinc-100">{business.phone}</div>
+              <div className="text-ink-muted">Butuh bantuan?</div>
+              <div className="font-bold text-ink">{business.phone}</div>
             </div>
           </a>
 
           <button
             onClick={() => setOpen((v) => !v)}
-            className="md:hidden w-10 h-10 rounded-xl border border-white/15 flex items-center justify-center text-zinc-200"
+            className="md:hidden w-10 h-10 rounded-xl border border-line flex items-center justify-center text-ink"
             aria-label="Menu"
           >
             {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -89,13 +92,13 @@ export default function Navbar() {
       </div>
 
       {open && (
-        <div className="md:hidden border-t border-white/10 bg-surface px-4 py-3 space-y-1">
+        <div className="md:hidden border-t border-line bg-surface px-4 py-3 space-y-1">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.label}
               href={link.href}
               onClick={() => setOpen(false)}
-              className="block px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-200 hover:bg-brand-soft hover:text-brand"
+              className="block px-3 py-2.5 rounded-xl text-sm font-medium text-ink-secondary hover:bg-brand-soft hover:text-brand-text"
             >
               {link.label}
             </Link>
@@ -103,7 +106,7 @@ export default function Navbar() {
           <Link
             href="/admin"
             onClick={() => setOpen(false)}
-            className="block px-3 py-2.5 rounded-xl text-sm font-semibold bg-brand-soft text-brand"
+            className="block px-3 py-2.5 rounded-xl text-sm font-semibold bg-brand-soft text-brand-text"
           >
             Admin Dashboard
           </Link>

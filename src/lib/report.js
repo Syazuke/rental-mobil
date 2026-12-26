@@ -1,5 +1,4 @@
 import * as XLSX from "xlsx-js-style";
-import { formatRupiah } from "@/lib/format";
 import { getStatusLabel } from "@/lib/status";
 import { BRAND_NAME } from "@/lib/constants";
 
@@ -85,12 +84,10 @@ function estimateLines(text, width) {
 function summaryLine(rows, printedAt) {
   const total = rows.length;
   const doneRepaired = rows.filter((r) => r.green).length;
-  const totalEstimate = rows.reduce((sum, r) => sum + r.estimated_price, 0);
   const stamp = printedAt.toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" });
   return [
     `Total Pemesanan: ${total}`,
     `Selesai & Diperbaiki: ${doneRepaired}`,
-    `Estimasi Pendapatan: ${formatRupiah(totalEstimate)}`,
     `Dicetak: ${stamp}`,
   ].join("   |   ");
 }

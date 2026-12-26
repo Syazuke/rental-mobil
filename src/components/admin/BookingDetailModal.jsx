@@ -1,26 +1,30 @@
 "use client";
 
 import { AlarmClock, MessageCircle, Wrench, X } from "lucide-react";
-import { buildWhatsAppUrl, formatRupiah, getOverdueDays, hasBookingConflict } from "@/lib/format";
+import { buildCustomerWhatsAppUrl, buildOfferWhatsAppUrl, findSimilarUnits, formatRupiah, getOverdueDays, hasBookingConflict } from "@/lib/format";
 import { getStatusLabel } from "@/lib/status";
 import { getServiceLabel } from "@/lib/services";
+import RentalPanel from "./RentalPanel";
 import StatusBadge from "@/components/StatusBadge";
 
 export default function BookingDetailModal({
   booking,
   unit,
   bookings,
+  units,
   business,
   now,
   onClose,
   onUpdateStatus,
   onSetVehicleRepaired,
+  onChangeUnit,
 }) {
   const overdueDays = getOverdueDays(booking, now);
   const conflict =
     booking.booking_status === "Pending"
       ? hasBookingConflict(bookings, booking.unit_id, booking.start_date, booking.end_date, booking.booking_id)
       : null;
+  const similar = conflict ? findSimilarUnits(units, bookings, booking) : [];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay backdrop-blur-sm">
@@ -30,6 +34,7 @@ export default function BookingDetailModal({
           <button onClick={onClose} className="w-9 h-9 rounded-full bg-elevated hover:bg-hover flex items-center justify-center text-ink-muted cursor-pointer"><X className="w-4 h-4" /></button>
         </div>
         <div className="p-6 space-y-4">
+          <RentalPanel key={booking.booking_id} booking={booking} unitName={unit?.unit_name || booking.unit_id} businessName={business.business_name} />
           <div className="flex items-center justify-between">
             <div><div className="text-xs text-ink-muted">Kode Booking</div><div className="text-lg font-extrabold text-brand-text">{booking.booking_id}</div></div>
             <div className="flex flex-wrap justify-end gap-1.5">
@@ -46,8 +51,36 @@ export default function BookingDetailModal({
             </div>
           )}
           {conflict && (
-            <div className="p-3 rounded-xl bg-danger-soft border border-danger-border text-xs text-danger-text">
-              <strong>Peringatan Double Booking (BR-06):</strong> Unit ini sudah dikonfirmasi pada {conflict.start_date} s/d {conflict.end_date} oleh {conflict.customer_name} ({conflict.booking_id}).
+            <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs space-y-3">
+              <div className="text-red-400">
+                <strong>Unit ini bentrok</strong> dengan {conflict.booking_id} ({conflict.customer_name}, {conflict.start_date} s/d {conflict.end_date}).
+              </div>
+              {similar.map((u) => (
+                <div key={u.unit_id} className="bg-surface rounded-lg border border-line p-2.5 flex flex-wrap items-center gap-2">
+                  <div className="flex-1 min-w-0">
+                    <div className="font-bold text-ink">{u.unit_name}</div>
+                    <div className="text-ink-muted">{u.transmission} &bull; {u.seats} kursi &bull; {formatRupiah(u.price)}/hari</div>
+                  </div>
+                  <a
+                    href={buildOfferWhatsAppUrl(business.business_name, booking, unit ? unit.unit_name : booking.unit_id, u)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded-lg bg-accent-soft text-accent border border-accent/30 font-bold"
+                  >
+                    Tawarkan via WA
+                  </a>
+                  <button onClick={() => onChangeUnit(booking.booking_id, u.unit_id)} className="px-3 py-1.5 rounded-lg bg-brand text-brand-fg font-bold">
+                    Pelanggan setuju, ganti unit
+                  </button>
+                </div>
+              ))}
+              {similar.length === 0 && <div className="text-ink-muted">Tidak ada unit mirip yang kosong di tanggal ini.</div>}
+              <button
+                onClick={async () => { if ((await onUpdateStatus(booking.booking_id, "Confirmed", { partner: true })).ok) onClose(); }}
+                className="w-full py-2 rounded-lg bg-elevated border border-line text-ink font-bold"
+              >
+                Tetap {unit ? unit.unit_name : booking.unit_id}, pinjam dari rekanan
+              </button>
             </div>
           )}
           <div className="bg-elevated rounded-2xl p-4 text-sm space-y-2 border border-line">
@@ -61,11 +94,19 @@ export default function BookingDetailModal({
             <div className="flex justify-between"><span className="text-ink-muted">Catatan</span><span className="text-right">{booking.notes || "-"}</span></div>
             <div className="flex justify-between pt-2 border-t border-line-subtle"><span className="font-bold">Estimasi Biaya</span><span className="font-extrabold text-brand-text">{formatRupiah(booking.estimated_price)}</span></div>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <button onClick={async () => { if ((await onUpdateStatus(booking.booking_id, "Confirmed")).ok) onClose(); }} className="py-2 rounded-xl bg-accent hover:bg-accent-hover text-accent-fg text-xs font-semibold cursor-pointer">Konfirmasi</button>
-            <button onClick={() => onUpdateStatus(booking.booking_id, "Completed")} className="py-2 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg text-xs font-semibold cursor-pointer">Dikembalikan</button>
-            <button onClick={() => { onUpdateStatus(booking.booking_id, "Rejected"); onClose(); }} className="py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">Tolak</button>
-            <button onClick={() => { onUpdateStatus(booking.booking_id, "Cancelled"); onClose(); }} className="py-2 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-white text-xs font-semibold cursor-pointer">Batalkan</button>
+          <div className="flex flex-wrap gap-2">
+            {booking.booking_status === "Pending" && !conflict && (
+              <button onClick={async () => { if ((await onUpdateStatus(booking.booking_id, "Confirmed")).ok) onClose(); }} className="flex-1 py-2 rounded-xl bg-accent hover:bg-accent-hover text-black text-xs font-semibold">Konfirmasi</button>
+            )}
+            {booking.booking_status === "Confirmed" && (
+              <button onClick={() => onUpdateStatus(booking.booking_id, "Completed")} className="flex-1 py-2 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg text-xs font-semibold">Dikembalikan</button>
+            )}
+            {booking.booking_status === "Pending" && (
+              <button onClick={() => { if (window.confirm("Tolak booking ini?")) { onUpdateStatus(booking.booking_id, "Rejected"); onClose(); } }} className="flex-1 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">Tolak</button>
+            )}
+            {["Pending", "Confirmed"].includes(booking.booking_status) && (
+              <button onClick={() => { if (window.confirm("Batalkan booking ini?")) { onUpdateStatus(booking.booking_id, "Cancelled"); onClose(); } }} className="flex-1 py-2 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-white text-xs font-semibold">Batalkan</button>
+            )}
           </div>
 
           {booking.booking_status === "Completed" ? (
@@ -107,7 +148,7 @@ export default function BookingDetailModal({
             </div>
           )}
           <a
-            href={buildWhatsAppUrl(business.wa_number, business.business_name, booking, unit ? unit.unit_name : booking.unit_id)}
+            href={buildCustomerWhatsAppUrl(business.business_name, booking, unit ? unit.unit_name : booking.unit_id)}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full py-2.5 rounded-xl bg-accent-soft text-accent-text border border-accent/30 text-xs font-bold flex items-center justify-center gap-2"

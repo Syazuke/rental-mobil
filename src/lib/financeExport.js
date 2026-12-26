@@ -1,5 +1,5 @@
 import XLSX from "xlsx-js-style";
-import { billing, cashSign, EXPENSES, OLD_DP, payTotal } from "./finance.js";
+import { billing, cashSign, EXPENSES, OLD_DP, payTotal, periodsOf } from "./finance.js";
 
 const INC = ["DP", "Pelunasan"];
 const REF = ["Pengembalian DP", "Pengembalian Lebih Bayar"];
@@ -38,8 +38,8 @@ export function buildFinanceWorkbook({ rows, bookings, month, businessName, extr
   const total = (c, cats, extra) => cats.map((cat) => part(c, cat, extra)).join("+");
   const value = (cats, from, to) => active.filter((r) => cats.includes(r.category) && r.trx_date >= from && r.trx_date <= to).reduce((a, r) => a + r.amount, 0);
 
-  const periods = [["Bulanan", 1, last], ...[1, 8, 15, 22, 29].filter((d) => d <= last).map((d, i) => [`Minggu ${i + 1}`, d, Math.min(d + 6, last)])];
-  const rekap = [[title("Rekap Bulanan dan Mingguan")], [businessName], [], head(["Periode", "Dari", "Sampai", "Pendapatan", ...EXPENSES, "Total Pengeluaran", "Laba / Rugi", "Di Luar Laba", "Perubahan Saldo"])];
+  const periods = [["Bulanan", 1, last], ...[1, 8, 15, 22, 29].filter((d) => d <= last).map((d, i) => [`Minggu ${i + 1}`, d, Math.min(d + 6, last)]), ...periodsOf(list, month).Harian.map(([d]) => [`Harian ${d}`, Number(d), Number(d)])];
+  const rekap = [[title("Rekap Bulanan, Mingguan, dan Harian")], [businessName], [], head(["Periode", "Dari", "Sampai", "Pendapatan", ...EXPENSES, "Total Pengeluaran", "Laba / Rugi", "Di Luar Laba", "Perubahan Saldo"])];
   const stats = periods.map(([label, a, b], i) => {
     const n = i + 5;
     const [from, to] = [date(a), date(b)];

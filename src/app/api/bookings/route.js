@@ -52,6 +52,11 @@ export const POST = handle(async (request) => {
     if (duration > 365) throw new HttpError(400, "Durasi sewa terlalu panjang.");
   }
 
+  const time = (v) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : "08:00");
+  const startTime = isHourly ? startDatetime.slice(11, 16) : time(body.start_time);
+  const endTime = isHourly ? endDatetime.slice(11, 16) : time(body.end_time);
+  if (!isHourly && start === end && endTime <= startTime) throw new HttpError(400, "Jam kembali harus setelah jam mulai.");
+
   const addon = ["delivery", "driver"].includes(body.service_addon)
     ? body.service_addon
     : "none";
@@ -93,6 +98,8 @@ export const POST = handle(async (request) => {
       start_date: start,
       end_date: end,
       duration,
+      start_time: startTime,
+      end_time: endTime,
       pickup_location: text(body.pickup_location),
       return_location: text(body.return_location),
       service_package: text(body.service_package, 50),

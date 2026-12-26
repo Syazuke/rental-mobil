@@ -57,6 +57,8 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
   const [servicePackage, setServicePackage] = useState(
     prefill.service || DEFAULT_SERVICE_PACKAGE,
   );
+  const [startTime, setStartTime] = useState("08:00");
+  const [endTime, setEndTime] = useState("08:00");
   const [addon, setAddon] = useState("none");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
@@ -269,6 +271,8 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
       start_datetime: isHourly ? startDateTime : undefined,
       end_datetime: isHourly ? endDateTime : undefined,
       duration,
+      start_time: isHourly ? startDateTime.slice(11, 16) : startTime,
+      end_time: isHourly ? endDateTime.slice(11, 16) : endTime,
       pickup_location: pickupLocation.trim(),
       return_location: prefill.returnLoc || pickupLocation.trim(),
       service_package: servicePackage,
@@ -457,6 +461,17 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
           </div>
         </div>
       </div>
+
+      {!isHourly && (
+        <div className="grid grid-cols-2 gap-4">
+        {[["Jam Mulai", startTime, setStartTime], ["Jam Kembali", endTime, setEndTime]].map(([label, value, setValue]) => (
+          <label key={label} className="text-xs font-semibold text-ink-secondary">
+            {label} (WIB)
+            <input type="time" required value={value} onChange={(e) => setValue(e.target.value)} className="w-full mt-1 px-3 py-2 rounded-xl bg-elevated border border-line text-ink" />
+          </label>
+        ))}
+      </div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>

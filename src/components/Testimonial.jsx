@@ -3,58 +3,46 @@
 import { useState } from "react";
 import { CalendarCheck, CarFront, Gauge, MapPin, Users, X } from "lucide-react";
 import { useRental } from "@/context/RentalContext";
-import testi1 from "../assets/testimonial1.jpg";
-import testi2 from "../assets/testimonial2.jpg";
-import testi3 from "../assets/testimonial3.jpg";
-import testi4 from "../assets/testimonial4.jpg";
-import testi5 from "../assets/testimonial5.jpg";
 
-function getPhotoSrc(photo) {
-  return typeof photo === "string" ? photo : photo?.src || "";
-}
-
-const DEFAULT_TESTIMONIALS = [
+const TESTIMONIALS = [
   {
     id: "t-1",
-    photo: testi1,
+    image_url: "/images/testimonials/testimonial1.jpg",
     title: "Serah Terima SUV Putih",
     location: "Singaparna, Tasikmalaya",
-    date: "2 Januari 2026",
+    handover_date: "2 Januari 2026",
   },
   {
     id: "t-2",
-    photo: testi2,
+    image_url: "/images/testimonials/testimonial2.jpg",
     title: "Serah Terima Daihatsu Luxio",
     location: "Singaparna, Tasikmalaya",
-    date: "2 Januari 2026",
+    handover_date: "2 Januari 2026",
   },
   {
     id: "t-3",
-    photo: testi3,
+    image_url: "/images/testimonials/testimonial3.jpg",
     title: "Serah Terima Honda Brio",
     location: "Singaparna, Tasikmalaya",
-    date: "2 Januari 2026",
+    handover_date: "2 Januari 2026",
   },
   {
     id: "t-4",
-    photo: testi4,
+    image_url: "/images/testimonials/testimonial4.jpg",
     title: "Serah Terima Unit Malam",
     location: "Singaparna, Tasikmalaya",
-    date: "25 November 2025",
+    handover_date: "25 November 2025",
   },
   {
     id: "t-5",
-    photo: testi5,
+    image_url: "/images/testimonials/testimonial5.jpg",
     title: "Serah Terima Honda Brio",
     location: "Singaparna, Tasikmalaya",
-    date: "12 Desember 2025",
+    handover_date: "12 Desember 2025",
   },
 ];
 
-export default function StatsAndTestimonials({
-  stats,
-  testimonials = DEFAULT_TESTIMONIALS,
-}) {
+export default function StatsAndTestimonials({ stats }) {
   const { units = [] } = useRental();
   const [selectedPhoto, setSelectedPhoto] = useState(null);
 
@@ -111,7 +99,7 @@ export default function StatsAndTestimonials({
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-          {testimonials.map((item) => (
+          {TESTIMONIALS.map((item) => (
             <button
               key={item.id}
               type="button"
@@ -120,7 +108,7 @@ export default function StatsAndTestimonials({
             >
               <div className="aspect-[3/4] w-full overflow-hidden bg-elevated">
                 <img
-                  src={getPhotoSrc(item.photo)}
+                  src={item.image_url}
                   alt={`${item.title} - ${item.location}`}
                   className="w-full h-full object-cover transition duration-300 group-hover:scale-105"
                 />
@@ -134,7 +122,7 @@ export default function StatsAndTestimonials({
                   <span className="truncate">{item.location}</span>
                 </div>
                 <div className="text-[10px] text-ink-subtle mt-0.5">
-                  {item.date}
+                  {item.handover_date}
                 </div>
               </div>
             </button>
@@ -160,7 +148,7 @@ export default function StatsAndTestimonials({
               <X className="w-4 h-4" />
             </button>
             <img
-              src={getPhotoSrc(selectedPhoto.photo)}
+              src={selectedPhoto.image_url}
               alt={selectedPhoto.title}
               className="w-full max-h-[75vh] object-contain bg-black"
             />
@@ -169,7 +157,7 @@ export default function StatsAndTestimonials({
                 {selectedPhoto.title}
               </div>
               <div className="text-xs text-ink-muted">
-                {selectedPhoto.location} &bull; {selectedPhoto.date}
+                {selectedPhoto.location} &bull; {selectedPhoto.handover_date}
               </div>
             </div>
           </div>

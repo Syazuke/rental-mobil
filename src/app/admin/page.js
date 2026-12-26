@@ -56,18 +56,30 @@ export default function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
-  api("/api/auth/me")
-    .then(() => setAuthorized(true))
-    .catch(() => router.replace("/admin/login"));
+    api("/api/auth/me")
+      .then(() => setAuthorized(true))
+      .catch(() => router.replace("/admin/login"));
   }, [router]);
 
-  const stats = useMemo(() => getBookingStats(bookings, units, now), [bookings, units, now]);
-  const filteredBookings = filterBookingsByStatus(bookings, bookingFilter, stats.overdueBookings);
-  const reportPreviewRows = useMemo(() => buildReportRows(bookings, units), [bookings, units]);
+  const stats = useMemo(
+    () => getBookingStats(bookings, units, now),
+    [bookings, units, now],
+  );
+  const filteredBookings = filterBookingsByStatus(
+    bookings,
+    bookingFilter,
+    stats.overdueBookings,
+  );
+  const reportPreviewRows = useMemo(
+    () => buildReportRows(bookings, units),
+    [bookings, units],
+  );
   const reportGreenCount = reportPreviewRows.filter((r) => r.green).length;
 
   const detailBooking = bookings.find((b) => b.booking_id === detailBookingId);
-  const detailUnit = detailBooking ? units.find((u) => u.unit_id === detailBooking.unit_id) : null;
+  const detailUnit = detailBooking
+    ? units.find((u) => u.unit_id === detailBooking.unit_id)
+    : null;
 
   function openUnitModal(unit = null) {
     setUnitModal({ open: true, unit });
@@ -92,7 +104,10 @@ export default function AdminDashboardPage() {
 
   function handleSaveBusiness(e) {
     e.preventDefault();
-    updateBusiness({ ...bForm, wa_number: String(bForm.wa_number || "").replace(/[^0-9]/g, "") });
+    updateBusiness({
+      ...bForm,
+      wa_number: String(bForm.wa_number || "").replace(/[^0-9]/g, ""),
+    });
   }
 
   function exportReport() {
@@ -102,7 +117,9 @@ export default function AdminDashboardPage() {
         units,
         businessName: business.business_name,
       });
-      showToast(`Laporan Excel berhasil diunduh (${summary.green} baris hijau, ${summary.total - summary.green} baris putih).`);
+      showToast(
+        `Laporan Excel berhasil diunduh (${summary.green} baris hijau, ${summary.total - summary.green} baris putih).`,
+      );
     } catch {
       showToast("Gagal mengunduh laporan. Silakan coba lagi.", "error");
     }
@@ -119,7 +136,11 @@ export default function AdminDashboardPage() {
   }
 
   if (!authorized) {
-    return <div className="min-h-screen flex items-center justify-center text-sm text-ink-muted">Memeriksa sesi...</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center text-sm text-ink-muted">
+        Memeriksa sesi...
+      </div>
+    );
   }
 
   return (
@@ -191,10 +212,16 @@ export default function AdminDashboardPage() {
           )}
 
           {tab === "content" && (
-            <ContentTab bForm={bForm} setBForm={setBForm} onSubmit={handleSaveBusiness} />
+            <ContentTab
+              bForm={bForm}
+              setBForm={setBForm}
+              onSubmit={handleSaveBusiness}
+            />
           )}
 
-          {tab === "finance" && <FinanceTab bookings={bookings} showToast={showToast} />}
+          {tab === "finance" && (
+            <FinanceTab bookings={bookings} showToast={showToast} />
+          )}
 
           {tab === "reports" && (
             <ReportsTab

@@ -10,13 +10,28 @@ import {
 import { DEFAULT_UNIT_IMAGE } from "@/lib/constants";
 
 export const ADMIN_NAV_ITEMS = [
-  { id: "overview", icon: LayoutDashboard, label: "Overview" },
-  { id: "units", icon: CarFront, label: "Manajemen Unit" },
-  { id: "bookings", icon: CalendarCheck2, label: "Manajemen Booking" },
-  { id: "finance", icon: Wallet, label: "Keuangan" },
-  { id: "categories", icon: Tags, label: "Kategori" },
-  { id: "content", icon: Settings, label: "Konten Bisnis" },
-  { id: "reports", icon: BarChart3, label: "Laporan" },
+  {
+    id: "overview",
+    icon: LayoutDashboard,
+    label: "Overview",
+    shortLabel: "Overview",
+  },
+  { id: "units", icon: CarFront, label: "Manajemen Unit", shortLabel: "Unit" },
+  {
+    id: "bookings",
+    icon: CalendarCheck2,
+    label: "Manajemen Booking",
+    shortLabel: "Booking",
+  },
+  { id: "finance", icon: Wallet, label: "Keuangan", shortLabel: "Keuangan" },
+  { id: "categories", icon: Tags, label: "Kategori", shortLabel: "Kategori" },
+  {
+    id: "content",
+    icon: Settings,
+    label: "Konten Bisnis",
+    shortLabel: "Konten",
+  },
+  { id: "reports", icon: BarChart3, label: "Laporan", shortLabel: "Laporan" },
 ];
 
 export const PRESET_IMAGES = [
@@ -28,7 +43,12 @@ export const PRESET_IMAGES = [
 ];
 
 export const CHART_TOOLTIP = {
-  contentStyle: { backgroundColor: "#1a1a1f", border: "1px solid rgba(212,175,55,0.4)", borderRadius: 12, color: "#f5f2e9" },
+  contentStyle: {
+    backgroundColor: "#1a1a1f",
+    border: "1px solid rgba(212,175,55,0.4)",
+    borderRadius: 12,
+    color: "#f5f2e9",
+  },
   labelStyle: { color: "#e2d8ba" },
   itemStyle: { color: "#f5f2e9" },
 };
@@ -40,7 +60,12 @@ export function getChartTheme(theme) {
   if (theme === "light") {
     return {
       tooltip: {
-        contentStyle: { backgroundColor: "#ffffff", border: "1px solid rgba(11,11,13,0.18)", borderRadius: 12, color: "#0b0b0d" },
+        contentStyle: {
+          backgroundColor: "#ffffff",
+          border: "1px solid rgba(11,11,13,0.18)",
+          borderRadius: 12,
+          color: "#0b0b0d",
+        },
         labelStyle: { color: "#1e1e22" },
         itemStyle: { color: "#0b0b0d" },
       },
@@ -61,7 +86,8 @@ export function getChartTheme(theme) {
   };
 }
 
-const DEFAULT_UNIT_DESCRIPTION = "Unit bersih, terawat, siap digunakan untuk perjalanan Anda.";
+const DEFAULT_UNIT_DESCRIPTION =
+  "Unit bersih, terawat, siap digunakan untuk perjalanan Anda.";
 
 export function getUnitFormValues(unit, categories) {
   return {

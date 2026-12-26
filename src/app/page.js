@@ -18,7 +18,6 @@ import { useRental } from "@/context/RentalContext";
 import {
   addDaysISO,
   calcDays,
-  formatRupiah,
   isValidDateStr,
   priceLabel,
   todayISO,
@@ -27,53 +26,8 @@ import { RENTAL_LOCATION } from "@/lib/location";
 import { DEFAULT_PICKUP_LOCATION } from "@/lib/constants";
 import VehicleCard from "@/components/VehicleCard";
 import LocationMap from "@/components/LocationMap";
-import ServicesSection from "@/components/ServicesSection";
 import RentalStepsSection from "@/components/RentalStepsSection";
 import StatsAndTestimonials from "@/components/Testimonial";
-
-const HOME_FEATURES = [
-  {
-    icon: MapPin,
-    title: "Ketersediaan",
-    text: "Temukan mobil yang tersedia sesuai tanggal perjalanan Anda dengan status real-time.",
-    accent: true,
-  },
-  {
-    icon: Car,
-    title: "Kenyamanan",
-    text: "Armada terawat, bersih, dan nyaman untuk perjalanan dalam kota maupun luar kota.",
-    accent: false,
-  },
-  {
-    icon: Wallet,
-    title: "Hemat biaya",
-    text: "Bandingkan tarif transparan dan hitung estimasi biaya sewa sebelum konfirmasi.",
-    accent: false,
-  },
-];
-
-const HOME_STEPS = [
-  [
-    "1",
-    "Pilih mobil",
-    "Jelajahi katalog kendaraan dan pilih unit yang sesuai kebutuhan perjalanan Anda.",
-  ],
-  [
-    "2",
-    "Tentukan jadwal",
-    "Atur tanggal mulai dan selesai sewa untuk mendapatkan estimasi biaya otomatis.",
-  ],
-  [
-    "3",
-    "Konfirmasi WhatsApp",
-    "Kirim permintaan booking dan lanjutkan konfirmasi jadwal bersama admin kami.",
-  ],
-  [
-    "4",
-    "Siap berangkat",
-    "Unit siap diambil atau diantar ke lokasi pilihan Anda tepat waktu.",
-  ],
-];
 
 const HOME_STATS = [
   { icon: CarFront, value: "20 Rb+", label: "Pelanggan" },
@@ -94,7 +48,6 @@ export default function HomePage() {
   const [heroReturn, setHeroReturn] = useState(DEFAULT_PICKUP_LOCATION);
   const [heroStart, setHeroStart] = useState(todayISO(0));
   const [heroEnd, setHeroEnd] = useState(todayISO(1));
-  const [bannerQuery, setBannerQuery] = useState("");
 
   const stats = [
     { icon: CarFront, value: `${units.length * 10}+`, label: "Unit Armada" },
@@ -124,11 +77,6 @@ export default function HomePage() {
     });
   }
 
-  function handleBannerSearch(e) {
-    e.preventDefault();
-    router.push(`/kendaraan?q=${encodeURIComponent(bannerQuery.trim())}`);
-  }
-
   return (
     <div>
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24">
@@ -149,6 +97,7 @@ export default function HomePage() {
                   Lihat semua mobil
                 </Link>
                 <button
+                  type="button"
                   onClick={() => openBookingModal()}
                   className="px-6 py-3 rounded-xl btn-hero-secondary font-semibold text-sm transition cursor-pointer"
                 >
@@ -266,7 +215,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <StatsAndTestimonials />
+      <StatsAndTestimonials stats={stats} />
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="rounded-[32px] border border-line bg-surface card-shadow overflow-hidden grid grid-cols-1 lg:grid-cols-12">

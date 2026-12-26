@@ -1,6 +1,12 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { usePathname } from "next/navigation";
 import {
   INITIAL_BUSINESS,
@@ -22,13 +28,18 @@ export function RentalProvider({ children }) {
   const pathname = usePathname();
 
   const [toasts, setToasts] = useState([]);
-  const [bookingModal, setBookingModal] = useState({ open: false, unitId: null, prefill: {} });
+  const [bookingModal, setBookingModal] = useState({
+    open: false,
+    unitId: null,
+    prefill: {},
+  });
 
   const reload = useCallback(async () => {
     const data = await api("/api/data");
     setCategories(data.categories);
     setUnits(data.units);
     setBookings(data.bookings);
+    setTestimonials(data.testimonials || []);
     if (data.business) setBusiness(data.business);
   }, []);
 
@@ -39,7 +50,10 @@ export function RentalProvider({ children }) {
   function showToast(message, type = "success") {
     const id = Date.now() + Math.random();
     setToasts((prev) => [...prev, { id, message, type }]);
-    setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), 3500);
+    setTimeout(
+      () => setToasts((prev) => prev.filter((t) => t.id !== id)),
+      3500,
+    );
   }
 
   function openBookingModal(unitId = null, prefill = {}) {
@@ -73,7 +87,7 @@ export function RentalProvider({ children }) {
       `/api/bookings/${encodeURIComponent(bookingId)}`,
       "PATCH",
       { status },
-      `Booking ${bookingId} diperbarui ke ${getStatusLabel(status)}.`
+      `Booking ${bookingId} diperbarui ke ${getStatusLabel(status)}.`,
     );
   }
 
@@ -84,7 +98,7 @@ export function RentalProvider({ children }) {
       { vehicle_repaired: Boolean(repaired) },
       repaired
         ? `Kendaraan untuk ${bookingId} ditandai sudah diperbaiki.`
-        : `Tanda perbaikan kendaraan untuk ${bookingId} dibatalkan.`
+        : `Tanda perbaikan kendaraan untuk ${bookingId} dibatalkan.`,
     );
   }
 
@@ -93,7 +107,9 @@ export function RentalProvider({ children }) {
       "/api/admin/units",
       "POST",
       { ...data, unit_id: existingId },
-      existingId ? `Unit ${data.unit_name} diperbarui.` : `Unit ${data.unit_name} berhasil ditambahkan.`
+      existingId
+        ? `Unit ${data.unit_name} diperbarui.`
+        : `Unit ${data.unit_name} berhasil ditambahkan.`,
     );
   }
 
@@ -105,20 +121,33 @@ export function RentalProvider({ children }) {
       "POST",
       { unit_id: unitId, active: !u.active },
       `${u.unit_name} ${!u.active ? "diaktifkan" : "dinonaktifkan"}.`,
-      "info"
+      "info",
     );
   }
 
   function addCategory(name, description = "") {
-    return mutate("/api/admin/categories", "POST", { category_name: name, description }, `Kategori "${name}" ditambahkan.`);
+    return mutate(
+      "/api/admin/categories",
+      "POST",
+      { category_name: name, description },
+      `Kategori "${name}" ditambahkan.`,
+    );
   }
 
   function updateBusiness(patch) {
-    return mutate("/api/admin/business", "POST", { ...business, ...patch }, "Konten bisnis berhasil diperbarui.");
+    return mutate(
+      "/api/admin/business",
+      "POST",
+      { ...business, ...patch },
+      "Konten bisnis berhasil diperbarui.",
+    );
   }
 
   function getCategoryName(catId) {
-    return categories.find((c) => String(c.category_id) === String(catId))?.category_name || "Lainnya";
+    return (
+      categories.find((c) => String(c.category_id) === String(catId))
+        ?.category_name || "Lainnya"
+    );
   }
 
   return (

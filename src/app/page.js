@@ -29,6 +29,7 @@ import VehicleCard from "@/components/VehicleCard";
 import LocationMap from "@/components/LocationMap";
 import ServicesSection from "@/components/ServicesSection";
 import RentalStepsSection from "@/components/RentalStepsSection";
+import StatsAndTestimonials from "@/components/Testimonial";
 
 const HOME_FEATURES = [
   {
@@ -265,37 +266,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="hero-pattern rounded-[32px] p-6 sm:p-12 text-center text-white">
-          <h2 className="text-2xl sm:text-4xl font-extrabold mb-2">
-            Sekilas Dalam Angka
-          </h2>
-          <p className="text-white/80 text-sm max-w-lg mx-auto mb-8">
-            Kepercayaan pelanggan menjadi prioritas utama kami dalam memberikan
-            armada terbaik.
-          </p>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-            {stats.map(({ icon: Icon, value, label }) => (
-              <div
-                key={label}
-                className="bg-surface border border-line text-ink rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-3.5 text-left"
-              >
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-brand text-brand-fg flex items-center justify-center shrink-0">
-                  <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
-                </div>
-                <div>
-                  <div className="font-extrabold text-lg sm:text-xl leading-none">
-                    {value}
-                  </div>
-                  <div className="text-[11px] sm:text-xs text-ink-muted mt-1">
-                    {label}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <StatsAndTestimonials />
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="rounded-[32px] border border-line bg-surface card-shadow overflow-hidden grid grid-cols-1 lg:grid-cols-12">

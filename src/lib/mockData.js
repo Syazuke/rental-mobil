@@ -3,7 +3,7 @@ export const INITIAL_BUSINESS = {
   tagline: "Sewa Mobil di Tasikmalaya, Harga Jelas dari Awal",
   subtitle:
     "Cek tarif langsung, hitung estimasi otomatis, dan booking cepat via WhatsApp tanpa menunggu lama.",
-  phone: "+62 812-3456-7890",
+  phone: "087765656399",
   wa_number: "6281234567890",
   email: "halo@arshakarentcar.id",
   address: "Jl. Siliwangi No. 45, Tasikmalaya, Jawa Barat",

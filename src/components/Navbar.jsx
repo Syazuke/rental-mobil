@@ -67,7 +67,7 @@ export default function Navbar() {
           <ThemeToggle />
 
           <a
-            href={`https://wa.me/${business.wa_number}`}
+            href={`https://wa.me/${business.phone}`}
             target="_blank"
             rel="noopener noreferrer"
             className="hidden lg:flex items-center gap-2.5 group"

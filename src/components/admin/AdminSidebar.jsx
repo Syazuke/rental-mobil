@@ -6,49 +6,109 @@ import { BRAND_LOGO } from "@/lib/constants";
 import ThemeToggle from "@/components/ThemeToggle";
 import { ADMIN_NAV_ITEMS } from "./adminConfig";
 
-export default function AdminSidebar({ business, tab, onSelectTab, pendingCount, overdueCount, onLogout }) {
+export default function AdminSidebar({
+  business,
+  tab,
+  onSelectTab,
+  pendingCount,
+  overdueCount,
+  onLogout,
+}) {
   return (
-    <aside className="lg:w-max lg:min-w-64 bg-chrome border-b lg:border-b-0 lg:border-r border-line text-ink flex flex-col shrink-0 transition-colors">
-      <div className="p-5 flex items-center gap-2.5 border-b border-line-subtle">
+    <aside className="lg:w-fit lg:min-w-[88px] lg:sticky lg:top-0 lg:h-screen bg-chrome border-b lg:border-b-0 lg:border-r border-line text-ink flex flex-col shrink-0 transition-colors">
+      <div className="p-4 lg:px-3 lg:py-0 lg:h-[76px] flex items-center lg:justify-center gap-2.5 border-b border-line-subtle">
         <img
           src={BRAND_LOGO}
           alt="Logo cv.arshakarentcar"
-          className="w-10 h-10 rounded-full object-cover ring-1 ring-brand/60"
+          title={`${business.business_name} — Admin Dashboard`}
+          className="w-10 h-10 rounded-full object-cover ring-1 ring-brand/60 shrink-0"
         />
-        <div>
-          <div className="font-bold text-sm leading-tight">{business.business_name}</div>
+        <div className="lg:hidden min-w-0">
+          <div className="font-bold text-sm leading-tight truncate">
+            {business.business_name}
+          </div>
           <div className="text-[11px] text-brand-text">Admin Dashboard</div>
         </div>
       </div>
-      <nav className="p-3 flex lg:flex-col gap-1 overflow-x-auto">
-        {ADMIN_NAV_ITEMS.map(({ id, icon: Icon, label }) => (
-          <button
-            key={id}
-            onClick={() => onSelectTab(id)}
-            className={`w-fit lg:w-full shrink-0 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition cursor-pointer ${tab === id ? "bg-brand text-brand-fg font-bold shadow-lg shadow-brand/20" : "text-ink-secondary hover:bg-hover hover:text-ink"}`}
-          >
-            <Icon className="w-4 h-4 shrink-0" />
-            <span>{label}</span>
-            {id === "bookings" && (pendingCount > 0 || overdueCount > 0) && (
-              <span className="ml-auto flex items-center gap-1">
-                {pendingCount > 0 && (
-                  <span className={`px-1.5 py-0.5 text-[10px] rounded-full font-bold ${tab === id ? "bg-black text-brand" : "bg-accent text-accent-fg"}`}>{pendingCount}</span>
-                )}
-                {overdueCount > 0 && (
-                  <span className="px-1.5 py-0.5 text-[10px] rounded-full bg-red-500 text-white font-bold" title="Booking terlambat">{overdueCount}</span>
-                )}
+
+      <nav className="p-2 lg:px-2.5 lg:py-3 flex lg:flex-col lg:items-center gap-1.5 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto">
+        {ADMIN_NAV_ITEMS.map(({ id, icon: Icon, label, shortLabel }) => {
+          const active = tab === id;
+          const caption = shortLabel || label;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onSelectTab(id)}
+              title={label}
+              className={`relative shrink-0 w-fit lg:min-w-full flex items-center lg:flex-col lg:justify-center gap-2 lg:gap-1 px-3 py-2 lg:px-3.5 lg:py-2.5 rounded-xl whitespace-nowrap transition cursor-pointer ${
+                active
+                  ? "bg-brand text-brand-fg font-bold shadow-lg shadow-brand/20"
+                  : "text-ink-secondary hover:bg-hover hover:text-ink font-medium"
+              }`}
+            >
+              <Icon className="w-5 h-5 shrink-0" />
+              <span className="text-xs lg:text-[10px] leading-tight whitespace-nowrap lg:text-center">
+                <span className="lg:hidden">{label}</span>
+                <span className="hidden lg:inline">{caption}</span>
               </span>
-            )}
-          </button>
-        ))}
+              {id === "bookings" && (pendingCount > 0 || overdueCount > 0) && (
+                <span className="flex items-center gap-0.5 lg:absolute lg:top-1 lg:right-1">
+                  {pendingCount > 0 && (
+                    <span
+                      className={`px-1.5 py-0.5 lg:px-1 lg:py-0 lg:min-w-[16px] lg:h-[16px] lg:flex lg:items-center lg:justify-center text-[10px] lg:text-[9px] rounded-full font-bold ${
+                        active
+                          ? "bg-black text-brand"
+                          : "bg-accent text-accent-fg"
+                      }`}
+                    >
+                      {pendingCount}
+                    </span>
+                  )}
+                  {overdueCount > 0 && (
+                    <span
+                      className="px-1.5 py-0.5 lg:px-1 lg:py-0 lg:min-w-[16px] lg:h-[16px] lg:flex lg:items-center lg:justify-center text-[10px] lg:text-[9px] rounded-full bg-red-500 text-white font-bold"
+                      title="Booking terlambat"
+                    >
+                      {overdueCount}
+                    </span>
+                  )}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </nav>
-      <div className="mt-auto p-3 border-t border-line-subtle flex lg:flex-col gap-1">
-        <ThemeToggle showLabel className="lg:w-full" />
-        <Link href="/" className="lg:w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm text-ink-secondary hover:bg-hover hover:text-ink lg:whitespace-nowrap">
-          <ExternalLink className="w-4 h-4" /><span>Lihat Website</span>
+
+      <div className="mt-auto p-2 lg:px-2.5 border-t border-line-subtle flex lg:flex-col items-center gap-1.5">
+        <div className="shrink-0 w-fit lg:min-w-full flex lg:flex-col items-center justify-center gap-0.5 px-1 lg:px-3 py-1">
+          <ThemeToggle className="lg:justify-center" />
+          <span className="hidden lg:block text-[10px] leading-tight text-ink-secondary whitespace-nowrap">
+            Tema
+          </span>
+        </div>
+        <Link
+          href="/"
+          title="Lihat Website"
+          className="shrink-0 w-fit lg:min-w-full flex items-center lg:flex-col lg:justify-center gap-2 lg:gap-1 px-3 py-2 lg:px-3.5 lg:py-2 rounded-xl text-ink-secondary hover:bg-hover hover:text-ink whitespace-nowrap transition"
+        >
+          <ExternalLink className="w-4 h-4 shrink-0" />
+          <span className="text-xs lg:text-[10px] leading-tight whitespace-nowrap">
+            <span className="lg:hidden">Lihat Website</span>
+            <span className="hidden lg:inline">Website</span>
+          </span>
         </Link>
-        <button onClick={onLogout} className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm text-ink-secondary hover:bg-hover hover:text-ink text-left cursor-pointer">
-          <LogOut className="w-4 h-4" /><span>Logout</span>
+        <button
+          type="button"
+          onClick={onLogout}
+          title="Logout"
+          className="shrink-0 w-fit lg:min-w-full flex items-center lg:flex-col lg:justify-center gap-2 lg:gap-1 px-3 py-2 lg:px-3.5 lg:py-2 rounded-xl text-ink-secondary hover:bg-hover hover:text-ink whitespace-nowrap transition cursor-pointer"
+        >
+          <LogOut className="w-4 h-4 shrink-0" />
+          <span className="text-xs lg:text-[10px] leading-tight whitespace-nowrap">
+            <span className="lg:hidden">Logout</span>
+            <span className="hidden lg:inline">Keluar</span>
+          </span>
         </button>
       </div>
     </aside>

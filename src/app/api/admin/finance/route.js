@@ -1,6 +1,6 @@
 import { handle, HttpError, readJson, requireAdmin, text } from "@/lib/server/http";
 import { query, transaction } from "@/lib/server/db";
-import { BOOKING_REQUIRED, CATEGORIES, OLD_DP } from "@/lib/finance";
+import { BOOKING_REQUIRED, CATEGORIES, OLD_DP } from "@/lib/domain/finance";
 
 export const dynamic = "force-dynamic";
 

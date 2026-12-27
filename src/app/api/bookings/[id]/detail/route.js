@@ -1,6 +1,6 @@
 import { handle, HttpError, readJson, requireAdmin, text } from "@/lib/server/http";
 import { transaction } from "@/lib/server/db";
-import { calcDays, hasBookingConflict, isPartnerBooking } from "@/lib/format";
+import { calcDays, hasBookingConflict, isPartnerBooking } from "@/lib/utils/format";
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 

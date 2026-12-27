@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { api } from "@/lib/api";
-import { BRAND_LOGO } from "@/lib/constants";
-import ThemeToggle from "@/components/ThemeToggle";
+import { useRental } from "@/context/RentalContext";
+import { api } from "@/lib/utils/api";
+import { BRAND_LOGO } from "@/lib/utils/constants";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const { business } = useRental();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -36,7 +38,7 @@ export default function AdminLoginPage() {
         <div className="flex items-center gap-3 mb-6">
           <img
             src={BRAND_LOGO}
-            alt="Logo cv.arshakarentcar"
+            alt={`Logo ${business.business_name}`.trim()}
             className="w-12 h-12 rounded-full object-cover ring-1 ring-brand/60"
           />
           <div>

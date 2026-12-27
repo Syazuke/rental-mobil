@@ -1,7 +1,7 @@
 import { handle, HttpError, readJson, requireAdmin, text } from "@/lib/server/http";
 import { transaction } from "@/lib/server/db";
-import { getStatusLabel } from "@/lib/status";
-import { isPartnerBooking } from "@/lib/format";
+import { getStatusLabel } from "@/lib/domain/status";
+import { isPartnerBooking } from "@/lib/utils/format";
 
 const STATUSES = ["Confirmed", "Rejected", "Cancelled", "Completed"];
 

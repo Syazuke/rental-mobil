@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildAboutContent } from "../src/lib/aboutContent.mjs";
+import { buildAboutContent } from "../src/lib/data/aboutContent.mjs";
 
 const business = {
   business_name: "cv.arshakarentcar",

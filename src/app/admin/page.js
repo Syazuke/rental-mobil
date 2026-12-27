@@ -1,24 +1,30 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useRental } from "@/context/RentalContext";
-import { downloadBookingReport } from "@/lib/report";
-import { filterBookingsByStatus, getBookingStats } from "@/lib/adminMetrics";
-import { api } from "@/lib/api";
-import AdminSidebar from "@/components/admin/AdminSidebar";
-import OverdueAlert from "@/components/admin/OverdueAlert";
-import OverviewTab from "@/components/admin/OverviewTab";
-import UnitsTab from "@/components/admin/UnitsTab";
-import BookingsTab from "@/components/admin/BookingsTab";
-import CategoriesTab from "@/components/admin/CategoriesTab";
-import ContentTab from "@/components/admin/ContentTab";
-import FinanceTab from "@/components/admin/FinanceTab";
-import EvaluationTab from "@/components/admin/EvaluationTab";
-import { ADMIN_NAV_ITEMS, FINANCE_TABS } from "@/components/admin/adminConfig";
-import UnitFormModal from "@/components/admin/UnitFormModal";
-import BookingDetailModal from "@/components/admin/BookingDetailModal";
-import { AdminSkeleton } from "@/components/Skeletons";
+import { downloadBookingReport } from "@/lib/domain/report";
+import { filterBookingsByStatus, getBookingStats } from "@/lib/domain/adminMetrics";
+import { api } from "@/lib/utils/api";
+import AdminSidebar from "@/features/admin/components/AdminSidebar";
+import OverdueAlert from "@/features/admin/components/OverdueAlert";
+import OverviewTab from "@/features/admin/overview/OverviewTab";
+import UnitsTab from "@/features/admin/units/UnitsTab";
+import BookingsTab from "@/features/admin/bookings/BookingsTab";
+import CategoriesTab from "@/features/admin/units/CategoriesTab";
+import ContentTab from "@/features/admin/overview/ContentTab";
+import FinanceTab from "@/features/admin/finance/FinanceTab";
+import EvaluationTab from "@/features/admin/finance/EvaluationTab";
+import { ADMIN_NAV_ITEMS, FINANCE_TABS } from "@/features/admin/adminConfig";
+import UnitFormModal from "@/features/admin/units/UnitFormModal";
+import BookingDetailModal from "@/features/admin/bookings/BookingDetailModal";
+import { AdminSkeleton } from "@/components/ui/Skeletons";
+import {
+  ADMIN_SIDEBAR_DEFAULT_WIDTH,
+  clampSidebarWidth,
+  readStoredSidebarWidth,
+  writeStoredSidebarWidth,
+} from "@/features/admin/sidebarLayout";
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -43,6 +49,8 @@ export default function AdminDashboardPage() {
   const [authorized, setAuthorized] = useState(false);
   const [tab, setTab] = useState("overview");
   const [bookingFilter, setBookingFilter] = useState("Semua");
+  const [sidebarWidth, setSidebarWidth] = useState(ADMIN_SIDEBAR_DEFAULT_WIDTH);
+  const shellRef = useRef(null);
 
   const [unitModal, setUnitModal] = useState({ open: false, unit: null });
   const [detailBookingId, setDetailBookingId] = useState(null);
@@ -64,6 +72,20 @@ export default function AdminDashboardPage() {
       .then(() => setAuthorized(true))
       .catch(() => router.replace("/admin/login"));
   }, [router]);
+
+  useEffect(() => {
+    setSidebarWidth(readStoredSidebarWidth(window.localStorage));
+  }, []);
+
+  function handleSidebarWidthChange(next) {
+    const clamped = clampSidebarWidth(next);
+    setSidebarWidth(clamped);
+    writeStoredSidebarWidth(clamped, window.localStorage);
+  }
+
+  function handleSidebarReset() {
+    handleSidebarWidthChange(ADMIN_SIDEBAR_DEFAULT_WIDTH);
+  }
 
   const stats = useMemo(() => getBookingStats(bookings, units, now), [bookings, units, now]);
   const filteredBookings = filterBookingsByStatus(bookings, bookingFilter, stats.overdueBookings);
@@ -132,7 +154,10 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-canvas flex flex-col lg:flex-row transition-colors">
+    <div
+      ref={shellRef}
+      className="admin-shell min-h-screen bg-canvas flex flex-col lg:flex-row transition-colors"
+    >
       <AdminSidebar
         business={business}
         tab={tab}
@@ -140,9 +165,13 @@ export default function AdminDashboardPage() {
         pendingCount={stats.pendingCount}
         overdueCount={stats.overdueCount}
         onLogout={handleLogout}
+        width={sidebarWidth}
+        onWidthChange={handleSidebarWidthChange}
+        onReset={handleSidebarReset}
+        shellRef={shellRef}
       />
 
-      <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+      <main className="admin-main flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-y-auto">
         <div className="w-full">
           <OverdueAlert
             overdueBookings={stats.overdueBookings}

@@ -8,22 +8,34 @@ import {
   useState,
 } from "react";
 import { usePathname } from "next/navigation";
-import {
-  INITIAL_BUSINESS,
-  INITIAL_CATEGORIES,
-  INITIAL_UNITS,
-} from "@/lib/mockData";
-import { api } from "@/lib/api";
-import { getStatusLabel } from "@/lib/status";
-import BookingModal from "@/components/BookingModal";
-import ToastContainer from "@/components/ToastContainer";
+import { api } from "@/lib/utils/api";
+import { getStatusLabel } from "@/lib/domain/status";
+import BookingModal from "@/features/booking/BookingModal";
+import ToastContainer from "@/components/ui/ToastContainer";
 
 const RentalContext = createContext(null);
 
+const EMPTY_BUSINESS = {
+  business_name: "",
+  tagline: "",
+  subtitle: "",
+  phone: "",
+  wa_number: "",
+  email: "",
+  address: "",
+  hours: "",
+  service_area: "",
+  description: "",
+  bank_name: "",
+  bank_account: "",
+  bank_holder: "",
+  payment_other: "",
+};
+
 export function RentalProvider({ children }) {
-  const [business, setBusiness] = useState(INITIAL_BUSINESS);
-  const [categories, setCategories] = useState(INITIAL_CATEGORIES);
-  const [units, setUnits] = useState(INITIAL_UNITS);
+  const [business, setBusiness] = useState(EMPTY_BUSINESS);
+  const [categories, setCategories] = useState([]);
+  const [units, setUnits] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const pathname = usePathname();
@@ -41,7 +53,7 @@ export function RentalProvider({ children }) {
       setCategories(data.categories);
       setUnits(data.units);
       setBookings(data.bookings);
-      if (data.business) setBusiness(data.business);
+      if (data.business) setBusiness({ ...EMPTY_BUSINESS, ...data.business });
     } finally {
       setLoading(false);
     }

@@ -279,3 +279,155 @@ html[data-theme="light"] .about-page {
   overflow: clip;
   border-radius: 1rem;
 }
+
+@media (min-width: 1024px) {
+  .admin-main {
+    font-size: calc(1rem * var(--admin-content-scale, 1));
+  }
+
+  .admin-main .text-xs {
+    font-size: calc(0.75rem * var(--admin-content-scale, 1));
+  }
+
+  .admin-main .text-sm {
+    font-size: calc(0.875rem * var(--admin-content-scale, 1));
+  }
+
+  .admin-main .text-base {
+    font-size: calc(1rem * var(--admin-content-scale, 1));
+  }
+
+  .admin-main .text-lg {
+    font-size: calc(1.125rem * var(--admin-content-scale, 1));
+  }
+
+  .admin-main .text-xl {
+    font-size: calc(1.25rem * var(--admin-content-scale, 1));
+  }
+
+  .admin-main .text-2xl {
+    font-size: calc(1.5rem * var(--admin-content-scale, 1));
+  }
+
+  .admin-main .text-3xl {
+    font-size: calc(1.875rem * var(--admin-content-scale, 1));
+  }
+
+  .admin-main .sm\:text-sm {
+    font-size: calc(0.875rem * var(--admin-content-scale, 1));
+  }
+
+  .admin-main .sm\:text-3xl {
+    font-size: calc(1.875rem * var(--admin-content-scale, 1));
+  }
+
+  .admin-main [class~="text-[9px]"] {
+    font-size: calc(9px * var(--admin-content-scale, 1));
+  }
+
+  .admin-main [class~="text-[10px]"] {
+    font-size: calc(10px * var(--admin-content-scale, 1));
+  }
+
+  .admin-main [class~="text-[11px]"] {
+    font-size: calc(11px * var(--admin-content-scale, 1));
+  }
+}
+
+@property --admin-sidebar-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 88px;
+}
+
+@property --admin-sidebar-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --admin-sidebar-label {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 10px;
+}
+
+@property --admin-sidebar-group-label {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 9px;
+}
+
+@property --admin-sidebar-icon {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 18px;
+}
+
+@property --admin-sidebar-logo {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 36px;
+}
+
+@property --admin-sidebar-item-px {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 8px;
+}
+
+@property --admin-sidebar-item-py {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 8px;
+}
+
+@property --admin-sidebar-gap {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 4px;
+}
+
+@property --admin-sidebar-nav-px {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 8px;
+}
+
+@property --admin-content-scale {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+.admin-shell {
+  --admin-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --admin-duration: 240ms;
+  transition:
+    --admin-sidebar-width var(--admin-duration) var(--admin-ease),
+    --admin-sidebar-progress var(--admin-duration) var(--admin-ease),
+    --admin-sidebar-label var(--admin-duration) var(--admin-ease),
+    --admin-sidebar-group-label var(--admin-duration) var(--admin-ease),
+    --admin-sidebar-icon var(--admin-duration) var(--admin-ease),
+    --admin-sidebar-logo var(--admin-duration) var(--admin-ease),
+    --admin-sidebar-item-px var(--admin-duration) var(--admin-ease),
+    --admin-sidebar-item-py var(--admin-duration) var(--admin-ease),
+    --admin-sidebar-gap var(--admin-duration) var(--admin-ease),
+    --admin-sidebar-nav-px var(--admin-duration) var(--admin-ease),
+    --admin-content-scale var(--admin-duration) var(--admin-ease);
+}
+
+.admin-shell.is-resizing {
+  --admin-duration: 110ms;
+  transition:
+    --admin-sidebar-progress var(--admin-duration) ease-out,
+    --admin-sidebar-label var(--admin-duration) ease-out,
+    --admin-sidebar-group-label var(--admin-duration) ease-out,
+    --admin-sidebar-icon var(--admin-duration) ease-out,
+    --admin-sidebar-logo var(--admin-duration) ease-out,
+    --admin-sidebar-item-px var(--admin-duration) ease-out,
+    --admin-sidebar-item-py var(--admin-duration) ease-out,
+    --admin-sidebar-gap var(--admin-duration) ease-out,
+    --admin-sidebar-nav-px var(--admin-duration) ease-out,
+    --admin-content-scale var(--admin-duration) ease-out;
+}

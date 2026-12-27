@@ -1,8 +1,8 @@
 import { handle } from "@/lib/server/http";
 import { getAdmin } from "@/lib/server/auth";
 import { query } from "@/lib/server/db";
-import { billing } from "@/lib/finance";
-import { isPartnerBooking } from "@/lib/format";
+import { billing } from "@/lib/domain/finance";
+import { isPartnerBooking } from "@/lib/utils/format";
 
 export const dynamic = "force-dynamic";
 

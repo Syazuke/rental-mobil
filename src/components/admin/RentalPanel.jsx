@@ -11,7 +11,7 @@ const FIELDS = [
   ["end_date", "Tanggal kembali (ubah untuk perpanjang)", "date"],
   ["end_time", "Jam kembali", "time"],
   ["estimated_price", "Total biaya (Rp)", "number"],
-  ["nik", "NIK", "text"],
+  ["nik", "NIK (cocokkan dengan KTP asli)", "text"],
   ["address", "Alamat", "text"],
   ["plate_number", "Plat nomor", "text"],
   ["driver_name", "Sopir", "text"],

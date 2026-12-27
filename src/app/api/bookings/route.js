@@ -94,6 +94,7 @@ export const POST = handle(async (request) => {
     const booking = {
       customer_name: name,
       phone_number: phone,
+      address: text(body.address, 255),
       unit_id: unit.unit_id,
       start_date: start,
       end_date: end,

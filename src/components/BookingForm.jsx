@@ -61,6 +61,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
   const [endTime, setEndTime] = useState("08:00");
   const [addon, setAddon] = useState("none");
   const [notes, setNotes] = useState("");
+  const [address, setAddress] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(null);
@@ -263,6 +264,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
     const bookingPayload = {
       customer_name: name.trim(),
       phone_number: cleanPhone,
+      address: address.trim(),
       unit_id: selectedUnit.unit_id,
       duration_unit: durationUnit,
       duration_value: duration,
@@ -327,6 +329,20 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
             placeholder="0812xxxxxxxx"
           />
         </div>
+      </div>
+
+      <div>
+        <label className="text-xs font-semibold text-ink-secondary mb-1 block">
+          Alamat Penyewa *
+        </label>
+        <input
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
+          required
+          maxLength={255}
+          className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink placeholder:text-ink-subtle text-sm focus:ring-2 focus:ring-brand/40 focus:outline-none"
+          placeholder="Alamat sesuai tempat tinggal"
+        />
       </div>
 
       <div>

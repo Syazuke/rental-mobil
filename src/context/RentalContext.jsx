@@ -41,7 +41,6 @@ export function RentalProvider({ children }) {
       setCategories(data.categories);
       setUnits(data.units);
       setBookings(data.bookings);
-      setTestimonials(data.testimonials || []);
       if (data.business) setBusiness(data.business);
     } finally {
       setLoading(false);
@@ -87,11 +86,15 @@ export function RentalProvider({ children }) {
     return booking;
   }
 
-  function updateBookingStatus(bookingId, status) {
+  function changeBookingUnit(bookingId, unitId) {
+    return mutate(`/api/bookings/${encodeURIComponent(bookingId)}`, "PATCH", { unit_id: unitId }, `Unit untuk ${bookingId} diganti.`);
+  }
+
+  function updateBookingStatus(bookingId, status, options = {}) {
     return mutate(
       `/api/bookings/${encodeURIComponent(bookingId)}`,
       "PATCH",
-      { status },
+      { status, ...options },
       `Booking ${bookingId} diperbarui ke ${getStatusLabel(status)}.`,
     );
   }
@@ -169,6 +172,7 @@ export function RentalProvider({ children }) {
         closeBookingModal,
         addBooking,
         updateBookingStatus,
+        changeBookingUnit,
         setVehicleRepaired,
         saveUnit,
         toggleUnitActive,

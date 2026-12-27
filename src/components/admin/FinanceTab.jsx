@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import FinanceCharts from "./FinanceCharts";
+import { useRental } from "@/context/RentalContext";
 import FinanceExtras from "./FinanceExtras";
 import { api } from "@/lib/api";
 import { downloadFinanceReport } from "@/lib/financeExport";
@@ -34,12 +36,13 @@ export function Table({ title, head, rows }) {
   );
 }
 
-export default function FinanceTab({ bookings, showToast }) {
+export default function FinanceTab({ section, title, bookings, showToast }) {
   const [rows, setRows] = useState([]);
   const [month, setMonth] = useState(today().slice(0, 7));
   const [form, setForm] = useState({ trx_date: today(), category: "DP", booking_id: "", method: "Transfer", amount: "", description: "" });
   const [more, setMore] = useState({ extras: [], payroll: [] });
   const [saving, setSaving] = useState(false);
+  const { reload } = useRental();
 
   const load = useCallback(() => api(URL).then((d) => { setRows(d.rows); setMore(d); }).catch((e) => showToast(e.message, "error")), [showToast]);
   useEffect(() => { load(); }, []);
@@ -51,6 +54,7 @@ export default function FinanceTab({ bookings, showToast }) {
     try {
       await api(URL, "POST", body);
       await load();
+      await reload();
       done?.();
       showToast("Transaksi tersimpan.");
     } catch (e) {
@@ -77,12 +81,14 @@ export default function FinanceTab({ bookings, showToast }) {
   return (
     <div className="space-y-5 text-ink">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold">Keuangan</h1>
+        <h1 className="text-2xl font-extrabold">{title}</h1>
         <div className="flex flex-wrap gap-2">
           <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className={FIELD} />
-          <button onClick={() => downloadFinanceReport({ ...more, rows, bookings, month, businessName: "CV Arshaka Rent Car" })} className="bg-brand hover:bg-brand-hover text-brand-fg font-bold rounded-lg px-4 py-2 text-sm cursor-pointer">Export Excel</button>
+          {section === "finance" && <button onClick={() => downloadFinanceReport({ ...more, rows, bookings, month, businessName: "CV Arshaka Rent Car" })} className="bg-brand hover:bg-brand-hover text-brand-fg font-bold rounded-lg px-4 py-2 text-sm cursor-pointer">Export Excel</button>}
         </div>
       </div>
+      {section === "finance" && (
+        <>
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
         {cards.map(([label, value]) => (
           <div key={label} className="bg-surface border border-line rounded-2xl p-4 card-shadow">
@@ -91,6 +97,11 @@ export default function FinanceTab({ bookings, showToast }) {
           </div>
         ))}
       </div>
+      <FinanceCharts rows={rows} month={month} />
+        </>
+      )}
+      {section === "transactions" && (
+        <>
       <form onSubmit={submit} className="bg-surface border border-line rounded-2xl p-4 grid sm:grid-cols-2 xl:grid-cols-3 gap-3 card-shadow">
         <input type="date" required value={form.trx_date} onChange={set("trx_date")} className={FIELD} />
         <select value={form.category} onChange={set("category")} className={FIELD}>
@@ -119,13 +130,19 @@ export default function FinanceTab({ bookings, showToast }) {
           cells: [r.trx_date, r.category, r.booking_id || "-", r.cancel_reason ? `Batal: ${r.cancel_reason}` : r.description, r.method, formatRupiah(r.amount), !r.cancel_reason && <button onClick={() => cancel(r.id)} className="text-danger-text cursor-pointer">Batalkan</button>],
         }))}
       />
+        </>
+      )}
+      {section === "bills" && (
+        <>
       <Table
         title="Tagihan Belum Lunas"
         head={["Booking", "Penyewa", "Total", "Dibayar", "Sisa"]}
         rows={bills.map((b) => ({ key: b.booking_id, cells: [b.booking_id, b.customer_name, formatRupiah(b.total), formatRupiah(b.paid), formatRupiah(b.due)] }))}
       />
-      <FinanceExtras bookings={bookings} rows={rows} extras={more.extras} payroll={more.payroll} month={month} send={send} />
-      <Table title="Rincian Pengeluaran" head={["Kategori", "Jumlah"]} rows={EXPENSES.map((c) => ({ key: c, cells: [c, formatRupiah(s.expenses[c])] }))} />
+        </>
+      )}
+      <FinanceExtras section={section} bookings={bookings} rows={rows} extras={more.extras} payroll={more.payroll} month={month} send={send} />
+      {section === "finance" && <Table title="Rincian Pengeluaran" head={["Kategori", "Jumlah"]} rows={EXPENSES.map((c) => ({ key: c, cells: [c, formatRupiah(s.expenses[c])] }))} />}
     </div>
   );
 }

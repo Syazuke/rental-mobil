@@ -22,6 +22,9 @@ export default function ContentTab({ bForm, setBForm, onSubmit }) {
         <div><label className="text-xs font-semibold text-ink-secondary mb-1 block">Headline Hero Beranda</label><input value={bForm.tagline} onChange={updateField("tagline")} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" /></div>
         <div><label className="text-xs font-semibold text-ink-secondary mb-1 block">Jam Operasional</label><input value={bForm.hours} onChange={updateField("hours")} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" /></div>
         <div><label className="text-xs font-semibold text-ink-secondary mb-1 block">Deskripsi Singkat Footer</label><textarea rows={2} value={bForm.description} onChange={updateField("description")} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" /></div>
+        {[["bank_name", "Nama Bank"], ["bank_account", "Nomor Rekening"], ["bank_holder", "Atas Nama Rekening"], ["payment_other", "Pembayaran Lain (tunai, e-wallet)"]].map(([field, label]) => (
+          <div key={field}><label className="text-xs font-semibold text-ink-secondary mb-1 block">{label}</label><input value={bForm[field] || ""} onChange={updateField(field)} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" /></div>
+        ))}
         <button type="submit" className="px-6 py-3 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm cursor-pointer">Simpan Perubahan Konten</button>
       </form>
     </div>

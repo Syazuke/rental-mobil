@@ -1,4 +1,7 @@
 import {
+  ArrowLeftRight,
+  Banknote,
+  Receipt,
   BarChart3,
   CalendarCheck2,
   CarFront,
@@ -10,29 +13,19 @@ import {
 import { DEFAULT_UNIT_IMAGE } from "@/lib/constants";
 
 export const ADMIN_NAV_ITEMS = [
-  {
-    id: "overview",
-    icon: LayoutDashboard,
-    label: "Overview",
-    shortLabel: "Overview",
-  },
+  { group: "Operasional", id: "overview", icon: LayoutDashboard, label: "Overview", shortLabel: "Overview" },
+  { id: "bookings", icon: CalendarCheck2, label: "Manajemen Booking", shortLabel: "Booking" },
   { id: "units", icon: CarFront, label: "Manajemen Unit", shortLabel: "Unit" },
-  {
-    id: "bookings",
-    icon: CalendarCheck2,
-    label: "Manajemen Booking",
-    shortLabel: "Booking",
-  },
-  { id: "finance", icon: Wallet, label: "Keuangan", shortLabel: "Keuangan" },
+  { id: "evaluation", icon: BarChart3, label: "Evaluasi Mobil", shortLabel: "Evaluasi" },
   { id: "categories", icon: Tags, label: "Kategori", shortLabel: "Kategori" },
-  {
-    id: "content",
-    icon: Settings,
-    label: "Konten Bisnis",
-    shortLabel: "Konten",
-  },
-  { id: "reports", icon: BarChart3, label: "Laporan", shortLabel: "Laporan" },
+  { group: "Keuangan", id: "finance", icon: Wallet, label: "Ringkasan & Grafik", shortLabel: "Ringkasan" },
+  { id: "transactions", icon: ArrowLeftRight, label: "Transaksi", shortLabel: "Transaksi" },
+  { id: "bills", icon: Receipt, label: "Tagihan & Rekanan", shortLabel: "Tagihan" },
+  { id: "payroll", icon: Banknote, label: "Penggajian", shortLabel: "Gaji" },
+  { group: "Pengaturan", id: "content", icon: Settings, label: "Konten Bisnis", shortLabel: "Konten" },
 ];
+
+export const FINANCE_TABS = ["finance", "transactions", "bills", "payroll"];
 
 export const PRESET_IMAGES = [
   { label: "Sedan Silver (Mercedes)", value: DEFAULT_UNIT_IMAGE },

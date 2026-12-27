@@ -18,7 +18,7 @@ const FIELDS = [
 ];
 const INPUT = "w-full mt-1 px-3 py-2 rounded-lg bg-elevated border border-line text-ink";
 
-export default function RentalPanel({ booking, unitName, businessName }) {
+export default function RentalPanel({ booking, unitName, business }) {
   const { reload, showToast } = useRental();
   const [form, setForm] = useState(booking);
   const [dirty, setDirty] = useState(false);
@@ -44,7 +44,7 @@ export default function RentalPanel({ booking, unitName, businessName }) {
 
   function invoice() {
     if (dirty) return showToast("Simpan perubahan sebelum mencetak invoice.", "error");
-    if (!printInvoice(booking, unitName, businessName)) showToast("Izinkan pop-up untuk mencetak invoice.", "error");
+    if (!printInvoice(booking, unitName, business)) showToast("Izinkan pop-up untuk mencetak invoice.", "error");
   }
 
   return (

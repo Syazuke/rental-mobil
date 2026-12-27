@@ -19,6 +19,10 @@ const BUSINESS_FIELDS = [
   "hours",
   "service_area",
   "description",
+  "bank_name",
+  "bank_account",
+  "bank_holder",
+  "payment_other",
 ];
 
 async function saveUnit(body) {

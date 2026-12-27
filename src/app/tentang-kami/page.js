@@ -30,7 +30,6 @@ function SectionLabel({ children, dark = false, className = "" }) {
       >
         {children}
       </span>
-      <span className={`h-px w-12 ${dark ? "bg-brand/70" : "bg-brand/60"}`} />
     </div>
   );
 }
@@ -59,17 +58,6 @@ export default function TentangKamiPage() {
         <div className="pointer-events-none absolute -right-40 top-10 -z-10 h-[520px] w-[520px] rounded-full bg-brand/15 blur-[120px]" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 sm:pt-10 sm:pb-20 lg:pt-12 lg:pb-24">
-          <nav
-            className="flex items-center gap-1.5 text-xs text-white/55"
-            aria-label="Breadcrumb"
-          >
-            <Link href="/" className="transition hover:text-brand">
-              Beranda
-            </Link>
-            <ChevronRight className="h-3.5 w-3.5 text-white/35" />
-            <span className="font-medium text-white/85">Tentang Kami</span>
-          </nav>
-
           <div className="mt-12 grid items-end gap-12 lg:mt-16 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-7">
               <h1 className="font-display text-[2.75rem] leading-[0.98] tracking-[-0.03em] text-white sm:text-6xl lg:text-[4.8rem] xl:text-[5.4rem]">

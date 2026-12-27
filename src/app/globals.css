@@ -231,3 +231,51 @@ html[data-theme="light"] .about-page {
   animation: skel-shimmer 1.4s ease-in-out infinite;
   border-radius: 0.75rem;
 }
+
+@keyframes vt-fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+::view-transition-old(root) {
+  animation: vt-fade-out 0.372s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+::view-transition-new(root) {
+  opacity: 0;
+  animation: vt-fade-in 0.24s cubic-bezier(0.65, 0, 0.35, 1) 0.36s forwards;
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+}
+
+.vt-shared-image {
+  overflow: clip;
+  border-radius: 1rem;
+}

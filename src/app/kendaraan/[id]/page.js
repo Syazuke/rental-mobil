@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import {
@@ -19,6 +18,7 @@ import { useRental } from "@/context/RentalContext";
 import { priceLabel } from "@/lib/format";
 import VehicleCard from "@/components/VehicleCard";
 import { DetailSkeleton } from "@/components/Skeletons";
+import { SharedTransitionLink } from "@/components/SharedTransitionLink";
 
 export default function DetailKendaraanPage() {
   const { id } = useParams();
@@ -80,52 +80,102 @@ export default function DetailKendaraanPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div className="text-xs text-ink-muted mb-6 flex items-center gap-1.5">
-        <Link href="/" className="hover:text-brand-text">
+        <SharedTransitionLink href="/" className="hover:text-brand-text">
           Beranda
-        </Link>
+        </SharedTransitionLink>
         <span>/</span>
-        <Link href="/kendaraan" className="hover:text-brand-text">
+        <SharedTransitionLink
+          href="/kendaraan"
+          className="hover:text-brand-text"
+        >
           Kendaraan
-        </Link>
+        </SharedTransitionLink>
         <span>/</span>
         <span className="text-ink font-semibold">{unit.unit_name}</span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-        <div className="lg:col-span-6">
-          <div className="mb-2">
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-ink">
-              {unit.unit_name}
-            </h1>
+      <div className="mb-6">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-ink">
+          {unit.unit_name}
+        </h1>
+        <div className="flex items-baseline gap-1.5 mt-2">
+          <span className="text-2xl sm:text-3xl font-extrabold text-brand-text">
+            {priceLabel(unit.price)}
+          </span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div className="lg:col-span-6 flex flex-col gap-6">
+          <div>
+            <div className="bg-surface rounded-[24px] overflow-hidden aspect-square mb-4 border border-line">
+              <img
+                src={shown}
+                alt={unit.unit_name}
+                className="vt-shared-image w-full h-full object-cover bg-surface"
+                style={{ viewTransitionName: `vehicle-${unit.unit_id}` }}
+              />
+            </div>
+            {thumbs.length > 1 && (
+              <div className="grid grid-cols-3 gap-3">
+                {thumbs.map((src, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setMainImg({ id, src })}
+                    className={`rounded-xl overflow-hidden aspect-square border-2 cursor-pointer ${src === shown ? "border-brand" : "border-transparent"} hover:border-brand transition`}
+                  >
+                    <img
+                      src={src}
+                      alt={`Galeri ${unit.unit_name}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-          <div className="flex items-baseline gap-1.5 mb-6">
-            <span className="text-2xl sm:text-3xl font-extrabold text-brand-text">
-              {priceLabel(unit.price)}
-            </span>
-          </div>
-          <div className="bg-surface rounded-[24px] overflow-hidden aspect-square mb-4 border border-line">
-            <img
-              src={shown}
-              alt={unit.unit_name}
-              className="w-full h-full object-contain bg-surface"
-            />
-          </div>
-          <div className="grid grid-cols-3 gap-3 mb-6">
-            {thumbs.length > 1 &&
-              thumbs.map((src, i) => (
-                <button
-                  key={i}
-                  onClick={() => setMainImg({ id, src })}
-                  className={`rounded-xl overflow-hidden aspect-square border-2 cursor-pointer ${src === shown ? "border-brand" : "border-transparent"} hover:border-brand transition`}
+
+          {unit.features?.length > 0 && (
+            <div className="bg-surface rounded-2xl p-5 border border-line">
+              <h3 className="text-lg font-bold text-ink mb-4">
+                Fitur Kendaraan
+              </h3>
+              <div className="grid grid-cols-2 gap-3">
+                {unit.features.map((f) => (
+                  <div
+                    key={f}
+                    className="flex items-center gap-2.5 text-sm text-ink-secondary"
+                  >
+                    <span className="w-5 h-5 rounded-full bg-accent text-accent-fg flex items-center justify-center shrink-0">
+                      <Check className="w-3 h-3" />
+                    </span>
+                    <span>{f}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="lg:col-span-6 flex flex-col gap-6">
+          <div>
+            <h2 className="text-xl font-bold text-ink mb-4">
+              {specs.length ? "Spesifikasi Teknis" : "Pemesanan"}
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+              {specs.map(({ icon: Icon, label, value }) => (
+                <div
+                  key={label}
+                  className="bg-surface rounded-2xl p-4 border border-line"
                 >
-                  <img
-                    src={src}
-                    alt={`Galeri ${unit.unit_name}`}
-                    className="w-full h-full object-cover"
-                  />
-                </button>
+                  <Icon className="w-5 h-5 text-brand-text mb-3" />
+                  <div className="text-xs font-bold text-ink">{label}</div>
+                  <div className="text-xs text-ink-muted mt-0.5">{value}</div>
+                </div>
               ))}
+            </div>
           </div>
+
           <div className="bg-surface rounded-2xl p-5 border border-line">
             <h3 className="font-bold text-sm text-ink mb-2">
               Deskripsi &amp; Ketentuan Sewa
@@ -148,26 +198,8 @@ export default function DetailKendaraanPage() {
               </div>
             </div>
           </div>
-        </div>
 
-        <div className="lg:col-span-6">
-          <h2 className="text-xl font-bold text-ink mb-4">
-            {specs.length ? "Spesifikasi Teknis" : "Pemesanan"}
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 mb-6">
-            {specs.map(({ icon: Icon, label, value }) => (
-              <div
-                key={label}
-                className="bg-surface rounded-2xl p-4 border border-line"
-              >
-                <Icon className="w-5 h-5 text-brand-text mb-3" />
-                <div className="text-xs font-bold text-ink">{label}</div>
-                <div className="text-xs text-ink-muted mt-0.5">{value}</div>
-              </div>
-            ))}
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3 mb-8">
+          <div className="flex flex-col sm:flex-row gap-3">
             <button
               onClick={() => openBookingModal(unit.unit_id)}
               className="flex-1 py-3.5 px-6 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer"
@@ -185,23 +217,6 @@ export default function DetailKendaraanPage() {
               <span>Tanya via WA</span>
             </a>
           </div>
-
-          <h3 className="text-lg font-bold text-ink mb-4">
-            {unit.features?.length ? "Fitur Kendaraan" : ""}
-          </h3>
-          <div className="grid grid-cols-2 gap-3 mb-6">
-            {(unit.features || []).map((f) => (
-              <div
-                key={f}
-                className="flex items-center gap-2.5 text-sm text-ink-secondary"
-              >
-                <span className="w-5 h-5 rounded-full bg-accent text-accent-fg flex items-center justify-center shrink-0">
-                  <Check className="w-3 h-3" />
-                </span>
-                <span>{f}</span>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
 
@@ -210,13 +225,13 @@ export default function DetailKendaraanPage() {
           <h2 className="text-2xl sm:text-3xl font-extrabold text-ink">
             Kendaraan lainnya
           </h2>
-          <Link
+          <SharedTransitionLink
             href="/kendaraan"
             className="inline-flex items-center gap-1.5 text-sm font-bold text-ink hover:text-brand-text"
           >
             <span>Lihat semua</span>
             <ArrowRight className="w-4 h-4" />
-          </Link>
+          </SharedTransitionLink>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {others.map((o) => (

@@ -48,5 +48,5 @@ export const GET = handle(async (request, { params }) => {
   const { action } = await params;
   if (action !== "me") throw new HttpError(404, "Tidak ditemukan.");
   const admin = await requireAdmin();
-  return { username: admin.username };
+  return { username: admin.username, role: admin.role };
 });

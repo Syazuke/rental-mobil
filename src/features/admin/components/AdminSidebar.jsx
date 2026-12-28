@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ExternalLink, LogOut } from "lucide-react";
 import { BRAND_LOGO } from "@/lib/utils/constants";
 import ThemeToggle from "@/components/ui/ThemeToggle";
-import { ADMIN_NAV_ITEMS } from "../adminConfig";
 import {
   ADMIN_SIDEBAR_DEFAULT_WIDTH,
   ADMIN_SIDEBAR_EXPANDED_MIN_WIDTH,
@@ -19,6 +18,7 @@ import {
 
 export default function AdminSidebar({
   business,
+  items,
   tab,
   onSelectTab,
   pendingCount,
@@ -169,7 +169,7 @@ export default function AdminSidebar({
       </div>
 
       <nav className="p-2 lg:px-[var(--admin-sidebar-nav-px,8px)] lg:py-3 flex lg:flex-col lg:items-stretch gap-1.5 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto">
-        {ADMIN_NAV_ITEMS.map(({ id, icon: Icon, label, shortLabel, group }) => {
+        {items.map(({ id, icon: Icon, label, shortLabel, group }) => {
           const active = tab === id;
           const caption = shortLabel || label;
           return (

@@ -15,7 +15,7 @@ import CategoriesTab from "@/features/admin/units/CategoriesTab";
 import ContentTab from "@/features/admin/overview/ContentTab";
 import FinanceTab from "@/features/admin/finance/FinanceTab";
 import EvaluationTab from "@/features/admin/finance/EvaluationTab";
-import { ADMIN_NAV_ITEMS, FINANCE_TABS } from "@/features/admin/adminConfig";
+import { ADMIN_NAV_ITEMS, FINANCE_TABS, getNavItems } from "@/features/admin/adminConfig";
 import UnitFormModal from "@/features/admin/units/UnitFormModal";
 import BookingDetailModal from "@/features/admin/bookings/BookingDetailModal";
 import { AdminSkeleton } from "@/components/ui/Skeletons";
@@ -46,7 +46,7 @@ export default function AdminDashboardPage() {
     loading,
   } = useRental();
 
-  const [authorized, setAuthorized] = useState(false);
+  const [role, setRole] = useState(null);
   const [tab, setTab] = useState("overview");
   const [bookingFilter, setBookingFilter] = useState("Semua");
   const [sidebarWidth, setSidebarWidth] = useState(ADMIN_SIDEBAR_DEFAULT_WIDTH);
@@ -69,7 +69,7 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     api("/api/auth/me")
-      .then(() => setAuthorized(true))
+      .then((me) => setRole(me.role))
       .catch(() => router.replace("/admin/login"));
   }, [router]);
 
@@ -149,9 +149,11 @@ export default function AdminDashboardPage() {
     }
   }
 
-  if (!authorized || loading) {
+  if (!role || loading) {
     return <AdminSkeleton />;
   }
+
+  const navItems = getNavItems(role);
 
   return (
     <div
@@ -160,6 +162,7 @@ export default function AdminDashboardPage() {
     >
       <AdminSidebar
         business={business}
+        items={navItems}
         tab={tab}
         onSelectTab={setTab}
         pendingCount={stats.pendingCount}
@@ -239,9 +242,10 @@ export default function AdminDashboardPage() {
 
           {tab === "evaluation" && <EvaluationTab units={units} bookings={bookings} />}
 
-          {FINANCE_TABS.includes(tab) && (
+          {FINANCE_TABS.includes(tab) && navItems.some((item) => item.id === tab) && (
             <FinanceTab
               section={tab}
+              role={role}
               title={ADMIN_NAV_ITEMS.find((item) => item.id === tab).label}
               bookings={bookings}
               showToast={showToast}

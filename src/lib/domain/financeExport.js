@@ -19,7 +19,9 @@ function sheet(rows, widths) {
   return ws;
 }
 
-export function buildFinanceWorkbook({ rows, bookings, month, businessName, extras = [], payroll = [] }) {
+export function buildFinanceWorkbook({ role, rows: allRows, bookings, month, businessName, extras = [], payroll = [] }) {
+  const owner = role === "owner";
+  const rows = owner ? allRows : allRows.filter((r) => r.category !== "Gaji");
   const [y, m] = month.split("-").map(Number);
   const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const date = (d) => `${month}-${String(d).padStart(2, "0")}`;
@@ -111,13 +113,15 @@ export function buildFinanceWorkbook({ rows, bookings, month, businessName, extr
 
   const wb = XLSX.utils.book_new();
   const add = (name, data, widths) => XLSX.utils.book_append_sheet(wb, sheet(data, widths), name);
-  add("Ringkasan", summary, [34, 18]);
+  if (owner) add("Ringkasan", summary, [34, 18]);
   add("Transaksi", trx, [10, 12, 24, 14, 30, 10, 14, 14, 20, 12, 8, 24]);
   add("Pesanan", orders, [14, 22, 10, 12, 12, 12, 14, 14, 14, 14, 16, 14, 14, 36]);
-  add("Gaji", pay, [22, 14, 14, 14, 14, 14, 12, 14]);
-  add("Rekap", rekap, [12, 12, 12, ...Array(10).fill(18)]);
-  add("Buku_Besar", books, [12, 10, 32, 14, 14, 14]);
+  if (owner) {
+    add("Gaji", pay, [22, 14, 14, 14, 14, 14, 12, 14]);
+    add("Rekap", rekap, [12, 12, 12, ...Array(10).fill(18)]);
+    add("Buku_Besar", books, [12, 10, 32, 14, 14, 14]);
+  }
   return wb;
 }
 
-export const downloadFinanceReport = (data) => XLSX.writeFile(buildFinanceWorkbook(data), `Keuangan_${data.month}.xlsx`);
+export const downloadFinanceReport = (data) => XLSX.writeFile(buildFinanceWorkbook(data), `${data.role === "owner" ? "Keuangan" : "Transaksi_Pesanan"}_${data.month}.xlsx`);

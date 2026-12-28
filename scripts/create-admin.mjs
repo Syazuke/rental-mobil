@@ -20,12 +20,14 @@ async function ask(label, hidden = false) {
 }
 
 const username = (await ask("Username admin: ")).trim().toLowerCase();
+const role = (await ask("Peran (owner/admin, kosongkan jika tidak diubah): ")).trim().toLowerCase();
 const password = await ask("Password (min. 10 karakter): ", true);
 const confirmation = await ask("Ulangi password: ", true);
 rl.close();
 
 if (username.length < 3 || username.length > 50) throw new Error("Username harus 3-50 karakter.");
 if (password.length < 10 || password.length > 200) throw new Error("Password harus 10-200 karakter.");
+if (role && !["owner", "admin"].includes(role)) throw new Error("Peran harus owner atau admin.");
 if (password !== confirmation) throw new Error("Password tidak sama.");
 
 const conn = await mysql.createConnection({
@@ -38,9 +40,9 @@ const conn = await mysql.createConnection({
 });
 
 await conn.execute(
-  "INSERT INTO admin_users (username, password_hash) VALUES (?, ?) ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash)",
-  [username, await hashPassword(password)]
+  "INSERT INTO admin_users (username, password_hash, role) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash), role = IF(?, VALUES(role), role)",
+  [username, await hashPassword(password), role || "admin", role ? 1 : 0]
 );
 await conn.execute("DELETE s FROM admin_sessions s JOIN admin_users u ON u.user_id = s.user_id WHERE u.username = ?", [username]);
 await conn.end();
-console.log(`Admin "${username}" berhasil disimpan.`);
+console.log(`Akun "${username}" berhasil disimpan.`);

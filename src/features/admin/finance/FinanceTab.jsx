@@ -36,7 +36,7 @@ export function Table({ title, head, rows }) {
   );
 }
 
-export default function FinanceTab({ section, title, bookings, showToast }) {
+export default function FinanceTab({ section, role, title, bookings, showToast }) {
   const [rows, setRows] = useState([]);
   const [month, setMonth] = useState(today().slice(0, 7));
   const [form, setForm] = useState({ trx_date: today(), category: "DP", booking_id: "", method: "Transfer", amount: "", description: "" });
@@ -74,6 +74,9 @@ export default function FinanceTab({ section, title, bookings, showToast }) {
     if (reason?.trim()) send({ cancel_id: id, reason });
   }
 
+  const owner = role === "owner";
+  const canExport = owner ? section === "finance" : ["transactions", "bills"].includes(section);
+  const categories = owner ? CATEGORIES : CATEGORIES.filter((c) => c !== "Gaji");
   const s = summarize(rows, month);
   const cards = [["Pendapatan sewa", s.income], ["Total pengeluaran", s.expense], ["Laba bersih", s.profit], ["Saldo awal", s.opening], ["Di luar laba", s.other], ["Saldo tunai", s.cash], ["Saldo bank", s.bank], ["Saldo akhir", s.closing]];
   const bills = bookings.map((b) => ({ ...b, ...billing(b, rows, more.extras) })).filter((b) => b.due > 0);
@@ -84,7 +87,7 @@ export default function FinanceTab({ section, title, bookings, showToast }) {
         <h1 className="text-2xl font-extrabold">{title}</h1>
         <div className="flex flex-wrap gap-2">
           <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className={FIELD} />
-          {section === "finance" && <button onClick={() => downloadFinanceReport({ ...more, rows, bookings, month, businessName: business.business_name })} className="bg-brand hover:bg-brand-hover text-brand-fg font-bold rounded-lg px-4 py-2 text-sm cursor-pointer">Export Excel</button>}
+          {canExport && <button onClick={() => downloadFinanceReport({ ...more, role, rows, bookings, month, businessName: business.business_name })} className="bg-brand hover:bg-brand-hover text-brand-fg font-bold rounded-lg px-4 py-2 text-sm cursor-pointer">Export Excel</button>}
         </div>
       </div>
       {section === "finance" && (
@@ -105,7 +108,7 @@ export default function FinanceTab({ section, title, bookings, showToast }) {
       <form onSubmit={submit} className="bg-surface border border-line rounded-2xl p-4 grid sm:grid-cols-2 xl:grid-cols-3 gap-3 card-shadow">
         <input type="date" required value={form.trx_date} onChange={set("trx_date")} className={FIELD} />
         <select value={form.category} onChange={set("category")} className={FIELD}>
-          {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+          {categories.map((c) => <option key={c}>{c}</option>)}
         </select>
         <select value={form.booking_id} onChange={set("booking_id")} required={BOOKING_REQUIRED.includes(form.category)} className={FIELD}>
           <option value="">Kode booking</option>

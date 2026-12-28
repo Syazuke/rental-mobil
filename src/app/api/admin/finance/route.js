@@ -5,11 +5,11 @@ import { BOOKING_REQUIRED, CATEGORIES, OLD_DP } from "@/lib/domain/finance";
 export const dynamic = "force-dynamic";
 
 export const GET = handle(async () => {
-  await requireAdmin();
+  const owner = (await requireAdmin()).role === "owner";
   const [rows, extras, payroll] = await Promise.all([
-    query("SELECT * FROM finance_transactions ORDER BY trx_date, id"),
+    query(`SELECT * FROM finance_transactions ${owner ? "" : "WHERE category <> 'Gaji'"} ORDER BY trx_date, id`),
     query("SELECT * FROM finance_booking_extras"),
-    query("SELECT * FROM finance_payroll ORDER BY period, id"),
+    owner ? query("SELECT * FROM finance_payroll ORDER BY period, id") : [],
   ]);
   return { rows, extras, payroll };
 });
@@ -17,11 +17,15 @@ export const GET = handle(async () => {
 export const POST = handle(async (request) => {
   const admin = await requireAdmin();
   const body = await readJson(request);
+  const owner = admin.role === "owner";
+  if (!owner && (["payroll", "pay"].includes(body.action) || body.category === "Gaji")) {
+    throw new HttpError(403, "Hanya owner yang bisa mengelola gaji.");
+  }
 
   if (body.cancel_id) {
     const reason = text(body.reason);
     if (!reason) throw new HttpError(400, "Alasan batal wajib diisi.");
-    await query("UPDATE finance_transactions SET cancel_reason = ? WHERE id = ? AND cancel_reason IS NULL", [reason, Number(body.cancel_id) || 0]);
+    await query(`UPDATE finance_transactions SET cancel_reason = ? WHERE id = ? AND cancel_reason IS NULL ${owner ? "" : "AND category <> 'Gaji'"}`, [reason, Number(body.cancel_id) || 0]);
     return { ok: true };
   }
 

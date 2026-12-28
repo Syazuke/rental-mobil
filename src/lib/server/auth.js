@@ -27,7 +27,7 @@ export async function getAdmin() {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
   if (!token) return null;
   const rows = await query(
-    "SELECT u.user_id, u.username FROM admin_sessions s JOIN admin_users u ON u.user_id = s.user_id WHERE s.token_hash = ? AND s.expires_at > NOW()",
+    "SELECT u.user_id, u.username, u.role FROM admin_sessions s JOIN admin_users u ON u.user_id = s.user_id WHERE s.token_hash = ? AND s.expires_at > NOW()",
     [sha256(token)]
   );
   return rows[0] || null;

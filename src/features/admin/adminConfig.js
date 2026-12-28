@@ -18,14 +18,21 @@ export const ADMIN_NAV_ITEMS = [
   { id: "units", icon: CarFront, label: "Manajemen Unit", shortLabel: "Unit" },
   { id: "evaluation", icon: BarChart3, label: "Evaluasi Mobil", shortLabel: "Evaluasi" },
   { id: "categories", icon: Tags, label: "Kategori", shortLabel: "Kategori" },
-  { group: "Keuangan", id: "finance", icon: Wallet, label: "Ringkasan & Grafik", shortLabel: "Ringkasan" },
+  { group: "Keuangan", id: "finance", ownerOnly: true, icon: Wallet, label: "Ringkasan & Grafik", shortLabel: "Ringkasan" },
   { id: "transactions", icon: ArrowLeftRight, label: "Transaksi", shortLabel: "Transaksi" },
   { id: "bills", icon: Receipt, label: "Tagihan & Rekanan", shortLabel: "Tagihan" },
-  { id: "payroll", icon: Banknote, label: "Penggajian", shortLabel: "Gaji" },
+  { id: "payroll", ownerOnly: true, icon: Banknote, label: "Penggajian", shortLabel: "Gaji" },
   { group: "Pengaturan", id: "content", icon: Settings, label: "Konten Bisnis", shortLabel: "Konten" },
 ];
 
 export const FINANCE_TABS = ["finance", "transactions", "bills", "payroll"];
+
+export function getNavItems(role) {
+  if (role === "owner") return ADMIN_NAV_ITEMS;
+  return ADMIN_NAV_ITEMS.filter((item) => !item.ownerOnly).map((item) =>
+    item.id === "transactions" ? { ...item, group: "Keuangan" } : item,
+  );
+}
 
 export const PRESET_IMAGES = [
   { label: "Sedan Silver (Mercedes)", value: DEFAULT_UNIT_IMAGE },

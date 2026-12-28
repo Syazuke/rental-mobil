@@ -1,13 +1,9 @@
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
-import { RentalProvider } from "@/context/RentalContext";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import { BRAND_LOGO } from "@/lib/utils/constants";
-import { query } from "@/lib/server/db";
-import { BackToTopButton } from "@/components/layout/BackToTopButton";
-import { FloatingSupportButton } from "@/components/layout/FloatingSupportButton";
+import { getBusiness } from "@/lib/server/publicData";
+import { getSiteUrl } from "@/lib/seo/site";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -21,36 +17,47 @@ const playfair = Playfair_Display({
   display: "swap",
 });
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("theme");document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();`;
 
 export const dynamic = "force-dynamic";
 
-async function getBusinessMetadata() {
-  try {
-    const rows = await query(
-      "SELECT data FROM business_settings WHERE setting_id = 1",
-    );
-    const data = rows[0]?.data ? JSON.parse(rows[0].data) : {};
-    return {
-      businessName: String(data.business_name || "").trim(),
-      description: String(data.description || "").trim(),
-    };
-  } catch {
-    return { businessName: "", description: "" };
-  }
-}
-
 export async function generateMetadata() {
-  const { businessName, description } = await getBusinessMetadata();
+  let business = {};
+  try {
+    business = await getBusiness();
+  } catch {
+    business = {};
+  }
+  const siteName = business.business_name || "";
+  const title = business.tagline || "Sewa Mobil & Motor Tasikmalaya";
+  const description =
+    business.description ||
+    business.subtitle ||
+    "Sewa mobil dan motor untuk perjalanan pribadi, keluarga, dan usaha di Tasikmalaya dan sekitarnya.";
+  const defaultTitle = siteName ? `${siteName} — ${title}` : title;
+  const image = "/images/hero-car.jpeg";
   return {
-    title: businessName
-      ? `${businessName} — Rental Management & Booking System`
-      : "Rental Management & Booking System",
-    description:
-      description ||
-      "Layanan sewa mobil terpercaya dengan katalog lengkap, estimasi biaya otomatis, dan konfirmasi langsung via WhatsApp.",
-    icons: {
-      icon: BRAND_LOGO,
+    metadataBase: new URL(getSiteUrl()),
+    title: {
+      default: defaultTitle,
+      template: siteName ? `%s | ${siteName}` : "%s",
+    },
+    description,
+    applicationName: siteName || undefined,
+    icons: { icon: BRAND_LOGO },
+    openGraph: {
+      type: "website",
+      locale: "id_ID",
+      siteName: siteName || undefined,
+      title: defaultTitle,
+      description,
+      images: [{ url: image, alt: title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: defaultTitle,
+      description,
+      images: [image],
     },
   };
 }
@@ -60,24 +67,14 @@ export default function RootLayout({ children }) {
     <html
       lang="id"
       className={`${inter.variable} ${playfair.variable}`}
-      data-theme="dark"
+      data-theme="light"
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="font-sans min-h-screen flex flex-col">
-        <ThemeProvider>
-          <RentalProvider>
-            <Navbar />
-            <main className="flex-1">
-              {children}
-              <BackToTopButton />
-              <FloatingSupportButton />
-            </main>
-            <Footer />
-          </RentalProvider>
-        </ThemeProvider>
+      <body className="font-sans min-h-screen">
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

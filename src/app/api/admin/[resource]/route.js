@@ -6,6 +6,7 @@ import {
   text,
 } from "@/lib/server/http";
 import { query, transaction } from "@/lib/server/db";
+import { uniqueSlug } from "@/lib/utils/slug";
 
 const UNIT_STATUSES = ["available", "rented", "maintenance", "inactive"];
 const BUSINESS_FIELDS = [
@@ -68,32 +69,45 @@ async function saveUnit(body) {
 
   return transaction(async (conn) => {
     if (body.unit_id) {
+      const unitId = text(body.unit_id, 20);
       const [[unit]] = await conn.execute(
-        "SELECT images FROM units WHERE unit_id = ? FOR UPDATE",
-        [text(body.unit_id, 20)],
+        "SELECT images, slug FROM units WHERE unit_id = ? FOR UPDATE",
+        [unitId],
       );
       if (!unit) throw new HttpError(404, "Unit tidak ditemukan.");
       const images = JSON.parse(unit.images || "[]");
+      let slug = String(unit.slug || "").trim();
+      if (!slug) {
+        const [others] = await conn.execute(
+          "SELECT slug FROM units WHERE unit_id <> ?",
+          [unitId],
+        );
+        slug = uniqueSlug(name, others.map((row) => row.slug));
+      }
       await conn.execute(
-        `UPDATE units SET ${columns.map((c) => `${c} = ?`).join(", ")}, images = ? WHERE unit_id = ?`,
+        `UPDATE units SET ${columns.map((c) => `${c} = ?`).join(", ")}, slug = ?, images = ? WHERE unit_id = ?`,
         [
           ...values,
+          slug,
           JSON.stringify(images.includes(image) ? images : [image]),
-          text(body.unit_id, 20),
+          unitId,
         ],
       );
-      return { unit_id: body.unit_id };
+      return { unit_id: unitId };
     }
 
     const [[last]] = await conn.execute(
       "SELECT MAX(CAST(SUBSTRING(unit_id, 5) AS UNSIGNED)) AS n FROM units FOR UPDATE",
     );
+    const [existing] = await conn.execute("SELECT slug FROM units");
+    const slug = uniqueSlug(name, existing.map((row) => row.slug));
     const unitId = `UNT-${String((Number(last.n) || 0) + 1).padStart(3, "0")}`;
+    const insertColumns = ["unit_id", "slug", ...columns];
+    const insertValues = [unitId, slug, ...values];
     await conn.execute(
-      `INSERT INTO units (unit_id, ${columns.join(", ")}, images, doors, ac, range_km, service_type, features) VALUES (?, ${columns.map(() => "?").join(", ")}, ?, 4, 'Ya', '550 km', 'Lepas Kunci / Dengan Supir', ?)`,
+      `INSERT INTO units (${insertColumns.join(", ")}, images, doors, ac, range_km, service_type, features) VALUES (${insertColumns.map(() => "?").join(", ")}, ?, 4, 'Ya', '550 km', 'Lepas Kunci / Dengan Supir', ?)`,
       [
-        unitId,
-        ...values,
+        ...insertValues,
         JSON.stringify([image]),
         JSON.stringify(["ABS", "Airbag", "AC Digital", "Bluetooth Audio"]),
       ],

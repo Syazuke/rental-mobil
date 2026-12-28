@@ -9,6 +9,7 @@ import {
   buildVehicleProductSchema,
 } from "../src/lib/seo/jsonLd.js";
 import { buildSitemapEntries } from "../src/lib/seo/sitemap.js";
+import { normalizeWhatsAppNumber } from "../src/lib/utils/whatsapp.js";
 
 const baseUrl = "https://rental.example.com";
 
@@ -135,6 +136,13 @@ test("menyusun BreadcrumbList dan FAQPage dari data yang tampil", () => {
   assert.equal(faq.mainEntity.length, 1);
   assert.equal(faq.mainEntity[0].acceptedAnswer.text, "Bisa dengan KTP dan SIM aktif.");
   assert.equal(buildFaqSchema([]), null);
+});
+
+test("menormalkan nomor WhatsApp ke format internasional", () => {
+  assert.equal(normalizeWhatsAppNumber("081313355386"), "6281313355386");
+  assert.equal(normalizeWhatsAppNumber("6281313355386"), "6281313355386");
+  assert.equal(normalizeWhatsAppNumber("+62 813-1335-5386"), "6281313355386");
+  assert.equal(normalizeWhatsAppNumber(""), "");
 });
 
 test("membuat sitemap tanpa /booking dan dengan unit aktif", () => {

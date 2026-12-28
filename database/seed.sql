@@ -37,3 +37,6 @@ INSERT INTO testimonials (title, location, handover_date, image_url, sort_order)
 ('Serah Terima Honda Brio', 'Singaparna, Tasikmalaya', '2 Januari 2026', '/images/testimonials/testimonial3.jpg', 3),
 ('Serah Terima Unit Malam', 'Singaparna, Tasikmalaya', '25 November 2025', '/images/testimonials/testimonial4.jpg', 4),
 ('Serah Terima Honda Brio', 'Singaparna, Tasikmalaya', '12 Desember 2025', '/images/testimonials/testimonial5.jpg', 5);
+UPDATE units
+SET slug = TRIM(BOTH '-' FROM REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LOWER(unit_name), ' ', '-'), '&', 'dan'), '.', ''), '/', '-'), '(', ''), ')', ''), ',', ''), '--', '-'))
+WHERE slug IS NULL OR slug = '';

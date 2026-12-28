@@ -1,28 +1,33 @@
+import Image from "next/image";
 import { Fuel, Settings2, Snowflake } from "lucide-react";
 import { priceLabel } from "@/lib/utils/format";
 import { DEFAULT_UNIT_IMAGE } from "@/lib/utils/constants";
 import { SharedTransitionLink } from "@/components/shared/SharedTransitionLink";
 
-export default function VehicleCard({ unit, categoryName }) {
+export default function VehicleCard({ unit, categoryName, priority = false }) {
+  const href = `/kendaraan/${unit.slug || unit.unit_id}`;
   return (
     <article className="bg-surface rounded-[20px] p-5 border border-line hover:border-brand hover:shadow-lg transition flex flex-col card-shadow">
       <SharedTransitionLink
-        href={`/kendaraan/${unit.unit_id}`}
+        href={href}
         className="relative bg-elevated rounded-2xl overflow-hidden aspect-square mb-4 block"
       >
-        <img
+        <Image
           src={unit.image_url || DEFAULT_UNIT_IMAGE}
           alt={unit.unit_name}
-          className="vt-shared-image w-full h-full object-cover hover:scale-105 transition duration-300"
+          fill
+          priority={priority}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="vt-shared-image object-cover hover:scale-105 transition duration-300"
           style={{ viewTransitionName: `vehicle-${unit.unit_id}` }}
         />
       </SharedTransitionLink>
 
       <div className="flex items-start justify-between gap-2 mb-3">
         <div>
-          <h3 className="font-bold text-lg text-ink leading-tight">
+          <h2 className="font-bold text-lg text-ink leading-tight">
             {unit.unit_name}
-          </h3>
+          </h2>
           <p className="text-xs text-ink-muted mt-0.5">{categoryName}</p>
         </div>
         <div className="text-right shrink-0">
@@ -48,7 +53,7 @@ export default function VehicleCard({ unit, categoryName }) {
       </div>
 
       <SharedTransitionLink
-        href={`/kendaraan/${unit.unit_id}`}
+        href={href}
         className="mt-auto w-full text-center py-3 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition"
       >
         Lihat detail

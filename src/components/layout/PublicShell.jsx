@@ -1,0 +1,23 @@
+"use client";
+
+import { RentalProvider } from "@/context/RentalContext";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import { BackToTopButton } from "@/components/layout/BackToTopButton";
+import { FloatingSupportButton } from "@/components/layout/FloatingSupportButton";
+
+export default function PublicShell({ initialData, children }) {
+  return (
+    <RentalProvider initialData={initialData}>
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="flex-1">
+          {children}
+          <BackToTopButton />
+        </main>
+        <Footer />
+        <FloatingSupportButton />
+      </div>
+    </RentalProvider>
+  );
+}

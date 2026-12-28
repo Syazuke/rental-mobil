@@ -1,4 +1,5 @@
 import { getServiceLabel } from "@/lib/data/services";
+import { normalizeWhatsAppNumber } from "./whatsapp.js";
 
 const MS_PER_HOUR = 1000 * 60 * 60;
 const MS_PER_DAY = MS_PER_HOUR * 24;
@@ -128,7 +129,8 @@ export function nowDateTimeLocal(offsetHours = 0) {
 }
 
 export function buildWhatsAppUrl(waNumber, businessName, booking, unitName) {
-  const cleanNumber = String(waNumber || "6281234567890").replace(/[^0-9]/g, "");
+  const cleanNumber = normalizeWhatsAppNumber(waNumber);
+  if (!cleanNumber) return "#";
   const isHourly = booking.duration_unit === "hour";
   const periodLine = isHourly
     ? `Waktu Sewa: ${formatDateTimeDisplay(booking.start_datetime)} s/d ${formatDateTimeDisplay(booking.end_datetime)}`

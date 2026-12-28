@@ -8,10 +8,15 @@ import {
   useState,
 } from "react";
 import { usePathname } from "next/navigation";
+import dynamic from "next/dynamic";
 import { api } from "@/lib/utils/api";
 import { getStatusLabel } from "@/lib/domain/status";
-import BookingModal from "@/features/booking/BookingModal";
 import ToastContainer from "@/components/ui/ToastContainer";
+
+const BookingModal = dynamic(
+  () => import("@/features/booking/BookingModal"),
+  { ssr: false },
+);
 
 const RentalContext = createContext(null);
 
@@ -32,12 +37,16 @@ const EMPTY_BUSINESS = {
   payment_other: "",
 };
 
-export function RentalProvider({ children }) {
-  const [business, setBusiness] = useState(EMPTY_BUSINESS);
-  const [categories, setCategories] = useState([]);
-  const [units, setUnits] = useState([]);
-  const [bookings, setBookings] = useState([]);
-  const [loading, setLoading] = useState(true);
+export function RentalProvider({ children, initialData = null }) {
+  const [business, setBusiness] = useState(
+    initialData?.business
+      ? { ...EMPTY_BUSINESS, ...initialData.business }
+      : EMPTY_BUSINESS,
+  );
+  const [categories, setCategories] = useState(initialData?.categories || []);
+  const [units, setUnits] = useState(initialData?.units || []);
+  const [bookings, setBookings] = useState(initialData?.bookings || []);
+  const [loading, setLoading] = useState(!initialData);
   const pathname = usePathname();
 
   const [toasts, setToasts] = useState([]);
@@ -60,8 +69,9 @@ export function RentalProvider({ children }) {
   }, []);
 
   useEffect(() => {
+    if (initialData) return;
     reload().catch(() => showToast("Gagal memuat data dari server.", "error"));
-  }, [reload, pathname]);
+  }, [initialData, reload, pathname]);
 
   function showToast(message, type = "success") {
     const id = Date.now() + Math.random();
@@ -195,14 +205,16 @@ export function RentalProvider({ children }) {
     >
       {children}
 
-      <BookingModal
-        open={bookingModal.open}
-        unitId={bookingModal.unitId}
-        prefill={bookingModal.prefill}
-        onClose={closeBookingModal}
-      />
+      {bookingModal.open && (
+        <BookingModal
+          open={bookingModal.open}
+          unitId={bookingModal.unitId}
+          prefill={bookingModal.prefill}
+          onClose={closeBookingModal}
+        />
+      )}
 
-      <ToastContainer toasts={toasts} />
+      {toasts.length > 0 && <ToastContainer toasts={toasts} />}
     </RentalContext.Provider>
   );
 }

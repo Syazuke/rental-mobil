@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useRental } from "@/context/RentalContext";
@@ -36,14 +37,16 @@ export default function AdminLoginPage() {
       </div>
       <div className="bg-surface border border-line rounded-[28px] max-w-md w-full p-8 shadow-2xl">
         <div className="flex items-center gap-3 mb-6">
-          <img
+          <Image
             src={BRAND_LOGO}
             alt={`Logo ${business.business_name}`.trim()}
+            width={48}
+            height={48}
             className="w-12 h-12 rounded-full object-cover ring-1 ring-brand/60"
           />
           <div>
             <h1 className="font-extrabold text-xl text-ink">Admin Portal</h1>
-            <p className="text-xs text-brand-text">Rental Management &amp; Booking System</p>
+            <p className="text-xs text-brand-text">Kelola booking, armada, dan keuangan</p>
           </div>
         </div>
 

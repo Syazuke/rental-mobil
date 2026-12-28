@@ -1,94 +1,53 @@
-"use client";
-
+import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import {
-  ArrowRight,
-  CalendarCheck,
-  Car,
-  CarFront,
-  Clock,
-  Gauge,
-  MapPin,
-  Navigation,
-  Wallet,
-} from "lucide-react";
-import { useRental } from "@/context/RentalContext";
-import {
-  addDaysISO,
-  calcDays,
-  isValidDateStr,
-  priceLabel,
-  todayISO,
-} from "@/lib/utils/format";
+import { ArrowRight, Clock, MapPin, Navigation } from "lucide-react";
+import { getPublicShellData, getCategoryNameFromList } from "@/lib/server/publicData";
 import { RENTAL_LOCATION } from "@/lib/utils/location";
-import { DEFAULT_PICKUP_LOCATION } from "@/lib/utils/constants";
+import { getSiteUrl } from "@/lib/seo/site";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildAutoRentalSchema } from "@/lib/seo/jsonLd";
+import JsonLd from "@/components/seo/JsonLd";
 import VehicleCard from "@/features/kendaraan/VehicleCard";
 import LocationMap from "@/components/shared/LocationMap";
 import RentalStepsSection from "@/features/landing/RentalStepsSection";
-import StatsAndTestimonials from "@/features/landing/Testimonial";
-import { HomeSkeleton } from "@/components/ui/Skeletons";
+import HeroBookingForm from "@/features/booking/HeroBookingForm";
+import BookingTrigger from "@/components/layout/BookingTrigger";
 
-const HOME_STATS = [
-  { icon: CarFront, value: "1 Rb+", label: "Pelanggan" },
-  { icon: CalendarCheck, value: "3+", label: "Tahun Pengalaman" },
-  { icon: Gauge, value: "1 Jt+", label: "Kilometer" },
-];
+export async function generateMetadata() {
+  const { business } = await getPublicShellData();
+  const siteName = business.business_name || "";
+  const title = "Sewa Mobil & Motor Tasikmalaya";
+  const description =
+    business.description ||
+    business.subtitle ||
+    `Sewa mobil dan motor untuk perjalanan pribadi, keluarga, dan usaha di ${business.service_area || "Tasikmalaya"}.`;
+  return buildPageMetadata({
+    title,
+    description,
+    path: "/",
+    siteName,
+    image: "/images/hero-car.jpeg",
+    imageAlt: business.tagline || title,
+    baseUrl: getSiteUrl(),
+  });
+}
 
-export default function HomePage() {
-  const router = useRouter();
-  const { business, units, getCategoryName, openBookingModal, loading } =
-    useRental();
-  const activeUnits = units.filter((u) => u.active);
+export default async function HomePage() {
+  const { business, categories, units } = await getPublicShellData();
+  const siteUrl = getSiteUrl();
+  const activeUnits = units.filter((unit) => unit.active !== false);
   const featured = activeUnits.slice(0, 6);
-
-  const [heroUnit, setHeroUnit] = useState(
-    activeUnits[0]?.unit_id || "UNT-001",
-  );
-  const [heroPickup, setHeroPickup] = useState(DEFAULT_PICKUP_LOCATION);
-  const [heroReturn, setHeroReturn] = useState(DEFAULT_PICKUP_LOCATION);
-  const [heroStart, setHeroStart] = useState(todayISO(0));
-  const [heroEnd, setHeroEnd] = useState(todayISO(1));
-
-  const stats = [
-    { icon: CarFront, value: `${units.length * 5}+`, label: "Unit Armada" },
-    ...HOME_STATS,
-  ];
-
-  function handleHeroStartChange(val) {
-    if (
-      isValidDateStr(heroStart) &&
-      isValidDateStr(heroEnd) &&
-      heroEnd >= heroStart &&
-      isValidDateStr(val)
-    ) {
-      const days = calcDays(heroStart, heroEnd);
-      setHeroEnd(addDaysISO(val, days));
-    }
-    setHeroStart(val);
-  }
-
-  function handleQuickHero(e) {
-    e.preventDefault();
-    openBookingModal(heroUnit, {
-      pickup: heroPickup,
-      returnLoc: heroReturn,
-      start: heroStart,
-      end: heroEnd,
-    });
-  }
-
-  if (loading) return <HomeSkeleton />;
+  const autoRental = buildAutoRentalSchema({ business, siteUrl });
 
   return (
     <div>
+      <JsonLd data={autoRental} />
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24">
         <div className="hero-pattern rounded-[32px] p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center text-white overflow-hidden">
           <div className="lg:col-span-7 flex flex-col justify-between">
             <div>
               <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] mb-4">
-                {business.tagline}
+                {business.tagline || "Sewa mobil & motor di Tasikmalaya"}
               </h1>
               <p className="text-white/85 text-sm sm:text-base max-w-xl leading-relaxed mb-7">
                 {business.subtitle}
@@ -100,96 +59,24 @@ export default function HomePage() {
                 >
                   Lihat semua mobil
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => openBookingModal()}
-                  className="px-6 py-3 rounded-xl btn-hero-secondary font-semibold text-sm transition cursor-pointer"
-                >
+                <BookingTrigger className="px-6 py-3 rounded-xl btn-hero-secondary font-semibold text-sm transition cursor-pointer">
                   Pesan via WhatsApp
-                </button>
+                </BookingTrigger>
               </div>
             </div>
             <div className="hidden sm:block mt-2">
-              <img
+              <Image
                 src="/images/hero-car.jpeg"
-                alt="Mobil Rental Unggulan"
-                className="w-full max-w-lg rounded-2xl object-cover shadow-2xl ring-1 ring-brand/30"
+                alt="Armada sewa mobil di Tasikmalaya"
+                width={1200}
+                height={675}
+                sizes="(max-width: 1024px) 100vw, 512px"
+                className="w-full max-w-lg h-auto rounded-2xl object-cover shadow-2xl ring-1 ring-brand/30"
               />
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-surface text-ink rounded-[24px] p-6 sm:p-7 card-shadow border border-line">
-            <h2 className="text-xl font-bold text-center mb-5">Pesan mobil</h2>
-            <form onSubmit={handleQuickHero} className="space-y-3.5">
-              <div>
-                <label className="text-xs font-medium text-ink-muted mb-1 block">
-                  Pilih unit kendaraan
-                </label>
-                <select
-                  value={heroUnit}
-                  onChange={(e) => setHeroUnit(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
-                >
-                  {activeUnits.map((u) => (
-                    <option key={u.unit_id} value={u.unit_id}>
-                      {u.unit_name} — {priceLabel(u.price)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="text-xs font-medium text-ink-muted mb-1 block">
-                  Lokasi pengambilan
-                </label>
-                <input
-                  value={heroPickup}
-                  onChange={(e) => setHeroPickup(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-ink-muted mb-1 block">
-                  Lokasi pengembalian
-                </label>
-                <input
-                  value={heroReturn}
-                  onChange={(e) => setHeroReturn(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs font-medium text-ink-muted mb-1 block">
-                    Tanggal sewa
-                  </label>
-                  <input
-                    type="date"
-                    value={heroStart}
-                    onChange={(e) => handleHeroStartChange(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-medium text-ink-muted mb-1 block">
-                    Tanggal kembali
-                  </label>
-                  <input
-                    type="date"
-                    value={heroEnd}
-                    min={heroStart || undefined}
-                    onChange={(e) => setHeroEnd(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
-                  />
-                </div>
-              </div>
-              <button
-                type="submit"
-                className="w-full py-3 mt-1 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition cursor-pointer"
-              >
-                Pesan sekarang
-              </button>
-            </form>
-          </div>
+          <HeroBookingForm units={activeUnits} />
         </div>
       </section>
 
@@ -213,13 +100,11 @@ export default function HomePage() {
             <VehicleCard
               key={unit.unit_id}
               unit={unit}
-              categoryName={getCategoryName(unit.category_id)}
+              categoryName={getCategoryNameFromList(categories, unit.category_id)}
             />
           ))}
         </div>
       </section>
-
-      <StatsAndTestimonials stats={stats} />
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="rounded-[32px] border border-line bg-surface card-shadow overflow-hidden grid grid-cols-1 lg:grid-cols-12">

@@ -3,6 +3,7 @@ import { getAdmin } from "@/lib/server/auth";
 import { query } from "@/lib/server/db";
 import { billing } from "@/lib/domain/finance";
 import { isPartnerBooking } from "@/lib/utils/format";
+import { mapUnitRow, toPublicUnit } from "@/lib/domain/units";
 
 export const dynamic = "force-dynamic";
 
@@ -40,13 +41,13 @@ export const GET = handle(async () => {
 
   return {
     categories,
-    units: units.map((u) => ({
-      ...u,
-      availability_status: availability(u),
-      active: Boolean(u.active),
-      features: JSON.parse(u.features || "[]"),
-      images: JSON.parse(u.images || "[]"),
-    })),
+    units: units.map((u) => {
+      if (!admin) return toPublicUnit(u);
+      return {
+        ...mapUnitRow(u),
+        availability_status: availability(u),
+      };
+    }),
     business: settings ? JSON.parse(settings.data) : null,
     bookings: bookings.map(({ id, created_at, ...b }) => ({
       ...b,

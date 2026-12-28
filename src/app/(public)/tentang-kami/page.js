@@ -6,7 +6,6 @@ import {
   ArrowUpRight,
   Car,
   CheckCircle2,
-  ChevronRight,
   Clock,
   Compass,
   MapPin,
@@ -46,19 +45,19 @@ export default function TentangKamiPage() {
 
   return (
     <div className="about-page overflow-x-clip">
-      <section className="relative isolate overflow-hidden bg-[#070708] text-white">
-        <img
-          src="/images/porsche-suv.jpg"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[68%_60%] opacity-30 grayscale contrast-125"
-        />
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,#070708_0%,rgba(7,7,8,0.94)_38%,rgba(7,7,8,0.62)_100%)]" />
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(7,7,8,0.4)_0%,rgba(7,7,8,0.15)_45%,#070708_100%)]" />
-        <div className="pointer-events-none absolute -right-40 top-10 -z-10 h-[520px] w-[520px] rounded-full bg-brand/15 blur-[120px]" />
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
+        <div className="relative isolate overflow-hidden rounded-[32px] border border-line bg-[#070708] p-6 text-white sm:p-10 lg:p-14 card-shadow">
+          <img
+            src="/images/porsche-suv.jpg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[68%_60%] opacity-30 grayscale contrast-125"
+          />
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,#070708_0%,rgba(7,7,8,0.94)_38%,rgba(7,7,8,0.62)_100%)]" />
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(7,7,8,0.4)_0%,rgba(7,7,8,0.15)_45%,#070708_100%)]" />
+          <div className="pointer-events-none absolute -right-40 top-10 -z-10 h-[520px] w-[520px] rounded-full bg-brand/15 blur-[120px]" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 sm:pt-10 sm:pb-20 lg:pt-12 lg:pb-24">
-          <div className="mt-12 grid items-end gap-12 lg:mt-16 lg:grid-cols-12 lg:gap-10">
+          <div className="grid items-end gap-12 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-7">
               <h1 className="font-display text-[2.75rem] leading-[0.98] tracking-[-0.03em] text-white sm:text-6xl lg:text-[4.8rem] xl:text-[5.4rem]">
                 {hero.titleLead}
@@ -192,9 +191,9 @@ export default function TentangKamiPage() {
         </div>
       </section>
 
-      <section className="about-dark-surface relative overflow-hidden py-20 text-white lg:py-28">
-        <div className="pointer-events-none absolute left-1/2 top-0 h-px w-2/3 -translate-x-1/2 bg-gradient-to-r from-transparent via-brand/50 to-transparent" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="about-dark-surface relative overflow-hidden rounded-[32px] border border-line p-6 text-white sm:p-10 lg:p-14 card-shadow">
+          <div className="pointer-events-none absolute left-1/2 top-0 h-px w-2/3 -translate-x-1/2 bg-gradient-to-r from-transparent via-brand/50 to-transparent" />
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-5">
               <SectionLabel dark>{visionMission.label}</SectionLabel>
@@ -299,110 +298,112 @@ export default function TentangKamiPage() {
         </div>
       </section>
 
-      <section className="about-dark-surface relative isolate -mb-16 overflow-hidden text-white">
-        <img
-          src="/images/mercedes-sedan.jpg"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[70%_50%] opacity-20 grayscale"
-        />
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,#070708_0%,rgba(7,7,8,0.92)_42%,rgba(7,7,8,0.66)_100%)]" />
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(7,7,8,0.5)_0%,transparent_35%,rgba(7,7,8,0.75)_100%)]" />
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 lg:pb-16">
+        <div className="about-dark-surface relative isolate overflow-hidden rounded-[32px] border border-line text-white card-shadow">
+          <img
+            src="/images/mercedes-sedan.jpg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[70%_50%] opacity-20 grayscale"
+          />
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,#070708_0%,rgba(7,7,8,0.92)_42%,rgba(7,7,8,0.66)_100%)]" />
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(7,7,8,0.5)_0%,transparent_35%,rgba(7,7,8,0.75)_100%)]" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-16 lg:pt-24 lg:pb-20">
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
-            <div className="lg:col-span-6">
-              <SectionLabel dark>{cta.label}</SectionLabel>
-              <h2 className="mt-5 max-w-2xl font-display text-4xl leading-[1.04] tracking-[-0.025em] text-white sm:text-5xl lg:text-[3.8rem]">
-                {cta.title}
-              </h2>
-              <p className="mt-6 max-w-xl text-sm leading-7 text-white/65 sm:text-[15px] sm:leading-8">
-                {cta.description}
-              </p>
-            </div>
+          <div className="p-6 sm:p-10 lg:p-14">
+            <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+              <div className="lg:col-span-6">
+                <SectionLabel dark>{cta.label}</SectionLabel>
+                <h2 className="mt-5 max-w-2xl font-display text-4xl leading-[1.04] tracking-[-0.025em] text-white sm:text-5xl lg:text-[3.8rem]">
+                  {cta.title}
+                </h2>
+                <p className="mt-6 max-w-xl text-sm leading-7 text-white/65 sm:text-[15px] sm:leading-8">
+                  {cta.description}
+                </p>
+              </div>
 
-            <div className="lg:col-span-6">
-              <div className="lg:ml-auto lg:max-w-lg">
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-4 py-2 text-[11px] font-semibold text-white/75 backdrop-blur-md">
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-                  </span>
-                  {cta.helperBadge}
-                </div>
+              <div className="lg:col-span-6">
+                <div className="lg:ml-auto lg:max-w-lg">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-4 py-2 text-[11px] font-semibold text-white/75 backdrop-blur-md">
+                    <span className="relative flex h-2 w-2">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                    </span>
+                    {cta.helperBadge}
+                  </div>
 
-                <div className="mt-4 space-y-3">
-                  <a
-                    href={cta.whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center gap-4 rounded-[24px] bg-white p-4 text-[#0b0b0d] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.8)] transition duration-300 hover:-translate-y-1 sm:p-5"
+                  <div className="mt-4 space-y-3">
+                    <a
+                      href={cta.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-center gap-4 rounded-[24px] bg-white p-4 text-[#0b0b0d] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.8)] transition duration-300 hover:-translate-y-1 sm:p-5"
+                    >
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#25D366] text-white shadow-[0_10px_24px_-10px_rgba(37,211,102,0.9)]">
+                        <MessageCircle className="h-5 w-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-black/60">
+                          {cta.whatsappLabel}
+                        </span>
+                        <span className="mt-1 block break-words text-base font-extrabold leading-snug tracking-[-0.01em] sm:text-lg">
+                          {cta.phone}
+                        </span>
+                      </span>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black/10 text-black/70 transition group-hover:border-brand group-hover:bg-brand group-hover:text-[color:var(--about-brand-fg)]">
+                        <ArrowRight className="h-4 w-4" />
+                      </span>
+                    </a>
+
+                    <a
+                      href={cta.phoneUrl}
+                      className="group flex items-center gap-4 rounded-[24px] border border-white/10 bg-white/[0.065] p-4 text-white backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:bg-white/[0.11] sm:p-5"
+                    >
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-brand">
+                        <Phone className="h-5 w-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-white/60">
+                          {cta.callLabel}
+                        </span>
+                        <span className="mt-1 block break-words text-base font-extrabold leading-snug tracking-[-0.01em] sm:text-lg">
+                          {cta.phone}
+                        </span>
+                      </span>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 text-white/70 transition group-hover:border-brand group-hover:bg-brand group-hover:text-[color:var(--about-brand-fg)]">
+                        <ArrowUpRight className="h-4 w-4" />
+                      </span>
+                    </a>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => openBookingModal()}
+                    className="group mt-5 inline-flex items-center gap-2 text-left text-sm font-semibold text-white/70 transition hover:text-brand cursor-pointer"
                   >
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#25D366] text-white shadow-[0_10px_24px_-10px_rgba(37,211,102,0.9)]">
-                      <MessageCircle className="h-5 w-5" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-black/60">
-                        {cta.whatsappLabel}
-                      </span>
-                      <span className="mt-1 block break-words text-base font-extrabold leading-snug tracking-[-0.01em] sm:text-lg">
-                        {cta.phone}
-                      </span>
-                    </span>
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black/10 text-black/70 transition group-hover:border-brand group-hover:bg-brand group-hover:text-[color:var(--about-brand-fg)]">
-                      <ArrowRight className="h-4 w-4" />
-                    </span>
-                  </a>
-
-                  <a
-                    href={cta.phoneUrl}
-                    className="group flex items-center gap-4 rounded-[24px] border border-white/10 bg-white/[0.065] p-4 text-white backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:bg-white/[0.11] sm:p-5"
-                  >
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-brand">
-                      <Phone className="h-5 w-5" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-white/60">
-                        {cta.callLabel}
-                      </span>
-                      <span className="mt-1 block break-words text-base font-extrabold leading-snug tracking-[-0.01em] sm:text-lg">
-                        {cta.phone}
-                      </span>
-                    </span>
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 text-white/70 transition group-hover:border-brand group-hover:bg-brand group-hover:text-[color:var(--about-brand-fg)]">
-                      <ArrowUpRight className="h-4 w-4" />
-                    </span>
-                  </a>
+                    {cta.secondaryAction}
+                    <ArrowRight className="h-4 w-4 shrink-0 transition group-hover:translate-x-1" />
+                  </button>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => openBookingModal()}
-                  className="group mt-5 inline-flex items-center gap-2 text-left text-sm font-semibold text-white/70 transition hover:text-brand cursor-pointer"
-                >
-                  {cta.secondaryAction}
-                  <ArrowRight className="h-4 w-4 shrink-0 transition group-hover:translate-x-1" />
-                </button>
               </div>
             </div>
           </div>
-        </div>
 
-        <div className="border-t border-white/10">
-          <div className="max-w-7xl mx-auto grid px-4 sm:grid-cols-3 sm:px-6 lg:px-8">
-            {cta.highlights.map((highlight, index) => (
-              <div
-                key={highlight}
-                className={`flex items-center gap-3 py-5 text-sm text-white/75 ${
-                  index > 0
-                    ? "border-t border-white/10 sm:border-l sm:border-t-0 sm:pl-6"
-                    : ""
-                }`}
-              >
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-brand" />
-                <span>{highlight}</span>
-              </div>
-            ))}
+          <div className="border-t border-white/10 px-6 sm:px-10 lg:px-14">
+            <div className="grid sm:grid-cols-3">
+              {cta.highlights.map((highlight, index) => (
+                <div
+                  key={highlight}
+                  className={`flex items-center gap-3 py-5 text-sm text-white/75 ${
+                    index > 0
+                      ? "border-t border-white/10 sm:border-l sm:border-t-0 sm:pl-6"
+                      : ""
+                  }`}
+                >
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-brand" />
+                  <span>{highlight}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>

@@ -7,16 +7,16 @@ import { BackToTopButton } from "@/components/layout/BackToTopButton";
 import { FloatingSupportButton } from "@/components/layout/FloatingSupportButton";
 import { MobileActionBar } from "@/components/layout/MobileActionBar";
 
-export default function PublicShell({ initialData, children }) {
+export default function PublicShell({ initialData, canAccessDashboard = false, children }) {
   return (
     <RentalProvider initialData={initialData}>
       <div className="min-h-screen flex flex-col pb-20 lg:pb-0">
-        <Navbar />
+        <Navbar canAccessDashboard={canAccessDashboard} />
         <main className="flex-1">
           {children}
           <BackToTopButton />
         </main>
-        <Footer />
+        <Footer canAccessDashboard={canAccessDashboard} />
         <FloatingSupportButton />
         <MobileActionBar />
       </div>

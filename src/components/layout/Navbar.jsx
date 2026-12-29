@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, PhoneCall, X } from "lucide-react";
+import { LayoutDashboard, Menu, PhoneCall, X } from "lucide-react";
 import { useRental } from "@/context/RentalContext";
 import { BRAND_LOGO } from "@/lib/utils/constants";
 import { normalizeWhatsAppNumber } from "@/lib/utils/whatsapp";
@@ -25,7 +25,7 @@ function isNavLinkActive(pathname, link) {
   return !(link.label === "Kendaraan" && pathname?.startsWith("/kendaraan/"));
 }
 
-export default function Navbar() {
+export default function Navbar({ canAccessDashboard = false }) {
   const pathname = usePathname();
   const { business } = useRental();
   const [open, setOpen] = useState(false);
@@ -70,6 +70,17 @@ export default function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2.5 shrink-0">
+          {canAccessDashboard && (
+            <Link
+              href="/admin"
+              title="Dashboard Admin"
+              className="flex items-center gap-2 h-10 px-3 rounded-xl bg-brand text-brand-fg hover:bg-brand-hover transition text-xs font-semibold"
+            >
+              <LayoutDashboard className="w-4 h-4" />
+              <span className="hidden sm:inline">Dashboard</span>
+            </Link>
+          )}
+
           <ThemeToggle />
 
           {waNumber && (
@@ -111,13 +122,16 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
-          <Link
-            href="/admin"
-            onClick={() => setOpen(false)}
-            className="block px-3 py-2.5 rounded-xl text-sm font-semibold bg-brand-soft text-brand-text"
-          >
-            Admin Dashboard
-          </Link>
+          {canAccessDashboard && (
+            <Link
+              href="/admin"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold bg-brand-soft text-brand-text"
+            >
+              <LayoutDashboard className="w-4 h-4" />
+              Dashboard Admin
+            </Link>
+          )}
         </div>
       )}
     </header>

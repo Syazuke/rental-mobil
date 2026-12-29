@@ -44,7 +44,7 @@ const SOCIAL_LINKS = [
   },
 ];
 
-export default function Footer() {
+export default function Footer({ canAccessDashboard = false }) {
   const pathname = usePathname();
   const { business, categories, openBookingModal } = useRental();
 
@@ -138,11 +138,13 @@ export default function Footer() {
                   Formulir booking
                 </button>
               </li>
-              <li>
-                <Link href="/admin" className="hover:text-brand-text">
-                  Dashboard admin
-                </Link>
-              </li>
+              {canAccessDashboard && (
+                <li>
+                  <Link href="/admin" className="hover:text-brand-text">
+                    Dashboard admin
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
 

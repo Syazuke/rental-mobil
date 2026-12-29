@@ -6,6 +6,7 @@ import Link from "next/link";
 import {
   addDaysISO,
   addHoursDateTime,
+  billedDays,
   calcDays,
   calcHours,
   formatTarif,
@@ -107,7 +108,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
       ? 0
       : isHourly
         ? calcHours(startDateTime, endDateTime)
-        : calcDays(startDate, endDate);
+        : billedDays(startDate, startTime, endDate, endTime);
 
   const pricing = computeBookingPrice({
     unit: selectedUnit || {},

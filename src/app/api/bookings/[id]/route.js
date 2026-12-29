@@ -1,14 +1,15 @@
-import { handle, HttpError, readJson, requireAdmin, text } from "@/lib/server/http";
+import { handle, HttpError, readJson, requireAdmin, audit, ownerOnly, text } from "@/lib/server/http";
 import { transaction } from "@/lib/server/db";
 import { getStatusLabel } from "@/lib/domain/status";
 import { computeBookingPrice } from "@/lib/domain/pricing";
 import { parseBusinessData } from "@/lib/domain/business";
-import { isPartnerBooking } from "@/lib/utils/format";
+import { paidOf } from "@/lib/server/schedule";
+import { overlapping } from "@/lib/server/fleet";
 
 const STATUSES = ["Confirmed", "Rejected", "Cancelled", "Completed"];
 
 export const PATCH = handle(async (request, { params }) => {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const { id } = await params;
   const body = await readJson(request);
   const hasStatus = body.status !== undefined;
@@ -22,14 +23,22 @@ export const PATCH = handle(async (request, { params }) => {
 
     const history = JSON.parse(booking.history || "[]");
     const time = new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" });
+    await audit(conn, admin, "booking", id, { status: booking.booking_status, unit_id: booking.unit_id, price: booking.estimated_price, repaired: booking.vehicle_repaired }, body);
 
     if (!hasStatus && body.unit_id !== undefined) {
+      const [[money]] = await conn.execute("SELECT COUNT(*) AS n FROM finance_transactions WHERE booking_id = ? AND cancel_reason IS NULL", [id]);
+      if (money.n) throw new HttpError(409, "Harga sudah terkunci karena ada pembayaran.");
       if (booking.booking_status !== "Pending") throw new HttpError(409, "Unit hanya bisa diganti sebelum booking dikonfirmasi.");
       const [[next]] = await conn.execute("SELECT unit_id, unit_name, price, hourly_price, service_type FROM units WHERE unit_id = ? AND active = 1", [text(body.unit_id, 20)]);
       if (!next) throw new HttpError(400, "Unit pengganti tidak aktif atau tidak ditemukan.");
-      const [[settings]] = await conn.execute("SELECT data FROM business_settings WHERE setting_id = 1");
       const durationUnit = booking.duration_unit === "hour" ? "hour" : "day";
       const durationValue = Number(booking.duration_value) || Number(booking.duration) || 1;
+      const nextRate =
+        durationUnit === "hour"
+          ? Number(next.hourly_price) || 0
+          : Number(next.price) || 0;
+      if (nextRate !== Number(booking.unit_price_snapshot) && (await paidOf(conn, id)) > 0) ownerOnly(admin, "mengganti unit berbeda harga setelah ada pembayaran");
+      const [[settings]] = await conn.execute("SELECT data FROM business_settings WHERE setting_id = 1");
       const pricing = computeBookingPrice({
         unit: next,
         tariffs: parseBusinessData(settings?.data),
@@ -37,12 +46,12 @@ export const PATCH = handle(async (request, { params }) => {
         durationValue,
         addon: booking.service_addon,
       });
-      history.push({ status: booking.booking_status, time, note: `Unit diganti menjadi ${next.unit_name} oleh Admin` });
+      history.push({ status: booking.booking_status, time, note: `Unit diganti menjadi ${next.unit_name} oleh ${admin.username}` });
       await conn.execute(
         "UPDATE bookings SET unit_id = ?, unit_price_snapshot = ?, estimated_price = ?, rental_fee = ?, delivery_fee = ?, driver_fee = ?, deposit_fee = ?, addon_fee = ?, history = ? WHERE booking_id = ?",
         [
           next.unit_id,
-          durationUnit === "hour" ? Number(next.hourly_price) || 0 : Number(next.price) || 0,
+          nextRate,
           pricing.total ?? 0,
           pricing.rentalFee,
           pricing.deliveryFee,
@@ -64,7 +73,7 @@ export const PATCH = handle(async (request, { params }) => {
       history.push({
         status: booking.booking_status,
         time,
-        note: repaired ? "Kendaraan ditandai sudah diperbaiki oleh Admin" : "Tanda perbaikan kendaraan dibatalkan oleh Admin",
+        note: repaired ? `Kendaraan ditandai sudah diperbaiki oleh ${admin.username}` : `Tanda perbaikan kendaraan dibatalkan oleh ${admin.username}`,
       });
       await conn.execute("UPDATE bookings SET vehicle_repaired = ?, history = ? WHERE booking_id = ?", [repaired ? 1 : 0, JSON.stringify(history), id]);
       return { ok: true };
@@ -79,26 +88,22 @@ export const PATCH = handle(async (request, { params }) => {
       body.status === "Confirmed" &&
       (body.partner === true || body.unit_source === "partner");
     if (body.status === "Confirmed" && !partner) {
-      const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
-      const [others] = await conn.execute(
-        "SELECT booking_id, start_date, end_date, history FROM bookings WHERE unit_id = ? AND booking_status = 'Confirmed' AND booking_id <> ? FOR UPDATE",
-        [booking.unit_id, id]
-      );
-      const conflict = others.find(
-        (o) => !isPartnerBooking({ history: JSON.parse(o.history || "[]") }) && o.start_date <= booking.end_date && (o.end_date < today ? today : o.end_date) >= booking.start_date
-      );
-      if (conflict) throw new HttpError(409, `Unit bentrok dengan ${conflict.booking_id}. Tawarkan unit lain atau pakai unit rekanan.`);
+      const others = await overlapping(conn, id, "unit_id", booking.unit_id, `${booking.start_date} ${booking.start_time}`, `${booking.end_date} ${booking.end_time}`);
+      const [[fleet]] = await conn.execute("SELECT COUNT(*) AS n FROM vehicles WHERE unit_id = ? AND ownership <> 'Rekanan'", [booking.unit_id]);
+      if (others.length >= Math.max(1, fleet.n)) throw new HttpError(409, `Semua mobil model ini terpakai (${others.map((o) => o.booking_id).join(", ")}).`);
     }
+    const reason = text(body.reason);
+    if (["Cancelled", "Rejected"].includes(body.status) && !reason) throw new HttpError(400, "Alasan wajib diisi.");
 
     const note = partner
-      ? `Dikonfirmasi oleh Admin memakai unit rekanan (sumber: rekanan)`
+      ? `Dikonfirmasi oleh ${admin.username} memakai unit rekanan (sumber: rekanan)`
       : body.status === "Confirmed"
-        ? `Dikonfirmasi oleh Admin memakai unit milik sendiri (sumber: sendiri)`
-        : `Status diubah menjadi ${getStatusLabel(body.status)} oleh Admin`;
+        ? `Dikonfirmasi oleh ${admin.username} memakai unit milik sendiri (sumber: sendiri)`
+        : `Status diubah menjadi ${getStatusLabel(body.status)} oleh ${admin.username}`;
     history.push({
       status: body.status,
       time,
-      note,
+      note: reason ? `${note}. Alasan: ${reason}` : note,
       ...(body.status === "Confirmed"
         ? { unit_source: partner ? "partner" : "own", ...(partner ? { partner: true } : {}) }
         : {}),
@@ -110,6 +115,7 @@ export const PATCH = handle(async (request, { params }) => {
       JSON.stringify(history),
       id,
     ]);
+    if (resetRepair) await conn.execute("UPDATE bookings SET returned_at = ? WHERE booking_id = ?", [new Date(), id]);
     return { ok: true };
   });
 });

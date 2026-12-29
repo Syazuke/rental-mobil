@@ -94,6 +94,14 @@ export function calcDays(start, end) {
   return diff >= 1 ? diff : 1;
 }
 
+export const TOLERANCE_HOURS = 6;
+
+export function billedDays(startDate, startTime, endDate, endTime) {
+  const hours = (Date.parse(`${endDate}T${endTime}:00Z`) - Date.parse(`${startDate}T${startTime}:00Z`)) / MS_PER_HOUR;
+  if (!(hours > 0)) return 1;
+  return Math.max(1, Math.floor(hours / 24) + (hours % 24 >= TOLERANCE_HOURS ? 1 : 0));
+}
+
 export function calcHours(startDt, endDt) {
   const sUtc = parseDateTimeUTC(startDt);
   const eUtc = parseDateTimeUTC(endDt);
@@ -197,20 +205,31 @@ function parseLocalDate(dateStr, endOfDay = false) {
   return endOfDay ? new Date(y, m - 1, d, 23, 59, 59, 999) : new Date(y, m - 1, d);
 }
 
+export function getDueTime(booking) {
+  return Date.parse(`${booking.end_date}T${booking.end_time || "08:00"}:00+07:00`);
+}
+
 export function getOverdueDays(booking, now = new Date()) {
   if (!booking || booking.booking_status !== "Confirmed") return 0;
-  const deadline = parseLocalDate(booking.end_date, true);
-  if (!deadline || now.getTime() <= deadline.getTime()) return 0;
-  const endDay = parseLocalDate(booking.end_date);
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.max(1, Math.round((today - endDay) / MS_PER_DAY));
+  const late = now.getTime() - getDueTime(booking);
+  return late >= 0 ? Math.max(1, Math.ceil(late / MS_PER_DAY)) : 0;
+}
+
+export function formatLate(booking, now = new Date()) {
+  const minutes = Math.max(0, Math.floor((now.getTime() - getDueTime(booking)) / 60000));
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  if (minutes < 1) return "0 menit";
+  if (days) return hours ? `${days} hari ${hours} jam` : `${days} hari`;
+  if (hours) return `${hours} jam ${minutes % 60} menit`;
+  return `${minutes} menit`;
 }
 
 export function getOverdueBookings(bookings, now = new Date()) {
   return (bookings || [])
     .map((booking) => ({ booking, days: getOverdueDays(booking, now) }))
     .filter((item) => item.days > 0)
-    .sort((a, b) => b.days - a.days);
+    .sort((a, b) => getDueTime(a.booking) - getDueTime(b.booking));
 }
 
 export function isPartnerBooking(booking) {
@@ -238,6 +257,7 @@ export function findSimilarUnits(units, bookings, booking) {
     (u) =>
       u.unit_id !== wanted.unit_id &&
       u.active &&
+      u.availability_status !== "maintenance" &&
       u.seats >= wanted.seats &&
       !hasBookingConflict(bookings, u.unit_id, booking.start_date, booking.end_date, booking.booking_id)
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useRental } from "@/context/RentalContext";
 
 export function FloatingSupportButton({
@@ -13,6 +14,7 @@ export function FloatingSupportButton({
 }) {
   const { openBookingModal, business } = useRental();
   const [isOpen, setIsOpen] = useState(false);
+  const isAdmin = usePathname()?.startsWith("/admin");
   const containerRef = useRef(null);
   const brandName = business?.business_name || "";
   const waNumber = String(business?.wa_number || "").replace(/[^0-9]/g, "");
@@ -48,6 +50,8 @@ export function FloatingSupportButton({
     setIsOpen(false);
     openBookingModal();
   };
+
+  if (isAdmin) return null;
 
   return (
     <div
@@ -209,7 +213,7 @@ export function FloatingSupportButton({
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className="group relative flex cursor-pointer flex-col items-start gap-1 rounded-2xl border border-line bg-surface px-4 py-3 text-left card-shadow transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong"
+            className="group relative hidden sm:flex cursor-pointer flex-col items-start gap-1 rounded-2xl border border-line bg-surface px-4 py-3 text-left card-shadow transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong"
           >
             <div className="flex items-center gap-2">
               <span className="relative flex h-2.5 w-2.5">

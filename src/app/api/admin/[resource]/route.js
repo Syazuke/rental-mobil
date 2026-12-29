@@ -2,6 +2,8 @@ import {
   handle,
   HttpError,
   readJson,
+  audit,
+  ownerOnly,
   requireAdmin,
   text,
 } from "@/lib/server/http";
@@ -21,7 +23,7 @@ function unitMoney(value) {
   return num;
 }
 
-async function saveUnit(body) {
+async function saveUnit(body, admin) {
   if (typeof body.active === "boolean" && body.unit_name === undefined) {
     await query("UPDATE units SET active = ? WHERE unit_id = ?", [
       body.active ? 1 : 0,
@@ -69,10 +71,14 @@ async function saveUnit(body) {
     if (body.unit_id) {
       const unitId = text(body.unit_id, 20);
       const [[unit]] = await conn.execute(
-        "SELECT images, slug FROM units WHERE unit_id = ? FOR UPDATE",
+        "SELECT images, slug, price FROM units WHERE unit_id = ? FOR UPDATE",
         [unitId],
       );
       if (!unit) throw new HttpError(404, "Unit tidak ditemukan.");
+      if (Number(unit.price) !== price) {
+        ownerOnly(admin, "mengubah harga unit");
+        await audit(conn, admin, "harga_unit", body.unit_id, { price: unit.price }, { price });
+      }
       const images = JSON.parse(unit.images || "[]");
       let slug = String(unit.slug || "").trim();
       if (!slug) {
@@ -94,6 +100,7 @@ async function saveUnit(body) {
       return { unit_id: unitId };
     }
 
+    ownerOnly(admin, "menambah unit");
     const [[last]] = await conn.execute(
       "SELECT MAX(CAST(SUBSTRING(unit_id, 5) AS UNSIGNED)) AS n FROM units FOR UPDATE",
     );
@@ -130,16 +137,30 @@ async function addCategory(body) {
   return { ok: true };
 }
 
-async function saveBusiness(body) {
+async function saveBusiness(body, admin) {
+  ownerOnly(admin, "mengubah data usaha dan rekening");
   const data = serializeBusinessData(body);
-  await query(
-    "INSERT INTO business_settings (setting_id, data) VALUES (1, ?) ON DUPLICATE KEY UPDATE data = VALUES(data)",
-    [JSON.stringify(data)],
-  );
+  await transaction(async (conn) => {
+    const [[old]] = await conn.execute("SELECT data FROM business_settings WHERE setting_id = 1 FOR UPDATE");
+    await audit(conn, admin, "data_usaha", 1, old ? JSON.parse(old.data) : null, data);
+    await conn.execute(
+      "INSERT INTO business_settings (setting_id, data) VALUES (1, ?) ON DUPLICATE KEY UPDATE data = VALUES(data)",
+      [JSON.stringify(data)],
+    );
+  });
+  return { ok: true };
+}
+
+async function saveVehicle(body, admin) {
+  ownerOnly(admin, "mendaftarkan kendaraan");
+  const plate = text(body.plate, 15).replace(/\s+/g, "").toUpperCase();
+  if (!plate || !["Milik", "Titipan", "Rekanan"].includes(body.ownership)) throw new HttpError(400, "Plat dan status kepemilikan wajib diisi.");
+  await query("INSERT INTO vehicles (plate, chassis, unit_id, ownership) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE chassis = VALUES(chassis), unit_id = VALUES(unit_id), ownership = VALUES(ownership)", [plate, text(body.chassis, 30).toUpperCase() || null, text(body.unit_id, 20), body.ownership]);
   return { ok: true };
 }
 
 const ACTIONS = {
+  vehicles: saveVehicle,
   units: saveUnit,
   categories: addCategory,
   business: saveBusiness,
@@ -147,9 +168,9 @@ const ACTIONS = {
 };
 
 export const POST = handle(async (request, { params }) => {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const { resource } = await params;
   if (!Object.hasOwn(ACTIONS, resource))
     throw new HttpError(404, "Tidak ditemukan.");
-  return ACTIONS[resource](await readJson(request));
+  return ACTIONS[resource](await readJson(request), admin);
 });

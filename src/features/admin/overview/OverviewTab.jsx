@@ -17,15 +17,13 @@ import {
   ComposedChart,
   Legend,
   Line,
-  Pie,
-  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
 import { useTheme } from "@/context/ThemeContext";
-import { formatRupiah, formatTarif, getOverdueDays } from "@/lib/utils/format";
+import { formatLate, formatRupiah, getOverdueDays } from "@/lib/utils/format";
 import { buildFleetByCategory, buildOpsSummary } from "@/lib/domain/adminMetrics";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { getChartTheme } from "../adminConfig";
@@ -55,27 +53,27 @@ export default function OverviewTab({
 
   return (
     <div className="space-y-6">
-      <div className="hero-pattern rounded-[24px] p-6 sm:p-7 text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="hero-pattern rounded-2xl p-4 sm:p-7 text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Dashboard Admin {business.business_name}</h1>
+          <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight">Dashboard Admin {business.business_name}</h1>
           <p className="text-white/80 text-xs sm:text-sm mt-1">
             Estimasi pendapatan terkonfirmasi: <strong className="text-brand">{formatRupiah(stats.estRevenue)}</strong> &bull; Total armada aktif: <strong>{stats.activeUnits} unit</strong>
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5 shrink-0">
-          <button onClick={onAddUnit} className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer">
+          {onAddUnit && <button onClick={onAddUnit} className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer">
             <Plus className="w-4 h-4" /> Tambah Unit
-          </button>
+          </button>}
           <button onClick={onGoToBookings} className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer">
             <Clock className="w-4 h-4" /> Menunggu Konfirmasi ({stats.pendingCount})
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {statCards.map(({ label, val, sub, icon: Icon, cls }) => (
-          <div key={label} className="bg-surface rounded-2xl p-5 border border-line card-shadow flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${cls}`}><Icon className="w-6 h-6" /></div>
+          <div key={label} className="bg-surface rounded-2xl p-3 sm:p-5 border border-line card-shadow flex items-center gap-4">
+            <div className={`hidden sm:flex w-12 h-12 rounded-2xl items-center justify-center shrink-0 ${cls}`}><Icon className="w-6 h-6" /></div>
             <div>
               <div className="text-xs font-medium text-ink-muted">{label}</div>
               <div className="text-2xl sm:text-3xl font-extrabold text-ink leading-tight">{val}</div>
@@ -86,7 +84,7 @@ export default function OverviewTab({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 bg-surface rounded-2xl p-5 sm:p-6 border border-line card-shadow">
+        <div className="hidden md:block lg:col-span-12 bg-surface rounded-2xl p-5 sm:p-6 border border-line card-shadow">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
               <h3 className="font-bold text-base text-ink">Diagram Ringkasan Operasional &amp; Estimasi Pendapatan</h3>
@@ -114,27 +112,10 @@ export default function OverviewTab({
           </div>
         </div>
 
-        <div className="lg:col-span-4 bg-surface rounded-2xl p-5 sm:p-6 border border-line card-shadow">
-          <h3 className="font-bold text-base text-ink">Distribusi Status Booking</h3>
-          <p className="text-xs text-ink-muted mb-4">Proporsi seluruh permintaan sewa</p>
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie data={opsSummary} dataKey="jumlah" nameKey="status" innerRadius={50} outerRadius={80} paddingAngle={3}>
-                  {opsSummary.map((entry) => (
-                    <Cell key={entry.status} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip {...chart.tooltip} />
-                <Legend wrapperStyle={chart.legend} />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-5 bg-surface rounded-2xl p-5 sm:p-6 border border-line card-shadow">
+        <div className="hidden md:block lg:col-span-12 bg-surface rounded-2xl p-5 sm:p-6 border border-line card-shadow">
           <h3 className="font-bold text-base text-ink">Armada per Kategori</h3>
           <p className="text-xs text-ink-muted mb-4">Jumlah unit aktif dibanding nonaktif</p>
           <div className="h-64 w-full">
@@ -152,7 +133,7 @@ export default function OverviewTab({
           </div>
         </div>
 
-        <div className="lg:col-span-7 bg-surface rounded-2xl p-5 sm:p-6 border border-line card-shadow">
+        <div className="lg:col-span-12 bg-surface rounded-2xl p-5 sm:p-6 border border-line card-shadow">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="font-bold text-base text-ink">Aktivitas Pemesanan Terbaru</h3>
@@ -161,7 +142,7 @@ export default function OverviewTab({
             <button onClick={onGoToBookings} className="text-xs font-semibold text-brand-text hover:underline cursor-pointer">Lihat semua &rarr;</button>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="stack-table w-full text-sm">
               <thead>
                 <tr className="text-left text-xs text-ink-muted border-b border-line-subtle">
                   <th className="pb-2.5">Kode</th>
@@ -177,14 +158,16 @@ export default function OverviewTab({
                   const lateDays = getOverdueDays(b, now);
                   return (
                     <tr key={b.booking_id} onClick={() => onOpenBookingDetail(b.booking_id)} className="hover:bg-hover cursor-pointer transition">
-                      <td className="py-3 font-semibold text-xs text-brand-text whitespace-nowrap">{b.booking_id}</td>
-                      <td className="py-3 font-medium text-ink whitespace-nowrap">{b.customer_name}</td>
-                      <td className="py-3 text-ink-muted text-xs">
+                      <td data-label="Kode" className="py-3 font-semibold text-xs text-brand-text">{b.booking_id}</td>
+                      <td data-label="Penyewa" className="py-3 font-medium text-ink">{b.customer_name}</td>
+                      <td data-label="Unit" className="py-3 text-ink-muted text-xs">
+                        <div>
                         <div>{u ? u.unit_name : b.unit_id}</div>
-                        {lateDays > 0 && <StatusBadge status="overdue" label={`Belum Dikembalikan (${lateDays} hari)`} />}
+                        {lateDays > 0 && <StatusBadge status="overdue" label={`Belum Dikembalikan (${formatLate(b, now)})`} />}
+                        </div>
                       </td>
-                      <td className="py-3 text-right font-semibold text-xs text-ink whitespace-nowrap">{formatTarif(b.estimated_price)}</td>
-                      <td className="py-3 text-right"><StatusBadge status={b.booking_status} /></td>
+                      <td data-label="Biaya" className="py-3 text-right font-semibold text-xs text-ink whitespace-nowrap">{formatRupiah(b.estimated_price)}</td>
+                      <td data-label="Status" className="py-3 text-right"><StatusBadge status={b.booking_status} /></td>
                     </tr>
                   );
                 })}

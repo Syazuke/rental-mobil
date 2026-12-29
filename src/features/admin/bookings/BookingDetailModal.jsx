@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AlarmClock, MessageCircle, Repeat, Wrench, X } from "lucide-react";
-import { buildCustomerWhatsAppUrl, buildOfferWhatsAppUrl, findSimilarUnits, formatTarif, getOverdueDays, hasBookingConflict, isPartnerBooking } from "@/lib/utils/format";
+import { buildCustomerWhatsAppUrl, buildOfferWhatsAppUrl, findSimilarUnits, formatLate, formatTarif, getOverdueDays, hasBookingConflict, isPartnerBooking } from "@/lib/utils/format";
 import { computeBookingPrice } from "@/lib/domain/pricing";
 import { getStatusLabel } from "@/lib/domain/status";
 import { getServiceLabel } from "@/lib/data/services";
@@ -35,7 +35,11 @@ function OfferList({ booking, unitName, candidates, business, onChangeUnit }) {
           <div className="font-bold text-ink">{u.unit_name}</div>
           <div className="text-ink-muted">
             {u.transmission || "-"} &bull; {u.seats || "-"} kursi &bull;{" "}
-            {Number(u.price) > 0 ? `${formatTarif(u.price)}/hari` : formatTarif(u.price)}
+            {durationUnit === "hour" && Number(u.hourly_price) > 0
+              ? `${formatTarif(u.hourly_price)}/jam`
+              : Number(u.price) > 0
+                ? `${formatTarif(u.price)}/hari`
+                : formatTarif(u.price)}
           </div>
         </div>
         <a
@@ -90,27 +94,26 @@ export default function BookingDetailModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay backdrop-blur-sm">
-      <div className="bg-surface border border-line rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl text-ink">
-        <div className="sticky top-0 bg-surface border-b border-line-subtle px-6 py-4 flex items-center justify-between rounded-t-3xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-overlay backdrop-blur-sm">
+      <div className="bg-surface border border-line rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto overflow-x-hidden break-words shadow-2xl text-ink">
+        <div className="sticky top-0 bg-surface border-b border-line-subtle px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between rounded-t-3xl z-10">
           <h3 className="font-bold text-lg text-ink">Detail Permintaan Booking</h3>
           <button onClick={onClose} className="w-9 h-9 rounded-full bg-elevated hover:bg-hover flex items-center justify-center text-ink-muted cursor-pointer"><X className="w-4 h-4" /></button>
         </div>
-        <div className="p-6 space-y-4">
-          <RentalPanel key={booking.booking_id} booking={booking} unitName={unitName} business={business} />
-          <div className="flex items-center justify-between">
+        <div className="p-3 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div><div className="text-xs text-ink-muted">Kode Booking</div><div className="text-lg font-extrabold text-brand-text">{booking.booking_id}</div></div>
             <div className="flex flex-wrap justify-end gap-1.5">
               <StatusBadge status={booking.booking_status} />
               {isPartner && <StatusBadge status="rekanan" label="Unit Rekanan" />}
-              {overdueDays > 0 && <StatusBadge status="overdue" label={`Belum Dikembalikan (${overdueDays} hari)`} />}
+              {overdueDays > 0 && <StatusBadge status="overdue" label={`Belum Dikembalikan (${formatLate(booking, now)})`} />}
             </div>
           </div>
           {overdueDays > 0 && (
             <div className="p-3 rounded-xl bg-danger-soft border border-danger-border text-xs text-danger-text flex items-start gap-2">
               <AlarmClock className="w-4 h-4 shrink-0 mt-0.5" />
               <span>
-                <strong>Batas waktu pengembalian sudah lewat ({booking.end_date}).</strong> Unit belum ditandai dikembalikan. Hubungi customer atau tekan &ldquo;Dikembalikan&rdquo; setelah unit kembali.
+                <strong>Batas waktu pengembalian sudah lewat ({booking.end_date} {booking.end_time}).</strong> Unit belum ditandai dikembalikan. Hubungi customer atau tekan &ldquo;Dikembalikan&rdquo; setelah unit kembali.
               </span>
             </div>
           )}
@@ -150,12 +153,12 @@ export default function BookingDetailModal({
             </div>
           )}
           <div className="bg-elevated rounded-2xl p-4 text-sm space-y-2 border border-line">
-            <div className="flex justify-between"><span className="text-ink-muted">Pelanggan</span><span className="font-semibold">{booking.customer_name} ({booking.phone_number})</span></div>
-            <div className="flex justify-between"><span className="text-ink-muted">Unit</span><span className="font-semibold">{unitName}</span></div>
+            <div className="flex justify-between gap-4"><span className="text-ink-muted">Pelanggan</span><span className="font-semibold">{booking.customer_name} ({booking.phone_number})</span></div>
+            <div className="flex justify-between gap-4"><span className="text-ink-muted">Unit</span><span className="font-semibold">{unitName}</span></div>
             {booking.service_package && (
-              <div className="flex justify-between"><span className="text-ink-muted">Layanan</span><span className="font-semibold">{getServiceLabel(booking.service_package)}</span></div>
+              <div className="flex justify-between gap-4"><span className="text-ink-muted">Layanan</span><span className="font-semibold">{getServiceLabel(booking.service_package)}</span></div>
             )}
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-4">
               <span className="text-ink-muted">Periode</span>
               <span className="font-semibold text-right">
                 {durationUnit === "hour"
@@ -163,8 +166,8 @@ export default function BookingDetailModal({
                   : `${booking.start_date} s/d ${booking.end_date} (${durationValue} hari)`}
               </span>
             </div>
-            <div className="flex justify-between"><span className="text-ink-muted">Lokasi</span><span className="font-semibold">{booking.pickup_location || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-ink-muted">Catatan</span><span className="text-right">{booking.notes || "-"}</span></div>
+            <div className="flex justify-between gap-4"><span className="text-ink-muted">Lokasi</span><span className="font-semibold">{booking.pickup_location || "-"}</span></div>
+            <div className="flex justify-between gap-4"><span className="text-ink-muted">Catatan</span><span className="text-right">{booking.notes || "-"}</span></div>
             <div className="pt-2 border-t border-line-subtle space-y-1.5">
               {hasBreakdown ? (
                 <>
@@ -184,6 +187,7 @@ export default function BookingDetailModal({
               </div>
             </div>
           </div>
+          <RentalPanel key={booking.booking_id} booking={booking} unitName={unit?.unit_name || booking.unit_id} business={business} vehicles={unit?.vehicles} now={now} />
           <div className="flex flex-wrap gap-2">
             {isPending && !conflict && (
               <>
@@ -192,13 +196,13 @@ export default function BookingDetailModal({
               </>
             )}
             {booking.booking_status === "Confirmed" && (
-              <button onClick={() => onUpdateStatus(booking.booking_id, "Completed")} className="flex-1 py-2 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg text-xs font-semibold cursor-pointer">Dikembalikan</button>
+              <button onClick={() => window.confirm(`Mobil ${booking.customer_name} sudah kembali?`) && onUpdateStatus(booking.booking_id, "Completed")} className="flex-1 py-2 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg text-xs font-semibold cursor-pointer">Dikembalikan</button>
             )}
             {isPending && (
-              <button onClick={() => { if (window.confirm("Tolak booking ini?")) { onUpdateStatus(booking.booking_id, "Rejected"); onClose(); } }} className="flex-1 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">Tolak</button>
+              <button onClick={() => { const reason = window.prompt("Alasan tolak:"); if (reason?.trim()) { onUpdateStatus(booking.booking_id, "Rejected", { reason }); onClose(); } }} className="flex-1 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">Tolak</button>
             )}
             {["Pending", "Confirmed"].includes(booking.booking_status) && (
-              <button onClick={() => { if (window.confirm("Batalkan booking ini?")) { onUpdateStatus(booking.booking_id, "Cancelled"); onClose(); } }} className="flex-1 py-2 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-white text-xs font-semibold cursor-pointer">Batalkan</button>
+              <button onClick={() => { const reason = window.prompt("Alasan batalkan:"); if (reason?.trim()) { onUpdateStatus(booking.booking_id, "Cancelled", { reason }); onClose(); } }} className="flex-1 py-2 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-white text-xs font-semibold cursor-pointer">Batalkan</button>
             )}
           </div>
 

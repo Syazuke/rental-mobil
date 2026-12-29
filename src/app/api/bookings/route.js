@@ -1,9 +1,9 @@
-import { handle, HttpError, readJson, text } from "@/lib/server/http";
+import { handle, HttpError, readJson, text, requireAdmin } from "@/lib/server/http";
 import { transaction } from "@/lib/server/db";
 import { computeBookingPrice } from "@/lib/domain/pricing";
 import { parseBusinessData } from "@/lib/domain/business";
 import {
-  calcDays,
+  billedDays,
   calcHours,
   formatDateTimeDisplay,
   isValidDateStr,
@@ -43,21 +43,23 @@ export const POST = handle(async (request) => {
       throw new HttpError(400, "Durasi sewa per jam maksimal 720 jam (30 hari).");
     start = startDatetime.slice(0, 10);
     end = endDatetime.slice(0, 10);
-    duration = Math.max(1, Math.ceil(durationValue / 24));
+    duration = billedDays(start, startDatetime.slice(11, 16), end, endDatetime.slice(11, 16));
   } else {
     start = text(body.start_date, 10);
     end = text(body.end_date, 10);
     if (!isValidDateStr(start) || !isValidDateStr(end) || end < start)
       throw new HttpError(400, "Tanggal sewa tidak valid (BR-03).");
-    duration = calcDays(start, end);
-    durationValue = duration;
-    if (duration > 365) throw new HttpError(400, "Durasi sewa terlalu panjang.");
   }
 
   const time = (v) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : "08:00");
   const startTime = isHourly ? startDatetime.slice(11, 16) : time(body.start_time);
   const endTime = isHourly ? endDatetime.slice(11, 16) : time(body.end_time);
   if (!isHourly && start === end && endTime <= startTime) throw new HttpError(400, "Jam kembali harus setelah jam mulai.");
+  if (!isHourly) {
+    duration = billedDays(start, startTime, end, endTime);
+    durationValue = duration;
+    if (duration > 365) throw new HttpError(400, "Durasi sewa terlalu panjang.");
+  }
 
   const addon = ["delivery", "driver"].includes(body.service_addon)
     ? body.service_addon
@@ -70,7 +72,14 @@ export const POST = handle(async (request) => {
     ? (rawNotes ? `${hourlyNote} ${rawNotes}` : hourlyNote).slice(0, 1000)
     : rawNotes;
 
+  const staff = await requireAdmin().catch(() => null);
+  if (!staff && start < new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" })) throw new HttpError(400, "Tanggal sewa sudah lewat.");
+
   return transaction(async (conn) => {
+    if (!staff) {
+      const [[n]] = await conn.execute("SELECT COUNT(*) AS total, COALESCE(SUM(phone_number = ?), 0) AS mine FROM bookings WHERE booking_status = 'Pending' AND created_at > NOW() - INTERVAL 10 MINUTE", [phone]);
+      if (n.mine >= 3 || n.total >= 20) throw new HttpError(429, "Terlalu banyak booking. Coba lagi nanti atau hubungi kami.");
+    }
     const [[unit]] = await conn.execute(
       "SELECT unit_id, unit_name, price, hourly_price, service_type FROM units WHERE unit_id = ? AND active = 1",
       [text(body.unit_id, 20)],
@@ -98,6 +107,8 @@ export const POST = handle(async (request) => {
     });
     const booking = {
       customer_name: name,
+      source: staff ? text(body.source, 20) || "Datang langsung" : "Website",
+      source_detail: staff ? text(body.source_detail, 100) : "",
       phone_number: phone,
       address: text(body.address, 255),
       unit_id: unit.unit_id,
@@ -128,6 +139,8 @@ export const POST = handle(async (request) => {
       ],
     };
 
+    if (staff && booking.source !== "Website" && !booking.source_detail) throw new HttpError(400, "Isi asal pelanggan: dari siapa atau dari mana.");
+
     const keys = Object.keys(booking);
     const [result] = await conn.execute(
       `INSERT INTO bookings (${keys.join(", ")}) VALUES (${keys.map(() => "?").join(", ")})`,
@@ -146,6 +159,10 @@ export const POST = handle(async (request) => {
         ...booking,
         unit_name: unit.unit_name,
         pricing_complete: pricing.complete,
+        source: undefined,
+        source_detail: undefined,
+        duration_unit: durationUnit,
+        duration_value: durationValue,
         ...(isHourly ? { start_datetime: startDatetime, end_datetime: endDatetime } : {}),
       },
     };

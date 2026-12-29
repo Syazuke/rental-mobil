@@ -1,6 +1,6 @@
-import { handle, HttpError, readJson, requireAdmin, text } from "@/lib/server/http";
+import { handle, HttpError, readJson, requireAdmin, audit, ownerOnly, text } from "@/lib/server/http";
 import { query, transaction } from "@/lib/server/db";
-import { BOOKING_REQUIRED, CATEGORIES, OLD_DP } from "@/lib/domain/finance";
+import { BOOKING_REQUIRED, CATEGORIES, EXPENSES, billing, OLD_DP, OWNER_CATEGORIES } from "@/lib/domain/finance";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,7 @@ export const GET = handle(async () => {
     query("SELECT * FROM finance_booking_extras"),
     owner ? query("SELECT * FROM finance_payroll ORDER BY period, id") : [],
   ]);
-  return { rows, extras, payroll };
+  return { rows, extras: owner ? extras : extras.map((e) => ({ ...e, partner_cost: 0 })), payroll };
 });
 
 export const POST = handle(async (request) => {
@@ -25,7 +25,13 @@ export const POST = handle(async (request) => {
   if (body.cancel_id) {
     const reason = text(body.reason);
     if (!reason) throw new HttpError(400, "Alasan batal wajib diisi.");
-    await query(`UPDATE finance_transactions SET cancel_reason = ? WHERE id = ? AND cancel_reason IS NULL ${owner ? "" : "AND category <> 'Gaji'"}`, [reason, Number(body.cancel_id) || 0]);
+    await transaction(async (conn) => {
+      const [[row]] = await conn.execute("SELECT * FROM finance_transactions WHERE id = ? AND cancel_reason IS NULL FOR UPDATE", [Number(body.cancel_id) || 0]);
+      if (!row) throw new HttpError(404, "Transaksi aktif tidak ditemukan.");
+      if (OWNER_CATEGORIES.includes(row.category)) ownerOnly(admin, "membatalkan transaksi ini");
+      await conn.execute("UPDATE finance_transactions SET cancel_reason = ?, cancelled_by = ?, cancelled_at = NOW() WHERE id = ?", [reason, admin.username, row.id]);
+      await audit(conn, admin, "batal_transaksi", row.id, row, { reason });
+    });
     return { ok: true };
   }
 
@@ -39,10 +45,17 @@ export const POST = handle(async (request) => {
     const id = text(body.booking_id, 30);
     const [found] = await query("SELECT booking_id FROM bookings WHERE booking_id = ?", [id]);
     if (!found) throw new HttpError(404, "Booking tidak ditemukan.");
-    await query(
+    await transaction(async (conn) => {
+    const [[old]] = await conn.execute("SELECT * FROM finance_booking_extras WHERE booking_id = ? FOR UPDATE", [id]);
+    const partnerCost = owner ? money(body.partner_cost) : old?.partner_cost || 0;
+    if (!owner && money(body.partner_cost) && money(body.partner_cost) !== partnerCost) ownerOnly(admin, "mengisi tarif rekanan");
+    if (old && money(body.extra) < old.extra) ownerOnly(admin, "mengurangi denda");
+    await audit(conn, admin, "denda_rekanan", id, old, { extra: money(body.extra), partner_cost: partnerCost, note: text(body.note) });
+    await conn.execute(
       "INSERT INTO finance_booking_extras (booking_id, extra, partner_cost, note) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE extra = VALUES(extra), partner_cost = VALUES(partner_cost), note = VALUES(note)",
-      [id, money(body.extra), money(body.partner_cost), text(body.note)]
+      [id, money(body.extra), partnerCost, text(body.note)]
     );
+    });
     return { ok: true };
   }
 
@@ -50,6 +63,8 @@ export const POST = handle(async (request) => {
     const name = text(body.name, 100);
     const period = text(body.period, 7);
     const parts = [money(body.salary), money(body.allowance), money(body.bonus), money(body.deduction)];
+    const [dupe] = await query("SELECT id FROM finance_payroll WHERE period = ? AND name = ?", [period, name]);
+    if (dupe) throw new HttpError(409, "Gaji orang ini untuk bulan itu sudah ada.");
     if (!name || !/^\d{4}-\d{2}$/.test(period)) throw new HttpError(400, "Nama dan bulan wajib diisi.");
     if (parts[0] + parts[1] + parts[2] - parts[3] <= 0) throw new HttpError(400, "Total gaji harus lebih dari 0.");
     await query("INSERT INTO finance_payroll (period, name, salary, allowance, bonus, deduction) VALUES (?, ?, ?, ?, ?, ?)", [period, name, ...parts]);
@@ -77,19 +92,39 @@ export const POST = handle(async (request) => {
   const category = body.category;
   const bookingId = text(body.booking_id, 30) || null;
   const method = category === OLD_DP ? "-" : body.method;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) throw new HttpError(400, "Tanggal tidak valid.");
+  const stamp = Date.parse(date);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(stamp) || new Date(stamp).toISOString().slice(0, 10) !== date) throw new HttpError(400, "Tanggal tidak valid.");
+  const age = (Date.parse(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" })) - stamp) / 86400000;
+  if (age < 0) throw new HttpError(400, "Tanggal tidak boleh di masa depan.");
+  if (age > 2) ownerOnly(admin, "mencatat transaksi lebih dari 2 hari ke belakang");
   if (!CATEGORIES.includes(category)) throw new HttpError(400, "Kategori tidak valid.");
+  if (OWNER_CATEGORIES.includes(category)) ownerOnly(admin, `mencatat ${category}`);
   if (category !== OLD_DP && !["Tunai", "Transfer"].includes(method)) throw new HttpError(400, "Metode tidak valid.");
   if (!Number.isInteger(amount) || amount <= 0 || amount > 1000000000) throw new HttpError(400, "Jumlah harus lebih dari 0.");
   if (BOOKING_REQUIRED.includes(category) && !bookingId) throw new HttpError(400, "Kode booking wajib dipilih.");
-  if (bookingId) {
-    const [found] = await query("SELECT booking_id FROM bookings WHERE booking_id = ?", [bookingId]);
-    if (!found) throw new HttpError(404, "Booking tidak ditemukan.");
-  }
+  if (EXPENSES.includes(category) && category !== "Sewa unit rekanan" && amount > 500000) ownerOnly(admin, "mencatat pengeluaran di atas Rp500.000");
 
-  await query(
-    "INSERT INTO finance_transactions (trx_date, category, booking_id, description, method, amount, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
-    [date, category, bookingId, text(body.description), method, amount, admin.username]
-  );
+  await transaction(async (conn) => {
+    // Satu penulis pada satu waktu, supaya klik ganda dan lebih bayar tidak lolos.
+    await conn.execute("SELECT setting_id FROM business_settings WHERE setting_id = 1 FOR UPDATE");
+    const [same] = await conn.execute("SELECT id FROM finance_transactions WHERE category = ? AND amount = ? AND IFNULL(booking_id, '') = ? AND description = ? AND cancel_reason IS NULL AND created_at > NOW() - INTERVAL 60 SECOND FOR UPDATE", [category, amount, bookingId || "", text(body.description)]);
+    if (same.length) throw new HttpError(409, "Transaksi sama baru saja dicatat. Beri keterangan berbeda bila memang dua.");
+    if (bookingId) {
+      const [[b]] = await conn.execute("SELECT * FROM bookings WHERE booking_id = ?", [bookingId]);
+      if (!b) throw new HttpError(404, "Booking tidak ditemukan.");
+      const [rows] = await conn.execute("SELECT * FROM finance_transactions WHERE booking_id = ? AND cancel_reason IS NULL", [bookingId]);
+      const [extras] = await conn.execute("SELECT * FROM finance_booking_extras WHERE booking_id = ?", [bookingId]);
+      const bill = billing({ ...b, booking_status: b.booking_status === "Pending" ? "Confirmed" : b.booking_status }, rows, extras);
+      if (["DP", "Pelunasan"].includes(category)) {
+        if (["Cancelled", "Rejected"].includes(b.booking_status)) throw new HttpError(409, "Booking sudah batal.");
+        if (amount > bill.due) throw new HttpError(409, `Melebihi sisa tagihan (${bill.due}).`);
+      }
+      if (category === "Sewa unit rekanan" && amount > bill.owed) throw new HttpError(409, "Melebihi utang rekanan yang disetujui owner.");
+    }
+    await conn.execute(
+      "INSERT INTO finance_transactions (trx_date, category, booking_id, description, method, amount, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      [date, category, bookingId, text(body.description), method, amount, admin.username]
+    );
+  });
   return { ok: true };
 });

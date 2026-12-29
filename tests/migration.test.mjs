@@ -2,24 +2,35 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 
-test("migrasi v6 menambahkan slug dan kolom booking tanpa menghapus data", () => {
+test("migrasi v6 menyiapkan audit log tanpa menghapus data", () => {
   const path = "database/migrasi-v6.sql";
   assert.equal(existsSync(path), true);
   const sql = readFileSync(path, "utf8");
   assert.equal(/\b(DROP|TRUNCATE|DELETE)\b/i.test(sql), false);
-  assert.match(sql, /slug/i);
-  assert.match(sql, /start_time/i);
-  assert.match(sql, /address/i);
-  assert.match(sql, /UNIQUE/i);
+  assert.match(sql, /CREATE TABLE IF NOT EXISTS audit_log/i);
 });
 
-test("migrasi v7 menambahkan tarif per jam dan rincian biaya booking tanpa menghapus data", () => {
+test("migrasi v7 menyiapkan armada, sumber booking, dan pembatalan transaksi", () => {
   const path = "database/migrasi-v7.sql";
+  assert.equal(existsSync(path), true);
+  const sql = readFileSync(path, "utf8");
+  assert.equal(/\b(DROP|TRUNCATE|DELETE)\b/i.test(sql), false);
+  assert.match(sql, /CREATE TABLE IF NOT EXISTS vehicles/i);
+  assert.match(sql, /source_detail/i);
+  assert.match(sql, /cancelled_by/i);
+});
+
+test("migrasi v9 menambahkan slug, tarif per jam, dan rincian biaya booking tanpa menghapus data", () => {
+  const path = "database/migrasi-v9.sql";
   assert.equal(existsSync(path), true);
   const sql = readFileSync(path, "utf8");
   assert.equal(/\b(DROP|TRUNCATE|DELETE)\b/i.test(sql), false);
   assert.equal(sql.includes("75000"), false);
   assert.equal(sql.includes("150000"), false);
+  assert.match(sql, /slug/i);
+  assert.match(sql, /start_time/i);
+  assert.match(sql, /address/i);
+  assert.match(sql, /UNIQUE/i);
   assert.match(sql, /units/i);
   assert.match(sql, /hourly_price/i);
   assert.match(sql, /duration_unit/i);

@@ -7,7 +7,7 @@ import FinanceExtras from "./FinanceExtras";
 import { api } from "@/lib/utils/api";
 import { downloadFinanceReport } from "@/lib/domain/financeExport";
 import { formatRupiah } from "@/lib/utils/format";
-import { billing, BOOKING_REQUIRED, CATEGORIES, EXPENSES, OLD_DP, summarize } from "@/lib/domain/finance";
+import { billing, BOOKING_REQUIRED, CATEGORIES, OWNER_CATEGORIES, EXPENSES, OLD_DP, summarize } from "@/lib/domain/finance";
 
 const URL = "/api/admin/finance";
 const FIELD = "bg-elevated border border-line rounded-lg px-3 py-2 text-sm text-ink placeholder:text-ink-subtle min-w-0";
@@ -18,14 +18,14 @@ export function Table({ title, head, rows }) {
     <section className="bg-surface border border-line rounded-2xl p-4 card-shadow">
       <h2 className="font-bold text-ink mb-3">{title}</h2>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm whitespace-nowrap">
+        <table className={`${head.length > 2 ? "stack-table " : ""}w-full text-sm`}>
           <thead className="text-ink-muted text-left">
             <tr>{head.map((h) => <th key={h} className="py-2 pr-4">{h}</th>)}</tr>
           </thead>
           <tbody>
             {rows.map(({ key, cells, muted }) => (
               <tr key={key} className={`border-t border-line-subtle ${muted ? "opacity-40 line-through" : ""}`}>
-                {cells.map((c, i) => <td key={i} className="py-2 pr-4">{c}</td>)}
+                {cells.map((c, i) => <td key={i} data-label={head[i]} className="py-2 pr-4">{c || c === 0 ? <div className="min-w-0">{c}</div> : null}</td>)}
               </tr>
             ))}
           </tbody>
@@ -76,9 +76,9 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
 
   const owner = role === "owner";
   const canExport = owner ? section === "finance" : ["transactions", "bills"].includes(section);
-  const categories = owner ? CATEGORIES : CATEGORIES.filter((c) => c !== "Gaji");
+  const categories = owner ? CATEGORIES : CATEGORIES.filter((c) => !OWNER_CATEGORIES.includes(c));
   const s = summarize(rows, month);
-  const cards = [["Pendapatan sewa", s.income], ["Total pengeluaran", s.expense], ["Laba bersih", s.profit], ["Saldo awal", s.opening], ["Di luar laba", s.other], ["Saldo tunai", s.cash], ["Saldo bank", s.bank], ["Saldo akhir", s.closing]];
+  const cards = [["Pendapatan sewa", s.income], ["Total pengeluaran", s.expense], ["Selisih kas operasional", s.profit], ["Saldo awal", s.opening], ["Di luar laba", s.other], ["Saldo tunai", s.cash], ["Saldo bank", s.bank], ["Saldo akhir", s.closing]];
   const bills = bookings.map((b) => ({ ...b, ...billing(b, rows, more.extras) })).filter((b) => b.due > 0);
 
   return (
@@ -94,9 +94,9 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
         <>
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
         {cards.map(([label, value]) => (
-          <div key={label} className="bg-surface border border-line rounded-2xl p-4 card-shadow">
+          <div key={label} className="bg-surface border border-line rounded-2xl p-3 sm:p-4 card-shadow">
             <div className="text-xs text-ink-muted">{label}</div>
-            <div className="text-lg font-bold text-brand-text">{formatRupiah(value)}</div>
+            <div className="text-base sm:text-lg font-bold text-brand-text break-words">{formatRupiah(value)}</div>
           </div>
         ))}
       </div>
@@ -130,7 +130,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
         rows={rows.filter((r) => r.trx_date.startsWith(month)).map((r) => ({
           key: r.id,
           muted: Boolean(r.cancel_reason),
-          cells: [r.trx_date, r.category, r.booking_id || "-", r.cancel_reason ? `Batal: ${r.cancel_reason}` : r.description, r.method, formatRupiah(r.amount), !r.cancel_reason && <button onClick={() => cancel(r.id)} className="text-danger-text cursor-pointer">Batalkan</button>],
+          cells: [r.trx_date, r.category, r.booking_id || "-", r.cancel_reason ? `Batal oleh ${r.cancelled_by || "-"}: ${r.cancel_reason}` : r.description, r.method, formatRupiah(r.amount), !r.cancel_reason && <button onClick={() => cancel(r.id)} className="text-danger-text cursor-pointer">Batalkan</button>],
         }))}
       />
         </>

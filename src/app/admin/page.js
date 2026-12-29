@@ -7,6 +7,7 @@ import { downloadBookingReport } from "@/lib/domain/report";
 import { filterBookingsByStatus, getBookingStats } from "@/lib/domain/adminMetrics";
 import { api } from "@/lib/utils/api";
 import AdminSidebar from "@/features/admin/components/AdminSidebar";
+import { getDueTime } from "@/lib/utils/format";
 import OverdueAlert from "@/features/admin/components/OverdueAlert";
 import OverviewTab from "@/features/admin/overview/OverviewTab";
 import UnitsTab from "@/features/admin/units/UnitsTab";
@@ -68,9 +69,27 @@ export default function AdminDashboardPage() {
 
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 30000);
-    return () => clearInterval(timer);
-  }, []);
+    const current = Date.now();
+    const wait = bookings.reduce((min, b) => {
+      const left = b.booking_status === "Confirmed" ? getDueTime(b) - current : 0;
+      return left > 0 ? Math.min(min, left) : min;
+    }, 30000);
+    const timer = setTimeout(() => setNow(new Date()), wait);
+    return () => clearTimeout(timer);
+  }, [bookings, now]);
+
+  useEffect(() => {
+    const refresh = () => {
+      setNow(new Date());
+      if (tab !== "content") reload().catch(() => {});
+    };
+    const timer = setInterval(refresh, 30000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [tab, reload]);
 
   useEffect(() => {
     api("/api/auth/me")
@@ -192,12 +211,15 @@ export default function AdminDashboardPage() {
         shellRef={shellRef}
       />
 
-      <main className="admin-main flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-y-auto">
-        <div className="w-full">
+      <main className="admin-main flex-1 min-w-0 p-3 pb-24 sm:p-6 sm:pb-24 lg:p-8">
+        <div className="w-full max-w-[1600px] mx-auto">
           <OverdueAlert
+            key={tab === "overview" ? "open" : "closed"}
+            defaultOpen={tab === "overview"}
             overdueBookings={stats.overdueBookings}
             units={units}
             business={business}
+            now={now}
             onMarkReturned={updateBookingStatus}
           />
 
@@ -209,7 +231,7 @@ export default function AdminDashboardPage() {
               bookings={bookings}
               stats={stats}
               now={now}
-              onAddUnit={() => openUnitModal()}
+              onAddUnit={role === "owner" ? () => openUnitModal() : undefined}
               onGoToBookings={() => setTab("bookings")}
               onOpenBookingDetail={setDetailBookingId}
             />
@@ -219,7 +241,7 @@ export default function AdminDashboardPage() {
             <UnitsTab
               units={units}
               getCategoryName={getCategoryName}
-              onAddUnit={() => openUnitModal()}
+              onAddUnit={role === "owner" ? () => openUnitModal() : undefined}
               onEditUnit={openUnitModal}
               onToggleUnitActive={toggleUnitActive}
             />
@@ -266,7 +288,7 @@ export default function AdminDashboardPage() {
             />
           )}
 
-          {tab === "evaluation" && <EvaluationTab units={units} bookings={bookings} />}
+          {tab === "evaluation" && <EvaluationTab units={units} bookings={bookings} getCategoryName={getCategoryName} />}
 
           {FINANCE_TABS.includes(tab) && navItems.some((item) => item.id === tab) && (
             <FinanceTab

@@ -1,11 +1,13 @@
-import { handle, HttpError, readJson, requireAdmin, text } from "@/lib/server/http";
+import { handle, HttpError, readJson, requireAdmin, audit, ownerOnly, text } from "@/lib/server/http";
 import { transaction } from "@/lib/server/db";
-import { calcDays, hasBookingConflict, isPartnerBooking } from "@/lib/utils/format";
+import { billedDays, isPartnerBooking } from "@/lib/utils/format";
+
+import { findVehicle, overlapping } from "@/lib/server/fleet";
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export const PATCH = handle(async (request, { params }) => {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const { id } = await params;
   const body = await readJson(request);
 
@@ -25,7 +27,10 @@ export const PATCH = handle(async (request, { params }) => {
       address: text(body.address, 255),
       plate_number: text(body.plate_number, 15).toUpperCase(),
       driver_name: text(body.driver_name, 100),
-      estimated_price: Number(body.estimated_price),
+      estimated_price: Number(body.estimated_price ?? b.estimated_price),
+      source: text(body.source, 20),
+      source_detail: text(body.source_detail, 100),
+      damage_note: text(body.damage_note, 500),
     };
     if (!TIME.test(next.start_time) || !TIME.test(next.end_time)) throw new HttpError(400, "Format jam tidak valid.");
     const validDate = /^\d{4}-\d{2}-\d{2}$/.test(next.end_date) && !Number.isNaN(Date.parse(next.end_date));
@@ -35,17 +40,31 @@ export const PATCH = handle(async (request, { params }) => {
     if (next.nik && !/^\d{16}$/.test(next.nik)) throw new HttpError(400, "NIK harus 16 digit.");
     if (!Number.isInteger(next.estimated_price) || next.estimated_price < 0) throw new HttpError(400, "Total biaya tidak valid.");
 
-    if (next.end_date > b.end_date && b.booking_status === "Confirmed" && !isPartnerBooking({ history: JSON.parse(b.history || "[]") })) {
-      const [rows] = await conn.execute("SELECT * FROM bookings WHERE unit_id = ? AND booking_status = 'Confirmed' FOR UPDATE", [b.unit_id]);
-      const others = rows.map((r) => ({ ...r, history: JSON.parse(r.history || "[]") }));
-      const clash = hasBookingConflict(others, b.unit_id, b.start_date, next.end_date, id);
-      if (clash) throw new HttpError(409, `Perpanjangan bentrok dengan ${clash.booking_id}.`);
+    const partner = isPartnerBooking({ history: JSON.parse(b.history || "[]") });
+    const oldEnd = `${b.end_date} ${b.end_time}`, newEnd = `${next.end_date} ${next.end_time}`;
+    const driverRate = b.service_addon === "driver" ? Math.round(b.addon_fee / b.duration) : 0;
+    const extra = newEnd > oldEnd ? Math.max(0, billedDays(b.start_date, next.start_time, next.end_date, next.end_time) - billedDays(b.start_date, b.start_time, b.end_date, b.end_time)) : 0;
+    const duration = newEnd > oldEnd ? b.duration + extra : newEnd < oldEnd ? billedDays(b.start_date, next.start_time, next.end_date, next.end_time) : b.duration;
+    // Harga tidak pernah diketik admin: perpanjangan dihitung sistem, selain itu hanya owner.
+    if (next.estimated_price !== Number(b.estimated_price)) ownerOnly(admin, "mengubah harga sewa");
+    else next.estimated_price += extra * (b.unit_price_snapshot + driverRate);
+    if (newEnd < oldEnd && (b.picked_up_at || b.booking_status === "Completed")) ownerOnly(admin, "memendekkan sewa yang sudah berjalan");
+
+    if (next.plate_number) {
+      const v = await findVehicle(conn, next.plate_number);
+      next.plate_number = v.plate;
+      if (v.unit_id !== b.unit_id) throw new HttpError(409, "Kendaraan itu bukan model yang dibooking.");
+      if ((v.ownership === "Rekanan") !== partner) throw new HttpError(409, partner ? "Booking rekanan harus memakai mobil rekanan." : "Mobil rekanan hanya untuk booking rekanan.");
+      if (b.booking_status === "Confirmed" && (await overlapping(conn, id, "plate_number", v.plate, `${b.start_date} ${next.start_time}`, newEnd)).length) throw new HttpError(409, "Mobil ini terpakai di waktu tersebut.");
     }
+    const before = Object.fromEntries(Object.keys(next).map((k) => [k, b[k]]));
+    await audit(conn, admin, "data_sewa", id, before, next);
 
     let pickedUp = b.picked_up_at;
     if (body.start === true) {
+      if (next.source !== "Website" && !next.source_detail) throw new HttpError(400, "Isi asal pelanggan: dari siapa atau dari mana.");
       if (b.booking_status !== "Confirmed") throw new HttpError(409, "Konfirmasi booking terlebih dahulu.");
-      if (!next.nik || !next.address || !next.plate_number) throw new HttpError(400, "Lengkapi NIK, alamat, dan plat nomor.");
+      if (!next.nik || !next.address || !next.plate_number || !next.source) throw new HttpError(400, "Lengkapi NIK, alamat, plat/no. rangka, dan sumber pelanggan.");
       if (b.service_addon === "driver" && !next.driver_name) throw new HttpError(400, "Isi nama sopir.");
       pickedUp = pickedUp || new Date();
     }
@@ -55,14 +74,15 @@ export const PATCH = handle(async (request, { params }) => {
     history.push({
       status: b.booking_status,
       time: new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }),
+      by: admin.username,
       note: body.start === true ? "Unit diserahkan, sewa berjalan" : next.end_date > b.end_date ? `Sewa diperpanjang sampai ${next.end_date}` : "Data sewa diperbarui",
     });
 
-    const nextDuration = calcDays(b.start_date, next.end_date);
     const data = {
       ...next,
-      duration: nextDuration,
-      ...(b.duration_unit === "hour" ? {} : { duration_value: nextDuration }),
+      duration,
+      ...(b.duration_unit === "hour" ? {} : { duration_value: duration }),
+      addon_fee: b.service_addon === "driver" ? driverRate * duration : b.addon_fee,
       picked_up_at: pickedUp,
       invoice_rev: b.invoice_rev + (changed && b.booking_status !== "Pending" ? 1 : 0),
       history: JSON.stringify(history),

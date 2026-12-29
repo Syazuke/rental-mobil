@@ -1,18 +1,8 @@
-ALTER TABLE units
-  ADD COLUMN hourly_price INT UNSIGNED NOT NULL DEFAULT 0 AFTER price;
-
-ALTER TABLE bookings
-  ADD COLUMN duration_unit VARCHAR(10) NOT NULL DEFAULT 'day' AFTER duration,
-  ADD COLUMN duration_value INT NOT NULL DEFAULT 0 AFTER duration_unit,
-  ADD COLUMN rental_fee INT UNSIGNED NOT NULL DEFAULT 0 AFTER addon_fee,
-  ADD COLUMN delivery_fee INT UNSIGNED NOT NULL DEFAULT 0 AFTER rental_fee,
-  ADD COLUMN driver_fee INT UNSIGNED NOT NULL DEFAULT 0 AFTER delivery_fee,
-  ADD COLUMN deposit_fee INT UNSIGNED NOT NULL DEFAULT 0 AFTER driver_fee;
-
-UPDATE bookings
-SET duration_value = duration
-WHERE duration_value = 0;
-
-UPDATE bookings
-SET duration_unit = 'day'
-WHERE duration_unit IS NULL OR duration_unit = '';
+CREATE TABLE IF NOT EXISTS vehicles (
+  plate VARCHAR(15) NOT NULL PRIMARY KEY,
+  chassis VARCHAR(30) NULL UNIQUE,
+  unit_id VARCHAR(20) NOT NULL,
+  ownership VARCHAR(10) NOT NULL DEFAULT 'Milik'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE bookings ADD source VARCHAR(20) NOT NULL DEFAULT '', ADD source_detail VARCHAR(100) NOT NULL DEFAULT '', ADD returned_at DATETIME NULL, ADD damage_note VARCHAR(500) NOT NULL DEFAULT '';
+ALTER TABLE finance_transactions ADD cancelled_by VARCHAR(50) NULL, ADD cancelled_at DATETIME NULL;

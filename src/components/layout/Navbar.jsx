@@ -36,16 +36,16 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 bg-chrome-blur backdrop-blur border-b border-line transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+        <Link href="/" className="flex items-center gap-2.5 group min-w-0">
           <Image
             src={BRAND_LOGO}
             alt={`Logo ${business.business_name}`.trim()}
             width={44}
             height={44}
-            className="w-11 h-11 rounded-full object-cover ring-1 ring-brand/60 group-hover:ring-brand transition"
+            className="w-11 h-11 shrink-0 rounded-full object-cover ring-1 ring-brand/60 group-hover:ring-brand transition"
           />
-          <div className="leading-tight">
-            <div className="font-bold text-base text-ink">
+          <div className="leading-tight min-w-0">
+            <div className="font-bold text-sm sm:text-base text-ink line-clamp-2">
               {business.business_name}
             </div>
             <div className="text-[11px] text-brand-text hidden sm:block">

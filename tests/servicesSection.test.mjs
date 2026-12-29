@@ -6,10 +6,13 @@ import {
   SERVICE_GROUPS,
 } from "../src/lib/data/serviceCatalog.js";
 
-test("beranda memasang bagian layanan", () => {
+test("beranda memasang bagian layanan di paling atas", () => {
   const home = readFileSync("src/app/(public)/page.js", "utf8");
   assert.match(home, /import ServicesSection from "@\/features\/landing\/ServicesSection"/);
   assert.match(home, /<ServicesSection business=\{business\} \/>/);
+  const servicesIndex = home.indexOf("<ServicesSection business={business} />");
+  const heroIndex = home.indexOf("<section className=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24\">");
+  assert.ok(servicesIndex > 0 && heroIndex > 0 && servicesIndex < heroIndex);
 });
 
 test("bagian layanan memuat seluruh kategori dan item", () => {

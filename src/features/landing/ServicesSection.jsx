@@ -62,7 +62,7 @@ export default function ServicesSection({ business = {} }) {
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#e2d8ba]/85 sm:text-base">
             Sewa mobil &amp; motor, antar jemput, hingga paket wisata. Melayani
-            24 jam.
+            24 jam di berbagai daerah.
           </p>
         </div>
 

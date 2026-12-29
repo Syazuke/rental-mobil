@@ -32,7 +32,7 @@ export const SERVICE_GROUPS = [
       {
         id: "dalam-luar-kota",
         title: "Dalam kota / luar kota",
-        description: "Antar jemput sesuai tujuan Anda.",
+        description: "Antar jemput ke berbagai daerah sesuai tujuan Anda.",
       },
       {
         id: "hotel-ke-hotel",

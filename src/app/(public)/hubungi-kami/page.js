@@ -9,6 +9,8 @@ import { RENTAL_LOCATION } from "@/lib/utils/location";
 import JsonLd from "@/components/seo/JsonLd";
 import LocationMap from "@/components/shared/LocationMap";
 import ContactBookingForm from "@/features/booking/ContactBookingForm";
+import { ParallaxLayer, ParallaxScene } from "@/components/shared/Parallax";
+import ParallaxDecor from "@/components/shared/ParallaxDecor";
 
 export async function generateMetadata() {
   const business = await getBusiness();
@@ -37,17 +39,23 @@ export default async function HubungiKamiPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <JsonLd data={breadcrumb} />
-      <div className="text-center mb-10">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-ink mb-2">
-          Hubungi Kami
-        </h1>
-      </div>
+      <ParallaxScene className="relative isolate overflow-hidden rounded-[32px] mb-8 px-4 py-4">
+        <ParallaxDecor />
+        <div className="relative z-10 text-center">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-ink mb-2">
+            Hubungi Kami
+          </h1>
+        </div>
+      </ParallaxScene>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
-        <div className="lg:col-span-5 hero-pattern text-white rounded-[28px] p-6 sm:p-8">
-          <h2 className="text-xl font-bold text-center mb-5">Pesan mobil</h2>
-          <ContactBookingForm units={units} />
-        </div>
+        <ParallaxScene className="hero-pattern relative isolate overflow-hidden text-white rounded-[28px] p-6 sm:p-8 lg:col-span-5">
+          <ParallaxDecor tone="dark" />
+          <div className="relative z-10">
+            <h2 className="text-xl font-bold text-center mb-5">Pesan mobil</h2>
+            <ContactBookingForm units={units} />
+          </div>
+        </ParallaxScene>
 
         <div className="lg:col-span-7 rounded-[28px] overflow-hidden relative bg-elevated h-[400px] sm:h-[380px] lg:h-auto lg:min-h-[340px] border border-line">
           <LocationMap businessName={business.business_name} className="absolute inset-0 w-full h-full" />
@@ -103,15 +111,17 @@ export default async function HubungiKamiPage() {
               key={article.title}
               className="bg-surface rounded-2xl overflow-hidden border border-line hover:border-brand/50 hover:shadow-md transition"
             >
-              <div className="relative aspect-[16/10] w-full overflow-hidden">
-                <Image
-                  src={article.img}
-                  alt={article.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-cover"
-                />
-              </div>
+              <ParallaxScene className="relative aspect-[16/10] w-full overflow-hidden">
+                <ParallaxLayer speed={0.7} distance={40} className="absolute -inset-y-6 inset-x-0">
+                  <Image
+                    src={article.img}
+                    alt={article.title}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover"
+                  />
+                </ParallaxLayer>
+              </ParallaxScene>
               <div className="p-5">
                 <div className="text-xs text-ink-muted mb-1.5">
                   {article.tag} / {article.date}

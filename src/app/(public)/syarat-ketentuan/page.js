@@ -15,6 +15,8 @@ import { buildBreadcrumbSchema } from "@/lib/seo/jsonLd";
 import { normalizeWhatsAppNumber } from "@/lib/utils/whatsapp";
 import JsonLd from "@/components/seo/JsonLd";
 import { SharedTransitionLink } from "@/components/shared/SharedTransitionLink";
+import { ParallaxScene } from "@/components/shared/Parallax";
+import ParallaxDecor from "@/components/shared/ParallaxDecor";
 
 export async function generateMetadata() {
   const business = await getBusiness();
@@ -134,14 +136,17 @@ export default async function SyaratKetentuanPage() {
         <span className="text-ink font-semibold">Syarat &amp; Ketentuan</span>
       </nav>
 
-      <header className="mb-8">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-ink mb-3">
-          Syarat &amp; Ketentuan Sewa
-        </h1>
-        <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
-          Ketentuan umum sewa mobil dan motor di {business.business_name || "rental kami"}. Detail nominal seperti tarif layanan tambahan dan deposit disampaikan admin melalui WhatsApp sebelum pembayaran.
-        </p>
-      </header>
+      <ParallaxScene className="relative isolate overflow-hidden rounded-[32px] mb-8 px-5 py-6 sm:px-7">
+        <ParallaxDecor />
+        <header className="relative z-10">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-ink mb-3">
+            Syarat &amp; Ketentuan Sewa
+          </h1>
+          <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
+            Ketentuan umum sewa mobil dan motor di {business.business_name || "rental kami"}. Detail nominal seperti tarif layanan tambahan dan deposit disampaikan admin melalui WhatsApp sebelum pembayaran.
+          </p>
+        </header>
+      </ParallaxScene>
 
       <div className="space-y-4">
         {SECTIONS.map(({ id, icon: Icon, title, points }) => (

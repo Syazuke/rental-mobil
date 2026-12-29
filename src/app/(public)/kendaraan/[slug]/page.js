@@ -22,6 +22,8 @@ import VehicleCard from "@/features/kendaraan/VehicleCard";
 import UnitGallery from "@/features/kendaraan/UnitGallery";
 import BookingTrigger from "@/components/layout/BookingTrigger";
 import { SharedTransitionLink } from "@/components/shared/SharedTransitionLink";
+import { ParallaxLayer, ParallaxScene } from "@/components/shared/Parallax";
+import ParallaxDecor from "@/components/shared/ParallaxDecor";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -98,45 +100,52 @@ export default async function DetailKendaraanPage({ params }) {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <JsonLd data={product} />
       <JsonLd data={breadcrumb} />
-      <nav aria-label="Breadcrumb" className="text-xs text-ink-muted mb-6 flex items-center gap-1.5">
-        <SharedTransitionLink href="/" className="hover:text-brand-text">
-          Beranda
-        </SharedTransitionLink>
-        <span>/</span>
-        <SharedTransitionLink href="/kendaraan" className="hover:text-brand-text">
-          Kendaraan
-        </SharedTransitionLink>
-        <span>/</span>
-        <span className="text-ink font-semibold">{unit.unit_name}</span>
-      </nav>
+      <ParallaxScene className="relative isolate overflow-hidden rounded-[32px] px-4 pt-2 pb-5 mb-4">
+        <ParallaxDecor />
+        <div className="relative z-10">
+          <nav aria-label="Breadcrumb" className="text-xs text-ink-muted mb-6 flex items-center gap-1.5">
+            <SharedTransitionLink href="/" className="hover:text-brand-text">
+              Beranda
+            </SharedTransitionLink>
+            <span>/</span>
+            <SharedTransitionLink href="/kendaraan" className="hover:text-brand-text">
+              Kendaraan
+            </SharedTransitionLink>
+            <span>/</span>
+            <span className="text-ink font-semibold">{unit.unit_name}</span>
+          </nav>
 
-      <div className="mb-6">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-ink">
-          {unit.unit_name}
-        </h1>
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 mt-2">
-          <span className="text-2xl sm:text-3xl font-extrabold text-brand-text">
-            {priceLabel(unit.price)}
-          </span>
-          {Number(unit.hourly_price) > 0 && (
-            <span className="text-sm sm:text-base font-bold text-ink-secondary">
-              {priceLabel(unit.hourly_price, "jam")}
-            </span>
-          )}
+          <div>
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-ink">
+              {unit.unit_name}
+            </h1>
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 mt-2">
+              <span className="text-2xl sm:text-3xl font-extrabold text-brand-text">
+                {priceLabel(unit.price)}
+              </span>
+              {Number(unit.hourly_price) > 0 && (
+                <span className="text-sm sm:text-base font-bold text-ink-secondary">
+                  {priceLabel(unit.hourly_price, "jam")}
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-ink-muted mt-2">
+              Harga dapat berubah sesuai layanan dan ketersediaan. Ketersediaan unit dikonfirmasi admin melalui WhatsApp sebelum pembayaran.
+            </p>
+          </div>
         </div>
-        <p className="text-xs text-ink-muted mt-2">
-          Harga dapat berubah sesuai layanan dan ketersediaan. Ketersediaan unit dikonfirmasi admin melalui WhatsApp sebelum pembayaran.
-        </p>
-      </div>
+      </ParallaxScene>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
         <div className="lg:col-span-6 flex flex-col gap-6">
-          <UnitGallery
-            unitId={unit.unit_id}
-            unitName={unit.unit_name}
-            imageUrl={unit.image_url}
-            images={unit.images}
-          />
+          <ParallaxLayer speed={0.7} distance={36}>
+            <UnitGallery
+              unitId={unit.unit_id}
+              unitName={unit.unit_name}
+              imageUrl={unit.image_url}
+              images={unit.images}
+            />
+          </ParallaxLayer>
 
           {unit.features?.length > 0 && (
             <div className="bg-surface rounded-2xl p-5 border border-line">

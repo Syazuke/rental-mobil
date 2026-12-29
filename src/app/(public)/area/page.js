@@ -8,6 +8,8 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbSchema } from "@/lib/seo/jsonLd";
 import JsonLd from "@/components/seo/JsonLd";
 import { SharedTransitionLink } from "@/components/shared/SharedTransitionLink";
+import { ParallaxScene } from "@/components/shared/Parallax";
+import ParallaxDecor from "@/components/shared/ParallaxDecor";
 
 export const dynamic = "force-dynamic";
 
@@ -49,20 +51,23 @@ export default async function AreaPage() {
         <span className="text-ink font-semibold">Area Layanan</span>
       </nav>
 
-      <header className="text-center max-w-2xl mx-auto mb-10">
-        <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-soft text-brand-text border border-brand/25 text-xs font-semibold mb-4">
-          <MapPinned className="w-4 h-4" />
-          Area &amp; layanan
-        </span>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-ink mb-3">
-          Layanan di area Anda
-        </h1>
-        <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
-          Pilih halaman area untuk melihat informasi layanan yang sudah
-          dikonfirmasi. Ketersediaan unit dan total biaya selalu dikonfirmasi
-          admin sebelum pembayaran.
-        </p>
-      </header>
+      <ParallaxScene className="relative isolate overflow-hidden rounded-[32px] mb-10 px-4 py-4">
+        <ParallaxDecor />
+        <header className="relative z-10 text-center max-w-2xl mx-auto">
+          <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-soft text-brand-text border border-brand/25 text-xs font-semibold mb-4">
+            <MapPinned className="w-4 h-4" />
+            Area &amp; layanan
+          </span>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-ink mb-3">
+            Layanan di area Anda
+          </h1>
+          <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
+            Pilih halaman area untuk melihat informasi layanan yang sudah
+            dikonfirmasi. Ketersediaan unit dan total biaya selalu dikonfirmasi
+            admin sebelum pembayaran.
+          </p>
+        </header>
+      </ParallaxScene>
 
       {pages.length === 0 ? (
         <div className="bg-surface rounded-3xl border border-line p-8 text-center card-shadow">

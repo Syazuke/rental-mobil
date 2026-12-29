@@ -4,6 +4,8 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbSchema } from "@/lib/seo/jsonLd";
 import JsonLd from "@/components/seo/JsonLd";
 import KendaraanCatalog from "@/features/kendaraan/KendaraanCatalog";
+import { ParallaxScene } from "@/components/shared/Parallax";
+import ParallaxDecor from "@/components/shared/ParallaxDecor";
 
 export async function generateMetadata() {
   const { business } = await getPublicShellData();
@@ -36,14 +38,17 @@ export default async function KendaraanPage({ searchParams }) {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <JsonLd data={breadcrumb} />
-      <div className="text-center max-w-2xl mx-auto mb-8">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-ink mb-2">
-          Pilih kendaraan
-        </h1>
-        <p className="text-sm text-ink-muted">
-          Temukan armada sesuai kategori dan anggaran harian Anda.
-        </p>
-      </div>
+      <ParallaxScene className="relative isolate overflow-hidden rounded-[32px] mb-8 px-4 py-3">
+        <ParallaxDecor />
+        <div className="relative z-10 text-center max-w-2xl mx-auto">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-ink mb-2">
+            Pilih kendaraan
+          </h1>
+          <p className="text-sm text-ink-muted">
+            Temukan armada sesuai kategori dan anggaran harian Anda.
+          </p>
+        </div>
+      </ParallaxScene>
       <KendaraanCatalog
         categories={categories}
         units={units}

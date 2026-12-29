@@ -141,6 +141,24 @@ body {
       transparent 28px);
 }
 
+.parallax-layer {
+  transform: translate3d(0, calc(var(--parallax-progress, 0) * var(--parallax-factor, 0) * 1px), 0);
+  will-change: transform;
+}
+
+.parallax-backdrop-layer {
+  transform: translate3d(0, calc(var(--backdrop-scroll, 0px) * var(--parallax-speed, 0) * -1), 0);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parallax-layer,
+  .parallax-backdrop-layer {
+    transform: none;
+    will-change: auto;
+  }
+}
+
 .card-shadow {
   box-shadow: var(--theme-shadow);
 }

@@ -21,6 +21,8 @@ import { buildBreadcrumbSchema } from "@/lib/seo/jsonLd";
 import JsonLd from "@/components/seo/JsonLd";
 import BookingTrigger from "@/components/layout/BookingTrigger";
 import { SERVICE_ICONS } from "@/features/landing/ServicesSection";
+import { ParallaxLayer, ParallaxScene } from "@/components/shared/Parallax";
+import ParallaxDecor from "@/components/shared/ParallaxDecor";
 
 function SectionLabel({ children, dark = false, className = "" }) {
   return (
@@ -73,21 +75,32 @@ export default async function TentangKamiPage() {
       <JsonLd data={breadcrumb} />
       <div className="about-page overflow-x-clip">
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
-        <div className="relative isolate overflow-hidden rounded-[32px] border border-line bg-[#070708] p-6 text-white sm:p-10 lg:p-14 card-shadow">
-          <Image
-            src="/images/porsche-suv.jpg"
-            alt=""
-            aria-hidden="true"
-            fill
-            priority
-            sizes="100vw"
-            className="pointer-events-none absolute inset-0 -z-20 object-cover object-[68%_60%] opacity-30 grayscale contrast-125"
-          />
+        <ParallaxScene className="relative isolate overflow-hidden rounded-[32px] border border-line bg-[#070708] p-6 text-white sm:p-10 lg:p-14 card-shadow">
+          <ParallaxLayer
+            speed={0.4}
+            distance={180}
+            className="pointer-events-none absolute -inset-y-28 inset-x-0 -z-20"
+          >
+            <Image
+              src="/images/porsche-suv.jpg"
+              alt=""
+              aria-hidden="true"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-[68%_60%] opacity-30 grayscale contrast-125"
+            />
+          </ParallaxLayer>
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,#070708_0%,rgba(7,7,8,0.94)_38%,rgba(7,7,8,0.62)_100%)]" />
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(7,7,8,0.4)_0%,rgba(7,7,8,0.15)_45%,#070708_100%)]" />
-          <div className="pointer-events-none absolute -right-40 top-10 -z-10 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.15)_0%,rgba(212,175,55,0.06)_38%,transparent_70%)]" />
+          <ParallaxLayer
+            speed={0.15}
+            distance={120}
+            className="pointer-events-none absolute -right-40 top-10 -z-10 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.15)_0%,rgba(212,175,55,0.06)_38%,transparent_70%)]"
+          />
+          <ParallaxDecor tone="dark" />
 
-          <div className="grid items-end gap-12 lg:grid-cols-12 lg:gap-10">
+          <div className="relative z-10 grid items-end gap-12 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-7">
               <h1 className="font-display text-[2.75rem] leading-[0.98] tracking-[-0.03em] text-white sm:text-6xl lg:text-[4.8rem] xl:text-[5.4rem]">
                 {hero.titleLead}
@@ -122,7 +135,7 @@ export default async function TentangKamiPage() {
               </div>
             </div>
           </div>
-        </div>
+        </ParallaxScene>
       </section>
 
       <section className="cv-defer bg-[var(--about-canvas)] py-20 lg:py-28">
@@ -134,14 +147,16 @@ export default async function TentangKamiPage() {
                 {story.title}
               </h2>
 
-              <div className="relative mt-9 aspect-[4/5] max-w-md overflow-hidden rounded-[28px] border border-line bg-elevated shadow-2xl">
-                <Image
-                  src={story.image}
-                  alt={story.imageAlt}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 400px"
-                  className="object-cover"
-                />
+              <ParallaxScene className="relative mt-9 aspect-[4/5] max-w-md overflow-hidden rounded-[28px] border border-line bg-elevated shadow-2xl">
+                <ParallaxLayer speed={0.7} distance={60} className="absolute -inset-y-8 inset-x-0">
+                  <Image
+                    src={story.image}
+                    alt={story.imageAlt}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 400px"
+                    className="object-cover"
+                  />
+                </ParallaxLayer>
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
                 <div className="absolute inset-x-4 bottom-4 flex items-center gap-3 rounded-2xl border border-white/15 bg-black/70 p-3.5 text-white sm:inset-x-5 sm:bottom-5 sm:p-4">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand text-[color:var(--about-brand-fg)]">
@@ -156,7 +171,7 @@ export default async function TentangKamiPage() {
                     </div>
                   </div>
                 </div>
-              </div>
+              </ParallaxScene>
 
               <div className="mt-4 flex items-center gap-2 text-xs font-medium text-[color:var(--about-ink-subtle)]">
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-[color:var(--about-brand-text)]" />
@@ -223,9 +238,10 @@ export default async function TentangKamiPage() {
       </section>
 
       <section className="cv-defer max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="about-dark-surface relative overflow-hidden rounded-[32px] border border-line p-6 text-white sm:p-10 lg:p-14 card-shadow">
+        <ParallaxScene className="about-dark-surface relative isolate overflow-hidden rounded-[32px] border border-line p-6 text-white sm:p-10 lg:p-14 card-shadow">
           <div className="pointer-events-none absolute left-1/2 top-0 h-px w-2/3 -translate-x-1/2 bg-gradient-to-r from-transparent via-brand/50 to-transparent" />
-          <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
+          <ParallaxDecor tone="dark" />
+          <div className="relative z-10 grid gap-12 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-5">
               <SectionLabel dark>{visionMission.label}</SectionLabel>
               <h2 className="mt-5 max-w-md font-display text-4xl leading-[1.08] tracking-[-0.02em] text-white sm:text-5xl lg:text-[3.4rem]">
@@ -262,7 +278,7 @@ export default async function TentangKamiPage() {
               })}
             </div>
           </div>
-        </div>
+        </ParallaxScene>
       </section>
 
       <section className="cv-defer bg-[var(--about-canvas)] py-20 lg:py-28">
@@ -330,19 +346,26 @@ export default async function TentangKamiPage() {
       </section>
 
       <section className="cv-defer max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 lg:pb-16">
-        <div className="about-dark-surface relative isolate overflow-hidden rounded-[32px] border border-line text-white card-shadow">
-          <Image
-            src="/images/mercedes-sedan.jpg"
-            alt=""
-            aria-hidden="true"
-            fill
-            sizes="100vw"
-            className="pointer-events-none absolute inset-0 -z-20 object-cover object-[70%_50%] opacity-20 grayscale"
-          />
+        <ParallaxScene className="about-dark-surface relative isolate overflow-hidden rounded-[32px] border border-line text-white card-shadow">
+          <ParallaxLayer
+            speed={0.4}
+            distance={160}
+            className="pointer-events-none absolute -inset-y-24 inset-x-0 -z-20"
+          >
+            <Image
+              src="/images/mercedes-sedan.jpg"
+              alt=""
+              aria-hidden="true"
+              fill
+              sizes="100vw"
+              className="object-cover object-[70%_50%] opacity-20 grayscale"
+            />
+          </ParallaxLayer>
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,#070708_0%,rgba(7,7,8,0.92)_42%,rgba(7,7,8,0.66)_100%)]" />
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(7,7,8,0.5)_0%,transparent_35%,rgba(7,7,8,0.75)_100%)]" />
+          <ParallaxDecor tone="dark" />
 
-          <div className="p-6 sm:p-10 lg:p-14">
+          <div className="relative z-10 p-6 sm:p-10 lg:p-14">
             <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
               <div className="lg:col-span-6">
                 <SectionLabel dark>{cta.label}</SectionLabel>
@@ -417,7 +440,7 @@ export default async function TentangKamiPage() {
             </div>
           </div>
 
-          <div className="border-t border-white/10 px-6 sm:px-10 lg:px-14">
+          <div className="relative z-10 border-t border-white/10 px-6 sm:px-10 lg:px-14">
             <div className="grid sm:grid-cols-3">
               {cta.highlights.map((highlight, index) => (
                 <div
@@ -434,7 +457,7 @@ export default async function TentangKamiPage() {
               ))}
             </div>
           </div>
-        </div>
+        </ParallaxScene>
       </section>
       </div>
     </>

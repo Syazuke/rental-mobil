@@ -17,6 +17,8 @@ import ContentTab from "@/features/admin/overview/ContentTab";
 import AreaPagesTab from "@/features/admin/areas/AreaPagesTab";
 import AreaPageFormModal from "@/features/admin/areas/AreaPageFormModal";
 import FinanceTab from "@/features/admin/finance/FinanceTab";
+import ArmadaBoard from "@/features/admin/bookings/ArmadaBoard";
+import AccountingTab from "@/features/admin/finance/AccountingTab";
 import EvaluationTab from "@/features/admin/finance/EvaluationTab";
 import { ADMIN_NAV_ITEMS, FINANCE_TABS, getNavItems } from "@/features/admin/adminConfig";
 import UnitFormModal from "@/features/admin/units/UnitFormModal";
@@ -256,6 +258,10 @@ export default function AdminDashboardPage() {
               onExport={exportReport}
             />
           )}
+
+          {tab === "board" && <ArmadaBoard units={units} bookings={bookings} now={now} onOpenDetail={setDetailBookingId} />}
+
+          {tab === "accounting" && role === "owner" && <AccountingTab bookings={bookings} showToast={showToast} />}
 
           {tab === "categories" && (
             <CategoriesTab

@@ -43,10 +43,11 @@ function setup() {
 }
 const call = (user, body) => { globalThis.user = user; return POST({ json: async () => body, headers: { get: () => "application/json" } }); };
 
-test("Admin boleh input gaji, tidak boleh membayar", async () => {
+test("Admin tidak boleh mengelola atau membayar gaji", async () => {
   setup();
   const admin = { username: "admin", role: "admin" };
-  assert.equal((await call(admin, { action: "payroll", name: "Asep", period: "2027-01", salary: 0 })).status, 200);
+  assert.equal((await call(admin, { action: "payroll", name: "Asep", period: "2027-01", salary: 0 })).status, 403);
+  assert.equal((await call(admin, { action: "payroll_delete", id: 1 })).status, 403);
   assert.equal((await call(admin, { action: "pay", id: 1, method: "Tunai" })).status, 403);
 });
 test("Owner membayar: gaji pokok + tunjangan + bonus - potongan + honor", async () => {

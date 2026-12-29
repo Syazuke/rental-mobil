@@ -140,6 +140,11 @@ export const POST = handle(async (request) => {
     // Satu penulis pada satu waktu, supaya klik ganda dan lebih bayar tidak lolos.
     await conn.execute("SELECT setting_id FROM business_settings WHERE setting_id = 1 FOR UPDATE");
     await assertOpen(conn, date);
+    const limited = EXPENSES.filter((c) => c !== "Sewa unit rekanan");
+    if (!owner && limited.includes(category)) {
+      const [[spent]] = await conn.execute(`SELECT COALESCE(SUM(amount), 0) AS n FROM finance_transactions WHERE created_by = ? AND trx_date = ? AND cancel_reason IS NULL AND category IN (${limited.map(() => "?").join(", ")})`, [admin.username, date, ...limited]);
+      if (Number(spent.n) + amount > 500000) ownerOnly(admin, "mencatat pengeluaran lebih dari Rp500.000 dalam sehari");
+    }
     const [same] = await conn.execute("SELECT id FROM finance_transactions WHERE category = ? AND amount = ? AND IFNULL(booking_id, '') = ? AND description = ? AND cancel_reason IS NULL AND created_at > NOW() - INTERVAL 60 SECOND FOR UPDATE", [category, amount, bookingId || "", text(body.description)]);
     if (same.length) throw new HttpError(409, "Transaksi sama baru saja dicatat. Beri keterangan berbeda bila memang dua.");
     if (bookingId) {

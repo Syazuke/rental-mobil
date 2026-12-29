@@ -90,6 +90,14 @@ export function calcDays(start, end) {
   return diff >= 1 ? diff : 1;
 }
 
+export const TOLERANCE_HOURS = 6;
+
+export function billedDays(startDate, startTime, endDate, endTime) {
+  const hours = (Date.parse(`${endDate}T${endTime}:00Z`) - Date.parse(`${startDate}T${startTime}:00Z`)) / MS_PER_HOUR;
+  if (!(hours > 0)) return 1;
+  return Math.max(1, Math.floor(hours / 24) + (hours % 24 >= TOLERANCE_HOURS ? 1 : 0));
+}
+
 export function calcHours(startDt, endDt) {
   const sUtc = parseDateTimeUTC(startDt);
   const eUtc = parseDateTimeUTC(endDt);

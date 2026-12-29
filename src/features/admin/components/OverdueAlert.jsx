@@ -16,8 +16,8 @@ function WaButton({ href, icon: Icon, label, missing, className }) {
   return <a href={href} target="_blank" rel="noopener noreferrer" className={`${BUTTON} hover:opacity-90 ${className}`}><Icon className="w-3.5 h-3.5" /> {label}</a>;
 }
 
-export default function OverdueAlert({ overdueBookings, units, business, now, onMarkReturned }) {
-  const [open, setOpen] = useState(true);
+export default function OverdueAlert({ overdueBookings, units, business, now, onMarkReturned, defaultOpen }) {
+  const [open, setOpen] = useState(defaultOpen);
   const [confirming, setConfirming] = useState(null);
   if (overdueBookings.length === 0) return null;
 
@@ -29,7 +29,7 @@ export default function OverdueAlert({ overdueBookings, units, business, now, on
         <ChevronDown className={`w-4 h-4 ml-auto text-danger-text transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="mt-3 space-y-2 max-h-72 overflow-y-auto">
+        <div className="mt-3 space-y-2 lg:max-h-72 lg:overflow-y-auto">
           {overdueBookings.map(({ booking: b }) => {
             const late = formatLate(b, now);
             const unit = units.find((x) => x.unit_id === b.unit_id)?.unit_name || b.unit_id;
@@ -43,7 +43,7 @@ export default function OverdueAlert({ overdueBookings, units, business, now, on
                   <div className="text-sm text-ink">
                     <span className="font-bold">{b.customer_name}</span> <span className="text-danger-text font-semibold">&bull; {late === "0 menit" ? "baru jatuh tempo" : `terlambat ${late}`}</span>
                   </div>
-                  <div className="text-xs text-ink-muted mt-0.5">{car} &bull; {b.booking_id} &bull; Jatuh tempo {due} &bull; {b.phone_number}</div>
+                  <div className="text-xs text-ink-muted mt-0.5 break-words">{car} &bull; {b.booking_id} &bull; Jatuh tempo {due} &bull; {b.phone_number}</div>
                 </div>
                 <div className="flex flex-wrap gap-2 shrink-0">
                   <WaButton href={waLink(b.phone_number, toCustomer)} icon={MessageCircle} label="WA Pelanggan" missing="No. pelanggan kosong" className="bg-accent-soft text-accent-text border border-accent/30" />

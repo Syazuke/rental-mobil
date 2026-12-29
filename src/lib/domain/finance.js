@@ -1,4 +1,4 @@
-export const EXPENSES = ["BBM", "Cuci", "Sewa unit rekanan", "Servis", "Gaji"];
+export const EXPENSES = ["BBM", "Cuci", "Sewa unit rekanan", "Servis", "Gaji", "Pajak & STNK", "Asuransi", "Sewa Kantor", "Listrik & Internet", "Iklan", "Perlengkapan", "Bunga Angsuran", "Lain-lain"];
 const INCOME = ["DP", "Pelunasan"];
 const REFUNDS = ["Pengembalian DP", "Pengembalian Lebih Bayar"];
 const OTHER_IN = ["Jaminan Diterima", "Setoran Owner", "Saldo Awal"];
@@ -8,7 +8,7 @@ export const CATEGORIES = [...INCOME, OLD_DP, ...REFUNDS, ...EXPENSES, ...OTHER_
 export const BOOKING_REQUIRED = [...INCOME, ...REFUNDS, OLD_DP, "Sewa unit rekanan", "Jaminan Diterima", "Jaminan Dikembalikan"];
 
 // Uang keluar ke pelanggan dan uang milik Owner tidak boleh dicatat Admin.
-export const OWNER_CATEGORIES = [...REFUNDS, OLD_DP, "Gaji", "Setoran Owner", "Saldo Awal", "Ambil Owner", "Angsuran Kendaraan"];
+export const OWNER_CATEGORIES = [...REFUNDS, OLD_DP, "Gaji", "Setoran Owner", "Saldo Awal", "Ambil Owner", "Angsuran Kendaraan", "Bunga Angsuran"];
 
 export function cashSign(category) {
   if (category === OLD_DP) return 0;

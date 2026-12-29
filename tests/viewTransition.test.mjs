@@ -151,3 +151,17 @@ test("provider mencegat klik tautan internal dengan View Transitions API", () =>
   assert.match(provider, /router\.push\(/);
   assert.match(provider, /event\.preventDefault\(\)/);
 });
+
+test("reduced motion mematikan animasi view transition", () => {
+  const css = read("src/app/globals.css");
+  assert.match(
+    css,
+    /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?::view-transition-(?:old|new|group)\([^)]*\)[\s\S]*?animation:\s*none/,
+  );
+});
+
+test("SharedTransitionLink menghormati reduced motion", () => {
+  const link = read("src/components/shared/SharedTransitionLink.jsx");
+  assert.match(link, /prefersReducedMotion/);
+  assert.match(link, /!prefersReducedMotion\(\)/);
+});

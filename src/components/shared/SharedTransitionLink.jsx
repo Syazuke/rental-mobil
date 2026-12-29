@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { prefersReducedMotion } from "@/lib/utils/viewTransition";
 
 export function SharedTransitionLink({
   href,
@@ -34,7 +35,11 @@ export function SharedTransitionLink({
 
     e.preventDefault();
 
-    if (typeof document !== "undefined" && document.startViewTransition) {
+    if (
+      typeof document !== "undefined" &&
+      document.startViewTransition &&
+      !prefersReducedMotion()
+    ) {
       document.startViewTransition(
         () =>
           new Promise((resolve) => {

@@ -285,6 +285,15 @@ html[data-theme="light"] .about-page {
   border-radius: 1rem;
 }
 
+@media (prefers-reduced-motion: reduce) {
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 
 
 @property --admin-sidebar-width {

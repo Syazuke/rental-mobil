@@ -16,7 +16,7 @@ export const GET = handle(async () => {
     "SELECT data FROM business_settings WHERE setting_id = 1",
   );
   const bookings = admin
-    ? await query("SELECT * FROM bookings ORDER BY id DESC")
+    ? await query("SELECT b.*, v.chassis FROM bookings b LEFT JOIN vehicles v ON REPLACE(v.plate, ' ', '') = REPLACE(b.plate_number, ' ', '') ORDER BY b.id DESC")
     : [];
 
   const ledger = admin ? await query("SELECT * FROM finance_transactions") : [];

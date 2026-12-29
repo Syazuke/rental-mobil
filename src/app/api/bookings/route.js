@@ -1,4 +1,4 @@
-import { handle, HttpError, readJson, text } from "@/lib/server/http";
+import { handle, HttpError, readJson, text, requireAdmin } from "@/lib/server/http";
 import { transaction } from "@/lib/server/db";
 import {
   calcDays,
@@ -68,7 +68,14 @@ export const POST = handle(async (request) => {
     ? (rawNotes ? `${hourlyNote} ${rawNotes}` : hourlyNote).slice(0, 1000)
     : rawNotes;
 
+  const staff = await requireAdmin().catch(() => null);
+  if (!staff && start < new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" })) throw new HttpError(400, "Tanggal sewa sudah lewat.");
+
   return transaction(async (conn) => {
+    if (!staff) {
+      const [[n]] = await conn.execute("SELECT COUNT(*) AS total, COALESCE(SUM(phone_number = ?), 0) AS mine FROM bookings WHERE booking_status = 'Pending' AND created_at > NOW() - INTERVAL 10 MINUTE", [phone]);
+      if (n.mine >= 3 || n.total >= 20) throw new HttpError(429, "Terlalu banyak booking. Coba lagi nanti atau hubungi kami.");
+    }
     const [[unit]] = await conn.execute(
       "SELECT unit_id, price, service_type FROM units WHERE unit_id = ? AND active = 1",
       [text(body.unit_id, 20)],
@@ -93,6 +100,8 @@ export const POST = handle(async (request) => {
     });
     const booking = {
       customer_name: name,
+      source: staff ? text(body.source, 20) || "Datang langsung" : "Website",
+      source_detail: staff ? text(body.source_detail, 100) : "",
       phone_number: phone,
       address: text(body.address, 255),
       unit_id: unit.unit_id,
@@ -107,13 +116,15 @@ export const POST = handle(async (request) => {
       service_addon: addon,
       addon_fee: addonFee,
       unit_price_snapshot: unit.price,
-      estimated_price: isHourly ? 0 : unit.price * duration + addonFee,
+      estimated_price: unit.price * duration + addonFee,
       booking_status: "Pending",
       notes: finalNotes,
       history: [
         { status: "Pending", time: now, note: "Booking dikirim pelanggan" },
       ],
     };
+
+    if (staff && booking.source !== "Website" && !booking.source_detail) throw new HttpError(400, "Isi asal pelanggan: dari siapa atau dari mana.");
 
     const keys = Object.keys(booking);
     const [result] = await conn.execute(
@@ -131,6 +142,8 @@ export const POST = handle(async (request) => {
       booking: {
         booking_id: bookingId,
         ...booking,
+        source: undefined,
+        source_detail: undefined,
         duration_unit: durationUnit,
         duration_value: durationValue,
         ...(isHourly ? { start_datetime: startDatetime, end_datetime: endDatetime } : {}),

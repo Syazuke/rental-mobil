@@ -13,7 +13,9 @@ const FIELDS = [
   ["estimated_price", "Total biaya (Rp)", "number"],
   ["nik", "NIK (cocokkan dengan KTP asli)", "text"],
   ["address", "Alamat", "text"],
-  ["plate_number", "Plat nomor", "text"],
+  ["plate_number", "Plat nomor atau no. rangka (isi salah satu)", "text"],
+  ["source_detail", "Asal pelanggan (dari siapa / dari mana)", "text"],
+  ["damage_note", "Kerusakan saat kembali (biaya ke penyewa: isi di Denda)", "text"],
   ["driver_name", "Sopir", "text"],
 ];
 const INPUT = "w-full mt-1 px-3 py-2 rounded-lg bg-elevated border border-line text-ink";
@@ -54,6 +56,7 @@ export default function RentalPanel({ booking, unitName, business }) {
           Terlambat {late} jam: {late >= 6 ? "kena denda (nominal ditentukan owner)" : "belum kena denda"}
         </div>
       )}
+      {booking.plate_number && <div>Mobil: {booking.plate_number} · No. rangka: {booking.chassis || "belum diisi"}</div>}
       <div className="grid sm:grid-cols-2 gap-3">
         {FIELDS.map(([key, label, type]) => (
           <label key={key}>
@@ -61,6 +64,12 @@ export default function RentalPanel({ booking, unitName, business }) {
             <input type={type} value={form[key] ?? ""} onChange={(e) => set(key, e.target.value)} className={INPUT} />
           </label>
         ))}
+        <label>
+          Sumber pelanggan
+          <select value={form.source || ""} onChange={(e) => set("source", e.target.value)} className={INPUT}>
+            {["", "Website", "Datang langsung", "Langganan", "Pegawai", "Rekanan"].map((s) => <option key={s} value={s}>{s || "Pilih"}</option>)}
+          </select>
+        </label>
         <label>
           Paket
           <select value={form.package_hours} onChange={(e) => set("package_hours", e.target.value)} className={INPUT}>

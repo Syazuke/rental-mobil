@@ -39,3 +39,10 @@ export async function readJson(request) {
 }
 
 export const text = (value, max = 255) => String(value ?? "").trim().slice(0, max);
+export const ownerOnly = (admin, what) => {
+  if (admin.role !== "owner") throw new HttpError(403, `Hanya owner yang bisa ${what}.`);
+};
+
+// Jejak perubahan: hanya ditambah, tidak pernah diubah oleh aplikasi.
+export const audit = (conn, admin, action, ref, before, after) =>
+  conn.execute("INSERT INTO audit_log (username, action, ref, before_data, after_data) VALUES (?, ?, ?, ?, ?)", [admin.username, action, String(ref), JSON.stringify(before ?? null), JSON.stringify(after ?? null)]);

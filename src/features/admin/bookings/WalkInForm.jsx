@@ -7,7 +7,7 @@ import { calcDays, formatRupiah } from "@/lib/utils/format";
 
 const FIELD = "bg-elevated border border-line rounded-lg px-3 py-2 text-sm text-ink placeholder:text-ink-subtle min-w-0";
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
-const empty = () => ({ customer_name: "", phone_number: "", unit_id: "", start_date: today(), end_date: today(), driver: false, paid: "", method: "Tunai" });
+const empty = () => ({ customer_name: "", phone_number: "", unit_id: "", start_date: today(), end_date: today(), driver: false, source: "Datang langsung", source_detail: "", paid: "", method: "Tunai" });
 
 export default function WalkInForm({ onSaved }) {
   const { units, reload, showToast } = useRental();
@@ -53,6 +53,8 @@ export default function WalkInForm({ onSaved }) {
         <option value="">Pilih unit</option>
         {units.filter((u) => u.active).map((u) => <option key={u.unit_id} value={u.unit_id}>{u.unit_name} · {formatRupiah(u.price)}</option>)}
       </select>
+      <input required placeholder="Dari siapa / dari mana" value={form.source_detail} onChange={set("source_detail")} className={FIELD} />
+      <select value={form.source} onChange={set("source")} className={FIELD}>{["Datang langsung", "Langganan", "Pegawai", "Rekanan"].map((s) => <option key={s}>{s}</option>)}</select>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.driver} onChange={(e) => setForm({ ...form, driver: e.target.checked })} /> Pakai supir</label>
       <label className="grid gap-1 text-xs text-ink-muted">Mulai<input type="date" required value={form.start_date} onChange={set("start_date")} className={FIELD} /></label>
       <label className="grid gap-1 text-xs text-ink-muted">Kembali<input type="date" required min={form.start_date} value={form.end_date} onChange={set("end_date")} className={FIELD} /></label>

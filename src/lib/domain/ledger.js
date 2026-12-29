@@ -1,5 +1,5 @@
 // Buku besar berbasis kas. Fungsi murni supaya bisa diuji tanpa database.
-import { billing, cashSign, OLD_DP } from "@/lib/domain/finance";
+import { billing, cashSign, NON_CASH } from "@/lib/domain/finance";
 import { depositHeld } from "@/lib/domain/guards";
 
 const rp = (n) => (n < 0 ? "-" : "") + Math.abs(n).toLocaleString("id-ID");
@@ -18,7 +18,7 @@ export function periodRange(mode, date) {
 }
 
 export function buildLedger({ rows, bookings = [], units = [], extras = [], from, to }) {
-  const live = rows.filter((r) => !r.cancel_reason && r.category !== OLD_DP && r.trx_date <= to)
+  const live = rows.filter((r) => !r.cancel_reason && !NON_CASH.includes(r.category) && r.trx_date <= to)
     .sort((a, b) => a.trx_date.localeCompare(b.trx_date) || a.id - b.id);
   const entry = (r) => {
     const b = bookings.find((x) => x.booking_id === r.booking_id);

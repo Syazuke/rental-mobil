@@ -9,7 +9,7 @@ import { Card, Field, FIELD, BUTTON, PageHeader, Stat, Table } from "../componen
 import { api } from "@/lib/utils/api";
 import { downloadFinanceReport } from "@/lib/domain/financeExport";
 import { formatRupiah } from "@/lib/utils/format";
-import { billing, BOOKING_REQUIRED, CATEGORIES, OWNER_CATEGORIES, EXPENSES, OLD_DP, summarize } from "@/lib/domain/finance";
+import { billing, BOOKING_REQUIRED, CATEGORIES, OWNER_CATEGORIES, EXPENSES, NON_CASH, summarize } from "@/lib/domain/finance";
 
 const URL = "/api/admin/finance";
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
@@ -17,10 +17,10 @@ const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jak
 export default function FinanceTab({ section, role, title, bookings, showToast }) {
   const [rows, setRows] = useState([]);
   const [month, setMonth] = useState(today().slice(0, 7));
-  const [form, setForm] = useState({ trx_date: today(), category: "DP", booking_id: "", method: "Transfer", amount: "", description: "" });
+  const [form, setForm] = useState({ trx_date: today(), category: "DP", booking_id: "", method: "Transfer", amount: "", description: "", plate: "" });
   const [more, setMore] = useState({ extras: [], payroll: [] });
   const [saving, setSaving] = useState(false);
-  const { reload, business } = useRental();
+  const { reload, business, units } = useRental();
 
   const load = useCallback(() => api(URL).then((d) => { setRows(d.rows); setMore(d); }).catch((e) => showToast(e.message, "error")), [showToast]);
   useEffect(() => { load(); }, []);
@@ -44,7 +44,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
 
   function submit(e) {
     e.preventDefault();
-    send({ ...form, amount: Number(form.amount) }, () => setForm({ ...form, amount: "", description: "", booking_id: "" }));
+    send({ ...form, plate: EXPENSES.includes(form.category) ? form.plate : "", amount: Number(form.amount) }, () => setForm({ ...form, amount: "", description: "", booking_id: "", plate: "" }));
   }
 
   function cancel(id) {
@@ -98,7 +98,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
               {bookings.map((b) => <option key={b.booking_id} value={b.booking_id}>{b.booking_id} · {b.customer_name}</option>)}
             </select>
           </Field>
-          {form.category !== OLD_DP && (
+          {!NON_CASH.includes(form.category) && (
             <Field label="Metode">
               <select value={form.method} onChange={set("method")} className={FIELD}>
                 <option>Transfer</option>
@@ -107,6 +107,14 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
             </Field>
           )}
           <Field label="Jumlah (Rp)"><input type="number" min="1" required value={form.amount} onChange={set("amount")} className={FIELD} /></Field>
+          {EXPENSES.includes(form.category) && (
+            <Field label="Untuk mobil (opsional)">
+              <select value={form.plate} onChange={set("plate")} className={FIELD}>
+                <option value="">Umum</option>
+                {units.flatMap((u) => u.vehicles || []).map((v) => <option key={v.plate}>{v.plate}</option>)}
+              </select>
+            </Field>
+          )}
           <Field label="Keterangan"><input required={form.category === "Lain-lain"} value={form.description} onChange={set("description")} className={FIELD} /></Field>
           <div className="sm:col-span-2 xl:col-span-3 flex justify-end"><button disabled={saving} className={BUTTON}>Simpan transaksi</button></div>
         </form>

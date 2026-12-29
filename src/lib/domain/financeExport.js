@@ -4,7 +4,7 @@ import { billing, cashSign, EXPENSES, OLD_DP, payTotal, periodsOf } from "./fina
 const INC = ["DP", "Pelunasan"];
 const REF = ["Pengembalian DP", "Pengembalian Lebih Bayar"];
 const OIN = ["Jaminan Diterima", "Setoran Owner"];
-const OOUT = ["Jaminan Dikembalikan", "Ambil Owner", "Angsuran Kendaraan"];
+const OOUT = ["Jaminan Dikembalikan", "Ambil Owner", "Angsuran Kendaraan", "Beli Kendaraan"];
 const MONEY = "#,##0;(#,##0);-";
 
 const column = (i) => XLSX.utils.encode_col(i);
@@ -31,10 +31,10 @@ export function buildFinanceWorkbook({ role, rows: allRows, bookings, month, bus
   const col = (c) => `Transaksi!$${c}$5:$${c}$${end}`;
   const active = list.filter((r) => !r.cancel_reason);
 
-  const trx = [[title("Buku Transaksi")], [businessName], [], head(["No.", "Tanggal", "Kategori", "Kode Booking", "Keterangan", "Metode", "Masuk", "Keluar", "DP Lama (tanpa uang)", "Diinput", "Status", "Alasan Batal"])];
+  const trx = [[title("Buku Transaksi")], [businessName], [], head(["No.", "Tanggal", "Kategori", "Kode Booking", "Keterangan", "Metode", "Masuk", "Keluar", "Tanpa Uang", "Diinput", "Status", "Alasan Batal"])];
   for (const r of list) {
     const sign = cashSign(r.category);
-    trx.push([`TR-${String(r.id).padStart(3, "0")}`, day(r.trx_date), r.category, r.booking_id || "", r.description, r.method, sign > 0 ? num(r.amount) : "", sign < 0 ? num(r.amount) : "", r.category === OLD_DP ? num(r.amount) : "", r.created_by, r.cancel_reason ? "Batal" : "Aktif", r.cancel_reason || ""]);
+    trx.push([`TR-${String(r.id).padStart(3, "0")}`, day(r.trx_date), r.category, r.booking_id || "", r.description, r.method, sign > 0 ? num(r.amount) : "", sign < 0 ? num(r.amount) : "", sign === 0 ? num(r.amount) : "", r.created_by, r.cancel_reason ? "Batal" : "Aktif", r.cancel_reason || ""]);
   }
 
   const part = (c, cat, extra) => `SUMIFS(${col(c)},${col("K")},"Aktif",${col("C")},"${cat}"${extra})`;

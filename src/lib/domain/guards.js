@@ -4,7 +4,7 @@ const sum = (rows, categories) => active(rows).filter((r) => categories.includes
 
 export const depositHeld = (rows) => sum(rows, ["Jaminan Diterima"]) - sum(rows, ["Jaminan Dikembalikan"]);
 
-const paidNet = (rows) => sum(rows, ["DP", "Pelunasan", "DP Sebelum Sistem"]) - sum(rows, ["Pengembalian DP", "Pengembalian Lebih Bayar"]);
+const paidNet = (rows) => sum(rows, ["DP", "Pelunasan", "DP Sebelum Sistem"]) - sum(rows, ["Pengembalian DP", "Pengembalian Lebih Bayar", "Uang Muka Hangus"]);
 
 // Pembatalan tidak boleh membuat saldo booking (pembayaran atau jaminan) menjadi minus.
 export function breaksBalance(rows, id) {

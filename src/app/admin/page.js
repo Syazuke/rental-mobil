@@ -10,6 +10,7 @@ import AdminSidebar from "@/features/admin/components/AdminSidebar";
 import { getDueTime } from "@/lib/utils/format";
 import OverdueAlert from "@/features/admin/components/OverdueAlert";
 import OverviewTab from "@/features/admin/overview/OverviewTab";
+import GarageTab from "@/features/admin/units/GarageTab";
 import UnitsTab from "@/features/admin/units/UnitsTab";
 import BookingsTab from "@/features/admin/bookings/BookingsTab";
 import CategoriesTab from "@/features/admin/units/CategoriesTab";
@@ -238,6 +239,8 @@ export default function AdminDashboardPage() {
               onOpenBookingDetail={setDetailBookingId}
             />
           )}
+
+          {tab === "garage" && <GarageTab />}
 
           {tab === "units" && (
             <UnitsTab

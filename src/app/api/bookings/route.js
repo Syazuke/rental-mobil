@@ -131,7 +131,8 @@ export const POST = handle(async (request) => {
       unit_price_snapshot: isHourly
         ? Number(unit.hourly_price) || 0
         : Number(unit.price) || 0,
-      estimated_price: pricing.total ?? 0,
+      // Staf mengisi harga untuk paket atau unit tanpa tarif.
+      estimated_price: staff && Number.isInteger(body.manual_price) && body.manual_price > 0 ? body.manual_price : pricing.total ?? 0,
       booking_status: "Pending",
       notes: finalNotes,
       history: [

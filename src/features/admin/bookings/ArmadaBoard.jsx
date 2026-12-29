@@ -43,12 +43,12 @@ export default function ArmadaBoard({ units, bookings, now, onOpenDetail }) {
       </div>
 
       <div className="overflow-x-auto bg-surface border border-line rounded-2xl">
-        <table className="text-xs border-collapse">
+        <table className="w-full text-xs border-collapse [&_th]:border [&_th]:border-line [&_td]:border [&_td]:border-line">
           <thead>
             <tr>
               <th className="sticky left-0 bg-surface text-left p-2 min-w-36">Mobil</th>
               {board.days.map((d) => (
-                <th key={d} className={`w-8 p-1 ${d === today ? "bg-brand text-brand-fg" : "text-ink-muted"}`}>{Number(d.slice(8))}</th>
+                <th key={d} className={`min-w-8 p-1 ${d === today ? "bg-brand text-brand-fg" : "text-ink-muted"}`}>{Number(d.slice(8))}</th>
               ))}
             </tr>
           </thead>
@@ -62,7 +62,7 @@ export default function ArmadaBoard({ units, bookings, now, onOpenDetail }) {
                 {row.cells.map((cell) => {
                   const [code, label, tone] = STATES[cell.state] || [];
                   return (
-                    <td key={cell.day} className="p-0.5 text-center">
+                    <td key={cell.day} className={`p-0.5 text-center ${cell.day === today ? "bg-brand/10" : ""}`}>
                       {code && (
                         <button type="button" title={`${label}: ${cell.ids.join(", ")}`} onClick={() => onOpenDetail(cell.ids.at(-1))} className={`w-7 h-8 rounded font-bold cursor-pointer ${tone}`}>
                           {code}

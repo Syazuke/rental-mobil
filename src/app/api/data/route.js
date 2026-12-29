@@ -27,7 +27,7 @@ export const GET = handle(async () => {
 
   const ledger = admin ? await query("SELECT * FROM finance_transactions") : [];
   const extras = admin ? await query("SELECT * FROM finance_booking_extras") : [];
-  const fleet = admin ? await query("SELECT plate, chassis, unit_id, ownership FROM vehicles ORDER BY plate") : [];
+  const fleet = admin ? await query("SELECT * FROM vehicles ORDER BY plate") : [];
   const payment = (b) => {
     const { total, paid, due } = billing(b, ledger, extras);
     return { total, paid, due, payment_status: total > 0 && due === 0 ? "Lunas" : paid > 0 ? "DP" : "Belum Bayar" };

@@ -67,6 +67,12 @@ async function saveUnit(body, admin) {
     "image_url",
   ];
 
+  // Spesifikasi hanya diubah bila dikirim form.
+  if (Array.isArray(body.features)) {
+    columns.push("features", "ac", "doors");
+    values.push(JSON.stringify(body.features.map((f) => text(f, 60)).filter(Boolean).slice(0, 30)), body.ac === "Tidak" ? "Tidak" : "Ya", Number.parseInt(body.doors, 10) || 0);
+  }
+
   return transaction(async (conn) => {
     if (body.unit_id) {
       const unitId = text(body.unit_id, 20);
@@ -153,11 +159,32 @@ async function saveBusiness(body, admin) {
 }
 
 async function saveVehicle(body, admin) {
-  ownerOnly(admin, "mendaftarkan kendaraan");
   const plate = text(body.plate, 15).replace(/\s+/g, "").toUpperCase();
   if (!plate || !["Milik", "Titipan", "Rekanan"].includes(body.ownership)) throw new HttpError(400, "Plat dan status kepemilikan wajib diisi.");
-  await query("INSERT INTO vehicles (plate, chassis, unit_id, ownership) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE chassis = VALUES(chassis), unit_id = VALUES(unit_id), ownership = VALUES(ownership)", [plate, text(body.chassis, 30).toUpperCase() || null, text(body.unit_id, 20), body.ownership]);
-  return { ok: true };
+  const data = {
+    chassis: text(body.chassis, 30).toUpperCase() || null,
+    unit_id: text(body.unit_id, 20),
+    ownership: body.ownership,
+    engine_no: text(body.engine_no, 30).toUpperCase() || null,
+    color: text(body.color, 30) || null,
+    year: Number.parseInt(body.year, 10) || null,
+    stnk_name: text(body.stnk_name, 100) || null,
+    tax_due: text(body.tax_due, 10) || null,
+    stnk_expiry: text(body.stnk_expiry, 10) || null,
+    note: text(body.note, 255) || null,
+  };
+  if (data.year && (data.year < 1980 || data.year > new Date().getFullYear() + 1)) throw new HttpError(400, "Tahun kendaraan tidak valid.");
+  return transaction(async (conn) => {
+    const [[unit]] = await conn.execute("SELECT unit_id FROM units WHERE unit_id = ?", [data.unit_id]);
+    if (!unit) throw new HttpError(400, "Pilih model unit.");
+    const [[old]] = await conn.execute("SELECT * FROM vehicles WHERE plate = ? FOR UPDATE", [plate]);
+    if (old && body.isNew) throw new HttpError(400, "Plat sudah terdaftar. Tekan Ubah pada daftar.");
+    if (old && old.ownership !== data.ownership) ownerOnly(admin, "mengubah status kepemilikan");
+    const keys = Object.keys(data);
+    await conn.execute(`INSERT INTO vehicles (plate, ${keys.join(", ")}) VALUES (?${", ?".repeat(keys.length)}) ON DUPLICATE KEY UPDATE ${keys.map((k) => `${k} = VALUES(${k})`).join(", ")}`, [plate, ...Object.values(data)]);
+    await audit(conn, admin, "kendaraan", plate, old || null, data);
+    return { ok: true };
+  });
 }
 
 const ACTIONS = {

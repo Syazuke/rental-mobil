@@ -9,7 +9,7 @@ import { computeBookingPrice } from "@/lib/domain/pricing";
 const FIELD = "bg-elevated border border-line rounded-lg px-3 py-2 text-sm text-ink placeholder:text-ink-subtle min-w-0";
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
 const clock = () => nowDateTimeLocal().slice(11, 16);
-const empty = () => ({ start_time: clock(), end_time: clock(),  customer_name: "", phone_number: "", unit_id: "", start_date: today(), end_date: addDaysISO(today(), 1), driver: false, source: "Datang langsung", source_detail: "", paid: "", method: "Tunai" });
+const empty = () => ({ start_time: clock(), end_time: clock(),  customer_name: "", phone_number: "", unit_id: "", start_date: today(), end_date: addDaysISO(today(), 1), driver: false, source: "Datang langsung", source_detail: "", service: "Lepas Kunci", price: "", paid: "", method: "Tunai" });
 
 export default function WalkInForm({ onSaved }) {
   const { units, business, reload, showToast } = useRental();
@@ -27,12 +27,20 @@ export default function WalkInForm({ onSaved }) {
     addon: form.driver ? "driver" : "none",
   });
 
+  const manual = form.service !== "Lepas Kunci" && form.service !== "Dengan Sopir";
+  const needsPrice = manual || !pricing.total;
+
+  function pickService(e) {
+    const service = e.target.value;
+    setForm({ ...form, service, driver: service !== "Lepas Kunci", price: "" });
+  }
+
   async function submit(e) {
     e.preventDefault();
     setSaving(true);
     let id;
     try {
-      const { booking } = await api("/api/bookings", "POST", { ...form, service_addon: form.driver ? "driver" : "none", pickup_location: "Di tempat", return_location: "Di tempat", notes: "Pesanan di tempat" });
+      const { booking } = await api("/api/bookings", "POST", { ...form, service_addon: form.driver ? "driver" : "none", pickup_location: "Di tempat", return_location: "Di tempat", notes: `Layanan: ${form.service}. Pesanan di tempat`, manual_price: needsPrice ? Number(form.price) : undefined });
       id = booking.booking_id;
       await api(`/api/bookings/${id}`, "PATCH", { status: "Confirmed" });
       const paid = Number(form.paid);
@@ -62,14 +70,15 @@ export default function WalkInForm({ onSaved }) {
       </select>
       <input required placeholder="Dari siapa / dari mana" value={form.source_detail} onChange={set("source_detail")} className={FIELD} />
       <select value={form.source} onChange={set("source")} className={FIELD}>{["Datang langsung", "Langganan", "Pegawai", "Rekanan"].map((s) => <option key={s}>{s}</option>)}</select>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.driver} onChange={(e) => setForm({ ...form, driver: e.target.checked })} /> Pakai supir</label>
+      <label className="grid gap-1 text-xs text-ink-muted">Layanan<select value={form.service} onChange={pickService} className={FIELD}>{["Lepas Kunci", "Dengan Sopir", "Drop Bandara/Stasiun", "Paket Tour", "Ziarah", "Acara Keluarga", "Mobil Pernikahan"].map((s) => <option key={s}>{s}</option>)}</select></label>
+      {needsPrice && <label className="grid gap-1 text-xs text-ink-muted">Harga kesepakatan (Rp)<input type="number" required min="1" value={form.price} onChange={set("price")} className={FIELD} /></label>}
       <label className="grid gap-1 text-xs text-ink-muted">Mulai<input type="date" required value={form.start_date} onChange={set("start_date")} className={FIELD} /></label>
       <label className="grid gap-1 text-xs text-ink-muted">Jam mulai<input type="time" required value={form.start_time} onChange={set("start_time")} className={FIELD} /></label>
       <label className="grid gap-1 text-xs text-ink-muted">Kembali<input type="date" required min={form.start_date} value={form.end_date} onChange={set("end_date")} className={FIELD} /></label>
       <label className="grid gap-1 text-xs text-ink-muted">Jam kembali<input type="time" required value={form.end_time} onChange={set("end_time")} className={FIELD} /></label>
       <label className="grid gap-1 text-xs text-ink-muted">Dibayar sekarang (Rp)<input type="number" min="0" value={form.paid} onChange={set("paid")} className={FIELD} /></label>
       <label className="grid gap-1 text-xs text-ink-muted">Metode<select value={form.method} onChange={set("method")} className={FIELD}><option>Tunai</option><option>Transfer</option></select></label>
-      <div className="text-sm self-center">Total: <b className="text-brand-text">{formatTarif(pricing.total)}</b> ({days} hari)</div>
+      <div className="text-sm self-center">Total: <b className="text-brand-text">{formatTarif(needsPrice ? Number(form.price) : pricing.total)}</b> ({days} hari)</div>
       <button disabled={saving} className="bg-brand hover:bg-brand-hover text-brand-fg font-bold rounded-lg px-4 py-2 text-sm disabled:opacity-50 cursor-pointer">Simpan pesanan</button>
     </form>
   );

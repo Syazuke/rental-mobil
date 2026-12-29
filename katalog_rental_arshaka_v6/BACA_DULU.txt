@@ -1,0 +1,10 @@
+PEMBARUAN v6 - CV. ARSHAKA PUTRA PRATAMA FAMILY
+- katalog.csv/.json : hanya 40 unit Arshaka (30 mobil, 10 motor)
+- layanan.csv       : draf isi tiap layanan
+- syarat_sewa.csv   : draf jawaban; ganti semua [..]
+- stok_per_kota.csv : 40 unit, Tasikmalaya
+Fasilitas, karaoke, TV, dan koper adalah perkiraan: cek tiap unit sebelum ditayangkan.
+Harga hanya terisi untuk 21 unit lama (perkiraan dari data awal aplikasi).
+
+HAK FOTO: pakai foto unit sendiri, foto dari diler/merek dengan izin tertulis, atau foto berlisensi.
+Tutup pelat nomor sebelum foto ditayangkan.

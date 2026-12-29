@@ -288,6 +288,7 @@ export default function AdminDashboardPage() {
               bForm={bForm}
               setBForm={setBForm}
               onSubmit={handleSaveBusiness}
+              readOnly={role !== "owner"}
             />
           )}
 
@@ -310,6 +311,7 @@ export default function AdminDashboardPage() {
         <UnitFormModal
           unit={unitModal.unit}
           categories={categories}
+          canEditPrice={role === "owner"}
           onSave={handleSaveUnit}
           onClose={closeUnitModal}
         />

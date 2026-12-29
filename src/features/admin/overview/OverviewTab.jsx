@@ -25,7 +25,7 @@ import {
   YAxis,
 } from "recharts";
 import { useTheme } from "@/context/ThemeContext";
-import { formatRupiah, getOverdueDays } from "@/lib/utils/format";
+import { formatLate, formatRupiah, getOverdueDays } from "@/lib/utils/format";
 import { buildFleetByCategory, buildOpsSummary } from "@/lib/domain/adminMetrics";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { getChartTheme } from "../adminConfig";
@@ -63,9 +63,9 @@ export default function OverviewTab({
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5 shrink-0">
-          <button onClick={onAddUnit} className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer">
+          {onAddUnit && <button onClick={onAddUnit} className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer">
             <Plus className="w-4 h-4" /> Tambah Unit
-          </button>
+          </button>}
           <button onClick={onGoToBookings} className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer">
             <Clock className="w-4 h-4" /> Menunggu Konfirmasi ({stats.pendingCount})
           </button>
@@ -181,7 +181,7 @@ export default function OverviewTab({
                       <td className="py-3 font-medium text-ink whitespace-nowrap">{b.customer_name}</td>
                       <td className="py-3 text-ink-muted text-xs">
                         <div>{u ? u.unit_name : b.unit_id}</div>
-                        {lateDays > 0 && <StatusBadge status="overdue" label={`Belum Dikembalikan (${lateDays} hari)`} />}
+                        {lateDays > 0 && <StatusBadge status="overdue" label={`Belum Dikembalikan (${formatLate(b, now)})`} />}
                       </td>
                       <td className="py-3 text-right font-semibold text-xs text-ink whitespace-nowrap">{formatRupiah(b.estimated_price)}</td>
                       <td className="py-3 text-right"><StatusBadge status={b.booking_status} /></td>

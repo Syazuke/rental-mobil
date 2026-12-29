@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 function easeInOutCubic(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
 export function BackToTopButton() {
+  const isAdmin = usePathname()?.startsWith("/admin");
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
@@ -43,6 +45,8 @@ export function BackToTopButton() {
   };
 
   const translateY = (1 - progress) * 10;
+
+  if (isAdmin) return null;
 
   return (
     <button

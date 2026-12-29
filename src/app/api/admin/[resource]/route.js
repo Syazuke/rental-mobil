@@ -16,6 +16,7 @@ const BUSINESS_FIELDS = [
   "subtitle",
   "phone",
   "wa_number",
+  "owner_wa",
   "email",
   "address",
   "hours",

@@ -12,9 +12,9 @@ export default function UnitsTab({ units, getCategoryName, onAddUnit, onEditUnit
           <h1 className="text-2xl font-extrabold text-ink">Manajemen Unit</h1>
           <p className="text-sm text-ink-muted">Tambah, ubah, aktifkan, atau nonaktifkan unit armada.</p>
         </div>
-        <button onClick={onAddUnit} className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg text-sm font-semibold inline-flex items-center gap-2 w-fit cursor-pointer">
+        {onAddUnit && <button onClick={onAddUnit} className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg text-sm font-semibold inline-flex items-center gap-2 w-fit cursor-pointer">
           <Plus className="w-4 h-4" /> Tambah Unit Baru
-        </button>
+        </button>}
       </div>
       <div className="bg-surface rounded-2xl border border-line overflow-x-auto card-shadow">
         <table className="w-full text-sm">

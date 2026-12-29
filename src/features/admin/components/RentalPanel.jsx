@@ -1,46 +1,86 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRental } from "@/context/RentalContext";
 import { api } from "@/lib/utils/api";
 import { printInvoice } from "@/lib/domain/invoice";
 import { isRunning, lateHours } from "@/lib/domain/rental";
+import { formatLate, formatRupiah } from "@/lib/utils/format";
 
-const FIELDS = [
-  ["start_time", "Jam mulai", "time"],
-  ["end_date", "Tanggal kembali (ubah untuk perpanjang)", "date"],
-  ["end_time", "Jam kembali", "time"],
-  ["estimated_price", "Total biaya (Rp)", "number"],
-  ["nik", "NIK (cocokkan dengan KTP asli)", "text"],
-  ["address", "Alamat", "text"],
-  ["plate_number", "Plat nomor atau no. rangka (isi salah satu)", "text"],
-  ["source_detail", "Asal pelanggan (dari siapa / dari mana)", "text"],
-  ["damage_note", "Kerusakan saat kembali (biaya ke penyewa: isi di Denda)", "text"],
-  ["driver_name", "Sopir", "text"],
-];
-const INPUT = "w-full mt-1 px-3 py-2 rounded-lg bg-elevated border border-line text-ink";
+const INPUT = "w-full mt-1 px-3 py-2.5 rounded-lg bg-elevated border border-line text-ink text-sm";
+const SOURCES = ["Website", "Datang langsung", "Langganan", "Pegawai", "Rekanan"];
 
-export default function RentalPanel({ booking, unitName, business }) {
+function Section({ title, children }) {
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-sm font-bold text-ink mb-1">{title}</legend>
+      <div className="grid sm:grid-cols-2 gap-3">{children}</div>
+    </fieldset>
+  );
+}
+
+export default function RentalPanel({ booking, unitName, business, vehicles = [], now }) {
   const { reload, showToast } = useRental();
   const [form, setForm] = useState(booking);
   const [dirty, setDirty] = useState(false);
-  const late = lateHours(booking);
-  const closed = ["Rejected", "Cancelled"].includes(booking.booking_status);
-  if (closed) return null;
+  const [priceEdited, setPriceEdited] = useState(false);
+  const [owner, setOwner] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const snapshot = JSON.stringify(booking);
+
+  useEffect(() => {
+    api("/api/auth/me").then((me) => setOwner(me.role === "owner")).catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (!dirty) setForm(JSON.parse(snapshot));
+  }, [snapshot, dirty]);
+
+  if (["Rejected", "Cancelled"].includes(booking.booking_status)) return null;
+
+  const running = isRunning(booking);
+  const done = booking.booking_status === "Completed";
+  const late = lateHours(booking, now);
+  const needsDriver = booking.service_addon === "driver";
+  const missing = [
+    !form.nik && "NIK",
+    !form.address && "alamat",
+    !form.source && "sumber pelanggan",
+    form.source && form.source !== "Website" && !form.source_detail && "asal pelanggan",
+    !form.plate_number && "plat / no. rangka",
+    needsDriver && !form.driver_name && "nama sopir",
+  ].filter(Boolean);
 
   const set = (key, value) => {
-    setForm({ ...form, [key]: value });
+    setForm((f) => ({ ...f, [key]: value }));
     setDirty(true);
   };
 
+  const addDay = () => {
+    const next = new Date(`${form.end_date}T00:00:00Z`);
+    next.setUTCDate(next.getUTCDate() + 1);
+    set("end_date", next.toISOString().slice(0, 10));
+  };
+
+  const input = (key, label, props = {}) => (
+    <label className={props.wide ? "sm:col-span-2" : undefined}>
+      {label}
+      <input type={props.type || "text"} list={props.list} inputMode={props.inputMode} maxLength={props.maxLength} value={form[key] ?? ""} onChange={(e) => set(key, e.target.value)} className={INPUT} />
+    </label>
+  );
+
   async function save(start = false) {
+    setBusy(true);
+    const { estimated_price, ...body } = form;
     try {
-      await api(`/api/bookings/${encodeURIComponent(booking.booking_id)}/detail`, "PATCH", { ...form, start });
+      await api(`/api/bookings/${encodeURIComponent(booking.booking_id)}/detail`, "PATCH", { ...body, ...(priceEdited && { estimated_price }), start });
       await reload();
       setDirty(false);
+      setPriceEdited(false);
       showToast(start ? "Sewa sedang berjalan." : "Data sewa disimpan.");
     } catch (err) {
       showToast(err.message, "error");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -50,26 +90,37 @@ export default function RentalPanel({ booking, unitName, business }) {
   }
 
   return (
-    <div className="p-4 rounded-xl border border-line space-y-3 text-xs text-ink-muted">
+    <div className="p-4 rounded-2xl border border-line space-y-5 text-xs text-ink-muted">
       {late > 0 && (
-        <div className="text-red-400 font-semibold">
-          Terlambat {late} jam: {late >= 6 ? "kena denda (nominal ditentukan owner)" : "belum kena denda"}
+        <div className="text-danger-text font-semibold">
+          Terlambat {formatLate(booking, now)}: {late >= 6 ? "kena denda (nominal ditentukan owner)" : "belum kena denda"}
         </div>
       )}
-      {booking.plate_number && <div>Mobil: {booking.plate_number} · No. rangka: {booking.chassis || "belum diisi"}</div>}
-      <div className="grid sm:grid-cols-2 gap-3">
-        {FIELDS.map(([key, label, type]) => (
-          <label key={key}>
-            {label}
-            <input type={type} value={form[key] ?? ""} onChange={(e) => set(key, e.target.value)} className={INPUT} />
-          </label>
-        ))}
+
+      <Section title="1. Pelanggan">
+        {input("nik", "NIK (16 digit, cocokkan dengan KTP)", { inputMode: "numeric", maxLength: 16 })}
+        {input("address", "Alamat")}
         <label>
           Sumber pelanggan
           <select value={form.source || ""} onChange={(e) => set("source", e.target.value)} className={INPUT}>
-            {["", "Website", "Datang langsung", "Langganan", "Pegawai", "Rekanan"].map((s) => <option key={s} value={s}>{s || "Pilih"}</option>)}
+            <option value="">Pilih sumber</option>
+            {SOURCES.map((s) => <option key={s}>{s}</option>)}
           </select>
         </label>
+        {input("source_detail", "Dari siapa / dari mana")}
+      </Section>
+
+      <Section title="2. Mobil">
+        {input("plate_number", "Plat nomor atau no. rangka", { list: `plat-${booking.booking_id}` })}
+        <datalist id={`plat-${booking.booking_id}`}>
+          {vehicles.map((v) => <option key={v.plate} value={v.plate}>{v.ownership}{v.chassis ? ` · ${v.chassis}` : ""}</option>)}
+        </datalist>
+        {needsDriver && input("driver_name", "Nama sopir")}
+        {booking.chassis && <div className="sm:col-span-2">No. rangka: {booking.chassis}</div>}
+      </Section>
+
+      <Section title="3. Waktu dan biaya">
+        {input("start_time", "Jam mulai", { type: "time" })}
         <label>
           Paket
           <select value={form.package_hours} onChange={(e) => set("package_hours", e.target.value)} className={INPUT}>
@@ -77,13 +128,38 @@ export default function RentalPanel({ booking, unitName, business }) {
             <option value={24}>24 jam</option>
           </select>
         </label>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <button onClick={() => save()} className="px-4 py-2 rounded-lg bg-brand text-brand-fg font-semibold">Simpan</button>
-        {booking.booking_status === "Confirmed" && !isRunning(booking) && (
-          <button onClick={() => save(true)} className="px-4 py-2 rounded-lg bg-sky-600 text-white font-semibold">Mulai Sewa</button>
+        {input("end_date", "Tanggal kembali", { type: "date" })}
+        {input("end_time", "Jam kembali", { type: "time" })}
+        <button type="button" onClick={addDay} className="px-3 py-2 rounded-lg border border-line text-ink font-semibold cursor-pointer">Perpanjang +1 hari</button>
+        {owner ? (
+          <label>
+            Total biaya (Rp)
+            <input type="number" value={form.estimated_price ?? ""} onChange={(e) => { set("estimated_price", e.target.value); setPriceEdited(true); }} className={INPUT} />
+          </label>
+        ) : (
+          <div>Total biaya (terkunci)<div className="text-lg font-extrabold text-ink">{formatRupiah(booking.estimated_price)}</div>Perpanjangan dihitung otomatis setelah disimpan.</div>
         )}
-        <button onClick={invoice} className="px-4 py-2 rounded-lg border border-line text-ink-secondary">Invoice PDF</button>
+      </Section>
+
+      {(running || done) && (
+        <Section title="4. Saat mobil kembali">
+          <label className="sm:col-span-2">
+            Kondisi / kerusakan (biaya ke penyewa diisi di menu Tagihan)
+            <textarea rows={2} maxLength={500} value={form.damage_note ?? ""} onChange={(e) => set("damage_note", e.target.value)} className={INPUT} />
+          </label>
+        </Section>
+      )}
+
+      {booking.booking_status === "Confirmed" && !running && missing.length > 0 && (
+        <div className="text-brand-text">Lengkapi sebelum mulai sewa: {missing.join(", ")}.</div>
+      )}
+
+      <div className="flex flex-wrap gap-2">
+        <button disabled={busy} onClick={() => save()} className="px-4 py-2.5 rounded-lg bg-brand text-brand-fg font-semibold cursor-pointer disabled:opacity-50">{dirty ? "Simpan perubahan" : "Simpan"}</button>
+        {booking.booking_status === "Confirmed" && !running && (
+          <button disabled={busy || missing.length > 0} onClick={() => save(true)} className="px-4 py-2.5 rounded-lg bg-sky-600 text-white font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Mulai Sewa</button>
+        )}
+        <button onClick={invoice} className="px-4 py-2.5 rounded-lg border border-line text-ink-secondary cursor-pointer">Invoice PDF</button>
       </div>
     </div>
   );

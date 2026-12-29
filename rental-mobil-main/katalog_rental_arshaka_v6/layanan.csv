@@ -1,8 +1,0 @@
-﻿layanan,sudah_termasuk,belum_termasuk,syarat_penyewa,tarif,status
-Lepas Kunci,"Unit, STNK, sewa [12/24] jam","BBM, tol, parkir, antar jemput",KTP asli dan SIM A (mobil) atau SIM C (motor),Sesuai harga unit,"Draf, cek"
-Sewa dengan Sopir,Unit dan sopir selama [..] jam,"BBM, tol, parkir, makan dan inap sopir, lembur",KTP,Harga unit + Rp[..] per hari,"Draf, cek"
-Paket Tour,"Unit, sopir, rute [..]","BBM, tol, parkir, tiket wisata, makan, penginapan",KTP,Rp[..] per paket,"Draf, cek"
-Acara Keluarga,Unit dan sopir selama [..] jam,"BBM, tol, parkir, lembur",KTP,Rp[..],"Draf, cek"
-Ziarah,"Unit dan sopir, rute [..]","BBM, tol, parkir, makan dan inap sopir",KTP,Rp[..] per paket,"Draf, cek"
-Mobil Pernikahan,"Unit dan sopir selama [..] jam, hiasan [ya/tidak]","Hiasan tambahan, lembur",KTP,Rp[..],"Draf, cek"
-Drop Bandara & Stasiun,"Unit dan sopir, satu kali antar atau jemput","Tol, parkir, waktu tunggu lebih dari [..] jam",KTP,Rp[..] per trip,"Draf, cek"

@@ -83,7 +83,10 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     const refresh = () => {
       setNow(new Date());
-      if (tab !== "content") reload().catch(() => {});
+      if (document.hidden) return;
+      api("/api/auth/me")
+        .then(() => tab !== "content" && reload())
+        .catch((err) => err.status === 401 && router.replace("/admin/login"));
     };
     const timer = setInterval(refresh, 30000);
     document.addEventListener("visibilitychange", refresh);
@@ -91,7 +94,7 @@ export default function AdminDashboardPage() {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [tab, reload]);
+  }, [tab, reload, router]);
 
   useEffect(() => {
     api("/api/auth/me")
@@ -129,9 +132,9 @@ export default function AdminDashboardPage() {
     setUnitModal({ open: false, unit: null });
   }
 
-  function handleSaveUnit(data, existingId) {
-    saveUnit(data, existingId);
-    setUnitModal({ open: false, unit: null });
+  async function handleSaveUnit(data, existingId) {
+    const result = await saveUnit(data, existingId);
+    if (result.ok) closeUnitModal();
   }
 
   function openAreaModal(page = null) {
@@ -310,8 +313,8 @@ export default function AdminDashboardPage() {
       {unitModal.open && (
         <UnitFormModal
           unit={unitModal.unit}
-          categories={categories}
           canEditPrice={role === "owner"}
+          categories={categories}
           onSave={handleSaveUnit}
           onClose={closeUnitModal}
         />

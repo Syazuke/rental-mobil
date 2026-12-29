@@ -104,11 +104,11 @@ export function buildFinanceWorkbook({ role, rows: allRows, bookings, month, bus
       num(bill.due, `MAX(0,H${n}-I${n})`), num(bill.extra), num(bill.partnerCost), num(bill.owed, `IF(OR(D${n}="Cancelled",D${n}="Rejected"),0,MAX(0,L${n}-${part("H", "Sewa unit rekanan", match)}))`), bill.note]);
   }
 
-  const pay = [[title("Penggajian")], [businessName], [], head(["Nama", "Gaji", "Tunjangan", "Bonus", "Potongan", "Total", "Status", "Tanggal Bayar"])];
+  const pay = [[title("Penggajian")], [businessName], [], head(["Nama", "Gaji", "Tunjangan", "Bonus", "Potongan", "Total", "Status", "Tanggal Bayar", "Honor Jalan"])];
   for (const p of payroll.filter((x) => x.period === month)) {
     const n = pay.length + 1;
     const trxRow = active.find((r) => r.id === p.trx_id);
-    pay.push([p.name, num(p.salary), num(p.allowance), num(p.bonus), num(p.deduction), num(payTotal(p), `B${n}+C${n}+D${n}-E${n}`), trxRow ? "Dibayar" : "Menunggu", trxRow ? day(trxRow.trx_date) : ""]);
+    pay.push([p.name, num(p.salary), num(p.allowance), num(p.bonus), num(p.deduction), num(payTotal(p), `B${n}+C${n}+D${n}-E${n}+I${n}`), trxRow ? "Dibayar" : "Menunggu", trxRow ? day(trxRow.trx_date) : "", num(p.driver_pay || 0)]);
   }
 
   const wb = XLSX.utils.book_new();

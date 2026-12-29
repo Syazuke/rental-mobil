@@ -1,5 +1,8 @@
 import { handle, HttpError, readJson, requireAdmin, audit, ownerOnly, text } from "@/lib/server/http";
 import { query, transaction } from "@/lib/server/db";
+import { driverHonor, paidTripIds } from "@/lib/domain/payroll";
+import { assertOpen } from "@/lib/server/period";
+import { adminMayCancel, breaksBalance, depositHeld } from "@/lib/domain/guards";
 import { BOOKING_REQUIRED, CATEGORIES, EXPENSES, billing, OLD_DP, OWNER_CATEGORIES } from "@/lib/domain/finance";
 
 export const dynamic = "force-dynamic";
@@ -7,9 +10,9 @@ export const dynamic = "force-dynamic";
 export const GET = handle(async () => {
   const owner = (await requireAdmin()).role === "owner";
   const [rows, extras, payroll] = await Promise.all([
-    query(`SELECT * FROM finance_transactions ${owner ? "" : "WHERE category <> 'Gaji'"} ORDER BY trx_date, id`),
+    query(`SELECT * FROM finance_transactions ${owner ? "" : "WHERE category NOT IN ('Gaji', 'Saldo Awal', 'Setoran Owner', 'Ambil Owner', 'Angsuran Kendaraan')"} ORDER BY trx_date, id`),
     query("SELECT * FROM finance_booking_extras"),
-    owner ? query("SELECT * FROM finance_payroll ORDER BY period, id") : [],
+    query("SELECT p.*, t.id IS NOT NULL AS paid, t.created_by AS paid_by, (SELECT a.username FROM audit_log a WHERE a.action = 'tambah_gaji' AND a.ref = CAST(p.id AS CHAR) ORDER BY a.id DESC LIMIT 1) AS input_by FROM finance_payroll p LEFT JOIN finance_transactions t ON t.id = p.trx_id AND t.cancel_reason IS NULL ORDER BY p.period, p.id"),
   ]);
   return { rows, extras: owner ? extras : extras.map((e) => ({ ...e, partner_cost: 0 })), payroll };
 });
@@ -18,8 +21,8 @@ export const POST = handle(async (request) => {
   const admin = await requireAdmin();
   const body = await readJson(request);
   const owner = admin.role === "owner";
-  if (!owner && (["payroll", "pay"].includes(body.action) || body.category === "Gaji")) {
-    throw new HttpError(403, "Hanya owner yang bisa mengelola gaji.");
+  if (!owner && (body.action === "pay" || body.category === "Gaji")) {
+    throw new HttpError(403, "Hanya owner yang bisa membayar gaji.");
   }
 
   if (body.cancel_id) {
@@ -28,7 +31,13 @@ export const POST = handle(async (request) => {
     await transaction(async (conn) => {
       const [[row]] = await conn.execute("SELECT * FROM finance_transactions WHERE id = ? AND cancel_reason IS NULL FOR UPDATE", [Number(body.cancel_id) || 0]);
       if (!row) throw new HttpError(404, "Transaksi aktif tidak ditemukan.");
-      if (OWNER_CATEGORIES.includes(row.category)) ownerOnly(admin, "membatalkan transaksi ini");
+      const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+      if (OWNER_CATEGORIES.includes(row.category) || !adminMayCancel(row, admin.username, today)) ownerOnly(admin, "membatalkan transaksi ini");
+      await assertOpen(conn, row.trx_date);
+      if (row.booking_id) {
+        const [related] = await conn.execute("SELECT * FROM finance_transactions WHERE booking_id = ? AND cancel_reason IS NULL", [row.booking_id]);
+        if (breaksBalance(related, row.id)) throw new HttpError(409, "Batalkan dulu pengembalian yang terkait.");
+      }
       await conn.execute("UPDATE finance_transactions SET cancel_reason = ?, cancelled_by = ?, cancelled_at = NOW() WHERE id = ?", [reason, admin.username, row.id]);
       await audit(conn, admin, "batal_transaksi", row.id, row, { reason });
     });
@@ -63,26 +72,49 @@ export const POST = handle(async (request) => {
     const name = text(body.name, 100);
     const period = text(body.period, 7);
     const parts = [money(body.salary), money(body.allowance), money(body.bonus), money(body.deduction)];
-    const [dupe] = await query("SELECT id FROM finance_payroll WHERE period = ? AND name = ?", [period, name]);
-    if (dupe) throw new HttpError(409, "Gaji orang ini untuk bulan itu sudah ada.");
-    if (!name || !/^\d{4}-\d{2}$/.test(period)) throw new HttpError(400, "Nama dan bulan wajib diisi.");
-    if (parts[0] + parts[1] + parts[2] - parts[3] <= 0) throw new HttpError(400, "Total gaji harus lebih dari 0.");
-    await query("INSERT INTO finance_payroll (period, name, salary, allowance, bonus, deduction) VALUES (?, ?, ?, ?, ?, ?)", [period, name, ...parts]);
+    if (!name || !/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) throw new HttpError(400, "Nama dan bulan wajib diisi.");
+    await transaction(async (conn) => {
+      await conn.execute("SELECT setting_id FROM business_settings WHERE setting_id = 1 FOR UPDATE");
+      const [dupe] = await conn.execute("SELECT id FROM finance_payroll WHERE period = ? AND name = ? FOR UPDATE", [period, name]);
+      if (dupe.length) throw new HttpError(409, "Gaji orang ini untuk bulan itu sudah ada.");
+      const [result] = await conn.execute("INSERT INTO finance_payroll (period, name, salary, allowance, bonus, deduction) VALUES (?, ?, ?, ?, ?, ?)", [period, name, ...parts]);
+      await audit(conn, admin, "tambah_gaji", result.insertId, null, { period, name, parts });
+    });
+    return { ok: true };
+  }
+
+  if (body.action === "payroll_delete") {
+    await transaction(async (conn) => {
+      const [[p]] = await conn.execute("SELECT * FROM finance_payroll WHERE id = ? FOR UPDATE", [Number(body.id) || 0]);
+      if (!p) throw new HttpError(404, "Data gaji tidak ditemukan.");
+      const [[old]] = await conn.execute("SELECT id FROM finance_transactions WHERE id = ? AND cancel_reason IS NULL", [p.trx_id || 0]);
+      if (old) throw new HttpError(409, "Gaji yang sudah dibayar tidak bisa dihapus.");
+      await audit(conn, admin, "hapus_gaji", p.id, p, null);
+      await conn.execute("DELETE FROM finance_payroll WHERE id = ?", [p.id]);
+    });
     return { ok: true };
   }
 
   if (body.action === "pay") {
     if (!["Tunai", "Transfer"].includes(body.method)) throw new HttpError(400, "Metode tidak valid.");
     await transaction(async (conn) => {
+      // Satu pembayaran pada satu waktu, supaya satu perjalanan tidak dibayar dua kali.
+      await conn.execute("SELECT setting_id FROM business_settings WHERE setting_id = 1 FOR UPDATE");
       const [[p]] = await conn.execute("SELECT * FROM finance_payroll WHERE id = ? FOR UPDATE", [Number(body.id) || 0]);
       if (!p) throw new HttpError(404, "Data gaji tidak ditemukan.");
       const [[old]] = await conn.execute("SELECT id FROM finance_transactions WHERE id = ? AND cancel_reason IS NULL", [p.trx_id || 0]);
       if (old) throw new HttpError(409, "Gaji ini sudah dibayar.");
+      const [paidRows] = await conn.execute("SELECT p.trip_ids FROM finance_payroll p JOIN finance_transactions t ON t.id = p.trx_id AND t.cancel_reason IS NULL");
+      const [trips] = await conn.execute("SELECT booking_id, booking_status, picked_up_at, driver_name, end_date, duration FROM bookings WHERE booking_status = 'Completed' AND driver_name <> ''");
+      const honor = driverHonor(trips, paidTripIds(paidRows, () => true), p.name, p.period);
+      const amount = p.salary + p.allowance + p.bonus - p.deduction + honor.pay;
+      if (amount <= 0) throw new HttpError(400, "Total gaji harus lebih dari 0.");
       const [result] = await conn.execute(
         "INSERT INTO finance_transactions (trx_date, category, description, method, amount, created_by) VALUES (?, 'Gaji', ?, ?, ?, ?)",
-        [new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }), `Gaji ${p.name} ${p.period}`, body.method, p.salary + p.allowance + p.bonus - p.deduction, admin.username]
+        [new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }), `Gaji ${p.name} ${p.period}`, body.method, amount, admin.username]
       );
-      await conn.execute("UPDATE finance_payroll SET trx_id = ? WHERE id = ?", [result.insertId, p.id]);
+      await conn.execute("UPDATE finance_payroll SET trx_id = ?, driver_days = ?, driver_pay = ?, trip_ids = ? WHERE id = ?", [result.insertId, honor.days, honor.pay, honor.ids.join(","), p.id]);
+      await audit(conn, admin, "bayar_gaji", p.id, null, { amount, ...honor });
     });
     return { ok: true };
   }
@@ -107,6 +139,7 @@ export const POST = handle(async (request) => {
   await transaction(async (conn) => {
     // Satu penulis pada satu waktu, supaya klik ganda dan lebih bayar tidak lolos.
     await conn.execute("SELECT setting_id FROM business_settings WHERE setting_id = 1 FOR UPDATE");
+    await assertOpen(conn, date);
     const [same] = await conn.execute("SELECT id FROM finance_transactions WHERE category = ? AND amount = ? AND IFNULL(booking_id, '') = ? AND description = ? AND cancel_reason IS NULL AND created_at > NOW() - INTERVAL 60 SECOND FOR UPDATE", [category, amount, bookingId || "", text(body.description)]);
     if (same.length) throw new HttpError(409, "Transaksi sama baru saja dicatat. Beri keterangan berbeda bila memang dua.");
     if (bookingId) {
@@ -119,6 +152,8 @@ export const POST = handle(async (request) => {
         if (["Cancelled", "Rejected"].includes(b.booking_status)) throw new HttpError(409, "Booking sudah batal.");
         if (amount > bill.due) throw new HttpError(409, `Melebihi sisa tagihan (${bill.due}).`);
       }
+      if (category.startsWith("Pengembalian") && amount > bill.paid) throw new HttpError(409, `Melebihi uang yang sudah dibayar (${bill.paid}).`);
+      if (category === "Jaminan Dikembalikan" && amount > depositHeld(rows)) throw new HttpError(409, `Melebihi jaminan yang dipegang (${depositHeld(rows)}).`);
       if (category === "Sewa unit rekanan" && amount > bill.owed) throw new HttpError(409, "Melebihi utang rekanan yang disetujui owner.");
     }
     await conn.execute(

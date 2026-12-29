@@ -2,6 +2,7 @@ import { handle, HttpError, readJson, requireAdmin, audit, ownerOnly, text } fro
 import { transaction } from "@/lib/server/db";
 import { billedDays, isPartnerBooking } from "@/lib/utils/format";
 
+import { rentalDays } from "@/lib/domain/guards";
 import { findVehicle, overlapping } from "@/lib/server/fleet";
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -43,10 +44,11 @@ export const PATCH = handle(async (request, { params }) => {
     const partner = isPartnerBooking({ history: JSON.parse(b.history || "[]") });
     const oldEnd = `${b.end_date} ${b.end_time}`, newEnd = `${next.end_date} ${next.end_time}`;
     const driverRate = b.service_addon === "driver" ? Math.round(b.addon_fee / b.duration) : 0;
-    const extra = newEnd > oldEnd ? Math.max(0, billedDays(b.start_date, next.start_time, next.end_date, next.end_time) - billedDays(b.start_date, b.start_time, b.end_date, b.end_time)) : 0;
-    const duration = newEnd > oldEnd ? b.duration + extra : newEnd < oldEnd ? billedDays(b.start_date, next.start_time, next.end_date, next.end_time) : b.duration;
+    const priceChanged = next.estimated_price !== Number(b.estimated_price);
+    const billed = billedDays(b.start_date, next.start_time, next.end_date, next.end_time);
+    const { duration, extra } = rentalDays({ oldDuration: b.duration, billed, extended: newEnd > oldEnd, priceChanged });
     // Harga tidak pernah diketik admin: perpanjangan dihitung sistem, selain itu hanya owner.
-    if (next.estimated_price !== Number(b.estimated_price)) ownerOnly(admin, "mengubah harga sewa");
+    if (priceChanged) ownerOnly(admin, "mengubah harga sewa");
     else next.estimated_price += extra * (b.unit_price_snapshot + driverRate);
     if (newEnd < oldEnd && (b.picked_up_at || b.booking_status === "Completed")) ownerOnly(admin, "memendekkan sewa yang sudah berjalan");
 
@@ -57,6 +59,7 @@ export const PATCH = handle(async (request, { params }) => {
       if ((v.ownership === "Rekanan") !== partner) throw new HttpError(409, partner ? "Booking rekanan harus memakai mobil rekanan." : "Mobil rekanan hanya untuk booking rekanan.");
       if (b.booking_status === "Confirmed" && (await overlapping(conn, id, "plate_number", v.plate, `${b.start_date} ${next.start_time}`, newEnd)).length) throw new HttpError(409, "Mobil ini terpakai di waktu tersebut.");
     }
+    if (next.driver_name && b.booking_status === "Confirmed" && (await overlapping(conn, id, "driver_name", next.driver_name, `${b.start_date} ${next.start_time}`, newEnd)).length) throw new HttpError(409, "Sopir ini sudah bertugas di waktu tersebut.");
     const before = Object.fromEntries(Object.keys(next).map((k) => [k, b[k]]));
     await audit(conn, admin, "data_sewa", id, before, next);
 

@@ -1,8 +1,8 @@
 export const ADMIN_SIDEBAR_MIN_WIDTH = 88;
 export const ADMIN_SIDEBAR_MAX_WIDTH = 340;
-export const ADMIN_SIDEBAR_DEFAULT_WIDTH = 88;
+export const ADMIN_SIDEBAR_DEFAULT_WIDTH = 224;
 export const ADMIN_SIDEBAR_EXPANDED_MIN_WIDTH = 176;
-export const ADMIN_SIDEBAR_STORAGE_KEY = "rental-admin-sidebar-width";
+export const ADMIN_SIDEBAR_STORAGE_KEY = "rental-admin-sidebar-width-v2";
 export const ADMIN_SIDEBAR_KEYBOARD_STEP = 8;
 export const ADMIN_SIDEBAR_KEYBOARD_LARGE_STEP = 24;
 

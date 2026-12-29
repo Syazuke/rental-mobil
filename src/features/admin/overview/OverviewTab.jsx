@@ -1,180 +1,55 @@
 "use client";
 
-import { useMemo } from "react";
-import {
-  BadgeCheck,
-  CalendarRange,
-  CarFront,
-  Clock,
-  Hourglass,
-  Plus,
-} from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ComposedChart,
-  Legend,
-  Line,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { useTheme } from "@/context/ThemeContext";
-import { formatLate, formatRupiah, getOverdueDays } from "@/lib/utils/format";
-import { buildFleetByCategory, buildOpsSummary } from "@/lib/domain/adminMetrics";
+import { Plus } from "lucide-react";
+import { formatRupiah, todayISO } from "@/lib/utils/format";
+import { isRunning } from "@/lib/domain/rental";
 import StatusBadge from "@/components/ui/StatusBadge";
-import { getChartTheme } from "../adminConfig";
+import { Card, PageHeader, Stat, BUTTON, shortDate } from "../components/ui";
 
-export default function OverviewTab({
-  business,
-  categories,
-  units,
-  bookings,
-  stats,
-  now,
-  onAddUnit,
-  onGoToBookings,
-  onOpenBookingDetail,
-}) {
-  const { theme } = useTheme();
-  const chart = useMemo(() => getChartTheme(theme), [theme]);
-  const opsSummary = useMemo(() => buildOpsSummary(bookings, theme), [bookings, theme]);
-  const fleetByCategory = useMemo(() => buildFleetByCategory(categories, units), [categories, units]);
+export default function OverviewTab({ units, bookings, stats, onAddUnit, onGoToBookings, onOpenBookingDetail }) {
+  const today = todayISO();
+  const unitName = (id) => units.find((u) => u.unit_id === id)?.unit_name || id;
+  const pending = bookings.filter((b) => b.booking_status === "Pending");
+  const leaving = bookings.filter((b) => b.booking_status === "Confirmed" && !b.picked_up_at && b.start_date <= today);
+  const returning = bookings.filter((b) => isRunning(b) && b.end_date === today);
+  const running = bookings.filter(isRunning);
+  const unpaid = bookings.reduce((n, b) => n + (Number(b.due) || 0), 0);
 
-  const statCards = [
-    { label: "Total Unit", val: units.length, sub: `${stats.activeUnits} unit aktif`, icon: CarFront, cls: "bg-elevated text-ink-secondary" },
-    { label: "Total Booking", val: bookings.length, sub: "Semua status", icon: CalendarRange, cls: "bg-brand-soft text-brand-text" },
-    { label: "Menunggu Konfirmasi", val: stats.pendingCount, sub: "Perlu tindak lanjut", icon: Hourglass, cls: "bg-brand-soft text-brand-text" },
-    { label: "Booking Dikembalikan", val: stats.completedCount, sub: "Transaksi selesai", icon: BadgeCheck, cls: "bg-accent-soft text-accent-text" },
-  ];
+  const list = (title, items, when, empty) => (
+    <Card title={`${title} (${items.length})`}>
+      {!items.length && <p className="text-sm text-ink-subtle">{empty}</p>}
+      <ul className="divide-y divide-line-subtle">
+        {items.slice(0, 6).map((b) => (
+          <li key={b.booking_id}>
+            <button onClick={() => onOpenBookingDetail(b.booking_id)} className="w-full flex items-center justify-between gap-3 py-2.5 text-left hover:bg-hover cursor-pointer">
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-ink truncate">{b.customer_name}</span>
+                <span className="block text-xs text-ink-muted truncate">{unitName(b.unit_id)} &bull; {when(b)}</span>
+              </span>
+              <StatusBadge status={b.booking_status} label={isRunning(b) ? "Sedang Berjalan" : undefined} />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {items.length > 6 && <button onClick={onGoToBookings} className="mt-2 text-sm font-semibold text-brand-text cursor-pointer">Lihat semua</button>}
+    </Card>
+  );
 
   return (
-    <div className="space-y-6">
-      <div className="hero-pattern rounded-2xl p-4 sm:p-7 text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight">Dashboard Admin {business.business_name}</h1>
-          <p className="text-white/80 text-xs sm:text-sm mt-1">
-            Estimasi pendapatan terkonfirmasi: <strong className="text-brand">{formatRupiah(stats.estRevenue)}</strong> &bull; Total armada aktif: <strong>{stats.activeUnits} unit</strong>
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2.5 shrink-0">
-          {onAddUnit && <button onClick={onAddUnit} className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer">
-            <Plus className="w-4 h-4" /> Tambah Unit
-          </button>}
-          <button onClick={onGoToBookings} className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer">
-            <Clock className="w-4 h-4" /> Menunggu Konfirmasi ({stats.pendingCount})
-          </button>
-        </div>
+    <div className="space-y-5">
+      <PageHeader title="Hari Ini" description={shortDate(today)}>
+        {onAddUnit && <button onClick={onAddUnit} className={`${BUTTON} inline-flex items-center gap-2`}><Plus className="w-4 h-4" /> Tambah Unit</button>}
+      </PageHeader>
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+        <Stat label="Terlambat kembali" value={stats.overdueCount} tone={stats.overdueCount ? "text-danger-text" : "text-ink"} onClick={onGoToBookings} />
+        <Stat label="Menunggu konfirmasi" value={pending.length} onClick={onGoToBookings} />
+        <Stat label="Sedang disewa" value={running.length} onClick={onGoToBookings} />
+        <Stat label="Belum dibayar" value={formatRupiah(unpaid)} tone="text-brand-text" />
       </div>
-
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {statCards.map(({ label, val, sub, icon: Icon, cls }) => (
-          <div key={label} className="bg-surface rounded-2xl p-3 sm:p-5 border border-line card-shadow flex items-center gap-4">
-            <div className={`hidden sm:flex w-12 h-12 rounded-2xl items-center justify-center shrink-0 ${cls}`}><Icon className="w-6 h-6" /></div>
-            <div>
-              <div className="text-xs font-medium text-ink-muted">{label}</div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-ink leading-tight">{val}</div>
-              <div className="text-[11px] text-ink-subtle">{sub}</div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="hidden md:block lg:col-span-12 bg-surface rounded-2xl p-5 sm:p-6 border border-line card-shadow">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div>
-              <h3 className="font-bold text-base text-ink">Diagram Ringkasan Operasional &amp; Estimasi Pendapatan</h3>
-              <p className="text-xs text-ink-muted">Perbandingan estimasi nilai transaksi &amp; jumlah booking per status</p>
-            </div>
-            <span className="px-2.5 py-1 rounded-full bg-brand-soft text-brand-text text-[11px] font-semibold">Live Data</span>
-          </div>
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={opsSummary}>
-                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
-                <XAxis dataKey="status" tick={chart.tick} />
-                <YAxis yAxisId="left" tick={chart.tick} tickFormatter={(v) => (v >= 1000000 ? `${(v / 1000000).toFixed(1)} jt` : v)} />
-                <YAxis yAxisId="right" orientation="right" allowDecimals={false} tick={chart.tick} />
-                <Tooltip {...chart.tooltip} formatter={(value, name) => (name === "Estimasi Nilai (Rp)" ? formatRupiah(value) : `${value} transaksi`)} />
-                <Legend wrapperStyle={chart.legend} />
-                <Bar yAxisId="left" dataKey="nilai" name="Estimasi Nilai (Rp)" radius={[10, 10, 0, 0]} maxBarThickness={46}>
-                  {opsSummary.map((entry) => (
-                    <Cell key={entry.status} fill={entry.color} />
-                  ))}
-                </Bar>
-                <Line yAxisId="right" type="monotone" dataKey="jumlah" name="Jumlah Booking" stroke={chart.primary} strokeWidth={2.5} dot={{ r: 4, fill: chart.primary }} />
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="hidden md:block lg:col-span-12 bg-surface rounded-2xl p-5 sm:p-6 border border-line card-shadow">
-          <h3 className="font-bold text-base text-ink">Armada per Kategori</h3>
-          <p className="text-xs text-ink-muted mb-4">Jumlah unit aktif dibanding nonaktif</p>
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={fleetByCategory} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
-                <XAxis type="number" allowDecimals={false} tick={{ ...chart.tick, fontSize: 10 }} />
-                <YAxis dataKey="kategori" type="category" width={85} tick={chart.tick} />
-                <Tooltip {...chart.tooltip} />
-                <Legend wrapperStyle={chart.legend} />
-                <Bar dataKey="aktif" name="Aktif" stackId="a" fill={chart.secondary} radius={[0, 4, 4, 0]} />
-                <Bar dataKey="nonaktif" name="Nonaktif" stackId="a" fill={chart.primary} radius={[0, 4, 4, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className="lg:col-span-12 bg-surface rounded-2xl p-5 sm:p-6 border border-line card-shadow">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="font-bold text-base text-ink">Aktivitas Pemesanan Terbaru</h3>
-              <p className="text-xs text-ink-muted">Klik baris untuk konfirmasi atau lihat riwayat status</p>
-            </div>
-            <button onClick={onGoToBookings} className="text-xs font-semibold text-brand-text hover:underline cursor-pointer">Lihat semua &rarr;</button>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="stack-table w-full text-sm">
-              <thead>
-                <tr className="text-left text-xs text-ink-muted border-b border-line-subtle">
-                  <th className="pb-2.5">Kode</th>
-                  <th className="pb-2.5">Pelanggan</th>
-                  <th className="pb-2.5">Unit</th>
-                  <th className="pb-2.5 text-right">Estimasi</th>
-                  <th className="pb-2.5 text-right">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line-subtle">
-                {bookings.slice(0, 5).map((b) => {
-                  const u = units.find((x) => x.unit_id === b.unit_id);
-                  const lateDays = getOverdueDays(b, now);
-                  return (
-                    <tr key={b.booking_id} onClick={() => onOpenBookingDetail(b.booking_id)} className="hover:bg-hover cursor-pointer transition">
-                      <td data-label="Kode" className="py-3 font-semibold text-xs text-brand-text">{b.booking_id}</td>
-                      <td data-label="Penyewa" className="py-3 font-medium text-ink">{b.customer_name}</td>
-                      <td data-label="Unit" className="py-3 text-ink-muted text-xs">
-                        <div>
-                        <div>{u ? u.unit_name : b.unit_id}</div>
-                        {lateDays > 0 && <StatusBadge status="overdue" label={`Belum Dikembalikan (${formatLate(b, now)})`} />}
-                        </div>
-                      </td>
-                      <td data-label="Biaya" className="py-3 text-right font-semibold text-xs text-ink">{formatRupiah(b.estimated_price)}</td>
-                      <td data-label="Status" className="py-3 text-right"><StatusBadge status={b.booking_status} /></td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3 items-start">
+        {list("Perlu konfirmasi", pending, (b) => `mulai ${shortDate(b.start_date)}`, "Tidak ada booking baru.")}
+        {list("Siap diserahkan", leaving, (b) => `${shortDate(b.start_date)} ${b.start_time}`, "Tidak ada serah terima tertunda.")}
+        {list("Kembali hari ini", returning, (b) => `jam ${b.end_time}`, "Tidak ada jadwal kembali.")}
       </div>
     </div>
   );

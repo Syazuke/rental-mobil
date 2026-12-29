@@ -207,12 +207,9 @@ export default function AdminDashboardPage() {
 
           {tab === "overview" && (
             <OverviewTab
-              business={business}
-              categories={categories}
               units={units}
               bookings={bookings}
               stats={stats}
-              now={now}
               onAddUnit={role === "owner" ? () => openUnitModal() : undefined}
               onGoToBookings={() => setTab("bookings")}
               onOpenBookingDetail={setDetailBookingId}

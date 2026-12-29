@@ -275,7 +275,7 @@ export default function KendaraanCatalog({
               value={maxPrice}
               onChange={(e) => setMaxPrice(Number(e.target.value))}
               aria-label="Batas harga maksimal"
-              className="w-full accent-[#d4af37]"
+              className="w-full accent-[#C6A15B]"
             />
           </div>
         )}

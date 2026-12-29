@@ -8,19 +8,19 @@ html[data-theme="dark"] {
   --theme-chrome-blur: rgba(11, 11, 13, 0.94);
   --theme-surface: #121215;
   --theme-elevated: #1a1a1f;
-  --theme-line: rgba(212, 175, 55, 0.24);
-  --theme-line-subtle: rgba(212, 175, 55, 0.14);
-  --theme-line-strong: rgba(212, 175, 55, 0.42);
+  --theme-line: rgba(198, 161, 91, 0.24);
+  --theme-line-subtle: rgba(198, 161, 91, 0.14);
+  --theme-line-strong: rgba(198, 161, 91, 0.42);
   --theme-ink: #f5f2e9;
   --theme-ink-secondary: #e2d8ba;
   --theme-ink-muted: #c2b285;
   --theme-ink-subtle: #968964;
-  --theme-hover: rgba(212, 175, 55, 0.1);
-  --theme-brand: #d4af37;
-  --theme-brand-hover: #e6c554;
-  --theme-brand-dark: #a8862a;
-  --theme-brand-text: #e2be4a;
-  --theme-brand-soft: #2a220e;
+  --theme-hover: rgba(198, 161, 91, 0.1);
+  --theme-brand: #c6a15b;
+  --theme-brand-hover: #d8ba7c;
+  --theme-brand-dark: #8e6b32;
+  --theme-brand-text: #e3c98f;
+  --theme-brand-soft: #2a2114;
   --theme-brand-fg: #08080a;
   --theme-accent: #14b8a6;
   --theme-accent-hover: #0f9e8f;
@@ -32,16 +32,16 @@ html[data-theme="dark"] {
   --theme-danger-border: rgba(239, 68, 68, 0.32);
   --theme-danger-strong: #fca5a5;
   --theme-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.85);
-  --theme-step-track: rgba(212, 175, 55, 0.22);
-  --theme-step-grad-1: #b8921f;
-  --theme-step-grad-2: #d4af37;
+  --theme-step-track: rgba(198, 161, 91, 0.22);
+  --theme-step-grad-1: #a27d3a;
+  --theme-step-grad-2: #c6a15b;
   --theme-step-grad-3: #14b8a6;
   --theme-overlay: rgba(0, 0, 0, 0.72);
   --theme-hero-bg: #0b0b0d;
-  --theme-hero-border: rgba(212, 175, 55, 0.3);
-  --theme-hero-glow-a: rgba(212, 175, 55, 0.26);
+  --theme-hero-border: rgba(198, 161, 91, 0.3);
+  --theme-hero-glow-a: rgba(198, 161, 91, 0.26);
   --theme-hero-glow-b: rgba(20, 184, 166, 0.16);
-  --theme-hero-stripe: rgba(212, 175, 55, 0.08);
+  --theme-hero-stripe: rgba(198, 161, 91, 0.08);
 }
 
 html[data-theme="light"] {
@@ -59,11 +59,11 @@ html[data-theme="light"] {
   --theme-ink-muted: #45454d;
   --theme-ink-subtle: #666670;
   --theme-hover: rgba(11, 11, 13, 0.05);
-  --theme-brand: #d4af37;
-  --theme-brand-hover: #be9720;
-  --theme-brand-dark: #8c6d12;
-  --theme-brand-text: #86650a;
-  --theme-brand-soft: rgba(212, 175, 55, 0.16);
+  --theme-brand: #c6a15b;
+  --theme-brand-hover: #b08a45;
+  --theme-brand-dark: #8e6b32;
+  --theme-brand-text: #7a5a20;
+  --theme-brand-soft: rgba(198, 161, 91, 0.16);
   --theme-brand-fg: #0b0b0d;
   --theme-accent: #111114;
   --theme-accent-hover: #27272c;
@@ -77,14 +77,14 @@ html[data-theme="light"] {
   --theme-shadow: 0 18px 40px -24px rgba(11, 11, 13, 0.18);
   --theme-step-track: rgba(11, 11, 13, 0.18);
   --theme-step-grad-1: #0b0b0d;
-  --theme-step-grad-2: #8c6d12;
-  --theme-step-grad-3: #d4af37;
+  --theme-step-grad-2: #7a5a20;
+  --theme-step-grad-3: #c6a15b;
   --theme-overlay: rgba(11, 11, 13, 0.55);
   --theme-hero-bg: #0c0c0f;
   --theme-hero-border: rgba(11, 11, 13, 0.15);
-  --theme-hero-glow-a: rgba(212, 175, 55, 0.22);
+  --theme-hero-glow-a: rgba(198, 161, 91, 0.22);
   --theme-hero-glow-b: rgba(255, 255, 255, 0.06);
-  --theme-hero-stripe: rgba(212, 175, 55, 0.06);
+  --theme-hero-stripe: rgba(198, 161, 91, 0.06);
 }
 
 @theme inline {
@@ -182,8 +182,8 @@ html[data-theme="light"] .btn-hero-secondary:hover {
 .about-dark-surface {
   background-color: #070708;
   background-image:
-    radial-gradient(circle at 82% 18%, rgba(212, 175, 55, 0.22) 0%, transparent 34%),
-    radial-gradient(circle at 10% 88%, rgba(212, 175, 55, 0.09) 0%, transparent 36%),
+    radial-gradient(circle at 82% 18%, rgba(198, 161, 91, 0.22) 0%, transparent 34%),
+    radial-gradient(circle at 10% 88%, rgba(198, 161, 91, 0.09) 0%, transparent 36%),
     linear-gradient(135deg, #070708 0%, #121008 52%, #070708 100%);
 }
 
@@ -198,14 +198,14 @@ html[data-theme="light"] .btn-hero-secondary:hover {
   --about-ink: var(--theme-ink, #f4f4f5);
   --about-ink-muted: var(--theme-ink-muted, #a1a1aa);
   --about-ink-subtle: var(--theme-ink-subtle, #71717a);
-  --about-brand-text: var(--theme-brand-text, #d4af37);
+  --about-brand-text: var(--theme-brand-text, #c6a15b);
   --about-brand-fg: var(--theme-brand-fg, #08080a);
   background-color: var(--about-canvas);
   color: var(--about-ink);
 }
 
 html[data-theme="light"] .about-page {
-  --about-brand-text: #7a5a08;
+  --about-brand-text: #7a5a20;
 }
 
 @keyframes skel-shimmer {
@@ -221,7 +221,7 @@ html[data-theme="light"] .about-page {
 .skel {
   background: linear-gradient(90deg,
       var(--theme-elevated) 25%,
-      rgba(212, 175, 55, 0.12) 50%,
+      rgba(198, 161, 91, 0.12) 50%,
       var(--theme-elevated) 75%);
   background-size: 200% 100%;
   animation: skel-shimmer 1.4s ease-in-out infinite;
@@ -230,8 +230,8 @@ html[data-theme="light"] .about-page {
 
 .skel-gold {
   background: linear-gradient(90deg,
-      rgba(212, 175, 55, 0.12) 25%,
-      rgba(212, 175, 55, 0.28) 50%, rgba(212, 175, 55, 0.12) 75%);
+      rgba(198, 161, 91, 0.12) 25%,
+      rgba(198, 161, 91, 0.28) 50%, rgba(198, 161, 91, 0.12) 75%);
   background-size: 200% 100%;
   animation: skel-shimmer 1.4s ease-in-out infinite;
   border-radius: 0.75rem;

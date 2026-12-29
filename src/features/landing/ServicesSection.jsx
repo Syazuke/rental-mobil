@@ -111,7 +111,7 @@ export default function ServicesSection({ business = {} }) {
             {FLEXIBLE_RENTAL_TERMS.map((term) => (
               <span
                 key={term}
-                className="inline-flex items-center rounded-full bg-[#111114] px-4 py-2 text-xs font-semibold text-[#d4af37] sm:text-sm"
+                className="inline-flex items-center rounded-full bg-[#111114] px-4 py-2 text-xs font-semibold text-[#C6A15B] sm:text-sm"
               >
                 {term}
               </span>

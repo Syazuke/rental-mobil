@@ -270,7 +270,7 @@ export default function RentalStepsSection({
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => handleSelectStep(index, step)}
-                  className={`group flex flex-col items-center w-full text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 rounded-3xl p-1 cursor-pointer ${
+                  className={`group flex flex-col items-center w-full text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 rounded-3xl p-1 cursor-pointer ${
                     isLowerStep ? "" : "md:flex-col-reverse"
                   }`}
                 >
@@ -283,7 +283,7 @@ export default function RentalStepsSection({
                     <div
                       className={`w-full h-full rounded-2xl md:rounded-3xl flex items-center justify-center border-2 transition-all duration-300 ${
                         isActive
-                          ? "bg-brand text-brand-fg border-brand scale-105 shadow-[0_0_38px_rgba(212,175,55,0.42)]"
+                          ? "bg-brand text-brand-fg border-brand scale-105 shadow-[0_0_38px_rgba(198,161,91,0.42)]"
                           : isCompleted
                             ? "bg-brand-soft text-brand-text border-brand/50 group-hover:border-brand"
                             : "bg-elevated text-ink-muted border-line group-hover:border-line-strong group-hover:text-ink"

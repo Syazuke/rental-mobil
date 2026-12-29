@@ -85,7 +85,7 @@ export default async function TentangKamiPage() {
           />
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,#070708_0%,rgba(7,7,8,0.94)_38%,rgba(7,7,8,0.62)_100%)]" />
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(7,7,8,0.4)_0%,rgba(7,7,8,0.15)_45%,#070708_100%)]" />
-          <div className="pointer-events-none absolute -right-40 top-10 -z-10 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.15)_0%,rgba(212,175,55,0.06)_38%,transparent_70%)]" />
+          <div className="pointer-events-none absolute -right-40 top-10 -z-10 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(198,161,91,0.15)_0%,rgba(198,161,91,0.06)_38%,transparent_70%)]" />
 
           <div className="grid items-end gap-12 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-7">
@@ -104,7 +104,7 @@ export default async function TentangKamiPage() {
                   <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-white/55">
                     {hero.summaryHeading}
                   </span>
-                  <span className="h-1.5 w-1.5 rounded-full bg-brand shadow-[0_0_18px_rgba(212,175,55,0.8)]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand shadow-[0_0_18px_rgba(198,161,91,0.8)]" />
                 </div>
                 <dl className="divide-y divide-white/10">
                   {hero.summary.map((item) => (
@@ -244,9 +244,9 @@ export default async function TentangKamiPage() {
                     key={item.kind}
                     className="group relative overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.075] p-6 sm:p-8 lg:p-10"
                   >
-                    <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.12)_0%,transparent_70%)] transition duration-500 group-hover:bg-[radial-gradient(circle,rgba(212,175,55,0.22)_0%,transparent_70%)]" />
+                    <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[radial-gradient(circle,rgba(198,161,91,0.12)_0%,transparent_70%)] transition duration-500 group-hover:bg-[radial-gradient(circle,rgba(198,161,91,0.22)_0%,transparent_70%)]" />
                     <div className="relative flex items-center gap-3.5">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand text-[color:var(--about-brand-fg)] shadow-[0_10px_30px_-10px_rgba(212,175,55,0.8)]">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand text-[color:var(--about-brand-fg)] shadow-[0_10px_30px_-10px_rgba(198,161,91,0.8)]">
                         <Icon className="h-5 w-5" />
                       </span>
                       <span className="text-[11px] font-bold uppercase tracking-[0.28em] text-white/55">
@@ -292,7 +292,7 @@ export default async function TentangKamiPage() {
                       <span
                         className={`absolute -left-[6px] top-2.5 h-3 w-3 rounded-full border-2 border-brand ${
                           isLast
-                            ? "bg-brand shadow-[0_0_0_5px_rgba(212,175,55,0.18)]"
+                            ? "bg-brand shadow-[0_0_0_5px_rgba(198,161,91,0.18)]"
                             : "bg-[var(--about-canvas)]"
                         }`}
                       />

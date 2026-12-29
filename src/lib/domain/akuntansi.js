@@ -14,7 +14,7 @@ const REFUNDS = ["Pengembalian DP", "Pengembalian Lebih Bayar"];
 export function buildJournal({ rows, bookings = [], extras = [] }) {
   const events = rows.filter((r) => !r.cancel_reason).map((r) => ({ date: r.trx_date, order: 1, id: r.id, row: r }));
   for (const b of bookings) {
-    if (b.booking_status === "Completed") events.push({ date: b.end_date, order: 0, id: 0, booking: b });
+    if (b.booking_status === "Completed") events.push({ date: b.returned_at?.slice(0, 10) || b.end_date, order: 0, id: 0, booking: b });
   }
   events.sort((a, b) => a.date.localeCompare(b.date) || a.order - b.order || a.id - b.id);
 
@@ -99,13 +99,20 @@ export function buildStatements(journal, month, bookings = []) {
   const revenue = -sum(period, 4000, 5000) || 0;
   const expense = sum(period, 5000, 6000);
   const earnings = -sum(balance, 4000, 6000) || 0;
-  const assets = sum(balance, 1000, 2000);
-  const liabilities = -sum(balance, 2000, 3000) || 0;
+  const partner = {};
+  for (const e of journal) {
+    if (e.date.slice(0, 7) > month) continue;
+    for (const l of e.lines) if (l.account === 2103) partner[e.ref] = (partner[e.ref] || 0) + l.debit - l.credit;
+  }
+  const prepaid = Object.values(partner).reduce((n, v) => n + Math.max(0, v), 0);
+  const assets = sum(balance, 1000, 2000) + prepaid;
+  const liabilities = prepaid - sum(balance, 2000, 3000);
   const equity = (-sum(balance, 3000, 4000) || 0) + earnings;
 
   const warnings = [];
   const cancelled = new Set(bookings.filter((b) => ["Cancelled", "Rejected"].includes(b.booking_status)).map((b) => b.booking_id));
-  if (journal.some((e) => cancelled.has(e.ref) && e.lines.some((l) => l.account === 2101))) warnings.push("Ada uang dari booking batal. Putuskan dikembalikan atau hangus.");
+  const held = (ref) => journal.filter((e) => e.ref === ref && e.date.slice(0, 7) <= month).flatMap((e) => e.lines).filter((l) => l.account === 2101).reduce((n, l) => n + l.credit - l.debit, 0);
+  if ([...cancelled].some((ref) => held(ref) > 0)) warnings.push("Ada uang dari booking batal. Putuskan dikembalikan atau hangus.");
   if (balance[2201]) warnings.push("Angsuran belum dipisah pokok dan bunga, dan saldo awal utang belum dicatat.");
   if ((balance[1101] || 0) < 0 || (balance[1102] || 0) < 0) warnings.push("Saldo kas atau bank minus. Periksa saldo awal dan pencatatan.");
   if (bookings.some((b) => b.booking_status === "Completed" && !Number(b.estimated_price))) warnings.push("Ada sewa selesai dengan harga Rp0.");

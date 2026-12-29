@@ -7,7 +7,8 @@ function span(b, now) {
   const due = `${b.end_date} ${b.end_time || "08:00"}`;
   const running = b.booking_status === "Confirmed" && Boolean(b.picked_up_at);
   const late = running && due < now;
-  return { b, start, due, running, late, end: late ? now : due };
+  const back = b.booking_status === "Completed" && b.returned_at?.slice(0, 16);
+  return { b, start, due, running, late, end: late ? now : back && back < due ? back : due };
 }
 
 function stateOf(s, day) {

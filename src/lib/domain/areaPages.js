@@ -68,6 +68,20 @@ export function mapAreaPageRow(row) {
   };
 }
 
+export function buildAreaBookingPrefill(page = {}) {
+  const title = cleanLine(page.title);
+  const areaName = cleanLine(page.area_name);
+  const prefill = {};
+  if (areaName) {
+    prefill.pickup = areaName;
+    prefill.returnLoc = areaName;
+  }
+  if (title) {
+    prefill.notes = `Pengajuan dari halaman area: ${title}.`;
+  }
+  return prefill;
+}
+
 export function areaContentString(data = {}) {
   const highlights = Array.isArray(data.highlights)
     ? data.highlights.map((item) => cleanLine(item)).filter(Boolean)

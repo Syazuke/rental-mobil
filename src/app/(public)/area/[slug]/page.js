@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import {
   ArrowRight,
+  CalendarPlus,
   Check,
   MapPin,
   MapPinned,
@@ -13,7 +14,7 @@ import {
   getCategoryNameFromList,
   getPublicShellData,
 } from "@/lib/server/publicData";
-import { selectAreaUnits } from "@/lib/domain/areaPages";
+import { buildAreaBookingPrefill, selectAreaUnits } from "@/lib/domain/areaPages";
 import { getSiteUrl } from "@/lib/seo/site";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import {
@@ -23,6 +24,7 @@ import {
 import { normalizeWhatsAppNumber } from "@/lib/utils/whatsapp";
 import JsonLd from "@/components/seo/JsonLd";
 import VehicleCard from "@/features/kendaraan/VehicleCard";
+import BookingTrigger from "@/components/layout/BookingTrigger";
 import { SharedTransitionLink } from "@/components/shared/SharedTransitionLink";
 
 export const dynamic = "force-dynamic";
@@ -65,6 +67,8 @@ export default async function AreaDetailPage({ params }) {
     page.unit_group,
     3,
   );
+  const bookingPrefill = buildAreaBookingPrefill(page);
+  const primaryUnit = relatedUnits[0] || null;
   const waNumber = normalizeWhatsAppNumber(business.wa_number);
   const waUrl = waNumber
     ? `https://wa.me/${waNumber}?text=${encodeURIComponent(
@@ -108,7 +112,17 @@ export default async function AreaDetailPage({ params }) {
         <p className="text-sm sm:text-base text-ink-muted leading-relaxed max-w-3xl">
           {page.intro}
         </p>
-        <div className="flex flex-col sm:flex-row gap-3 mt-6">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 mt-6">
+          {primaryUnit && (
+            <BookingTrigger
+              unitId={primaryUnit.unit_id}
+              prefill={bookingPrefill}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition cursor-pointer"
+            >
+              <CalendarPlus className="w-4 h-4" />
+              Pesan unit
+            </BookingTrigger>
+          )}
           {waUrl && (
             <a
               href={waUrl}
@@ -141,8 +155,10 @@ export default async function AreaDetailPage({ params }) {
           <div className="mt-5 flex items-start gap-2.5 rounded-xl bg-brand-soft border border-brand/25 p-4 text-xs text-ink-secondary leading-relaxed">
             <ShieldCheck className="w-4 h-4 text-brand-text shrink-0 mt-0.5" />
             <span>
-              Ketersediaan unit, titik serah terima, dan total biaya
-              dikonfirmasi admin melalui WhatsApp sebelum pembayaran.
+              Tarif unit mengikuti data aktif. Tekan Pesan unit ini untuk
+              membuka formulir booking dengan unit dan area terpilih.
+              Ketersediaan jadwal dan total akhir dikonfirmasi admin melalui
+              WhatsApp sebelum pembayaran.
             </span>
           </div>
         </section>
@@ -172,10 +188,11 @@ export default async function AreaDetailPage({ params }) {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
             <div>
               <h2 className="text-xl font-bold text-ink">
-                Unit yang dapat diajukan
+                Pilih unit dan pesan langsung
               </h2>
               <p className="text-sm text-ink-muted mt-1">
-                Pilih unit untuk melihat detail, lalu ajukan jadwal Anda.
+                Harga mengikuti tarif aktif unit. Tekan Pesan unit ini untuk
+                mengisi formulir booking dengan unit dan area ini.
               </p>
             </div>
             <SharedTransitionLink
@@ -192,6 +209,8 @@ export default async function AreaDetailPage({ params }) {
                 key={unit.unit_id}
                 unit={unit}
                 categoryName={getCategoryNameFromList(categories, unit.category_id)}
+                bookingPrefill={bookingPrefill}
+                showHourly
               />
             ))}
           </div>
@@ -201,24 +220,36 @@ export default async function AreaDetailPage({ params }) {
       <section className="bg-brand-soft border border-brand/30 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
         <div>
           <h2 className="font-bold text-ink">
-            Rencanakan perjalanan Anda
+            Pesan langsung dari area ini
           </h2>
           <p className="text-sm text-ink-muted mt-1">
-            Sampaikan tanggal, tujuan, dan jumlah penumpang agar admin dapat
-            memeriksa ketersediaan unit.
+            Pilih unit, isi tanggal, dan kirim permintaan booking. Admin
+            mengonfirmasi ketersediaan serta total biaya melalui WhatsApp.
           </p>
         </div>
-        {waUrl && (
-          <a
-            href={waUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="shrink-0 px-5 py-3 rounded-xl bg-accent hover:bg-accent-hover text-accent-fg font-semibold text-sm transition inline-flex items-center justify-center gap-2"
-          >
-            <MessageCircle className="w-4 h-4" />
-            Hubungi admin
-          </a>
-        )}
+        <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+          {primaryUnit && (
+            <BookingTrigger
+              unitId={primaryUnit.unit_id}
+              prefill={bookingPrefill}
+              className="px-5 py-3 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition inline-flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <CalendarPlus className="w-4 h-4" />
+              Pesan unit
+            </BookingTrigger>
+          )}
+          {waUrl && (
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-5 py-3 rounded-xl bg-accent hover:bg-accent-hover text-accent-fg font-semibold text-sm transition inline-flex items-center justify-center gap-2"
+            >
+              <MessageCircle className="w-4 h-4" />
+              Hubungi admin
+            </a>
+          )}
+        </div>
       </section>
     </div>
   );

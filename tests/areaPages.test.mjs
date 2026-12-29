@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   areaContentString,
+  buildAreaBookingPrefill,
   isAreaPageConfirmed,
   mapAreaPageRow,
   matchesAreaUnitGroup,
@@ -159,4 +160,22 @@ test("memfilter unit sesuai grup halaman area", () => {
     selectAreaUnits(units, categories, "all", 3).map((unit) => unit.unit_id),
     ["UNT-1", "UNT-2"],
   );
+});
+
+test("menyusun prefill booking dari halaman area", () => {
+  assert.deepEqual(
+    buildAreaBookingPrefill({
+      title: "Sewa Mobil Tasikmalaya",
+      area_name: "Tasikmalaya",
+    }),
+    {
+      pickup: "Tasikmalaya",
+      returnLoc: "Tasikmalaya",
+      notes: "Pengajuan dari halaman area: Sewa Mobil Tasikmalaya.",
+    },
+  );
+  assert.deepEqual(buildAreaBookingPrefill({ title: "Antar Jemput Stasiun" }), {
+    notes: "Pengajuan dari halaman area: Antar Jemput Stasiun.",
+  });
+  assert.deepEqual(buildAreaBookingPrefill({}), {});
 });

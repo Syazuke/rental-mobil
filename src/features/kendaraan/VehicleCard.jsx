@@ -1,10 +1,17 @@
 import Image from "next/image";
-import { Fuel, Settings2, Snowflake } from "lucide-react";
+import { CalendarPlus, Fuel, Settings2, Snowflake } from "lucide-react";
 import { priceLabel } from "@/lib/utils/format";
 import { DEFAULT_UNIT_IMAGE } from "@/lib/utils/constants";
 import { SharedTransitionLink } from "@/components/shared/SharedTransitionLink";
+import BookingTrigger from "@/components/layout/BookingTrigger";
 
-export default function VehicleCard({ unit, categoryName, priority = false }) {
+export default function VehicleCard({
+  unit,
+  categoryName,
+  priority = false,
+  bookingPrefill = null,
+  showHourly = false,
+}) {
   const href = `/kendaraan/${unit.slug || unit.unit_id}`;
   return (
     <article className="bg-surface rounded-[20px] p-5 border border-line hover:border-brand hover:shadow-lg transition flex flex-col card-shadow">
@@ -34,6 +41,11 @@ export default function VehicleCard({ unit, categoryName, priority = false }) {
           <div className="font-bold text-brand-text text-sm sm:text-base">
             {priceLabel(unit.price)}
           </div>
+          {showHourly && Number(unit.hourly_price) > 0 && (
+            <div className="text-[11px] font-semibold text-ink-muted mt-0.5">
+              {priceLabel(unit.hourly_price, "jam")}
+            </div>
+          )}
         </div>
       </div>
 
@@ -52,12 +64,31 @@ export default function VehicleCard({ unit, categoryName, priority = false }) {
         </span>
       </div>
 
-      <SharedTransitionLink
-        href={href}
-        className="mt-auto w-full text-center py-3 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition"
-      >
-        Lihat detail
-      </SharedTransitionLink>
+      {bookingPrefill ? (
+        <div className="mt-auto space-y-2">
+          <BookingTrigger
+            unitId={unit.unit_id}
+            prefill={bookingPrefill}
+            className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <CalendarPlus className="w-4 h-4" />
+            Pesan unit ini
+          </BookingTrigger>
+          <SharedTransitionLink
+            href={href}
+            className="block w-full text-center py-2 rounded-xl text-xs font-semibold text-ink-secondary hover:text-brand-text transition"
+          >
+            Lihat detail unit
+          </SharedTransitionLink>
+        </div>
+      ) : (
+        <SharedTransitionLink
+          href={href}
+          className="mt-auto w-full text-center py-3 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition"
+        >
+          Lihat detail
+        </SharedTransitionLink>
+      )}
     </article>
   );
 }

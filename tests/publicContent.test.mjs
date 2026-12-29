@@ -119,3 +119,17 @@ test("halaman area hanya memakai data terbit dan terkonfirmasi", () => {
   assert.match(server, /status = 'published' AND client_confirmed = 1/);
   assert.match(server, /Halaman hanya bisa diterbitkan setelah dikonfirmasi klien/);
 });
+
+test("halaman area terhubung langsung ke booking aktual", () => {
+  const detail = read("src/app/(public)/area/[slug]/page.js");
+  assert.match(detail, /buildAreaBookingPrefill/);
+  assert.match(detail, /BookingTrigger/);
+  assert.match(detail, /bookingPrefill=\{bookingPrefill\}/);
+  assert.match(detail, /showHourly/);
+  const card = read("src/features/kendaraan/VehicleCard.jsx");
+  assert.match(card, /BookingTrigger/);
+  assert.match(card, /bookingPrefill/);
+  assert.match(card, /Pesan unit ini/);
+  const form = read("src/features/booking/BookingForm.jsx");
+  assert.match(form, /useState\(prefill\.notes \|\| ""\)/);
+});

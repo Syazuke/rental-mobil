@@ -1,7 +1,7 @@
 "use client";
 
 import { FileSpreadsheet } from "lucide-react";
-import { formatRupiah } from "@/lib/utils/format";
+import { formatRupiah, formatTarif } from "@/lib/utils/format";
 import { BOOKING_STATUS_GROUPS } from "@/lib/domain/status";
 import StatusBadge from "@/components/ui/StatusBadge";
 
@@ -90,7 +90,7 @@ export default function ReportsTab({
                   <td className="px-4 py-2.5 whitespace-nowrap">{r.start_date}</td>
                   <td className="px-4 py-2.5 whitespace-nowrap">{r.end_date}</td>
                   <td className="px-4 py-2.5 text-center whitespace-nowrap">{r.duration} hari</td>
-                  <td className="px-4 py-2.5 text-right font-semibold whitespace-nowrap text-brand-text">{formatRupiah(r.estimated_price)}</td>
+                  <td className="px-4 py-2.5 text-right font-semibold whitespace-nowrap text-brand-text">{formatTarif(r.estimated_price)}</td>
                   <td className={`px-4 py-2.5 font-bold whitespace-nowrap ${r.green ? "text-accent-text" : "text-ink-muted"}`}>{r.rental_status}</td>
                   <td className={`px-4 py-2.5 font-bold whitespace-nowrap ${r.green ? "text-accent-text" : "text-ink-muted"}`}>{r.repair_status}</td>
                 </tr>

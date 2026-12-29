@@ -4,6 +4,7 @@ import { query } from "@/lib/server/db";
 import { billing } from "@/lib/domain/finance";
 import { isPartnerBooking } from "@/lib/utils/format";
 import { mapUnitRow, toPublicUnit } from "@/lib/domain/units";
+import { parseBusinessData } from "@/lib/domain/business";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +49,7 @@ export const GET = handle(async () => {
         availability_status: availability(u),
       };
     }),
-    business: settings ? JSON.parse(settings.data) : null,
+    business: settings ? parseBusinessData(settings.data) : null,
     bookings: bookings.map(({ id, created_at, ...b }) => ({
       ...b,
       ...payment(b),

@@ -34,7 +34,7 @@ export const FAQS = [
   },
   {
     q: "Apakah tersedia layanan antar-jemput unit?",
-    a: "Ya, kami menyediakan pengantaran ke stasiun, hotel, rumah, maupun bandara dengan biaya tambahan Rp 75.000 per pengantaran.",
+    a: "Ya, kami menyediakan pengantaran ke stasiun, hotel, rumah, maupun bandara. Tarif antar-jemput mengikuti tarif layanan yang berlaku dan akan dikonfirmasi admin melalui WhatsApp sebelum pembayaran.",
   },
   {
     q: "Bagaimana jika saya ingin membatalkan atau mengubah jadwal?",

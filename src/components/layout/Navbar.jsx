@@ -14,6 +14,7 @@ const NAV_LINKS = [
   { href: "/", label: "Beranda" },
   { href: "/kendaraan", label: "Kendaraan" },
   { href: "/tentang-kami", label: "Tentang Kami" },
+  { href: "/syarat-ketentuan", label: "Syarat" },
   { href: "/hubungi-kami", label: "Hubungi Kami" },
 ];
 

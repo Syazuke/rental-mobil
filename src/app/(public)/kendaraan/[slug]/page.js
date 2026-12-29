@@ -90,7 +90,7 @@ export default async function DetailKendaraanPage({ params }) {
   const waNumber = normalizeWhatsAppNumber(business.wa_number);
   const waUrl = waNumber
     ? `https://wa.me/${waNumber}?text=${encodeURIComponent(
-        `Halo ${business.business_name}, saya tertarik dengan unit ${unit.unit_name}. Mohon info ketersediaan dan harga sewanya.`,
+        `Halo ${business.business_name}, saya ingin bertanya dan meminta konfirmasi ketersediaan unit ${unit.unit_name} beserta estimasi biaya sewanya.`,
       )}`
     : "";
 
@@ -114,11 +114,19 @@ export default async function DetailKendaraanPage({ params }) {
         <h1 className="text-3xl sm:text-4xl font-extrabold text-ink">
           {unit.unit_name}
         </h1>
-        <div className="flex items-baseline gap-1.5 mt-2">
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 mt-2">
           <span className="text-2xl sm:text-3xl font-extrabold text-brand-text">
             {priceLabel(unit.price)}
           </span>
+          {Number(unit.hourly_price) > 0 && (
+            <span className="text-sm sm:text-base font-bold text-ink-secondary">
+              {priceLabel(unit.hourly_price, "jam")}
+            </span>
+          )}
         </div>
+        <p className="text-xs text-ink-muted mt-2">
+          Harga dapat berubah sesuai layanan dan ketersediaan. Ketersediaan unit dikonfirmasi admin melalui WhatsApp sebelum pembayaran.
+        </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
@@ -190,6 +198,15 @@ export default async function DetailKendaraanPage({ params }) {
               <div>
                 &bull; Ketentuan: KTP &amp; SIM sesuai jenis kendaraan untuk
                 lepas kunci. BBM kembali sesuai posisi awal.
+              </div>
+              <div>
+                &bull;{" "}
+                <SharedTransitionLink
+                  href="/syarat-ketentuan"
+                  className="font-semibold text-brand-text hover:underline"
+                >
+                  Lihat syarat &amp; ketentuan lengkap
+                </SharedTransitionLink>
               </div>
             </div>
           </div>

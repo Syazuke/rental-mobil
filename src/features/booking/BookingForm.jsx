@@ -2,24 +2,25 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Minus, Plus, Send } from "lucide-react";
+import Link from "next/link";
 import {
   addDaysISO,
   addHoursDateTime,
   calcDays,
   calcHours,
-  formatRupiah,
+  formatTarif,
   isValidDateStr,
   isValidDateTimeStr,
   nowDateTimeLocal,
   priceLabel,
   todayISO,
 } from "@/lib/utils/format";
+import { computeBookingPrice } from "@/lib/domain/pricing";
 import { DEFAULT_PICKUP_LOCATION } from "@/lib/utils/constants";
 import { DEFAULT_SERVICE_PACKAGE, SERVICES } from "@/lib/data/services";
 import { useRental } from "@/context/RentalContext";
 import BookingSuccess from "@/features/booking/BookingSuccess";
 
-const ADDON_FEES = { delivery: 75000, driverDaily: 150000 };
 const PHONE_PATTERN = /^(\+62|62|0)8[1-9][0-9]{6,11}$/;
 const MAX_DAYS = 365;
 const MAX_HOURS = 720;
@@ -108,19 +109,18 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
         ? calcHours(startDateTime, endDateTime)
         : calcDays(startDate, endDate);
 
-  const addonFee = isHourly
-    ? addon === "delivery"
-      ? ADDON_FEES.delivery
-      : 0
-    : addon === "delivery"
-      ? ADDON_FEES.delivery
-      : addon === "driver" && selectedUnit?.service_type !== "Dengan Supir"
-        ? ADDON_FEES.driverDaily * duration
-        : 0;
-  const hasKnownEstimate = !isHourly && selectedUnit && selectedUnit.price > 0;
-  const totalEstimate = hasKnownEstimate
-    ? selectedUnit.price * duration + addonFee
-    : 0;
+  const pricing = computeBookingPrice({
+    unit: selectedUnit || {},
+    tariffs: {
+      delivery_fee: business.delivery_fee,
+      driver_fee: business.driver_fee,
+      deposit_amount: business.deposit_amount,
+    },
+    durationUnit,
+    durationValue: duration > 0 ? duration : 1,
+    addon,
+  });
+  const driverIncluded = selectedUnit?.service_type === "Dengan Supir";
 
   function handleUnitChange(nextUnit) {
     if (nextUnit === durationUnit) return;
@@ -356,7 +356,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
         >
           {activeUnits.map((u) => (
             <option key={u.unit_id} value={u.unit_id}>
-              {u.unit_name} ({priceLabel(u.price)})
+              {u.unit_name} ({priceLabel(isHourly ? u.hourly_price : u.price, isHourly ? "jam" : "hari")})
             </option>
           ))}
         </select>
@@ -489,6 +489,14 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
       </div>
       )}
 
+      <p className="text-[11px] text-ink-muted leading-relaxed">
+        Tanggal dan jam yang Anda pilih adalah permintaan jadwal. Ketersediaan unit akan dikonfirmasi admin melalui WhatsApp sebelum pembayaran.{" "}
+        <Link href="/syarat-ketentuan" className="font-semibold text-brand-text hover:underline">
+          Baca syarat &amp; ketentuan
+        </Link>
+        .
+      </p>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="text-xs font-semibold text-ink-secondary mb-1 block">
@@ -509,12 +517,20 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
             onChange={(e) => setAddon(e.target.value)}
             className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:ring-2 focus:ring-brand/40 focus:outline-none"
           >
-            <option value="none">Tanpa Tambahan (Rp 0)</option>
-            <option value="delivery">Antar-Jemput Unit (+Rp 75.000)</option>
+            <option value="none">Tanpa Tambahan</option>
+            <option value="delivery">
+              {Number(business.delivery_fee) > 0
+                ? `Antar-Jemput Unit (+${formatTarif(business.delivery_fee)})`
+                : "Antar-Jemput Unit (Hubungi kami)"}
+            </option>
             <option value="driver">
-              {isHourly
-                ? "Dengan Supir (Tarif dikonfirmasi admin)"
-                : "Dengan Supir (+Rp 150.000 / hari)"}
+              {driverIncluded
+                ? "Dengan Supir (Termasuk paket unit)"
+                : isHourly
+                  ? "Dengan Supir (Tarif dikonfirmasi admin)"
+                  : Number(business.driver_fee) > 0
+                    ? `Dengan Supir (+${formatTarif(business.driver_fee)} / hari)`
+                    : "Dengan Supir (Hubungi kami)"}
             </option>
           </select>
         </div>
@@ -544,32 +560,46 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
           </p>
         ) : (
           <>
-            <div className="flex justify-between text-xs text-ink-secondary mb-1">
+            <div className="text-xs font-bold text-ink mb-2">Rincian Estimasi Biaya</div>
+            <div className="flex justify-between text-xs text-ink-secondary mb-1.5">
               <span>
                 Sewa {selectedUnit.unit_name} &times; {duration} {unitLabel}
               </span>
-              <span className="font-semibold">
-                {hasKnownEstimate
-                  ? formatRupiah(selectedUnit.price * duration)
-                  : "Dikonfirmasi admin"}
-              </span>
+              <span className="font-semibold">{formatTarif(pricing.rentalFee)}</span>
             </div>
-            {addonFee > 0 && (
-              <div className="flex justify-between text-xs text-ink-secondary mb-2">
-                <span>Biaya layanan tambahan</span>
-                <span className="font-semibold">{formatRupiah(addonFee)}</span>
+            {pricing.deliverySelected && (
+              <div className="flex justify-between text-xs text-ink-secondary mb-1.5">
+                <span>Antar-jemput unit</span>
+                <span className="font-semibold">{formatTarif(pricing.deliveryFee)}</span>
               </div>
             )}
+            {addon === "driver" && (
+              <div className="flex justify-between text-xs text-ink-secondary mb-1.5">
+                <span>
+                  Supir {pricing.driverIncluded ? "(termasuk paket)" : isHourly ? "(dikonfirmasi admin)" : `(${duration} hari)`}
+                </span>
+                <span className="font-semibold">
+                  {pricing.driverIncluded ? "Termasuk" : formatTarif(pricing.driverFee)}
+                </span>
+              </div>
+            )}
+            <div className="flex justify-between text-xs text-ink-secondary mb-2">
+              <span>Deposit</span>
+              <span className="font-semibold">{formatTarif(pricing.depositFee)}</span>
+            </div>
             <div className="flex justify-between pt-2 border-t border-brand/25">
               <span className="text-sm font-bold text-ink">
-                Total Biaya
+                Estimasi Total
               </span>
               <span className="text-lg font-extrabold text-brand-text">
-                {hasKnownEstimate
-                  ? formatRupiah(totalEstimate)
-                  : "Dikonfirmasi admin"}
+                {formatTarif(pricing.total)}
               </span>
             </div>
+            <p className="text-[11px] text-ink-muted mt-2">
+              {pricing.complete
+                ? "Total akhir dan ketersediaan unit dikonfirmasi admin melalui WhatsApp sebelum pembayaran."
+                : "Sebagian tarif belum diatur admin. Hubungi admin atau lanjutkan permintaan untuk konfirmasi."}
+            </p>
           </>
         )}
       </div>

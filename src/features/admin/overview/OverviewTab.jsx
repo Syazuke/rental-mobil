@@ -25,7 +25,7 @@ import {
   YAxis,
 } from "recharts";
 import { useTheme } from "@/context/ThemeContext";
-import { formatRupiah, getOverdueDays } from "@/lib/utils/format";
+import { formatRupiah, formatTarif, getOverdueDays } from "@/lib/utils/format";
 import { buildFleetByCategory, buildOpsSummary } from "@/lib/domain/adminMetrics";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { getChartTheme } from "../adminConfig";
@@ -183,7 +183,7 @@ export default function OverviewTab({
                         <div>{u ? u.unit_name : b.unit_id}</div>
                         {lateDays > 0 && <StatusBadge status="overdue" label={`Belum Dikembalikan (${lateDays} hari)`} />}
                       </td>
-                      <td className="py-3 text-right font-semibold text-xs text-ink whitespace-nowrap">{formatRupiah(b.estimated_price)}</td>
+                      <td className="py-3 text-right font-semibold text-xs text-ink whitespace-nowrap">{formatTarif(b.estimated_price)}</td>
                       <td className="py-3 text-right"><StatusBadge status={b.booking_status} /></td>
                     </tr>
                   );

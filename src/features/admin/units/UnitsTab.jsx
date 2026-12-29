@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { formatRupiah } from "@/lib/utils/format";
+import { formatTarif } from "@/lib/utils/format";
 import StatusBadge from "@/components/ui/StatusBadge";
 
 export default function UnitsTab({ units, getCategoryName, onAddUnit, onEditUnit, onToggleUnitActive }) {
@@ -34,7 +34,15 @@ export default function UnitsTab({ units, getCategoryName, onAddUnit, onEditUnit
                   </div>
                 </td>
                 <td className="px-5 py-3.5 text-ink-muted">{getCategoryName(u.category_id)}</td>
-                <td className="px-5 py-3.5 font-semibold text-brand-text">{formatRupiah(u.price)}</td>
+                <td className="px-5 py-3.5">
+                  <div className="font-semibold text-brand-text">{formatTarif(u.price)}</div>
+                  {Number(u.hourly_price) > 0 && (
+                    <div className="text-[11px] text-ink-muted">{formatTarif(u.hourly_price)}/jam</div>
+                  )}
+                  {u.service_type && (
+                    <div className="text-[11px] text-ink-muted">{u.service_type}</div>
+                  )}
+                </td>
                 <td className="px-5 py-3.5"><StatusBadge status={u.active ? "active" : "inactive"} /></td>
                 <td className="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">
                   <button onClick={() => onEditUnit(u)} className="px-3 py-1.5 rounded-lg bg-brand-soft text-brand-text text-xs font-semibold hover:bg-brand hover:text-brand-fg transition cursor-pointer">Edit</button>

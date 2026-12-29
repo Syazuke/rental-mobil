@@ -13,6 +13,7 @@ test("halaman publik utama dirender di server sebagai Server Component", () => {
     "src/app/(public)/kendaraan/[slug]/page.js",
     "src/app/(public)/tentang-kami/page.js",
     "src/app/(public)/hubungi-kami/page.js",
+    "src/app/(public)/syarat-ketentuan/page.js",
   ];
   for (const path of pages) {
     assert.equal(existsSync(path), true, `${path} harus ada`);
@@ -81,6 +82,16 @@ test("tema terang menjadi default dengan kanvas #FAF8F2", () => {
   assert.match(theme, /useState\("light"\)/);
   const css = read("src/app/globals.css");
   assert.match(css, /--theme-canvas:\s*#FAF8F2/i);
+});
+
+test("halaman syarat memuat seluruh ketentuan wajib", () => {
+  const page = read("src/app/(public)/syarat-ketentuan/page.js");
+  for (const keyword of ["dokumen", "deposit", "Keterlambatan", "Pembatalan", "BBM", "Kerusakan", "konfirmasi admin"]) {
+    assert.match(page, new RegExp(keyword, "i"), `halaman syarat harus memuat ${keyword}`);
+  }
+  assert.match(read("src/lib/seo/sitemap.js"), /\/syarat-ketentuan/);
+  assert.match(read("src/components/layout/Footer.jsx"), /\/syarat-ketentuan/);
+  assert.match(read("src/components/layout/Navbar.jsx"), /\/syarat-ketentuan/);
 });
 
 test("URL detail memakai slug dan ID lama diarahkan permanen", () => {

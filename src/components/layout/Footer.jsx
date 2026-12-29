@@ -120,6 +120,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/syarat-ketentuan" className="hover:text-brand-text">
+                  Syarat &amp; ketentuan
+                </Link>
+              </li>
+              <li>
                 <button
                   type="button"
                   onClick={() => openBookingModal()}

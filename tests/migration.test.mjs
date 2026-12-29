@@ -12,3 +12,22 @@ test("migrasi v6 menambahkan slug dan kolom booking tanpa menghapus data", () =>
   assert.match(sql, /address/i);
   assert.match(sql, /UNIQUE/i);
 });
+
+test("migrasi v7 menambahkan tarif per jam dan rincian biaya booking tanpa menghapus data", () => {
+  const path = "database/migrasi-v7.sql";
+  assert.equal(existsSync(path), true);
+  const sql = readFileSync(path, "utf8");
+  assert.equal(/\b(DROP|TRUNCATE|DELETE)\b/i.test(sql), false);
+  assert.equal(sql.includes("75000"), false);
+  assert.equal(sql.includes("150000"), false);
+  assert.match(sql, /units/i);
+  assert.match(sql, /hourly_price/i);
+  assert.match(sql, /duration_unit/i);
+  assert.match(sql, /duration_value/i);
+  assert.match(sql, /rental_fee/i);
+  assert.match(sql, /delivery_fee/i);
+  assert.match(sql, /driver_fee/i);
+  assert.match(sql, /deposit_fee/i);
+  assert.match(sql, /UPDATE bookings/i);
+  assert.match(readFileSync("database/schema.sql", "utf8"), /hourly_price/i);
+});

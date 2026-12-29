@@ -35,6 +35,9 @@ const EMPTY_BUSINESS = {
   bank_account: "",
   bank_holder: "",
   payment_other: "",
+  delivery_fee: 0,
+  driver_fee: 0,
+  deposit_amount: 0,
 };
 
 export function RentalProvider({ children, initialData = null }) {

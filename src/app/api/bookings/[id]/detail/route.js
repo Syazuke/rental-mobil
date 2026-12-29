@@ -58,9 +58,11 @@ export const PATCH = handle(async (request, { params }) => {
       note: body.start === true ? "Unit diserahkan, sewa berjalan" : next.end_date > b.end_date ? `Sewa diperpanjang sampai ${next.end_date}` : "Data sewa diperbarui",
     });
 
+    const nextDuration = calcDays(b.start_date, next.end_date);
     const data = {
       ...next,
-      duration: calcDays(b.start_date, next.end_date),
+      duration: nextDuration,
+      ...(b.duration_unit === "hour" ? {} : { duration_value: nextDuration }),
       picked_up_at: pickedUp,
       invoice_rev: b.invoice_rev + (changed && b.booking_status !== "Pending" ? 1 : 0),
       history: JSON.stringify(history),

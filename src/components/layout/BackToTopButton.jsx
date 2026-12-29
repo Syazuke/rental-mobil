@@ -53,7 +53,7 @@ export function BackToTopButton() {
         opacity: progress,
         transform: `translateY(${translateY}px)`,
       }}
-      className={`fixed bottom-26 right-7 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-brand-fg card-shadow transition-[colors,transform] duration-200 ease-out hover:bg-brand-hover active:scale-95 ${
+      className={`fixed bottom-44 right-4 lg:bottom-26 lg:right-7 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-brand-fg card-shadow transition-[colors,transform] duration-200 ease-out hover:bg-brand-hover active:scale-95 ${
         progress === 0 ? "pointer-events-none" : "cursor-pointer"
       }`}
     >

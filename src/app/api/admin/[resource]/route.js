@@ -7,24 +7,18 @@ import {
 } from "@/lib/server/http";
 import { query, transaction } from "@/lib/server/db";
 import { uniqueSlug } from "@/lib/utils/slug";
+import { serializeBusinessData } from "@/lib/domain/business";
 
 const UNIT_STATUSES = ["available", "rented", "maintenance", "inactive"];
-const BUSINESS_FIELDS = [
-  "business_name",
-  "tagline",
-  "subtitle",
-  "phone",
-  "wa_number",
-  "email",
-  "address",
-  "hours",
-  "service_area",
-  "description",
-  "bank_name",
-  "bank_account",
-  "bank_holder",
-  "payment_other",
-];
+
+function unitMoney(value) {
+  if (value === undefined || value === null || value === "") return 0;
+  const num = Number(value);
+  if (!Number.isInteger(num) || num < 0 || num > 1000000000) {
+    throw new HttpError(400, "Harga unit harus berupa angka 0 atau lebih (BR-02).");
+  }
+  return num;
+}
 
 async function saveUnit(body) {
   if (typeof body.active === "boolean" && body.unit_name === undefined) {
@@ -35,17 +29,18 @@ async function saveUnit(body) {
     return { ok: true };
   }
 
-  const price = Number(body.price);
   const name = text(body.unit_name, 150);
   if (!name) throw new HttpError(400, "Nama unit wajib diisi.");
-  if (!Number.isInteger(price) || price <= 0 || price > 1000000000)
-    throw new HttpError(400, "Harga unit harus bernilai positif (BR-02).");
+  const price = unitMoney(body.price);
+  const hourlyPrice = unitMoney(body.hourly_price);
 
   const image = text(body.image_url);
   const values = [
     name,
     Number(body.category_id) || 0,
     price,
+    hourlyPrice,
+    text(body.service_type, 60) || "Lepas Kunci",
     UNIT_STATUSES.includes(body.availability_status)
       ? body.availability_status
       : "available",
@@ -59,6 +54,8 @@ async function saveUnit(body) {
     "unit_name",
     "category_id",
     "price",
+    "hourly_price",
+    "service_type",
     "availability_status",
     "transmission",
     "fuel",
@@ -105,7 +102,7 @@ async function saveUnit(body) {
     const insertColumns = ["unit_id", "slug", ...columns];
     const insertValues = [unitId, slug, ...values];
     await conn.execute(
-      `INSERT INTO units (${insertColumns.join(", ")}, images, doors, ac, range_km, service_type, features) VALUES (${insertColumns.map(() => "?").join(", ")}, ?, 4, 'Ya', '550 km', 'Lepas Kunci / Dengan Supir', ?)`,
+      `INSERT INTO units (${insertColumns.join(", ")}, images, doors, ac, range_km, features) VALUES (${insertColumns.map(() => "?").join(", ")}, ?, 4, 'Ya', '550 km', ?)`,
       [
         ...insertValues,
         JSON.stringify([image]),
@@ -133,9 +130,7 @@ async function addCategory(body) {
 }
 
 async function saveBusiness(body) {
-  const data = Object.fromEntries(
-    BUSINESS_FIELDS.map((field) => [field, text(body[field], 1000)]),
-  );
+  const data = serializeBusinessData(body);
   await query(
     "INSERT INTO business_settings (setting_id, data) VALUES (1, ?) ON DUPLICATE KEY UPDATE data = VALUES(data)",
     [JSON.stringify(data)],

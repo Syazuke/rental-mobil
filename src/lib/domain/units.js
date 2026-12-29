@@ -15,6 +15,7 @@ export function mapUnitRow(row) {
   return {
     ...row,
     price: Number(row.price) || 0,
+    hourly_price: Number(row.hourly_price) || 0,
     active: Boolean(Number(row.active)),
     slug: String(row.slug || "").trim() || slugify(row.unit_name),
     features: parseJsonArray(row.features),

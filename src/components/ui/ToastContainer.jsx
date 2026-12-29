@@ -7,7 +7,7 @@ const TOAST_STYLES = {
 
 export default function ToastContainer({ toasts }) {
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm">
+    <div className="fixed bottom-24 right-4 sm:bottom-5 sm:right-5 z-50 flex flex-col gap-2 max-w-sm">
       {toasts.map((toast) => (
         <div
           key={toast.id}

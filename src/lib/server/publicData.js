@@ -1,42 +1,9 @@
 import { cache } from "react";
 import { query } from "@/lib/server/db";
 import { toPublicUnit } from "@/lib/domain/units";
+import { parseBusinessData } from "@/lib/domain/business";
 
-const BUSINESS_FIELDS = [
-  "business_name",
-  "tagline",
-  "subtitle",
-  "phone",
-  "wa_number",
-  "email",
-  "address",
-  "hours",
-  "service_area",
-  "description",
-  "bank_name",
-  "bank_account",
-  "bank_holder",
-  "payment_other",
-];
-
-export function parseBusinessData(value) {
-  let parsed = {};
-  if (typeof value === "string") {
-    try {
-      parsed = JSON.parse(value);
-    } catch {
-      parsed = {};
-    }
-  } else if (value && typeof value === "object") {
-    parsed = value;
-  }
-  return Object.fromEntries(
-    BUSINESS_FIELDS.map((field) => [
-      field,
-      typeof parsed?.[field] === "string" ? parsed[field] : "",
-    ]),
-  );
-}
+export { parseBusinessData };
 
 export const getBusiness = cache(async () => {
   const rows = await query("SELECT data FROM business_settings WHERE setting_id = 1");

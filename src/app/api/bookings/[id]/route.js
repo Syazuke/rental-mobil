@@ -1,6 +1,8 @@
 import { handle, HttpError, readJson, requireAdmin, text } from "@/lib/server/http";
 import { transaction } from "@/lib/server/db";
 import { getStatusLabel } from "@/lib/domain/status";
+import { computeBookingPrice } from "@/lib/domain/pricing";
+import { parseBusinessData } from "@/lib/domain/business";
 import { isPartnerBooking } from "@/lib/utils/format";
 
 const STATUSES = ["Confirmed", "Rejected", "Cancelled", "Completed"];
@@ -23,16 +25,34 @@ export const PATCH = handle(async (request, { params }) => {
 
     if (!hasStatus && body.unit_id !== undefined) {
       if (booking.booking_status !== "Pending") throw new HttpError(409, "Unit hanya bisa diganti sebelum booking dikonfirmasi.");
-      const [[next]] = await conn.execute("SELECT unit_id, unit_name, price FROM units WHERE unit_id = ? AND active = 1", [text(body.unit_id, 20)]);
+      const [[next]] = await conn.execute("SELECT unit_id, unit_name, price, hourly_price, service_type FROM units WHERE unit_id = ? AND active = 1", [text(body.unit_id, 20)]);
       if (!next) throw new HttpError(400, "Unit pengganti tidak aktif atau tidak ditemukan.");
+      const [[settings]] = await conn.execute("SELECT data FROM business_settings WHERE setting_id = 1");
+      const durationUnit = booking.duration_unit === "hour" ? "hour" : "day";
+      const durationValue = Number(booking.duration_value) || Number(booking.duration) || 1;
+      const pricing = computeBookingPrice({
+        unit: next,
+        tariffs: parseBusinessData(settings?.data),
+        durationUnit,
+        durationValue,
+        addon: booking.service_addon,
+      });
       history.push({ status: booking.booking_status, time, note: `Unit diganti menjadi ${next.unit_name} oleh Admin` });
-      await conn.execute("UPDATE bookings SET unit_id = ?, unit_price_snapshot = ?, estimated_price = ?, history = ? WHERE booking_id = ?", [
-        next.unit_id,
-        next.price,
-        next.price * booking.duration + booking.addon_fee,
-        JSON.stringify(history),
-        id,
-      ]);
+      await conn.execute(
+        "UPDATE bookings SET unit_id = ?, unit_price_snapshot = ?, estimated_price = ?, rental_fee = ?, delivery_fee = ?, driver_fee = ?, deposit_fee = ?, addon_fee = ?, history = ? WHERE booking_id = ?",
+        [
+          next.unit_id,
+          durationUnit === "hour" ? Number(next.hourly_price) || 0 : Number(next.price) || 0,
+          pricing.total ?? 0,
+          pricing.rentalFee,
+          pricing.deliveryFee,
+          pricing.driverFee,
+          pricing.depositFee,
+          pricing.addonFee,
+          JSON.stringify(history),
+          id,
+        ],
+      );
       return { ok: true };
     }
 
@@ -55,7 +75,9 @@ export const PATCH = handle(async (request, { params }) => {
       throw new HttpError(409, `Booking berstatus ${getStatusLabel(booking.booking_status)} tidak bisa diubah menjadi ${getStatusLabel(body.status)}.`);
     }
 
-    const partner = body.status === "Confirmed" && body.partner === true;
+    const partner =
+      body.status === "Confirmed" &&
+      (body.partner === true || body.unit_source === "partner");
     if (body.status === "Confirmed" && !partner) {
       const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
       const [others] = await conn.execute(
@@ -68,8 +90,19 @@ export const PATCH = handle(async (request, { params }) => {
       if (conflict) throw new HttpError(409, `Unit bentrok dengan ${conflict.booking_id}. Tawarkan unit lain atau pakai unit rekanan.`);
     }
 
-    const note = partner ? "Dikonfirmasi oleh Admin memakai unit rekanan" : `Status diubah menjadi ${getStatusLabel(body.status)} oleh Admin`;
-    history.push({ status: body.status, time, note, ...(partner && { partner: true }) });
+    const note = partner
+      ? `Dikonfirmasi oleh Admin memakai unit rekanan (sumber: rekanan)`
+      : body.status === "Confirmed"
+        ? `Dikonfirmasi oleh Admin memakai unit milik sendiri (sumber: sendiri)`
+        : `Status diubah menjadi ${getStatusLabel(body.status)} oleh Admin`;
+    history.push({
+      status: body.status,
+      time,
+      note,
+      ...(body.status === "Confirmed"
+        ? { unit_source: partner ? "partner" : "own", ...(partner ? { partner: true } : {}) }
+        : {}),
+    });
     const resetRepair = body.status === "Completed";
     await conn.execute("UPDATE bookings SET booking_status = ?, vehicle_repaired = ?, history = ? WHERE booking_id = ?", [
       body.status,

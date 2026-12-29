@@ -7,6 +7,7 @@ const OIN = ["Jaminan Diterima", "Setoran Owner"];
 const OOUT = ["Jaminan Dikembalikan", "Ambil Owner", "Angsuran Kendaraan"];
 const MONEY = "#,##0;(#,##0);-";
 
+const column = (i) => XLSX.utils.encode_col(i);
 const serial = (d) => Date.parse(d) / 86400000 + 25569;
 const day = (d) => ({ t: "n", v: serial(d), z: "dd/mm/yyyy" });
 const num = (v, f) => (f ? { t: "n", v, f, z: MONEY } : { t: "n", v, z: MONEY });
@@ -53,9 +54,9 @@ export function buildFinanceWorkbook({ role, rows: allRows, bookings, month, bus
     rekap.push([label, day(from), day(to),
       num(income, `(${total("G", INC, range)})-(${total("H", REF, range)})`),
       ...EXPENSES.map((c, k) => num(exp[k], part("H", c, range))),
-      num(spent, `SUM(E${n}:I${n})`), num(income - spent, `D${n}-J${n}`),
+      num(spent, `SUM(E${n}:${column(3 + EXPENSES.length)}${n})`), num(income - spent, `D${n}-${column(4 + EXPENSES.length)}${n}`),
       num(other, `(${total("G", OIN, range)})-(${total("H", OOUT, range)})`),
-      num(income - spent + other, `K${n}+L${n}`)]);
+      num(income - spent + other, `${column(5 + EXPENSES.length)}${n}+${column(6 + EXPENSES.length)}${n}`)]);
     return { income, exp, spent, other };
   });
 
@@ -83,14 +84,14 @@ export function buildFinanceWorkbook({ role, rows: allRows, bookings, month, bus
   const summary = [[title("Ringkasan Keuangan")], [`${businessName} · ${month}`], [], head(["Saldo", "Jumlah"]),
     ["Saldo awal", num(opening())],
     ["Selisih kas operasional", num(profit, "B" + (15 + EXPENSES.length))],
-    ["Di luar laba (jaminan dan owner)", num(s.other, "Rekap!L5")],
+    ["Di luar laba (jaminan dan owner)", num(s.other, `Rekap!${column(6 + EXPENSES.length)}5`)],
     ["SALDO AKHIR (tunai + bank)", num(opening() + profit + s.other, "B5+B6+B7")],
     ["di antaranya tunai", num(closing.Tunai.value, closing.Tunai.ref)],
     ["di antaranya bank", num(closing.Transfer.value, closing.Transfer.ref)],
     [], head(["Arus Kas Operasional", "Jumlah"]),
     ["Pendapatan sewa", num(s.income, "Rekap!D5")],
-    ...EXPENSES.map((c, i) => [`Beban ${c}`, num(s.exp[i], `Rekap!${"EFGHI"[i]}5`)]),
-    ["Total pengeluaran", num(s.spent, "Rekap!J5")],
+    ...EXPENSES.map((c, i) => [`Beban ${c}`, num(s.exp[i], `Rekap!${column(4 + i)}5`)]),
+    ["Total pengeluaran", num(s.spent, `Rekap!${column(4 + EXPENSES.length)}5`)],
     ["SELISIH KAS OPERASIONAL", num(profit, `B13-B${14 + EXPENSES.length}`)]];
 
   const orders = [[title("Pesanan dan Tagihan")], [businessName], [], head(["Kode", "Penyewa", "Unit", "Status", "Mulai", "Selesai", "Harga", "Total Tagihan", "Dibayar", "Sisa", "Denda / Tambahan", "Tarif Rekanan", "Utang Rekanan", "Catatan"])];
@@ -118,7 +119,7 @@ export function buildFinanceWorkbook({ role, rows: allRows, bookings, month, bus
   add("Pesanan", orders, [14, 22, 10, 12, 12, 12, 14, 14, 14, 14, 16, 14, 14, 36]);
   if (owner) {
     add("Gaji", pay, [22, 14, 14, 14, 14, 14, 12, 14]);
-    add("Rekap", rekap, [12, 12, 12, ...Array(10).fill(18)]);
+    add("Rekap", rekap, [12, 12, 12, ...Array(EXPENSES.length + 5).fill(18)]);
     add("Buku_Besar", books, [12, 10, 32, 14, 14, 14]);
   }
   return wb;

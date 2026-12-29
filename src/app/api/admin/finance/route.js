@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const GET = handle(async () => {
   const owner = (await requireAdmin()).role === "owner";
   const [rows, extras, payroll] = await Promise.all([
-    query(`SELECT * FROM finance_transactions ${owner ? "" : "WHERE category NOT IN ('Gaji', 'Saldo Awal', 'Setoran Owner', 'Ambil Owner', 'Angsuran Kendaraan')"} ORDER BY trx_date, id`),
+    query(`SELECT * FROM finance_transactions ${owner ? "" : "WHERE category NOT IN ('Gaji', 'Saldo Awal', 'Setoran Owner', 'Ambil Owner', 'Angsuran Kendaraan', 'Bunga Angsuran')"} ORDER BY trx_date, id`),
     query("SELECT * FROM finance_booking_extras"),
     !owner ? [] : query("SELECT p.*, t.id IS NOT NULL AS paid, t.created_by AS paid_by, (SELECT a.username FROM audit_log a WHERE a.action = 'tambah_gaji' AND CAST(a.ref AS UNSIGNED) = p.id ORDER BY a.id DESC LIMIT 1) AS input_by FROM finance_payroll p LEFT JOIN finance_transactions t ON t.id = p.trx_id AND t.cancel_reason IS NULL ORDER BY p.period, p.id"),
   ]);
@@ -135,6 +135,8 @@ export const POST = handle(async (request) => {
   if (!Number.isInteger(amount) || amount <= 0 || amount > 1000000000) throw new HttpError(400, "Jumlah harus lebih dari 0.");
   if (BOOKING_REQUIRED.includes(category) && !bookingId) throw new HttpError(400, "Kode booking wajib dipilih.");
   if (EXPENSES.includes(category) && category !== "Sewa unit rekanan" && amount > 500000) ownerOnly(admin, "mencatat pengeluaran di atas Rp500.000");
+
+  if (category === "Lain-lain" && !text(body.description)) throw new HttpError(400, "Keterangan wajib diisi untuk Lain-lain.");
 
   await transaction(async (conn) => {
     // Satu penulis pada satu waktu, supaya klik ganda dan lebih bayar tidak lolos.

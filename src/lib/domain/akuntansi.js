@@ -4,9 +4,11 @@ export const COA = {
   3101: "Setoran Modal Owner", 3102: "Pengambilan Owner", 3103: "Ekuitas Saldo Awal",
   4101: "Pendapatan Sewa", 4102: "Pendapatan Denda dan Tambahan",
   5101: "Beban BBM", 5102: "Beban Cuci", 5103: "Beban Servis", 5104: "Beban Sewa Unit Rekanan", 5105: "Beban Gaji",
+  5106: "Beban Pajak dan STNK", 5107: "Beban Asuransi", 5108: "Beban Sewa Kantor", 5109: "Beban Listrik dan Internet",
+  5110: "Beban Iklan", 5111: "Beban Perlengkapan", 5112: "Beban Bunga Angsuran", 5113: "Beban Lain-lain",
 };
 
-const EXPENSE = { BBM: 5101, Cuci: 5102, Servis: 5103, Gaji: 5105 };
+const EXPENSE = { BBM: 5101, Cuci: 5102, Servis: 5103, Gaji: 5105, "Pajak & STNK": 5106, Asuransi: 5107, "Sewa Kantor": 5108, "Listrik & Internet": 5109, Iklan: 5110, Perlengkapan: 5111, "Bunga Angsuran": 5112, "Lain-lain": 5113 };
 const FUNDING = ["Setoran Owner", "Ambil Owner", "Angsuran Kendaraan"];
 const RECEIPTS = ["DP", "Pelunasan"];
 const REFUNDS = ["Pengembalian DP", "Pengembalian Lebih Bayar"];

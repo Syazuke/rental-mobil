@@ -107,7 +107,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
             </Field>
           )}
           <Field label="Jumlah (Rp)"><input type="number" min="1" required value={form.amount} onChange={set("amount")} className={FIELD} /></Field>
-          <Field label="Keterangan"><input value={form.description} onChange={set("description")} className={FIELD} /></Field>
+          <Field label="Keterangan"><input required={form.category === "Lain-lain"} value={form.description} onChange={set("description")} className={FIELD} /></Field>
           <div className="sm:col-span-2 xl:col-span-3 flex justify-end"><button disabled={saving} className={BUTTON}>Simpan transaksi</button></div>
         </form>
       </Card>
@@ -132,7 +132,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
         </>
       )}
       <FinanceExtras section={section} bookings={bookings} rows={rows} extras={more.extras} payroll={more.payroll} month={month} send={send} owner={owner} />
-      {section === "finance" && <Table title="Rincian Pengeluaran" head={["Kategori", "Jumlah"]} rows={EXPENSES.map((c) => ({ key: c, cells: [c, formatRupiah(s.expenses[c])] }))} />}
+      {section === "finance" && <Table title="Rincian Pengeluaran" head={["Kategori", "Jumlah"]} rows={EXPENSES.filter((c) => s.expenses[c]).map((c) => ({ key: c, cells: [c, formatRupiah(s.expenses[c])] }))} />}
     </div>
   );
 }

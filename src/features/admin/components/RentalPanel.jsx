@@ -26,7 +26,14 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
   const [priceEdited, setPriceEdited] = useState(false);
   const [owner, setOwner] = useState(false);
   const [busy, setBusy] = useState(false);
-  const snapshot = JSON.stringify(booking);
+  const [personal, setPersonal] = useState(null);
+  const full = { ...booking, ...personal };
+  const snapshot = JSON.stringify(full);
+  const url = `/api/bookings/${encodeURIComponent(booking.booking_id)}/detail`;
+
+  useEffect(() => {
+    api(url).then(setPersonal).catch((err) => showToast(err.message, "error"));
+  }, [url, booking.history?.length]);
 
   useEffect(() => {
     api("/api/auth/me").then((me) => setOwner(me.role === "owner")).catch(() => {});
@@ -37,9 +44,12 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
 
   if (["Rejected", "Cancelled"].includes(booking.booking_status)) return null;
 
+  if (!personal) return <div className="p-4 text-xs text-ink-muted">Memuat data sewa...</div>;
+
   const running = isRunning(booking);
   const done = booking.booking_status === "Completed";
   const late = lateHours(booking, now);
+  const locked = done && !owner;
   const needsDriver = booking.service_addon === "driver";
   const missing = [
     !form.nik && "NIK",
@@ -64,7 +74,7 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
   const input = (key, label, props = {}) => (
     <label className={props.wide ? "sm:col-span-2" : undefined}>
       {label}
-      <input type={props.type || "text"} list={props.list} inputMode={props.inputMode} maxLength={props.maxLength} value={form[key] ?? ""} onChange={(e) => set(key, e.target.value)} className={INPUT} />
+      <input disabled={locked && ["driver_name", "start_time", "end_date", "end_time"].includes(key)} type={props.type || "text"} list={props.list} inputMode={props.inputMode} maxLength={props.maxLength} value={form[key] ?? ""} onChange={(e) => set(key, e.target.value)} className={INPUT} />
     </label>
   );
 
@@ -72,7 +82,8 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
     setBusy(true);
     const { estimated_price, ...body } = form;
     try {
-      await api(`/api/bookings/${encodeURIComponent(booking.booking_id)}/detail`, "PATCH", { ...body, ...(priceEdited && { estimated_price }), start });
+      await api(url, "PATCH", { ...body, ...(priceEdited && { estimated_price }), start });
+      setPersonal(await api(url));
       await reload();
       setDirty(false);
       setPriceEdited(false);
@@ -86,7 +97,7 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
 
   function invoice() {
     if (dirty) return showToast("Simpan perubahan sebelum mencetak invoice.", "error");
-    if (!printInvoice(booking, unitName, business)) showToast("Izinkan pop-up untuk mencetak invoice.", "error");
+    if (!printInvoice(full, unitName, business)) showToast("Izinkan pop-up untuk mencetak invoice.", "error");
   }
 
   return (
@@ -130,7 +141,7 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
         </label>
         {input("end_date", "Tanggal kembali", { type: "date" })}
         {input("end_time", "Jam kembali", { type: "time" })}
-        <button type="button" onClick={addDay} className="px-3 py-2 rounded-lg border border-line text-ink font-semibold cursor-pointer">Perpanjang +1 hari</button>
+        <button type="button" disabled={locked} onClick={addDay} className="px-3 py-2 rounded-lg border border-line text-ink font-semibold cursor-pointer">Perpanjang +1 hari</button>
         {owner ? (
           <label>
             Total biaya (Rp)
@@ -156,11 +167,11 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
       )}
 
       <div className="flex flex-wrap gap-2">
-        <button disabled={busy} onClick={() => save()} className="px-4 py-2.5 rounded-lg bg-brand text-brand-fg font-semibold cursor-pointer disabled:opacity-50">{dirty ? "Simpan perubahan" : "Simpan"}</button>
+        <button disabled={busy || !personal} onClick={() => save()} className="px-4 py-2.5 rounded-lg bg-brand text-brand-fg font-semibold cursor-pointer disabled:opacity-50">{dirty ? "Simpan perubahan" : "Simpan"}</button>
         {booking.booking_status === "Confirmed" && !running && (
-          <button disabled={busy || missing.length > 0} onClick={() => save(true)} className="px-4 py-2.5 rounded-lg bg-sky-600 text-white font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Mulai Sewa</button>
+          <button disabled={busy || !personal || missing.length > 0} onClick={() => save(true)} className="px-4 py-2.5 rounded-lg bg-sky-600 text-white font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Mulai Sewa</button>
         )}
-        <button onClick={invoice} className="px-4 py-2.5 rounded-lg border border-line text-ink-secondary cursor-pointer">Invoice PDF</button>
+        <button disabled={!personal} onClick={invoice} className="px-4 py-2.5 rounded-lg border border-line text-ink-secondary cursor-pointer">Invoice PDF</button>
       </div>
     </div>
   );

@@ -4,10 +4,16 @@ import { useState } from "react";
 import { X } from "lucide-react";
 import { PRESET_IMAGES, buildUnitPayload, getUnitFormValues } from "../adminConfig";
 
-export default function UnitFormModal({ unit, categories, onSave, onClose }) {
+export default function UnitFormModal({ unit, categories, canEditPrice, onSave, onClose }) {
   const [form, setForm] = useState(() => getUnitFormValues(unit, categories));
 
   const updateField = (field) => (e) => setForm((prev) => ({ ...prev, [field]: e.target.value }));
+
+  const images = [...new Set([...(unit?.images || []), unit?.image_url].filter(Boolean))];
+  const photos = [
+    ...images.map((value, i) => ({ value, label: `Foto unit ${i + 1}: ${value.split("/").pop()}` })),
+    ...PRESET_IMAGES.filter((p) => !images.includes(p.value)),
+  ];
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -29,12 +35,12 @@ export default function UnitFormModal({ unit, categories, onSave, onClose }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="text-xs font-semibold text-ink-secondary mb-1 block">Harga per Hari (Rp)</label>
-              <input type="number" min={0} step={10000} value={form.price} onChange={updateField("price")} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" />
+              <input disabled={!canEditPrice} type="number" min={0} step={10000} value={form.price} onChange={updateField("price")} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" />
               <p className="text-[11px] text-ink-muted mt-1">Isi 0 bila harga belum ditentukan; publik akan melihat &ldquo;Hubungi kami&rdquo;.</p>
             </div>
             <div>
               <label className="text-xs font-semibold text-ink-secondary mb-1 block">Harga per Jam (Rp)</label>
-              <input type="number" min={0} step={5000} value={form.hourlyPrice} onChange={updateField("hourlyPrice")} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" />
+              <input disabled={!canEditPrice} type="number" min={0} step={5000} value={form.hourlyPrice} onChange={updateField("hourlyPrice")} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" />
               <p className="text-[11px] text-ink-muted mt-1">Tarif sewa per jam. Isi 0 bila belum tersedia.</p>
             </div>
           </div>
@@ -52,9 +58,9 @@ export default function UnitFormModal({ unit, categories, onSave, onClose }) {
             <div><label className="text-xs font-semibold text-ink-secondary mb-1 block">Kursi</label><input type="number" min={2} max={15} value={form.seats} onChange={updateField("seats")} className="w-full px-3 py-2 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" /></div>
           </div>
           <div>
-            <label className="text-xs font-semibold text-ink-secondary mb-1 block">Foto Studio Preset</label>
+            <label className="text-xs font-semibold text-ink-secondary mb-1 block">Foto Unit</label>
             <select value={form.image} onChange={updateField("image")} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40">
-              {PRESET_IMAGES.map((preset) => <option key={preset.value} value={preset.value}>{preset.label}</option>)}
+              {photos.map((preset) => <option key={preset.value} value={preset.value}>{preset.label}</option>)}
             </select>
           </div>
           <div><label className="text-xs font-semibold text-ink-secondary mb-1 block">Deskripsi</label><textarea rows={2} value={form.description} onChange={updateField("description")} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" /></div>

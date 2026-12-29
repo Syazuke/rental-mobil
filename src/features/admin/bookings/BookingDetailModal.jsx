@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { AlarmClock, MessageCircle, Repeat, Wrench, X } from "lucide-react";
-import { buildCustomerWhatsAppUrl, buildOfferWhatsAppUrl, findSimilarUnits, formatLate, formatTarif, getOverdueDays, hasBookingConflict, isPartnerBooking } from "@/lib/utils/format";
+import { buildCustomerWhatsAppUrl, buildOfferWhatsAppUrl, findSimilarUnits, formatLate, formatTarif, getOverdueDays, isPartnerBooking } from "@/lib/utils/format";
 import { computeBookingPrice } from "@/lib/domain/pricing";
 import { getStatusLabel } from "@/lib/domain/status";
 import { getServiceLabel } from "@/lib/data/services";
+import { findFleetConflict } from "@/lib/domain/guards";
 import RentalPanel from "../components/RentalPanel";
 import StatusBadge from "@/components/ui/StatusBadge";
 
@@ -76,7 +77,7 @@ export default function BookingDetailModal({
   const unitName = unit ? unit.unit_name : booking.unit_id;
   const isPending = booking.booking_status === "Pending";
   const conflict = isPending
-    ? hasBookingConflict(bookings, booking.unit_id, booking.start_date, booking.end_date, booking.booking_id)
+    ? findFleetConflict(bookings, booking, unit)
     : null;
   const candidates = isPending ? findSimilarUnits(units, bookings, booking) : [];
   const hasBreakdown = [

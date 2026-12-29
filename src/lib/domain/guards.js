@@ -29,3 +29,19 @@ export function rentalHours({ oldHours, billed, priceChanged }) {
   const extra = Math.max(0, billed - oldHours);
   return { hours: oldHours + extra, extra };
 }
+
+// Sama dengan aturan server: bentrok bila semua mobil model ini terpakai pada jam tersebut.
+export function findFleetConflict(bookings, booking, unit) {
+  const now = new Date().toLocaleString("sv-SE", { timeZone: "Asia/Jakarta" }).slice(0, 16);
+  const start = `${booking.start_date} ${booking.start_time || "00:00"}`;
+  const end = `${booking.end_date} ${booking.end_time || "23:59"}`;
+  const others = bookings.filter((b) => {
+    if (b.booking_id === booking.booking_id || b.unit_id !== booking.unit_id) return false;
+    if (b.booking_status !== "Confirmed" || (b.history || []).some((h) => h.partner || h.unit_source === "partner")) return false;
+    let until = `${b.end_date} ${b.end_time || "23:59"}`;
+    if (b.picked_up_at && until < now) until = now;
+    return `${b.start_date} ${b.start_time || "00:00"}` < end && start < until;
+  });
+  const capacity = Math.max(1, (unit?.vehicles || []).filter((v) => v.ownership !== "Rekanan").length);
+  return others.length >= capacity ? others[0] : null;
+}

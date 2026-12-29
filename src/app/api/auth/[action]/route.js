@@ -12,7 +12,7 @@ async function login(request) {
   const password = String(body.password ?? "");
   if (!username || !password || password.length > 200) throw new HttpError(401, "Username atau password salah.");
 
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
+  const ip = request.headers.get("x-forwarded-for")?.split(",").pop().trim() || "local";
   const key = sha256(`${ip}|${username}`);
   await query(
     `INSERT INTO login_attempts (attempt_key, attempts, window_start) VALUES (?, 1, NOW())

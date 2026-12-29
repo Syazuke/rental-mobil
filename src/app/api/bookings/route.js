@@ -1,5 +1,7 @@
 import { handle, HttpError, readJson, text, requireAdmin } from "@/lib/server/http";
 import { transaction } from "@/lib/server/db";
+import { computeBookingPrice } from "@/lib/domain/pricing";
+import { parseBusinessData } from "@/lib/domain/business";
 import {
   billedDays,
   calcHours,
@@ -79,7 +81,7 @@ export const POST = handle(async (request) => {
       if (n.mine >= 3 || n.total >= 20) throw new HttpError(429, "Terlalu banyak booking. Coba lagi nanti atau hubungi kami.");
     }
     const [[unit]] = await conn.execute(
-      "SELECT unit_id, price, service_type FROM units WHERE unit_id = ? AND active = 1",
+      "SELECT unit_id, unit_name, price, hourly_price, service_type FROM units WHERE unit_id = ? AND active = 1",
       [text(body.unit_id, 20)],
     );
     if (!unit)
@@ -88,15 +90,18 @@ export const POST = handle(async (request) => {
         "Unit tidak aktif atau tidak ditemukan (BR-07).",
       );
 
-    const addonFee = isHourly
-      ? addon === "delivery"
-        ? 75000
-        : 0
-      : addon === "delivery"
-        ? 75000
-        : addon === "driver" && unit.service_type !== "Dengan Supir"
-          ? 150000 * duration
-          : 0;
+    const [[settings]] = await conn.execute(
+      "SELECT data FROM business_settings WHERE setting_id = 1",
+    );
+    const tariffs = parseBusinessData(settings?.data);
+    const pricing = computeBookingPrice({
+      unit,
+      tariffs,
+      durationUnit,
+      durationValue,
+      addon,
+    });
+
     const now = new Date().toLocaleString("id-ID", {
       timeZone: "Asia/Jakarta",
     });
@@ -110,15 +115,23 @@ export const POST = handle(async (request) => {
       start_date: start,
       end_date: end,
       duration,
+      duration_unit: durationUnit,
+      duration_value: durationValue,
       start_time: startTime,
       end_time: endTime,
       pickup_location: text(body.pickup_location),
       return_location: text(body.return_location),
       service_package: text(body.service_package, 50),
       service_addon: addon,
-      addon_fee: addonFee,
-      unit_price_snapshot: unit.price,
-      estimated_price: unit.price * duration + addonFee,
+      addon_fee: pricing.addonFee,
+      rental_fee: pricing.rentalFee,
+      delivery_fee: pricing.deliveryFee,
+      driver_fee: pricing.driverFee,
+      deposit_fee: pricing.depositFee,
+      unit_price_snapshot: isHourly
+        ? Number(unit.hourly_price) || 0
+        : Number(unit.price) || 0,
+      estimated_price: pricing.total ?? 0,
       booking_status: "Pending",
       notes: finalNotes,
       history: [
@@ -144,6 +157,8 @@ export const POST = handle(async (request) => {
       booking: {
         booking_id: bookingId,
         ...booking,
+        unit_name: unit.unit_name,
+        pricing_complete: pricing.complete,
         source: undefined,
         source_detail: undefined,
         duration_unit: durationUnit,

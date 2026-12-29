@@ -56,7 +56,7 @@ export function FloatingSupportButton({
   return (
     <div
       ref={containerRef}
-      className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-4"
+      className="fixed bottom-24 right-4 z-50 flex flex-col items-end gap-4 lg:bottom-6 lg:right-6"
     >
       {isOpen && (
         <div className="w-[320px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-line bg-surface card-shadow transition-all duration-200 ease-out">

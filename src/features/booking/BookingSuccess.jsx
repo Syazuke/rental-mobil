@@ -1,19 +1,27 @@
 import { CheckCircle2, MessageCircle } from "lucide-react";
-import { buildWhatsAppUrl, formatDateTimeDisplay, formatRupiah } from "@/lib/utils/format";
+import { buildWhatsAppUrl, formatDateTimeDisplay, formatTarif } from "@/lib/utils/format";
 import { getStatusLabel } from "@/lib/domain/status";
 import { getServiceLabel } from "@/lib/data/services";
 
 export default function BookingSuccess({ submitted, selectedUnit, business, onDone }) {
   const isHourly = submitted.duration_unit === "hour";
+  const durationValue = Number(submitted.duration_value) || Number(submitted.duration) || 1;
   const periodText = isHourly
-    ? `${formatDateTimeDisplay(submitted.start_datetime)} s/d ${formatDateTimeDisplay(submitted.end_datetime)} (${submitted.duration_value} jam)`
-    : `${submitted.start_date} s/d ${submitted.end_date} (${submitted.duration} hari)`;
+    ? `${formatDateTimeDisplay(submitted.start_datetime)} s/d ${formatDateTimeDisplay(submitted.end_datetime)} (${durationValue} jam)`
+    : `${submitted.start_date} s/d ${submitted.end_date} (${durationValue} hari)`;
   const waUrl = buildWhatsAppUrl(
     business.wa_number,
     business.business_name,
     submitted,
     selectedUnit.unit_name
   );
+  const addon = submitted.service_addon || "none";
+  const rows = [
+    ["Sewa", formatTarif(submitted.rental_fee)],
+  ];
+  if (addon === "delivery") rows.push(["Antar-jemput", formatTarif(submitted.delivery_fee)]);
+  if (addon === "driver") rows.push(["Supir", formatTarif(submitted.driver_fee)]);
+  if (Number(submitted.deposit_fee) > 0) rows.push(["Deposit jaminan (di luar total)", formatTarif(submitted.deposit_fee)]);
 
   return (
     <div className="text-center py-4 space-y-5">
@@ -33,8 +41,22 @@ export default function BookingSuccess({ submitted, selectedUnit, business, onDo
           <div className="flex justify-between"><span className="text-ink-muted">Layanan</span><span className="font-semibold">{getServiceLabel(submitted.service_package)}</span></div>
         )}
         <div className="flex justify-between gap-4"><span className="text-ink-muted shrink-0">{isHourly ? "Waktu Sewa" : "Tanggal"}</span><span className="font-semibold text-right">{periodText}</span></div>
-        <div className="flex justify-between pt-2 border-t border-line-subtle"><span className="font-bold">Estimasi Biaya</span><span className="font-extrabold text-brand-text">{submitted.estimated_price > 0 ? formatRupiah(submitted.estimated_price) : "Dikonfirmasi admin"}</span></div>
+        <div className="pt-2 border-t border-line-subtle space-y-1.5">
+          {rows.map(([label, value]) => (
+            <div key={label} className="flex justify-between text-xs">
+              <span className="text-ink-muted">{label}</span>
+              <span className="font-semibold">{value}</span>
+            </div>
+          ))}
+        </div>
+        <div className="flex justify-between pt-2 border-t border-line-subtle">
+          <span className="font-bold">Estimasi Total</span>
+          <span className="font-extrabold text-brand-text">{formatTarif(submitted.estimated_price)}</span>
+        </div>
       </div>
+      <p className="text-xs text-ink-muted leading-relaxed text-left bg-brand-soft border border-brand/25 rounded-xl p-3">
+        Status booking masih <strong className="text-ink">Menunggu Konfirmasi</strong>. Ketersediaan unit dan jadwal belum dijamin sampai admin mengonfirmasi melalui WhatsApp. Jangan melakukan pembayaran sebelum ada konfirmasi admin.
+      </p>
       <div className="space-y-2.5">
         <a
           href={waUrl}

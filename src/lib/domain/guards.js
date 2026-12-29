@@ -21,3 +21,11 @@ export function rentalDays({ oldDuration, billed, extended, priceChanged }) {
   const extra = extended ? Math.max(0, billed - oldDuration) : 0;
   return { duration: oldDuration + extra, extra };
 }
+
+// Sewa per jam ditagih per jam tambahan. Jumlah jam tertagih tidak turun saat jadwal dipendekkan
+// (kecuali Owner mengubah harga), supaya perpendek lalu perpanjang tidak menagih dua kali.
+export function rentalHours({ oldHours, billed, priceChanged }) {
+  if (priceChanged) return { hours: billed, extra: 0 };
+  const extra = Math.max(0, billed - oldHours);
+  return { hours: oldHours + extra, extra };
+}

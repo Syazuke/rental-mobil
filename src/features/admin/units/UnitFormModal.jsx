@@ -26,7 +26,26 @@ export default function UnitFormModal({ unit, categories, onSave, onClose }) {
             <div><label className="text-xs font-semibold text-ink-secondary mb-1 block">Nama Unit *</label><input required value={form.name} onChange={updateField("name")} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" /></div>
             <div><label className="text-xs font-semibold text-ink-secondary mb-1 block">Kategori *</label><select value={form.categoryId} onChange={updateField("categoryId")} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40">{categories.map((c) => <option key={c.category_id} value={c.category_id}>{c.category_name}</option>)}</select></div>
           </div>
-          <div><label className="text-xs font-semibold text-ink-secondary mb-1 block">Harga per Hari (Rp) *</label><input type="number" min={50000} step={10000} required value={form.price} onChange={updateField("price")} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" /></div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="text-xs font-semibold text-ink-secondary mb-1 block">Harga per Hari (Rp)</label>
+              <input type="number" min={0} step={10000} value={form.price} onChange={updateField("price")} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" />
+              <p className="text-[11px] text-ink-muted mt-1">Isi 0 bila harga belum ditentukan; publik akan melihat &ldquo;Hubungi kami&rdquo;.</p>
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-ink-secondary mb-1 block">Harga per Jam (Rp)</label>
+              <input type="number" min={0} step={5000} value={form.hourlyPrice} onChange={updateField("hourlyPrice")} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" />
+              <p className="text-[11px] text-ink-muted mt-1">Tarif sewa per jam. Isi 0 bila belum tersedia.</p>
+            </div>
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-ink-secondary mb-1 block">Jenis Layanan</label>
+            <select value={form.serviceType} onChange={updateField("serviceType")} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40">
+              <option value="Lepas Kunci">Lepas Kunci</option>
+              <option value="Dengan Supir">Dengan Supir</option>
+              <option value="Lepas Kunci / Dengan Supir">Lepas Kunci / Dengan Supir</option>
+            </select>
+          </div>
           <div className="grid grid-cols-3 gap-3">
             <div><label className="text-xs font-semibold text-ink-secondary mb-1 block">Transmisi</label><select value={form.transmission} onChange={updateField("transmission")} className="w-full px-3 py-2 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"><option value="Otomatis">Otomatis</option><option value="Manual">Manual</option></select></div>
             <div><label className="text-xs font-semibold text-ink-secondary mb-1 block">Bahan Bakar</label><input value={form.fuel} onChange={updateField("fuel")} className="w-full px-3 py-2 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" /></div>

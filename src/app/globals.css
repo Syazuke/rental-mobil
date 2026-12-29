@@ -46,11 +46,11 @@ html[data-theme="dark"] {
 
 html[data-theme="light"] {
   color-scheme: light;
-  --theme-canvas: #ffffff;
-  --theme-chrome: #f8f8f7;
-  --theme-chrome-blur: rgba(255, 255, 255, 0.94);
+  --theme-canvas: #FAF8F2;
+  --theme-chrome: #FAF8F2;
+  --theme-chrome-blur: rgba(250, 248, 242, 0.94);
   --theme-surface: #ffffff;
-  --theme-elevated: #f3f3f1;
+  --theme-elevated: #f1eee6;
   --theme-line: rgba(11, 11, 13, 0.16);
   --theme-line-subtle: rgba(11, 11, 13, 0.09);
   --theme-line-strong: rgba(11, 11, 13, 0.3);
@@ -62,7 +62,7 @@ html[data-theme="light"] {
   --theme-brand: #d4af37;
   --theme-brand-hover: #be9720;
   --theme-brand-dark: #8c6d12;
-  --theme-brand-text: #96720d;
+  --theme-brand-text: #86650a;
   --theme-brand-soft: rgba(212, 175, 55, 0.16);
   --theme-brand-fg: #0b0b0d;
   --theme-accent: #111114;
@@ -185,6 +185,11 @@ html[data-theme="light"] .btn-hero-secondary:hover {
     radial-gradient(circle at 82% 18%, rgba(212, 175, 55, 0.22) 0%, transparent 34%),
     radial-gradient(circle at 10% 88%, rgba(212, 175, 55, 0.09) 0%, transparent 36%),
     linear-gradient(135deg, #070708 0%, #121008 52%, #070708 100%);
+}
+
+.cv-defer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
 }
 
 .about-page {

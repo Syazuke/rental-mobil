@@ -1,0 +1,47 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mapUnitRow, parseJsonArray, toPublicUnit } from "../src/lib/domain/units.js";
+
+test("mengurai daftar JSON dengan aman", () => {
+  assert.deepEqual(parseJsonArray('["AC","Audio USB"]'), ["AC", "Audio USB"]);
+  assert.deepEqual(parseJsonArray(["ABS"]), ["ABS"]);
+  assert.deepEqual(parseJsonArray("bukan json"), []);
+  assert.deepEqual(parseJsonArray(null), []);
+});
+
+test("menormalkan baris unit dari database", () => {
+  const unit = mapUnitRow({
+    unit_id: "UNT-010",
+    unit_name: "Honda Brio",
+    price: "300000",
+    active: 1,
+    features: '["AC","Audio"]',
+    images: '["/images/units/honda-brio.webp"]',
+    availability_status: "rented",
+  });
+
+  assert.equal(unit.active, true);
+  assert.equal(unit.price, 300000);
+  assert.deepEqual(unit.features, ["AC", "Audio"]);
+  assert.deepEqual(unit.images, ["/images/units/honda-brio.webp"]);
+  assert.equal(unit.slug, "honda-brio");
+  assert.equal(mapUnitRow(null), null);
+});
+
+test("menghapus status ketersediaan dari unit publik", () => {
+  const unit = toPublicUnit({
+    unit_id: "UNT-010",
+    unit_name: "Honda Brio",
+    slug: "honda-brio",
+    price: 300000,
+    active: 1,
+    availability_status: "rented",
+    features: "[]",
+    images: "[]",
+  });
+
+  assert.equal("availability_status" in unit, false);
+  assert.equal(unit.active, true);
+  assert.equal(unit.slug, "honda-brio");
+  assert.equal(toPublicUnit(null), null);
+});

@@ -110,3 +110,26 @@ test("sopir bentrok ditolak", async () => {
   setup({ driverBusy: true });
   assert.equal((await call(detail.PATCH, admin, sewa({ driver_name: "Asep" }))).status, 409);
 });
+
+const perJam = { duration_unit: "hour", duration_value: 5, duration: 1, start_date: "2027-03-01", end_date: "2027-03-01", start_time: "08:00", end_time: "13:00", unit_price_snapshot: 50000, estimated_price: 250000, rental_fee: 250000 };
+const sampai = (end_time) => sewa({ end_date: "2027-03-01", end_time });
+
+test("perpanjangan sewa per jam ditagih per jam", async () => {
+  const s = setup({ booking: perJam });
+  assert.equal((await call(detail.PATCH, admin, sampai("16:00"))).status, 200);
+  assert.equal(s.b.estimated_price, 400000);
+  assert.equal(s.b.rental_fee, 400000);
+  assert.equal(s.b.duration_value, 8);
+});
+test("sewa per jam dipendekkan lalu diperpanjang tidak menagih dua kali", async () => {
+  const s = setup({ booking: perJam });
+  await call(detail.PATCH, admin, sampai("10:00"));
+  await call(detail.PATCH, admin, sampai("13:00"));
+  assert.equal(s.b.estimated_price, 250000);
+  assert.equal(s.b.duration_value, 5);
+});
+test("harga yang belum ditentukan tidak diisi dengan biaya perpanjangan saja", async () => {
+  const s = setup({ booking: { ...perJam, estimated_price: 0 } });
+  await call(detail.PATCH, admin, sampai("16:00"));
+  assert.equal(s.b.estimated_price, 0);
+});

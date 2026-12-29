@@ -3,6 +3,9 @@ import { getAdmin } from "@/lib/server/auth";
 import { query } from "@/lib/server/db";
 import { billing } from "@/lib/domain/finance";
 import { isPartnerBooking } from "@/lib/utils/format";
+import { mapUnitRow, toPublicUnit } from "@/lib/domain/units";
+import { parseBusinessData } from "@/lib/domain/business";
+import { mapAreaPageRow } from "@/lib/domain/areaPages";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +20,9 @@ export const GET = handle(async () => {
   );
   const bookings = admin
     ? await query("SELECT b.*, v.chassis FROM bookings b LEFT JOIN vehicles v ON REPLACE(v.plate, ' ', '') = REPLACE(b.plate_number, ' ', '') ORDER BY b.id DESC")
+    : [];
+  const areaPages = admin
+    ? (await query("SELECT * FROM area_pages ORDER BY area_id")).map(mapAreaPageRow)
     : [];
 
   const ledger = admin ? await query("SELECT * FROM finance_transactions") : [];
@@ -41,15 +47,18 @@ export const GET = handle(async () => {
 
   return {
     categories,
-    units: units.map((u) => ({
-      ...u,
-      ...(admin && { vehicles: fleet.filter((v) => v.unit_id === u.unit_id) }),
-      availability_status: availability(u),
-      active: Boolean(u.active),
-      features: JSON.parse(u.features || "[]"),
-      images: JSON.parse(u.images || "[]"),
-    })),
-    business: settings ? { ...JSON.parse(settings.data), ...(!admin && { owner_wa: undefined }) } : null,
+    units: units.map((u) => {
+      if (!admin) return toPublicUnit(u);
+      return {
+        ...mapUnitRow(u),
+        vehicles: fleet.filter((v) => v.unit_id === u.unit_id),
+        availability_status: availability(u),
+      };
+    }),
+    business: settings
+      ? { ...parseBusinessData(settings.data), ...(!admin && { owner_wa: undefined }) }
+      : null,
+    areaPages,
     bookings: bookings.map(({ id, created_at, ...b }) => ({
       ...b,
       ...payment(b),

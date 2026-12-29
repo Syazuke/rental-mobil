@@ -130,7 +130,10 @@ export function buildAboutContent({
   const activeFleet = fleet.filter((unit) => unit && unit.active).length;
   const waNumber = cleanText(source.wa_number);
   const phone = cleanText(source.phone);
-  const waDigits = waNumber === "-" ? "" : waNumber.replace(/\D/g, "");
+  const rawWaDigits = waNumber === "-" ? "" : waNumber.replace(/\D/g, "");
+  const waDigits = rawWaDigits.startsWith("0")
+    ? `62${rawWaDigits.slice(1)}`
+    : rawWaDigits;
   const dialDigits = phone === "-" ? "" : phone.replace(/[^\d+]/g, "");
   const whatsappUrl = waDigits
     ? `https://wa.me/${waDigits}?text=${encodeURIComponent(resolved.cta.whatsappMessage)}`

@@ -95,7 +95,7 @@ function buildSheetData(rows, businessName, printedAt) {
   const emptyRow = () => Array(HEADERS.length).fill("");
   return [
     ["LAPORAN PEMESANAN", ...Array(HEADERS.length - 1).fill("")],
-    [`${businessName} — Rental Management & Booking System`, ...Array(HEADERS.length - 1).fill("")],
+    [`${businessName} — Laporan Pemesanan`, ...Array(HEADERS.length - 1).fill("")],
     emptyRow(),
     [summaryLine(rows, printedAt), ...Array(HEADERS.length - 1).fill("")],
     emptyRow(),

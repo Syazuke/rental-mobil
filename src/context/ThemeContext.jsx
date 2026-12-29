@@ -6,11 +6,11 @@ const STORAGE_KEY = "theme";
 const ThemeContext = createContext(null);
 
 function normalizeTheme(value) {
-  return value === "light" ? "light" : "dark";
+  return value === "dark" ? "dark" : "light";
 }
 
 export function ThemeProvider({ children }) {
-  const [theme, setThemeState] = useState("dark");
+  const [theme, setThemeState] = useState("light");
 
   useEffect(() => {
     const attrTheme = document.documentElement.getAttribute("data-theme");
@@ -57,5 +57,5 @@ export function ThemeProvider({ children }) {
 }
 
 export function useTheme() {
-  return useContext(ThemeContext) || { theme: "dark", setTheme: () => {}, toggleTheme: () => {} };
+  return useContext(ThemeContext) || { theme: "light", setTheme: () => {}, toggleTheme: () => {} };
 }

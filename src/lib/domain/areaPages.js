@@ -1,0 +1,225 @@
+import { slugify } from "../utils/slug.js";
+
+export const AREA_UNIT_GROUPS = ["all", "mobil", "motor"];
+export const AREA_STATUSES = ["draft", "published"];
+export const AREA_LIMITS = {
+  uniqueInfoMin: 80,
+  uniqueInfoMax: 1200,
+  introMin: 40,
+  introMax: 600,
+  highlightsMin: 2,
+  highlightsMax: 6,
+};
+
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function clean(value) {
+  return String(value ?? "").replace(/\r\n/g, "\n").trim();
+}
+
+function cleanLine(value) {
+  return clean(value).replace(/\s+/g, " ");
+}
+
+function comparable(value) {
+  return cleanLine(value).toLowerCase();
+}
+
+export function parseAreaHighlights(value) {
+  let items = value;
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed) return [];
+    try {
+      items = JSON.parse(trimmed);
+    } catch {
+      items = trimmed.split(/\r?\n/);
+    }
+  }
+  if (!Array.isArray(items)) return [];
+  return items
+    .map((item) => cleanLine(item))
+    .filter(Boolean);
+}
+
+export function mapAreaPageRow(row) {
+  if (!row) return null;
+  return {
+    ...row,
+    area_id: Number(row.area_id) || 0,
+    slug: clean(row.slug),
+    title: cleanLine(row.title),
+    meta_title: cleanLine(row.meta_title),
+    meta_description: cleanLine(row.meta_description),
+    area_name: cleanLine(row.area_name),
+    service_label: cleanLine(row.service_label),
+    unit_group: AREA_UNIT_GROUPS.includes(row.unit_group) ? row.unit_group : "all",
+    intro: clean(row.intro),
+    unique_info: clean(row.unique_info),
+    highlights: parseAreaHighlights(row.highlights),
+    status: row.status === "published" ? "published" : "draft",
+    client_confirmed: Boolean(Number(row.client_confirmed)),
+    client_confirmation_source: cleanLine(row.client_confirmation_source),
+    client_confirmed_at: row.client_confirmed_at || null,
+    confirmed_content_hash: clean(row.confirmed_content_hash) || null,
+    published_at: row.published_at || null,
+    created_at: row.created_at || null,
+    updated_at: row.updated_at || null,
+  };
+}
+
+export function buildAreaBookingPrefill(page = {}) {
+  const title = cleanLine(page.title);
+  const areaName = cleanLine(page.area_name);
+  const prefill = {};
+  if (areaName) {
+    prefill.pickup = areaName;
+    prefill.returnLoc = areaName;
+  }
+  if (title) {
+    prefill.notes = `Pengajuan dari halaman area: ${title}.`;
+  }
+  return prefill;
+}
+
+export function areaContentString(data = {}) {
+  const highlights = Array.isArray(data.highlights)
+    ? data.highlights.map((item) => cleanLine(item)).filter(Boolean)
+    : parseAreaHighlights(data.highlights);
+  return [
+    data.slug,
+    data.title,
+    data.meta_title,
+    data.meta_description,
+    data.area_name,
+    data.service_label,
+    data.unit_group,
+    data.intro,
+    data.unique_info,
+    highlights.join("\n"),
+  ]
+    .map((value) => clean(value))
+    .join("\n---\n");
+}
+
+export function validateAreaPageInput(input = {}, { existingPages = [], areaId = null } = {}) {
+  const errors = [];
+  const title = cleanLine(input.title);
+  const rawSlug = cleanLine(input.slug);
+  const slug = rawSlug || slugify(title);
+  const metaTitle = cleanLine(input.meta_title) || title;
+  const intro = clean(input.intro);
+  const metaDescription = cleanLine(input.meta_description) || cleanLine(intro);
+  const areaName = cleanLine(input.area_name);
+  const serviceLabel = cleanLine(input.service_label);
+  const uniqueInfo = clean(input.unique_info);
+  const unitGroup = AREA_UNIT_GROUPS.includes(input.unit_group) ? input.unit_group : "all";
+  const highlights = parseAreaHighlights(input.highlights);
+
+  if (title.length < 5 || title.length > 150) {
+    errors.push("Judul halaman harus 5 sampai 150 karakter.");
+  }
+  if (!slug || slug.length > 180 || !SLUG_PATTERN.test(slug)) {
+    errors.push("Slug hanya boleh huruf kecil, angka, dan tanda hubung.");
+  }
+  if (metaTitle.length < 10 || metaTitle.length > 90) {
+    errors.push("Judul SEO harus 10 sampai 90 karakter.");
+  }
+  if (metaDescription.length < 50 || metaDescription.length > 180) {
+    errors.push("Deskripsi SEO harus 50 sampai 180 karakter.");
+  }
+  if (areaName.length < 2 || areaName.length > 100) {
+    errors.push("Nama area wajib diisi (2 sampai 100 karakter).");
+  }
+  if (serviceLabel.length < 2 || serviceLabel.length > 80) {
+    errors.push("Jenis layanan wajib diisi (2 sampai 80 karakter).");
+  }
+  if (!AREA_UNIT_GROUPS.includes(input.unit_group ?? "all")) {
+    errors.push("Grup unit tidak valid.");
+  }
+  if (intro.length < AREA_LIMITS.introMin || intro.length > AREA_LIMITS.introMax) {
+    errors.push("Pengantar halaman harus 40 sampai 600 karakter.");
+  }
+  if (uniqueInfo.length < AREA_LIMITS.uniqueInfoMin || uniqueInfo.length > AREA_LIMITS.uniqueInfoMax) {
+    errors.push("Informasi unik wajib diisi minimal 80 karakter dan maksimal 1200 karakter.");
+  }
+  if (highlights.length < AREA_LIMITS.highlightsMin || highlights.length > AREA_LIMITS.highlightsMax) {
+    errors.push("Minimal dua dan maksimal enam poin highlight wajib diisi.");
+  }
+  if (
+    highlights.some((item) => item.length < 5 || item.length > 160) ||
+    new Set(highlights.map((item) => item.toLowerCase())).size !== highlights.length
+  ) {
+    errors.push("Setiap highlight harus 5 sampai 160 karakter dan tidak duplikat.");
+  }
+
+  const currentId = Number(areaId ?? input.area_id ?? 0) || 0;
+  const others = (existingPages || [])
+    .map(mapAreaPageRow)
+    .filter((page) => page && page.area_id !== currentId);
+
+  if (slug && others.some((page) => comparable(page.slug) === comparable(slug))) {
+    errors.push("Slug halaman sudah dipakai halaman area lain.");
+  }
+  if (title && others.some((page) => comparable(page.title) === comparable(title))) {
+    errors.push("Judul halaman sudah dipakai halaman area lain.");
+  }
+  if (metaTitle && others.some((page) => comparable(page.meta_title) === comparable(metaTitle))) {
+    errors.push("Judul SEO sudah dipakai halaman area lain.");
+  }
+  if (uniqueInfo && others.some((page) => comparable(page.unique_info) === comparable(uniqueInfo))) {
+    errors.push("Informasi unik harus berbeda dari informasi unik halaman area lain.");
+  }
+
+  return {
+    ok: errors.length === 0,
+    errors,
+    data: {
+      slug,
+      title,
+      meta_title: metaTitle,
+      meta_description: metaDescription,
+      area_name: areaName,
+      service_label: serviceLabel,
+      unit_group: unitGroup,
+      intro,
+      unique_info: uniqueInfo,
+      highlights,
+    },
+  };
+}
+
+export function isAreaPageConfirmed(page, hashFn) {
+  const mapped = mapAreaPageRow(page);
+  if (
+    !mapped ||
+    !mapped.client_confirmed ||
+    !mapped.client_confirmation_source ||
+    !mapped.confirmed_content_hash ||
+    typeof hashFn !== "function"
+  ) {
+    return false;
+  }
+  return hashFn(mapped) === mapped.confirmed_content_hash;
+}
+
+export function matchesAreaUnitGroup(unit, categoryName, group = "all") {
+  if (!group || group === "all") return true;
+  const isMotor = /motor/i.test(String(categoryName || ""));
+  return group === "motor" ? isMotor : !isMotor;
+}
+
+export function selectAreaUnits(units = [], categories = [], group = "all", limit = 3) {
+  const categoryMap = new Map(
+    (categories || []).map((category) => [
+      String(category.category_id),
+      category.category_name,
+    ]),
+  );
+  const selected = (units || []).filter((unit) => {
+    if (!unit || unit.active === false || unit.active === 0) return false;
+    const categoryName = categoryMap.get(String(unit.category_id)) || "";
+    return matchesAreaUnitGroup(unit, categoryName, group);
+  });
+  return Number(limit) > 0 ? selected.slice(0, limit) : selected;
+}

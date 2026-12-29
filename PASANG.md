@@ -11,11 +11,10 @@ Untuk XAMPP bawaan: DB_USER=root dan DB_PASSWORD kosong. Sesuaikan DB_PORT bila 
 Impor lewat phpMyAdmin, berurutan.
 
 Database baru (buat dulu `rental_mobil`):
-schema.sql, seed.sql, finance.sql, migrasi-v4.sql, migrasi-v5.sql, migrasi-v6.sql, migrasi-v7.sql, kendaraan-dari-papan.sql
+schema.sql, seed.sql, finance.sql, migrasi-gabungan.sql, kendaraan-dari-papan.sql
 
-Database yang sudah dipakai: hanya yang belum pernah diimpor, mulai dari
-migrasi-v5.sql (bila kolom `role` belum ada di `admin_users`), lalu migrasi-v6.sql, migrasi-v7.sql, kendaraan-dari-papan.sql.
-migrasi-v7.sql hanya boleh dijalankan sekali.
+Database yang sudah dipakai: backup dulu, lalu impor migrasi-gabungan.sql. Syaratnya finance.sql dan migrasi-v4.sql sudah pernah diimpor.
+File itu mencakup perubahan v5 sampai v12 dan melewati tabel atau kolom yang sudah ada. Impor kendaraan-dari-papan.sql bila belum pernah.
 
 ## 3. Akun dan peran
 Peran tidak punya tabel sendiri. Peran adalah kolom `role` di tabel `admin_users`.

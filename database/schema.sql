@@ -8,8 +8,10 @@ CREATE TABLE IF NOT EXISTS units (
   unit_id VARCHAR(20) NOT NULL PRIMARY KEY,
   category_id INT UNSIGNED NOT NULL,
   unit_name VARCHAR(150) NOT NULL,
+  slug VARCHAR(180) NULL,
   description TEXT,
   price INT UNSIGNED NOT NULL DEFAULT 0,
+  hourly_price INT UNSIGNED NOT NULL DEFAULT 0,
   transmission VARCHAR(30) NOT NULL DEFAULT '',
   fuel VARCHAR(50) NOT NULL DEFAULT '',
   seats INT NOT NULL DEFAULT 0,
@@ -22,6 +24,7 @@ CREATE TABLE IF NOT EXISTS units (
   image_url VARCHAR(255) NOT NULL DEFAULT '',
   availability_status VARCHAR(20) NOT NULL DEFAULT 'available',
   active TINYINT(1) NOT NULL DEFAULT 1,
+  UNIQUE KEY uq_units_slug (slug),
   FOREIGN KEY (category_id) REFERENCES categories(category_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -34,11 +37,27 @@ CREATE TABLE IF NOT EXISTS bookings (
   start_date DATE NOT NULL,
   end_date DATE NOT NULL,
   duration INT NOT NULL,
+  duration_unit VARCHAR(10) NOT NULL DEFAULT 'day',
+  duration_value INT NOT NULL DEFAULT 0,
+  start_time CHAR(5) NOT NULL DEFAULT '08:00',
+  end_time CHAR(5) NOT NULL DEFAULT '08:00',
+  package_hours INT NOT NULL DEFAULT 24,
+  nik VARCHAR(16) NOT NULL DEFAULT '',
+  address VARCHAR(255) NOT NULL DEFAULT '',
+  plate_number VARCHAR(15) NOT NULL DEFAULT '',
+  driver_name VARCHAR(100) NOT NULL DEFAULT '',
+  payment_status VARCHAR(12) NOT NULL DEFAULT 'Belum Bayar',
+  picked_up_at DATETIME NULL,
+  invoice_rev INT NOT NULL DEFAULT 0,
   pickup_location VARCHAR(255) NOT NULL DEFAULT '',
   return_location VARCHAR(255) NOT NULL DEFAULT '',
   service_package VARCHAR(50) NOT NULL DEFAULT '',
   service_addon VARCHAR(20) NOT NULL DEFAULT 'none',
   addon_fee INT UNSIGNED NOT NULL DEFAULT 0,
+  rental_fee INT UNSIGNED NOT NULL DEFAULT 0,
+  delivery_fee INT UNSIGNED NOT NULL DEFAULT 0,
+  driver_fee INT UNSIGNED NOT NULL DEFAULT 0,
+  deposit_fee INT UNSIGNED NOT NULL DEFAULT 0,
   unit_price_snapshot INT UNSIGNED NOT NULL DEFAULT 0,
   estimated_price INT UNSIGNED NOT NULL DEFAULT 0,
   booking_status VARCHAR(20) NOT NULL DEFAULT 'Pending',
@@ -73,6 +92,29 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   attempt_key CHAR(64) NOT NULL PRIMARY KEY,
   attempts INT NOT NULL,
   window_start DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS area_pages (
+  area_id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(180) NOT NULL,
+  title VARCHAR(150) NOT NULL,
+  meta_title VARCHAR(90) NOT NULL DEFAULT '',
+  meta_description VARCHAR(180) NOT NULL DEFAULT '',
+  area_name VARCHAR(100) NOT NULL DEFAULT '',
+  service_label VARCHAR(80) NOT NULL DEFAULT '',
+  unit_group VARCHAR(10) NOT NULL DEFAULT 'all',
+  intro TEXT,
+  unique_info TEXT,
+  highlights LONGTEXT,
+  status VARCHAR(12) NOT NULL DEFAULT 'draft',
+  client_confirmed TINYINT(1) NOT NULL DEFAULT 0,
+  client_confirmation_source VARCHAR(255) NOT NULL DEFAULT '',
+  client_confirmed_at DATETIME NULL,
+  confirmed_content_hash CHAR(64) NULL,
+  published_at DATETIME NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_area_pages_slug (slug)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS testimonials (

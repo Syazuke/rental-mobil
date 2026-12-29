@@ -1,17 +1,20 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu, PhoneCall, X } from "lucide-react";
 import { useRental } from "@/context/RentalContext";
 import { BRAND_LOGO } from "@/lib/utils/constants";
+import { normalizeWhatsAppNumber } from "@/lib/utils/whatsapp";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 
 const NAV_LINKS = [
   { href: "/", label: "Beranda" },
   { href: "/kendaraan", label: "Kendaraan" },
   { href: "/tentang-kami", label: "Tentang Kami" },
+  { href: "/syarat-ketentuan", label: "Syarat" },
   { href: "/hubungi-kami", label: "Hubungi Kami" },
 ];
 
@@ -26,6 +29,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const { business } = useRental();
   const [open, setOpen] = useState(false);
+  const waNumber = normalizeWhatsAppNumber(business.wa_number);
 
   if (pathname?.startsWith("/admin")) return null;
 
@@ -33,9 +37,11 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 bg-chrome-blur backdrop-blur border-b border-line transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2.5 group min-w-0">
-          <img
+          <Image
             src={BRAND_LOGO}
             alt={`Logo ${business.business_name}`.trim()}
+            width={44}
+            height={44}
             className="w-11 h-11 shrink-0 rounded-full object-cover ring-1 ring-brand/60 group-hover:ring-brand transition"
           />
           <div className="leading-tight min-w-0">
@@ -43,7 +49,7 @@ export default function Navbar() {
               {business.business_name}
             </div>
             <div className="text-[11px] text-brand-text hidden sm:block">
-              Rental &amp; Booking System
+              {business.tagline || "Sewa Mobil & Motor"}
             </div>
           </div>
         </Link>
@@ -66,20 +72,22 @@ export default function Navbar() {
         <div className="flex items-center gap-2.5 shrink-0">
           <ThemeToggle />
 
-          <a
-            href={`https://wa.me/${business.wa_number}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden lg:flex items-center gap-2.5 group"
-          >
-            <div className="w-10 h-10 rounded-full bg-brand text-brand-fg flex items-center justify-center group-hover:bg-brand-hover transition">
-              <PhoneCall className="w-4 h-4" />
-            </div>
-            <div className="leading-tight text-xs">
-              <div className="text-ink-muted">Butuh bantuan?</div>
-              <div className="font-bold text-ink">{business.phone}</div>
-            </div>
-          </a>
+          {waNumber && (
+            <a
+              href={`https://wa.me/${waNumber}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden lg:flex items-center gap-2.5 group"
+            >
+              <div className="w-10 h-10 rounded-full bg-brand text-brand-fg flex items-center justify-center group-hover:bg-brand-hover transition">
+                <PhoneCall className="w-4 h-4" />
+              </div>
+              <div className="leading-tight text-xs">
+                <div className="text-ink-muted">Butuh bantuan?</div>
+                <div className="font-bold text-ink">{business.phone || business.wa_number}</div>
+              </div>
+            </a>
+          )}
 
           <button
             onClick={() => setOpen((v) => !v)}

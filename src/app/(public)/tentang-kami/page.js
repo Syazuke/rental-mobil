@@ -1,6 +1,4 @@
-"use client";
-
-import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -14,9 +12,14 @@ import {
   Quote,
   Target,
 } from "lucide-react";
-import { useRental } from "@/context/RentalContext";
 import { buildAboutContent } from "@/lib/data/aboutContent.mjs";
 import { SERVICES } from "@/lib/data/services";
+import { getPublicShellData } from "@/lib/server/publicData";
+import { getSiteUrl } from "@/lib/seo/site";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbSchema } from "@/lib/seo/jsonLd";
+import JsonLd from "@/components/seo/JsonLd";
+import BookingTrigger from "@/components/layout/BookingTrigger";
 import { SERVICE_ICONS } from "@/features/landing/ServicesSection";
 
 function SectionLabel({ children, dark = false, className = "" }) {
@@ -33,8 +36,23 @@ function SectionLabel({ children, dark = false, className = "" }) {
   );
 }
 
-export default function TentangKamiPage() {
-  const { business, units, categories, openBookingModal } = useRental();
+export async function generateMetadata() {
+  const { business } = await getPublicShellData();
+  return buildPageMetadata({
+    title: "Tentang Kami — Sewa Mobil & Motor Tasikmalaya",
+    description:
+      business.description ||
+      `Kenali ${business.business_name || "layanan rental kami"} dan armada sewa mobil serta motor untuk perjalanan Anda di Tasikmalaya dan sekitarnya.`,
+    path: "/tentang-kami",
+    siteName: business.business_name || "",
+    image: "/images/luxury-mpv.jpg",
+    imageAlt: "Armada sewa mobil dan motor",
+    baseUrl: getSiteUrl(),
+  });
+}
+
+export default async function TentangKamiPage() {
+  const { business, units, categories } = await getPublicShellData();
   const content = buildAboutContent({
     business,
     units,
@@ -42,20 +60,32 @@ export default function TentangKamiPage() {
     serviceCount: SERVICES.length,
   });
   const { hero, story, quote, visionMission, timeline, cta } = content;
+  const breadcrumb = buildBreadcrumbSchema(
+    [
+      { name: "Beranda", path: "/" },
+      { name: "Tentang Kami", path: "/tentang-kami" },
+    ],
+    getSiteUrl(),
+  );
 
   return (
-    <div className="about-page overflow-x-clip">
+    <>
+      <JsonLd data={breadcrumb} />
+      <div className="about-page overflow-x-clip">
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
         <div className="relative isolate overflow-hidden rounded-[32px] border border-line bg-[#070708] p-6 text-white sm:p-10 lg:p-14 card-shadow">
-          <img
+          <Image
             src="/images/porsche-suv.jpg"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[68%_60%] opacity-30 grayscale contrast-125"
+            fill
+            priority
+            sizes="100vw"
+            className="pointer-events-none absolute inset-0 -z-20 object-cover object-[68%_60%] opacity-30 grayscale contrast-125"
           />
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,#070708_0%,rgba(7,7,8,0.94)_38%,rgba(7,7,8,0.62)_100%)]" />
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(7,7,8,0.4)_0%,rgba(7,7,8,0.15)_45%,#070708_100%)]" />
-          <div className="pointer-events-none absolute -right-40 top-10 -z-10 h-[520px] w-[520px] rounded-full bg-brand/15 blur-[120px]" />
+          <div className="pointer-events-none absolute -right-40 top-10 -z-10 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.15)_0%,rgba(212,175,55,0.06)_38%,transparent_70%)]" />
 
           <div className="grid items-end gap-12 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-7">
@@ -69,7 +99,7 @@ export default function TentangKamiPage() {
             </div>
 
             <div className="lg:col-span-5 lg:pl-4">
-              <div className="rounded-[28px] border border-white/10 bg-white/[0.045] p-5 backdrop-blur-md sm:p-7">
+              <div className="rounded-[28px] border border-white/10 bg-white/[0.06] p-5 sm:p-7">
                 <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
                   <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-white/55">
                     {hero.summaryHeading}
@@ -95,7 +125,7 @@ export default function TentangKamiPage() {
         </div>
       </section>
 
-      <section className="bg-[var(--about-canvas)] py-20 lg:py-28">
+      <section className="cv-defer bg-[var(--about-canvas)] py-20 lg:py-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-5">
@@ -104,15 +134,16 @@ export default function TentangKamiPage() {
                 {story.title}
               </h2>
 
-              <div className="relative mt-9 max-w-md overflow-hidden rounded-[28px] border border-line bg-elevated shadow-2xl">
-                <img
+              <div className="relative mt-9 aspect-[4/5] max-w-md overflow-hidden rounded-[28px] border border-line bg-elevated shadow-2xl">
+                <Image
                   src={story.image}
                   alt={story.imageAlt}
-                  loading="lazy"
-                  className="aspect-[4/5] w-full object-cover"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 400px"
+                  className="object-cover"
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
-                <div className="absolute inset-x-4 bottom-4 flex items-center gap-3 rounded-2xl border border-white/15 bg-black/55 p-3.5 text-white backdrop-blur-md sm:inset-x-5 sm:bottom-5 sm:p-4">
+                <div className="absolute inset-x-4 bottom-4 flex items-center gap-3 rounded-2xl border border-white/15 bg-black/70 p-3.5 text-white sm:inset-x-5 sm:bottom-5 sm:p-4">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand text-[color:var(--about-brand-fg)]">
                     <Clock className="h-5 w-5" />
                   </span>
@@ -153,7 +184,7 @@ export default function TentangKamiPage() {
         </div>
       </section>
 
-      <section className="border-y border-line bg-surface/70">
+      <section className="cv-defer border-y border-line bg-surface/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-14">
           <SectionLabel>{content.servicesHeading}</SectionLabel>
           <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
@@ -178,7 +209,7 @@ export default function TentangKamiPage() {
         </div>
       </section>
 
-      <section className="bg-[var(--about-canvas)] py-16 sm:py-20 lg:py-24">
+      <section className="cv-defer bg-[var(--about-canvas)] py-16 sm:py-20 lg:py-24">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
           <Quote
             className="mx-auto h-9 w-9 text-brand"
@@ -191,7 +222,7 @@ export default function TentangKamiPage() {
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <section className="cv-defer max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="about-dark-surface relative overflow-hidden rounded-[32px] border border-line p-6 text-white sm:p-10 lg:p-14 card-shadow">
           <div className="pointer-events-none absolute left-1/2 top-0 h-px w-2/3 -translate-x-1/2 bg-gradient-to-r from-transparent via-brand/50 to-transparent" />
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
@@ -211,9 +242,9 @@ export default function TentangKamiPage() {
                 return (
                   <article
                     key={item.kind}
-                    className="group relative overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.055] p-6 backdrop-blur-sm sm:p-8 lg:p-10"
+                    className="group relative overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.075] p-6 sm:p-8 lg:p-10"
                   >
-                    <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-brand/10 blur-3xl transition duration-500 group-hover:bg-brand/20" />
+                    <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.12)_0%,transparent_70%)] transition duration-500 group-hover:bg-[radial-gradient(circle,rgba(212,175,55,0.22)_0%,transparent_70%)]" />
                     <div className="relative flex items-center gap-3.5">
                       <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand text-[color:var(--about-brand-fg)] shadow-[0_10px_30px_-10px_rgba(212,175,55,0.8)]">
                         <Icon className="h-5 w-5" />
@@ -234,7 +265,7 @@ export default function TentangKamiPage() {
         </div>
       </section>
 
-      <section className="bg-[var(--about-canvas)] py-20 lg:py-28">
+      <section className="cv-defer bg-[var(--about-canvas)] py-20 lg:py-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-4">
@@ -298,13 +329,15 @@ export default function TentangKamiPage() {
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 lg:pb-16">
+      <section className="cv-defer max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 lg:pb-16">
         <div className="about-dark-surface relative isolate overflow-hidden rounded-[32px] border border-line text-white card-shadow">
-          <img
+          <Image
             src="/images/mercedes-sedan.jpg"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[70%_50%] opacity-20 grayscale"
+            fill
+            sizes="100vw"
+            className="pointer-events-none absolute inset-0 -z-20 object-cover object-[70%_50%] opacity-20 grayscale"
           />
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,#070708_0%,rgba(7,7,8,0.92)_42%,rgba(7,7,8,0.66)_100%)]" />
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(7,7,8,0.5)_0%,transparent_35%,rgba(7,7,8,0.75)_100%)]" />
@@ -323,7 +356,7 @@ export default function TentangKamiPage() {
 
               <div className="lg:col-span-6">
                 <div className="lg:ml-auto lg:max-w-lg">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-4 py-2 text-[11px] font-semibold text-white/75 backdrop-blur-md">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.09] px-4 py-2 text-[11px] font-semibold text-white/75">
                     <span className="relative flex h-2 w-2">
                       <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
                       <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
@@ -356,7 +389,7 @@ export default function TentangKamiPage() {
 
                     <a
                       href={cta.phoneUrl}
-                      className="group flex items-center gap-4 rounded-[24px] border border-white/10 bg-white/[0.065] p-4 text-white backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:bg-white/[0.11] sm:p-5"
+                      className="group flex items-center gap-4 rounded-[24px] border border-white/10 bg-white/[0.09] p-4 text-white transition duration-300 hover:-translate-y-1 hover:bg-white/[0.13] sm:p-5"
                     >
                       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-brand">
                         <Phone className="h-5 w-5" />
@@ -375,14 +408,10 @@ export default function TentangKamiPage() {
                     </a>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => openBookingModal()}
-                    className="group mt-5 inline-flex items-center gap-2 text-left text-sm font-semibold text-white/70 transition hover:text-brand cursor-pointer"
-                  >
+                  <BookingTrigger className="group mt-5 inline-flex items-center gap-2 text-left text-sm font-semibold text-white/70 transition hover:text-brand cursor-pointer">
                     {cta.secondaryAction}
                     <ArrowRight className="h-4 w-4 shrink-0 transition group-hover:translate-x-1" />
-                  </button>
+                  </BookingTrigger>
                 </div>
               </div>
             </div>
@@ -407,6 +436,7 @@ export default function TentangKamiPage() {
           </div>
         </div>
       </section>
-    </div>
+      </div>
+    </>
   );
 }

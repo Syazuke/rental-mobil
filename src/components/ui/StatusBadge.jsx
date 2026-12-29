@@ -7,6 +7,7 @@ const NEUTRAL = "bg-elevated text-ink-secondary border-line";
 
 const STATUS_STYLES = {
   active: TEAL,
+  rekanan: GOLD,
   maintenance: NEUTRAL,
   inactive: RED,
   Pending: GOLD,

@@ -8,25 +8,20 @@ import {
   text,
 } from "@/lib/server/http";
 import { query, transaction } from "@/lib/server/db";
+import { uniqueSlug } from "@/lib/utils/slug";
+import { serializeBusinessData } from "@/lib/domain/business";
+import { saveAreaPage } from "@/lib/server/areaPages";
 
 const UNIT_STATUSES = ["available", "rented", "maintenance", "inactive"];
-const BUSINESS_FIELDS = [
-  "business_name",
-  "tagline",
-  "subtitle",
-  "phone",
-  "wa_number",
-  "owner_wa",
-  "email",
-  "address",
-  "hours",
-  "service_area",
-  "description",
-  "bank_name",
-  "bank_account",
-  "bank_holder",
-  "payment_other",
-];
+
+function unitMoney(value) {
+  if (value === undefined || value === null || value === "") return 0;
+  const num = Number(value);
+  if (!Number.isInteger(num) || num < 0 || num > 1000000000) {
+    throw new HttpError(400, "Harga unit harus berupa angka 0 atau lebih (BR-02).");
+  }
+  return num;
+}
 
 async function saveUnit(body, admin) {
   if (typeof body.active === "boolean" && body.unit_name === undefined) {
@@ -37,17 +32,18 @@ async function saveUnit(body, admin) {
     return { ok: true };
   }
 
-  const price = Number(body.price);
   const name = text(body.unit_name, 150);
   if (!name) throw new HttpError(400, "Nama unit wajib diisi.");
-  if (!Number.isInteger(price) || price <= 0 || price > 1000000000)
-    throw new HttpError(400, "Harga unit harus bernilai positif (BR-02).");
+  const price = unitMoney(body.price);
+  const hourlyPrice = unitMoney(body.hourly_price);
 
   const image = text(body.image_url);
   const values = [
     name,
     Number(body.category_id) || 0,
     price,
+    hourlyPrice,
+    text(body.service_type, 60) || "Lepas Kunci",
     UNIT_STATUSES.includes(body.availability_status)
       ? body.availability_status
       : "available",
@@ -61,6 +57,8 @@ async function saveUnit(body, admin) {
     "unit_name",
     "category_id",
     "price",
+    "hourly_price",
+    "service_type",
     "availability_status",
     "transmission",
     "fuel",
@@ -71,9 +69,10 @@ async function saveUnit(body, admin) {
 
   return transaction(async (conn) => {
     if (body.unit_id) {
+      const unitId = text(body.unit_id, 20);
       const [[unit]] = await conn.execute(
-        "SELECT images, price FROM units WHERE unit_id = ? FOR UPDATE",
-        [text(body.unit_id, 20)],
+        "SELECT images, slug, price FROM units WHERE unit_id = ? FOR UPDATE",
+        [unitId],
       );
       if (!unit) throw new HttpError(404, "Unit tidak ditemukan.");
       if (Number(unit.price) !== price) {
@@ -81,27 +80,39 @@ async function saveUnit(body, admin) {
         await audit(conn, admin, "harga_unit", body.unit_id, { price: unit.price }, { price });
       }
       const images = JSON.parse(unit.images || "[]");
+      let slug = String(unit.slug || "").trim();
+      if (!slug) {
+        const [others] = await conn.execute(
+          "SELECT slug FROM units WHERE unit_id <> ?",
+          [unitId],
+        );
+        slug = uniqueSlug(name, others.map((row) => row.slug));
+      }
       await conn.execute(
-        `UPDATE units SET ${columns.map((c) => `${c} = ?`).join(", ")}, images = ? WHERE unit_id = ?`,
+        `UPDATE units SET ${columns.map((c) => `${c} = ?`).join(", ")}, slug = ?, images = ? WHERE unit_id = ?`,
         [
           ...values,
+          slug,
           JSON.stringify(images.includes(image) ? images : [image]),
-          text(body.unit_id, 20),
+          unitId,
         ],
       );
-      return { unit_id: body.unit_id };
+      return { unit_id: unitId };
     }
 
     ownerOnly(admin, "menambah unit");
     const [[last]] = await conn.execute(
       "SELECT MAX(CAST(SUBSTRING(unit_id, 5) AS UNSIGNED)) AS n FROM units FOR UPDATE",
     );
+    const [existing] = await conn.execute("SELECT slug FROM units");
+    const slug = uniqueSlug(name, existing.map((row) => row.slug));
     const unitId = `UNT-${String((Number(last.n) || 0) + 1).padStart(3, "0")}`;
+    const insertColumns = ["unit_id", "slug", ...columns];
+    const insertValues = [unitId, slug, ...values];
     await conn.execute(
-      `INSERT INTO units (unit_id, ${columns.join(", ")}, images, doors, ac, range_km, service_type, features) VALUES (?, ${columns.map(() => "?").join(", ")}, ?, 4, 'Ya', '550 km', 'Lepas Kunci / Dengan Supir', ?)`,
+      `INSERT INTO units (${insertColumns.join(", ")}, images, doors, ac, range_km, features) VALUES (${insertColumns.map(() => "?").join(", ")}, ?, 4, 'Ya', '550 km', ?)`,
       [
-        unitId,
-        ...values,
+        ...insertValues,
         JSON.stringify([image]),
         JSON.stringify(["ABS", "Airbag", "AC Digital", "Bluetooth Audio"]),
       ],
@@ -128,15 +139,13 @@ async function addCategory(body) {
 
 async function saveBusiness(body, admin) {
   ownerOnly(admin, "mengubah data usaha dan rekening");
-  const data = Object.fromEntries(
-    BUSINESS_FIELDS.map((field) => [field, text(body[field], 1000)]),
-  );
+  const data = serializeBusinessData(body);
   await transaction(async (conn) => {
     const [[old]] = await conn.execute("SELECT data FROM business_settings WHERE setting_id = 1 FOR UPDATE");
     await audit(conn, admin, "data_usaha", 1, old ? JSON.parse(old.data) : null, data);
     await conn.execute(
-    "INSERT INTO business_settings (setting_id, data) VALUES (1, ?) ON DUPLICATE KEY UPDATE data = VALUES(data)",
-    [JSON.stringify(data)],
+      "INSERT INTO business_settings (setting_id, data) VALUES (1, ?) ON DUPLICATE KEY UPDATE data = VALUES(data)",
+      [JSON.stringify(data)],
     );
   });
   return { ok: true };
@@ -155,6 +164,7 @@ const ACTIONS = {
   units: saveUnit,
   categories: addCategory,
   business: saveBusiness,
+  areas: saveAreaPage,
 };
 
 export const POST = handle(async (request, { params }) => {

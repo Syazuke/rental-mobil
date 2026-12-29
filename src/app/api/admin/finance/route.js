@@ -12,7 +12,7 @@ export const GET = handle(async () => {
   const [rows, extras, payroll] = await Promise.all([
     query(`SELECT * FROM finance_transactions ${owner ? "" : "WHERE category NOT IN ('Gaji', 'Saldo Awal', 'Setoran Owner', 'Ambil Owner', 'Angsuran Kendaraan')"} ORDER BY trx_date, id`),
     query("SELECT * FROM finance_booking_extras"),
-    query("SELECT p.*, t.id IS NOT NULL AS paid, t.created_by AS paid_by, (SELECT a.username FROM audit_log a WHERE a.action = 'tambah_gaji' AND a.ref = CAST(p.id AS CHAR) ORDER BY a.id DESC LIMIT 1) AS input_by FROM finance_payroll p LEFT JOIN finance_transactions t ON t.id = p.trx_id AND t.cancel_reason IS NULL ORDER BY p.period, p.id"),
+    query("SELECT p.*, t.id IS NOT NULL AS paid, t.created_by AS paid_by, (SELECT a.username FROM audit_log a WHERE a.action = 'tambah_gaji' AND CAST(a.ref AS UNSIGNED) = p.id ORDER BY a.id DESC LIMIT 1) AS input_by FROM finance_payroll p LEFT JOIN finance_transactions t ON t.id = p.trx_id AND t.cancel_reason IS NULL ORDER BY p.period, p.id"),
   ]);
   return { rows, extras: owner ? extras : extras.map((e) => ({ ...e, partner_cost: 0 })), payroll };
 });

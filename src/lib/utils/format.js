@@ -1,4 +1,6 @@
 import { getServiceLabel } from "@/lib/data/services";
+import { formatTarif, priceLabel as pricingPriceLabel } from "../domain/pricing.js";
+import { normalizeWhatsAppNumber } from "./whatsapp.js";
 
 const MS_PER_HOUR = 1000 * 60 * 60;
 const MS_PER_DAY = MS_PER_HOUR * 24;
@@ -72,9 +74,11 @@ export function formatRupiah(value) {
   return "Rp " + num.toLocaleString("id-ID");
 }
 
-export function priceLabel(price) {
-  return Number(price) > 0 ? `± ${formatRupiah(price)}/hari` : "Tanya harga";
+export function priceLabel(price, period = "hari") {
+  return pricingPriceLabel(price, period);
 }
+
+export { formatTarif };
 
 export function calcDays(start, end) {
   if (!start || !end) return 1;
@@ -136,16 +140,27 @@ export function nowDateTimeLocal(offsetHours = 0) {
 }
 
 export function buildWhatsAppUrl(waNumber, businessName, booking, unitName) {
-  const cleanNumber = String(waNumber || "6281234567890").replace(/[^0-9]/g, "");
+  const cleanNumber = normalizeWhatsAppNumber(waNumber);
+  if (!cleanNumber) return "#";
   const isHourly = booking.duration_unit === "hour";
+  const durationValue = Number(booking.duration_value) || Number(booking.duration) || 1;
   const periodLine = isHourly
-    ? `Waktu Sewa: ${formatDateTimeDisplay(booking.start_datetime)} s/d ${formatDateTimeDisplay(booking.end_datetime)}`
+    ? `Jadwal: ${formatDateTimeDisplay(booking.start_datetime)} s/d ${formatDateTimeDisplay(booking.end_datetime)}`
     : `Tanggal: ${booking.start_date} s/d ${booking.end_date}`;
+  const timeLine =
+    !isHourly && booking.start_time && booking.end_time
+      ? `Jam: ${booking.start_time} - ${booking.end_time} WIB`
+      : "";
   const durationLine = isHourly
-    ? `Durasi: ${booking.duration_value} jam`
-    : `Durasi: ${booking.duration} hari`;
+    ? `Durasi: ${durationValue} jam`
+    : `Durasi: ${durationValue} hari`;
+  const addon = booking.service_addon || "none";
+  const driverLine =
+    addon === "driver"
+      ? `- Supir: ${Number(booking.driver_fee) > 0 ? formatRupiah(booking.driver_fee) : "Hubungi kami"}`
+      : "- Supir: Tidak dipilih";
   const lines = [
-    `Halo ${businessName}, saya ingin konfirmasi pemesanan:`,
+    `Halo ${businessName}, saya baru saja mengirim permintaan pemesanan:`,
     "",
     `Kode Booking: ${booking.booking_id}`,
     `Nama: ${booking.customer_name}`,
@@ -153,9 +168,17 @@ export function buildWhatsAppUrl(waNumber, businessName, booking, unitName) {
     `Unit: ${unitName}`,
     booking.service_package ? `Layanan: ${getServiceLabel(booking.service_package)}` : "",
     periodLine,
+    timeLine,
     durationLine,
     `Lokasi: ${booking.pickup_location || "-"}`,
-    `Estimasi Biaya: ${booking.estimated_price > 0 ? formatRupiah(booking.estimated_price) : "Mohon diinfokan"}`,
+    "Rincian Estimasi Biaya:",
+    `- Sewa: ${Number(booking.rental_fee) > 0 ? formatRupiah(booking.rental_fee) : "Hubungi kami"}`,
+    `- Antar-jemput: ${addon === "delivery" ? formatTarif(booking.delivery_fee) : "Tidak dipilih"}`,
+    driverLine,
+    `Estimasi Total: ${Number(booking.estimated_price) > 0 ? formatRupiah(booking.estimated_price) : "Hubungi kami"}`,
+    Number(booking.deposit_fee) > 0 ? `Deposit jaminan (di luar total, dikembalikan): ${formatRupiah(booking.deposit_fee)}` : "",
+    `Status: Menunggu Konfirmasi`,
+    "Ketersediaan unit dan jadwal akan dikonfirmasi admin melalui WhatsApp sebelum saya melakukan pembayaran.",
     booking.notes ? `Catatan: ${booking.notes}` : "",
   ].filter(Boolean);
 
@@ -244,8 +267,14 @@ export function findSimilarUnits(units, bookings, booking) {
     .slice(0, 3);
 }
 
-export function buildOfferWhatsAppUrl(businessName, booking, wantedName, offer) {
-  const total = offer.price * booking.duration + (booking.addon_fee || 0);
-  const message = `Halo ${booking.customer_name}, kami dari ${businessName}. Terima kasih sudah memesan ${wantedName} untuk tanggal ${booking.start_date} s/d ${booking.end_date}. Untuk tanggal tersebut kami menawarkan ${offer.unit_name} (${offer.transmission}, ${offer.seats} kursi) dengan estimasi ${formatRupiah(total)}. Apakah berkenan?`;
+export function buildOfferWhatsAppUrl(businessName, booking, wantedName, offer, offerTotal = null) {
+  const isHourly = booking.duration_unit === "hour";
+  const qty = Number(booking.duration_value) || Number(booking.duration) || 1;
+  const rate = isHourly ? Number(offer.hourly_price) || 0 : Number(offer.price) || 0;
+  const total = offerTotal ?? (rate > 0 ? rate * qty : 0);
+  const period = isHourly
+    ? `${booking.start_datetime || booking.start_date} s/d ${booking.end_datetime || booking.end_date}`
+    : `${booking.start_date} s/d ${booking.end_date}`;
+  const message = `Halo ${booking.customer_name}, kami dari ${businessName}. Terima kasih sudah memesan ${wantedName} untuk ${period}. Kami menawarkan unit pengganti ${offer.unit_name} (${offer.transmission || "-"}, ${offer.seats || "-"} kursi) dengan estimasi ${total > 0 ? formatRupiah(total) : "Hubungi kami"}. Ketersediaan unit dikonfirmasi admin sebelum pembayaran. Apakah berkenan?`;
   return buildCustomerWhatsAppUrl(businessName, booking, wantedName).split("?")[0] + `?text=${encodeURIComponent(message)}`;
 }

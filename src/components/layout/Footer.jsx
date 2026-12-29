@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Facebook, Instagram, Mail, MapPin, Phone } from "lucide-react";
@@ -54,9 +55,11 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 pb-10 border-b border-line-subtle">
           <div className="flex items-center gap-3">
-            <img
+            <Image
               src={BRAND_LOGO}
               alt={`Logo ${business.business_name}`.trim()}
+              width={44}
+              height={44}
               className="w-11 h-11 rounded-full object-cover ring-1 ring-brand/60"
             />
             <span className="font-bold text-lg text-ink">
@@ -99,7 +102,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="font-bold text-sm text-ink mb-4">Tautan penting</h4>
+            <h2 className="font-bold text-sm text-ink mb-4">Tautan penting</h2>
             <ul className="space-y-2.5 text-sm text-ink-muted">
               <li>
                 <Link href="/tentang-kami" className="hover:text-brand-text">
@@ -114,6 +117,16 @@ export default function Footer() {
               <li>
                 <Link href="/kendaraan" className="hover:text-brand-text">
                   Katalog kendaraan
+                </Link>
+              </li>
+              <li>
+                <Link href="/area" className="hover:text-brand-text">
+                  Area layanan
+                </Link>
+              </li>
+              <li>
+                <Link href="/syarat-ketentuan" className="hover:text-brand-text">
+                  Syarat &amp; ketentuan
                 </Link>
               </li>
               <li>
@@ -134,9 +147,9 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="font-bold text-sm text-ink mb-4">
+            <h2 className="font-bold text-sm text-ink mb-4">
               Kategori Kendaraan
-            </h4>
+            </h2>
             <ul className="space-y-2.5 text-sm text-ink-muted">
               {categories.map((c) => (
                 <li key={c.category_id}>

@@ -7,6 +7,7 @@ import {
   CalendarCheck2,
   CarFront,
   LayoutDashboard,
+  MapPinned,
   Settings,
   Tags,
   Wallet,
@@ -24,7 +25,8 @@ export const ADMIN_NAV_ITEMS = [
   { id: "books", icon: BookOpen, label: "Laporan & Buku Besar", shortLabel: "Buku" },
   { id: "bills", icon: Receipt, label: "Tagihan & Rekanan", shortLabel: "Tagihan" },
   { id: "payroll", icon: Banknote, label: "Penggajian", shortLabel: "Gaji" },
-  { group: "Pengaturan", id: "content", icon: Settings, label: "Konten Bisnis", shortLabel: "Konten" },
+  { group: "Pengaturan", id: "areas", icon: MapPinned, label: "Halaman Area", shortLabel: "Area" },
+  { id: "content", icon: Settings, label: "Konten Bisnis", shortLabel: "Konten" },
 ];
 
 export const FINANCE_TABS = ["finance", "transactions", "books", "bills", "payroll"];
@@ -96,6 +98,8 @@ export function getUnitFormValues(unit, categories) {
     name: unit?.unit_name || "",
     categoryId: unit?.category_id || categories[0]?.category_id || 1,
     price: unit ? unit.price : 500000,
+    hourlyPrice: unit?.hourly_price || 0,
+    serviceType: unit?.service_type || "Lepas Kunci",
     status: unit?.availability_status || "available",
     transmission: unit?.transmission || "Otomatis",
     fuel: unit?.fuel || "Pertamax 92",
@@ -109,7 +113,9 @@ export function buildUnitPayload(form) {
   return {
     unit_name: form.name.trim(),
     category_id: Number(form.categoryId),
-    price: Number(form.price),
+    price: form.price === "" ? 0 : Number(form.price),
+    hourly_price: form.hourlyPrice === "" ? 0 : Number(form.hourlyPrice),
+    service_type: form.serviceType || "Lepas Kunci",
     availability_status: form.status,
     transmission: form.transmission,
     fuel: form.fuel.trim(),

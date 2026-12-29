@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { FileSpreadsheet, Search } from "lucide-react";
 import WalkInButton from "./WalkInButton";
-import { formatLate, formatRupiah, getOverdueDays } from "@/lib/utils/format";
+import { formatLate, formatRupiah, getOverdueDays, isPartnerBooking } from "@/lib/utils/format";
 import { BOOKING_STATUS_GROUPS } from "@/lib/domain/status";
 import { isRunning, rowColor } from "@/lib/domain/rental";
 import StatusBadge from "@/components/ui/StatusBadge";
@@ -94,8 +94,11 @@ export default function BookingsTab({
                   </td>
                   <td data-label="Sewa" className="px-5 py-3.5">
                     <div>
-                    <div className="font-medium text-ink-secondary">{u ? u.unit_name : b.unit_id}</div>
-                    <div className="text-xs text-ink-muted">{b.start_date} {b.start_time} s/d {b.end_date} {b.end_time} ({Number(b.package_hours) === 12 ? "12 jam" : `${b.duration} hari`})</div>
+                    <div className="font-medium text-ink-secondary flex items-center gap-1.5 flex-wrap">
+                      <span>{u ? u.unit_name : b.unit_id}</span>
+                      {isPartnerBooking(b) && <StatusBadge status="rekanan" label="Rekanan" />}
+                    </div>
+                    <div className="text-xs text-ink-muted">{b.start_date} {b.start_time} s/d {b.end_date} {b.end_time} ({b.duration_unit === "hour" ? `${Number(b.duration_value) || b.duration} jam` : Number(b.package_hours) === 12 ? "12 jam" : `${Number(b.duration_value) || b.duration} hari`})</div>
                     {isRunning(b) && <div className="text-xs text-sky-400">{b.plate_number} {b.driver_name && `• Sopir: ${b.driver_name}`}</div>}
                     </div>
                   </td>

@@ -8,10 +8,15 @@ import {
   useState,
 } from "react";
 import { usePathname } from "next/navigation";
+import dynamic from "next/dynamic";
 import { api } from "@/lib/utils/api";
 import { getStatusLabel } from "@/lib/domain/status";
-import BookingModal from "@/features/booking/BookingModal";
 import ToastContainer from "@/components/ui/ToastContainer";
+
+const BookingModal = dynamic(
+  () => import("@/features/booking/BookingModal"),
+  { ssr: false },
+);
 
 const RentalContext = createContext(null);
 
@@ -30,14 +35,22 @@ const EMPTY_BUSINESS = {
   bank_account: "",
   bank_holder: "",
   payment_other: "",
+  delivery_fee: 0,
+  driver_fee: 0,
+  deposit_amount: 0,
 };
 
-export function RentalProvider({ children }) {
-  const [business, setBusiness] = useState(EMPTY_BUSINESS);
-  const [categories, setCategories] = useState([]);
-  const [units, setUnits] = useState([]);
-  const [bookings, setBookings] = useState([]);
-  const [loading, setLoading] = useState(true);
+export function RentalProvider({ children, initialData = null }) {
+  const [business, setBusiness] = useState(
+    initialData?.business
+      ? { ...EMPTY_BUSINESS, ...initialData.business }
+      : EMPTY_BUSINESS,
+  );
+  const [categories, setCategories] = useState(initialData?.categories || []);
+  const [units, setUnits] = useState(initialData?.units || []);
+  const [bookings, setBookings] = useState(initialData?.bookings || []);
+  const [areaPages, setAreaPages] = useState(initialData?.areaPages || []);
+  const [loading, setLoading] = useState(!initialData);
   const pathname = usePathname();
 
   const [toasts, setToasts] = useState([]);
@@ -53,6 +66,7 @@ export function RentalProvider({ children }) {
       setCategories(data.categories);
       setUnits(data.units);
       setBookings(data.bookings);
+      setAreaPages(data.areaPages || []);
       if (data.business) setBusiness({ ...EMPTY_BUSINESS, ...data.business });
     } finally {
       setLoading(false);
@@ -60,8 +74,9 @@ export function RentalProvider({ children }) {
   }, []);
 
   useEffect(() => {
+    if (initialData) return;
     reload().catch(() => showToast("Gagal memuat data dari server.", "error"));
-  }, [reload, pathname]);
+  }, [initialData, reload, pathname]);
 
   function showToast(message, type = "success") {
     const id = Date.now() + Math.random();
@@ -163,6 +178,17 @@ export function RentalProvider({ children }) {
     );
   }
 
+  function saveAreaPage(data, existingId = null) {
+    return mutate(
+      "/api/admin/areas",
+      "POST",
+      { ...data, area_id: existingId || data.area_id || null },
+      existingId
+        ? `Halaman area ${data.title} diperbarui.`
+        : `Halaman area ${data.title} berhasil ditambahkan.`,
+    );
+  }
+
   function getCategoryName(catId) {
     return (
       categories.find((c) => String(c.category_id) === String(catId))
@@ -177,6 +203,7 @@ export function RentalProvider({ children }) {
         categories,
         units,
         bookings,
+        areaPages,
         getCategoryName,
         reload,
         showToast,
@@ -190,19 +217,22 @@ export function RentalProvider({ children }) {
         toggleUnitActive,
         addCategory,
         updateBusiness,
+        saveAreaPage,
         loading,
       }}
     >
       {children}
 
-      <BookingModal
-        open={bookingModal.open}
-        unitId={bookingModal.unitId}
-        prefill={bookingModal.prefill}
-        onClose={closeBookingModal}
-      />
+      {bookingModal.open && (
+        <BookingModal
+          open={bookingModal.open}
+          unitId={bookingModal.unitId}
+          prefill={bookingModal.prefill}
+          onClose={closeBookingModal}
+        />
+      )}
 
-      <ToastContainer toasts={toasts} />
+      {toasts.length > 0 && <ToastContainer toasts={toasts} />}
     </RentalContext.Provider>
   );
 }

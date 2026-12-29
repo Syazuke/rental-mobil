@@ -1,50 +1,42 @@
-"use client";
-
-import Link from "next/link";
-import { useState } from "react";
+import Image from "next/image";
 import { Clock, Mail, MapPin, Navigation, Phone } from "lucide-react";
 import { ARTICLES } from "@/lib/data/mockData";
-import { useRental } from "@/context/RentalContext";
-import {
-  addDaysISO,
-  calcDays,
-  formatRupiah,
-  isValidDateStr,
-  priceLabel,
-  todayISO,
-} from "@/lib/utils/format";
+import { getBusiness, getPublicShellData } from "@/lib/server/publicData";
+import { getSiteUrl } from "@/lib/seo/site";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbSchema } from "@/lib/seo/jsonLd";
 import { RENTAL_LOCATION } from "@/lib/utils/location";
-import { DEFAULT_PICKUP_LOCATION } from "@/lib/utils/constants";
+import JsonLd from "@/components/seo/JsonLd";
 import LocationMap from "@/components/shared/LocationMap";
+import ContactBookingForm from "@/features/booking/ContactBookingForm";
 
-export default function HubungiKamiPage() {
-  const { business, units, openBookingModal } = useRental();
-  const activeUnits = units.filter((u) => u.active);
-  const [unitId, setUnitId] = useState(activeUnits[0]?.unit_id || "UNT-001");
-  const [pickup, setPickup] = useState(DEFAULT_PICKUP_LOCATION);
-  const [start, setStart] = useState(todayISO(0));
-  const [end, setEnd] = useState(todayISO(1));
+export async function generateMetadata() {
+  const business = await getBusiness();
+  return buildPageMetadata({
+    title: "Hubungi Kami — Sewa Mobil & Motor Tasikmalaya",
+    description:
+      `Hubungi ${business.business_name || "tim rental kami"} untuk konsultasi sewa mobil dan motor di ${business.service_area || "Tasikmalaya"}. Cek lokasi, jam operasional, dan kontak WhatsApp.`,
+    path: "/hubungi-kami",
+    siteName: business.business_name || "",
+    image: "/images/mercedes-sedan.jpg",
+    imageAlt: "Hubungi layanan sewa kendaraan",
+    baseUrl: getSiteUrl(),
+  });
+}
 
-  function handleStartChange(val) {
-    if (
-      isValidDateStr(start) &&
-      isValidDateStr(end) &&
-      end >= start &&
-      isValidDateStr(val)
-    ) {
-      const days = calcDays(start, end);
-      setEnd(addDaysISO(val, days));
-    }
-    setStart(val);
-  }
-
-  function handleQuick(e) {
-    e.preventDefault();
-    openBookingModal(unitId, { pickup, start, end });
-  }
+export default async function HubungiKamiPage() {
+  const { business, units } = await getPublicShellData();
+  const breadcrumb = buildBreadcrumbSchema(
+    [
+      { name: "Beranda", path: "/" },
+      { name: "Hubungi Kami", path: "/hubungi-kami" },
+    ],
+    getSiteUrl(),
+  );
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <JsonLd data={breadcrumb} />
       <div className="text-center mb-10">
         <h1 className="text-3xl sm:text-4xl font-extrabold text-ink mb-2">
           Hubungi Kami
@@ -54,55 +46,12 @@ export default function HubungiKamiPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
         <div className="lg:col-span-5 hero-pattern text-white rounded-[28px] p-6 sm:p-8">
           <h2 className="text-xl font-bold text-center mb-5">Pesan mobil</h2>
-          <form onSubmit={handleQuick} className="space-y-3.5">
-            <select
-              value={unitId}
-              onChange={(e) => setUnitId(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white text-sm focus:outline-none"
-            >
-              {activeUnits.map((u) => (
-                <option
-                  key={u.unit_id}
-                  value={u.unit_id}
-                  className="bg-zinc-900 text-zinc-100"
-                >
-                  {u.unit_name} — {priceLabel(u.price)}
-                </option>
-              ))}
-            </select>
-            <input
-              value={pickup}
-              onChange={(e) => setPickup(e.target.value)}
-              placeholder="Lokasi pengambilan"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white placeholder-white/70 text-sm focus:outline-none"
-            />
-            <div className="grid grid-cols-2 gap-3">
-              <input
-                type="date"
-                value={start}
-                onChange={(e) => handleStartChange(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white text-sm focus:outline-none [color-scheme:dark]"
-              />
-              <input
-                type="date"
-                value={end}
-                min={start || undefined}
-                onChange={(e) => setEnd(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white text-sm focus:outline-none [color-scheme:dark]"
-              />
-            </div>
-            <button
-              type="submit"
-              className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition cursor-pointer"
-            >
-              Lanjutkan Pemesanan
-            </button>
-          </form>
+          <ContactBookingForm units={units} />
         </div>
 
         <div className="lg:col-span-7 rounded-[28px] overflow-hidden relative bg-elevated h-[400px] sm:h-[380px] lg:h-auto lg:min-h-[340px] border border-line">
           <LocationMap businessName={business.business_name} className="absolute inset-0 w-full h-full" />
-          <div className="absolute left-4 right-4 bottom-4 sm:right-auto sm:max-w-xs bg-chrome-blur backdrop-blur rounded-2xl p-4 shadow-lg border border-line">
+          <div className="absolute left-4 right-4 bottom-4 sm:right-auto sm:max-w-xs bg-surface/95 rounded-2xl p-4 shadow-lg border border-line">
             <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-brand-text mb-1">
               <MapPin className="w-3.5 h-3.5" /> Area Layanan Utama
             </div>
@@ -122,7 +71,7 @@ export default function HubungiKamiPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-14">
+      <div className="cv-defer grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-14">
         {[
           { icon: MapPin, label: "Alamat", value: business.address },
           { icon: Mail, label: "Email", value: business.email },
@@ -144,26 +93,30 @@ export default function HubungiKamiPage() {
         ))}
       </div>
 
-      <section>
+      <section className="cv-defer">
         <h2 className="text-2xl sm:text-3xl font-extrabold text-ink text-center mb-8">
           Artikel dan berita terbaru
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {ARTICLES.map((a) => (
+          {ARTICLES.map((article) => (
             <article
-              key={a.title}
+              key={article.title}
               className="bg-surface rounded-2xl overflow-hidden border border-line hover:border-brand/50 hover:shadow-md transition"
             >
-              <img
-                src={a.img}
-                alt={a.title}
-                className="w-full aspect-[16/10] object-cover"
-              />
+              <div className="relative aspect-[16/10] w-full overflow-hidden">
+                <Image
+                  src={article.img}
+                  alt={article.title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  className="object-cover"
+                />
+              </div>
               <div className="p-5">
                 <div className="text-xs text-ink-muted mb-1.5">
-                  {a.tag} / {a.date}
+                  {article.tag} / {article.date}
                 </div>
-                <h3 className="font-bold text-base text-ink">{a.title}</h3>
+                <h3 className="font-bold text-base text-ink">{article.title}</h3>
               </div>
             </article>
           ))}

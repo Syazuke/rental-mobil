@@ -17,8 +17,6 @@ import RentalStepsSection from "@/features/landing/RentalStepsSection";
 import ServicesSection from "@/features/landing/ServicesSection";
 import HeroBookingForm from "@/features/booking/HeroBookingForm";
 import BookingTrigger from "@/components/layout/BookingTrigger";
-import { ParallaxLayer, ParallaxScene } from "@/components/shared/Parallax";
-import ParallaxDecor from "@/components/shared/ParallaxDecor";
 
 export async function generateMetadata() {
   const { business } = await getPublicShellData();
@@ -51,10 +49,11 @@ export default async function HomePage() {
 
   return (
     <div>
+      <JsonLd data={autoRental} />
+      <ServicesSection business={business} />
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24">
-        <ParallaxScene className="hero-pattern relative isolate overflow-hidden rounded-[32px] p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center text-white">
-          <ParallaxDecor tone="dark" />
-          <div className="relative z-10 lg:col-span-7 flex flex-col justify-between">
+        <div className="hero-pattern rounded-[32px] p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center text-white overflow-hidden">
+          <div className="lg:col-span-7 flex flex-col justify-between">
             <div>
               <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] mb-4">
                 {business.tagline || "Sewa mobil & motor di Tasikmalaya"}
@@ -75,23 +74,45 @@ export default async function HomePage() {
               </div>
             </div>
             <div className="hidden sm:block mt-2">
-              <ParallaxLayer speed={0.7} distance={50}>
-                <Image
-                  src="/images/hero-car.jpeg"
-                  alt="Armada sewa mobil di Tasikmalaya"
-                  width={1200}
-                  height={675}
-                  sizes="(max-width: 1024px) 100vw, 512px"
-                  className="w-full max-w-lg h-auto rounded-2xl object-cover shadow-2xl ring-1 ring-brand/30"
-                />
-              </ParallaxLayer>
+              <Image
+                src="/images/hero-car.jpeg"
+                alt="Armada sewa mobil di Tasikmalaya"
+                width={1200}
+                height={675}
+                sizes="(max-width: 1024px) 100vw, 512px"
+                className="w-full max-w-lg h-auto rounded-2xl object-cover shadow-2xl ring-1 ring-brand/30"
+              />
             </div>
           </div>
 
-          <div className="relative z-10 lg:col-span-5">
-            <HeroBookingForm units={activeUnits} />
-          </div>
-        </ParallaxScene>
+          <HeroBookingForm units={activeUnits} />
+        </div>
+      </section>
+
+      <RentalStepsSection />
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-ink">
+            Pilih mobil yang cocok untuk Anda
+          </h2>
+          <Link
+            href="/kendaraan"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-ink hover:text-brand-text transition"
+          >
+            <span>Lihat semua</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {featured.map((unit) => (
+            <VehicleCard
+              key={unit.unit_id}
+              unit={unit}
+              categoryName={getCategoryNameFromList(categories, unit.category_id)}
+            />
+          ))}
+        </div>
       </section>
 
       {areaPages.length > 0 && (
@@ -148,37 +169,6 @@ export default async function HomePage() {
           </div>
         </section>
       )}
-
-      <RentalStepsSection />
-      <JsonLd data={autoRental} />
-      <ServicesSection business={business} />
-
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-ink">
-            Pilih mobil yang cocok untuk Anda
-          </h2>
-          <Link
-            href="/kendaraan"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-ink hover:text-brand-text transition"
-          >
-            <span>Lihat semua</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {featured.map((unit) => (
-            <VehicleCard
-              key={unit.unit_id}
-              unit={unit}
-              categoryName={getCategoryNameFromList(
-                categories,
-                unit.category_id,
-              )}
-            />
-          ))}
-        </div>
-      </section>
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="rounded-[32px] border border-line bg-surface card-shadow overflow-hidden grid grid-cols-1 lg:grid-cols-12">

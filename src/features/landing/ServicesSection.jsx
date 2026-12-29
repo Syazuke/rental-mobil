@@ -14,8 +14,6 @@ import {
   FLEXIBLE_RENTAL_TERMS,
   SERVICE_GROUPS,
 } from "@/lib/data/serviceCatalog";
-import { ParallaxScene } from "@/components/shared/Parallax";
-import ParallaxDecor from "@/components/shared/ParallaxDecor";
 
 export { FLEXIBLE_RENTAL_TERMS, SERVICE_GROUPS };
 
@@ -55,21 +53,18 @@ export default function ServicesSection({ business = {} }) {
       className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12"
     >
       <div className="overflow-hidden rounded-[32px] border border-line card-shadow">
-        <ParallaxScene className="about-dark-surface relative isolate overflow-hidden px-6 py-10 text-white sm:px-10 sm:py-12 lg:px-14">
-          <ParallaxDecor tone="dark" />
-          <div className="relative z-10">
-            <h2
-              id="layanan-heading"
-              className="font-display text-3xl font-semibold leading-tight tracking-[-0.02em] text-[#f5f2e9] sm:text-4xl lg:text-5xl"
-            >
-              Layanan kami
-            </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#e2d8ba]/85 sm:text-base">
-              Sewa mobil &amp; motor, antar jemput, hingga paket wisata. Melayani
-              24 jam di berbagai daerah.
-            </p>
-          </div>
-        </ParallaxScene>
+        <div className="about-dark-surface px-6 py-10 text-white sm:px-10 sm:py-12 lg:px-14">
+          <h2
+            id="layanan-heading"
+            className="font-display text-3xl font-semibold leading-tight tracking-[-0.02em] text-[#f5f2e9] sm:text-4xl lg:text-5xl"
+          >
+            Layanan kami
+          </h2>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#e2d8ba]/85 sm:text-base">
+            Sewa mobil &amp; motor, antar jemput, hingga paket wisata. Melayani
+            24 jam di berbagai daerah.
+          </p>
+        </div>
 
         <div className="bg-canvas px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
           <div className="space-y-10 sm:space-y-12">

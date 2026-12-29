@@ -27,8 +27,6 @@ import JsonLd from "@/components/seo/JsonLd";
 import VehicleCard from "@/features/kendaraan/VehicleCard";
 import BookingTrigger from "@/components/layout/BookingTrigger";
 import { SharedTransitionLink } from "@/components/shared/SharedTransitionLink";
-import { ParallaxScene } from "@/components/shared/Parallax";
-import ParallaxDecor from "@/components/shared/ParallaxDecor";
 
 export const dynamic = "force-dynamic";
 
@@ -102,57 +100,54 @@ export default async function AreaDetailPage({ params }) {
         <span className="text-ink font-semibold">{page.title}</span>
       </nav>
 
-      <ParallaxScene className="bg-surface relative isolate overflow-hidden rounded-3xl border border-line p-6 sm:p-8 card-shadow mb-6">
-        <ParallaxDecor />
-        <div className="relative z-10">
-          <div className="flex flex-wrap items-center gap-2 mb-4">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-soft text-brand-text border border-brand/25 text-xs font-semibold">
-              <MapPinned className="w-3.5 h-3.5" />
-              {page.service_label}
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-elevated text-ink-muted border border-line text-xs font-medium">
-              <MapPin className="w-3.5 h-3.5" />
-              {page.area_name}
-            </span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-ink mb-3">
-            {page.title}
-          </h1>
-          <p className="text-sm sm:text-base text-ink-muted leading-relaxed max-w-3xl">
-            {page.intro}
-          </p>
-          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 mt-6">
-            {primaryUnit && (
-              <BookingTrigger
-                unitId={primaryUnit.unit_id}
-                prefill={bookingPrefill}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition cursor-pointer"
-              >
-                <CalendarPlus className="w-4 h-4" />
-                Pesan unit
-              </BookingTrigger>
-            )}
-            {waUrl && (
-              <a
-                href={waUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-accent hover:bg-accent-hover text-accent-fg font-semibold text-sm transition"
-              >
-                <MessageCircle className="w-4 h-4" />
-                Tanya via WhatsApp
-              </a>
-            )}
-            <SharedTransitionLink
-              href="/kendaraan"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-elevated border border-line text-ink font-semibold text-sm hover:border-brand hover:text-brand-text transition"
-            >
-              Lihat katalog kendaraan
-              <ArrowRight className="w-4 h-4" />
-            </SharedTransitionLink>
-          </div>
+      <header className="bg-surface rounded-3xl border border-line p-6 sm:p-8 card-shadow mb-6">
+        <div className="flex flex-wrap items-center gap-2 mb-4">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-soft text-brand-text border border-brand/25 text-xs font-semibold">
+            <MapPinned className="w-3.5 h-3.5" />
+            {page.service_label}
+          </span>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-elevated text-ink-muted border border-line text-xs font-medium">
+            <MapPin className="w-3.5 h-3.5" />
+            {page.area_name}
+          </span>
         </div>
-      </ParallaxScene>
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-ink mb-3">
+          {page.title}
+        </h1>
+        <p className="text-sm sm:text-base text-ink-muted leading-relaxed max-w-3xl">
+          {page.intro}
+        </p>
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 mt-6">
+          {primaryUnit && (
+            <BookingTrigger
+              unitId={primaryUnit.unit_id}
+              prefill={bookingPrefill}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition cursor-pointer"
+            >
+              <CalendarPlus className="w-4 h-4" />
+              Pesan unit
+            </BookingTrigger>
+          )}
+          {waUrl && (
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-accent hover:bg-accent-hover text-accent-fg font-semibold text-sm transition"
+            >
+              <MessageCircle className="w-4 h-4" />
+              Tanya via WhatsApp
+            </a>
+          )}
+          <SharedTransitionLink
+            href="/kendaraan"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-elevated border border-line text-ink font-semibold text-sm hover:border-brand hover:text-brand-text transition"
+          >
+            Lihat katalog kendaraan
+            <ArrowRight className="w-4 h-4" />
+          </SharedTransitionLink>
+        </div>
+      </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         <section className="lg:col-span-2 bg-surface rounded-2xl border border-line p-5 sm:p-6">

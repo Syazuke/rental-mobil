@@ -16,11 +16,12 @@ export const GET = handle(async () => {
     "SELECT data FROM business_settings WHERE setting_id = 1",
   );
   const bookings = admin
-    ? await query("SELECT * FROM bookings ORDER BY id DESC")
+    ? await query("SELECT b.*, v.chassis FROM bookings b LEFT JOIN vehicles v ON REPLACE(v.plate, ' ', '') = REPLACE(b.plate_number, ' ', '') ORDER BY b.id DESC")
     : [];
 
   const ledger = admin ? await query("SELECT * FROM finance_transactions") : [];
   const extras = admin ? await query("SELECT * FROM finance_booking_extras") : [];
+  const fleet = admin ? await query("SELECT plate, chassis, unit_id, ownership FROM vehicles ORDER BY plate") : [];
   const payment = (b) => {
     const { total, paid, due } = billing(b, ledger, extras);
     return { total, paid, due, payment_status: total > 0 && due === 0 ? "Lunas" : paid > 0 ? "DP" : "Belum Bayar" };
@@ -42,12 +43,13 @@ export const GET = handle(async () => {
     categories,
     units: units.map((u) => ({
       ...u,
+      ...(admin && { vehicles: fleet.filter((v) => v.unit_id === u.unit_id) }),
       availability_status: availability(u),
       active: Boolean(u.active),
       features: JSON.parse(u.features || "[]"),
       images: JSON.parse(u.images || "[]"),
     })),
-    business: settings ? JSON.parse(settings.data) : null,
+    business: settings ? { ...JSON.parse(settings.data), ...(!admin && { owner_wa: undefined }) } : null,
     bookings: bookings.map(({ id, created_at, ...b }) => ({
       ...b,
       ...payment(b),

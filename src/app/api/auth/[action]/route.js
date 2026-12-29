@@ -24,12 +24,18 @@ async function login(request) {
   const [attempt] = await query("SELECT attempts FROM login_attempts WHERE attempt_key = ?", [key]);
   if (attempt.attempts > MAX_ATTEMPTS) throw new HttpError(429, "Terlalu banyak percobaan. Coba lagi 15 menit lagi.");
 
+  const userKey = sha256(`user|${username}`);
+  await query("INSERT INTO login_attempts (attempt_key, attempts, window_start) VALUES (?, 1, NOW()) ON DUPLICATE KEY UPDATE attempts = IF(window_start < DATE_SUB(NOW(), INTERVAL 15 MINUTE), 1, attempts + 1), window_start = IF(attempts = 1, NOW(), window_start)", [userKey]);
+  const [total] = await query("SELECT attempts FROM login_attempts WHERE attempt_key = ?", [userKey]);
+  if (total.attempts > 20) throw new HttpError(429, "Akun dikunci sementara. Coba lagi 15 menit lagi.");
+
   const [user] = await query("SELECT user_id, password_hash FROM admin_users WHERE username = ?", [username]);
   dummyHash ||= await hashPassword("dummy-password");
   const valid = await verifyPassword(password, user?.password_hash || dummyHash);
   if (!user || !valid) throw new HttpError(401, "Username atau password salah.");
 
   await query("DELETE FROM login_attempts WHERE attempt_key = ?", [key]);
+  await query("DELETE FROM login_attempts WHERE attempt_key = ?", [userKey]);
   await createSession(user.user_id);
   return { ok: true };
 }

@@ -1,63 +1,62 @@
 "use client";
 
-import { BellRing, CheckCircle2, MessageCircle } from "lucide-react";
-import { buildWhatsAppUrl } from "@/lib/utils/format";
-import StatusBadge from "@/components/ui/StatusBadge";
+import { useState } from "react";
+import { formatLate } from "@/lib/utils/format";
+import { BellRing, CheckCircle2, ChevronDown, MessageCircle, UserRound } from "lucide-react";
 
-export default function OverdueAlert({ overdueBookings, units, business, onMarkReturned }) {
+const waLink = (number, message) => {
+  const digits = String(number || "").replace(/[^0-9]/g, "").replace(/^0/, "62");
+  return digits.length >= 10 ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : null;
+};
+
+const BUTTON = "px-3 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition";
+
+function WaButton({ href, icon: Icon, label, missing, className }) {
+  if (!href) return <span title={missing} className={`${BUTTON} border border-line text-ink-muted opacity-60`}><Icon className="w-3.5 h-3.5" /> {missing}</span>;
+  return <a href={href} target="_blank" rel="noopener noreferrer" className={`${BUTTON} hover:opacity-90 ${className}`}><Icon className="w-3.5 h-3.5" /> {label}</a>;
+}
+
+export default function OverdueAlert({ overdueBookings, units, business, now, onMarkReturned }) {
+  const [open, setOpen] = useState(true);
+  const [confirming, setConfirming] = useState(null);
   if (overdueBookings.length === 0) return null;
 
   return (
-    <div className="mb-6 rounded-2xl border border-danger-border bg-danger-soft p-4 sm:p-5">
-      <div className="flex items-start gap-3.5">
-        <div className="w-11 h-11 rounded-2xl bg-red-500/20 text-danger-text flex items-center justify-center shrink-0">
-          <BellRing className="w-5 h-5" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="font-bold text-danger-strong">Notifikasi Keterlambatan Pengembalian</h2>
-            <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-bold">{overdueBookings.length} unit terlambat</span>
-          </div>
-          <p className="text-xs text-danger-text mt-1">
-            Customer berikut sudah melewati batas waktu sewa dan belum mengembalikan unit.
-          </p>
-          <div className="mt-3 space-y-2">
-            {overdueBookings.map(({ booking: b, days }) => {
-              const unit = units.find((x) => x.unit_id === b.unit_id);
-              return (
-                <div key={b.booking_id} className="bg-surface rounded-xl border border-danger-border p-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-sm text-ink">{b.customer_name}</span>
-                      <StatusBadge status="overdue" label={`Belum Dikembalikan (${days} hari)`} />
-                    </div>
-                    <div className="text-xs text-ink-muted mt-1.5">
-                      {unit ? unit.unit_name : b.unit_id} &bull; {b.booking_id} &bull; Jatuh tempo {b.end_date}
-                    </div>
-                    <div className="text-xs text-ink-muted mt-0.5">{b.phone_number}</div>
+    <div className="mb-6 rounded-2xl border border-danger-border bg-danger-soft p-3 sm:p-4">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="w-full flex items-center gap-3 cursor-pointer">
+        <BellRing className="w-5 h-5 text-danger-text shrink-0" />
+        <span className="font-bold text-danger-strong text-left">{overdueBookings.length} unit terlambat dikembalikan</span>
+        <ChevronDown className={`w-4 h-4 ml-auto text-danger-text transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div className="mt-3 space-y-2 max-h-72 overflow-y-auto">
+          {overdueBookings.map(({ booking: b }) => {
+            const late = formatLate(b, now);
+            const unit = units.find((x) => x.unit_id === b.unit_id)?.unit_name || b.unit_id;
+            const car = b.plate_number ? `${unit} (${b.plate_number})` : unit;
+            const due = `${b.end_date} ${b.end_time || ""}`.trim();
+            const toCustomer = `Halo ${b.customer_name}, kami dari ${business.business_name}. Sewa ${car} dengan kode ${b.booking_id} sudah jatuh tempo pada ${due} (terlambat ${late}). Mohon segera kembalikan unit atau hubungi kami untuk perpanjangan.`;
+            const toOwner = `Laporan keterlambatan\n\nKode: ${b.booking_id}\nPelanggan: ${b.customer_name}\nNo. WA: ${b.phone_number}\nUnit: ${car}\nJatuh tempo: ${due}\nTerlambat: ${late}`;
+            return (
+              <div key={b.booking_id} className="bg-surface rounded-xl border border-danger-border px-3 py-2.5 flex flex-col lg:flex-row lg:items-center gap-2">
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm text-ink">
+                    <span className="font-bold">{b.customer_name}</span> <span className="text-danger-text font-semibold">&bull; {late === "0 menit" ? "baru jatuh tempo" : `terlambat ${late}`}</span>
                   </div>
-                  <div className="flex flex-wrap gap-2 shrink-0">
-                    <a
-                      href={buildWhatsAppUrl(business.wa_number, business.business_name, b, unit ? unit.unit_name : b.unit_id)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-3 py-2 rounded-lg bg-accent-soft text-accent-text border border-accent/30 text-xs font-bold inline-flex items-center gap-1.5 hover:opacity-90 transition"
-                    >
-                      <MessageCircle className="w-3.5 h-3.5" /> Hubungi
-                    </a>
-                    <button
-                      onClick={() => onMarkReturned(b.booking_id, "Completed")}
-                      className="px-3 py-2 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700 transition inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Tandai Dikembalikan
-                    </button>
-                  </div>
+                  <div className="text-xs text-ink-muted mt-0.5">{car} &bull; {b.booking_id} &bull; Jatuh tempo {due} &bull; {b.phone_number}</div>
                 </div>
-              );
-            })}
-          </div>
+                <div className="flex flex-wrap gap-2 shrink-0">
+                  <WaButton href={waLink(b.phone_number, toCustomer)} icon={MessageCircle} label="WA Pelanggan" missing="No. pelanggan kosong" className="bg-accent-soft text-accent-text border border-accent/30" />
+                  <WaButton href={waLink(business.owner_wa, toOwner)} icon={UserRound} label="Lapor Owner" missing="Isi no. Owner di Konten Bisnis" className="border border-line text-ink" />
+                  <button onClick={() => (confirming === b.booking_id ? onMarkReturned(b.booking_id, "Completed") : setConfirming(b.booking_id))} onBlur={() => setConfirming(null)} className={`${BUTTON} bg-red-600 text-white hover:bg-red-700 cursor-pointer`}>
+                    <CheckCircle2 className="w-3.5 h-3.5" /> {confirming === b.booking_id ? "Klik lagi untuk yakin" : "Tandai Dikembalikan"}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
-      </div>
+      )}
     </div>
   );
 }

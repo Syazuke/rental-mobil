@@ -4,7 +4,7 @@ import { billing, cashSign, EXPENSES, OLD_DP, payTotal, periodsOf } from "./fina
 const INC = ["DP", "Pelunasan"];
 const REF = ["Pengembalian DP", "Pengembalian Lebih Bayar"];
 const OIN = ["Jaminan Diterima", "Setoran Owner"];
-const OOUT = ["Jaminan Dikembalikan", "Ambil Owner"];
+const OOUT = ["Jaminan Dikembalikan", "Ambil Owner", "Angsuran Kendaraan"];
 const MONEY = "#,##0;(#,##0);-";
 
 const serial = (d) => Date.parse(d) / 86400000 + 25569;
@@ -82,16 +82,16 @@ export function buildFinanceWorkbook({ role, rows: allRows, bookings, month, bus
   const profit = s.income - s.spent;
   const summary = [[title("Ringkasan Keuangan")], [`${businessName} · ${month}`], [], head(["Saldo", "Jumlah"]),
     ["Saldo awal", num(opening())],
-    ["Laba bersih", num(profit, "B" + (15 + EXPENSES.length))],
+    ["Selisih kas operasional", num(profit, "B" + (15 + EXPENSES.length))],
     ["Di luar laba (jaminan dan owner)", num(s.other, "Rekap!L5")],
     ["SALDO AKHIR (tunai + bank)", num(opening() + profit + s.other, "B5+B6+B7")],
     ["di antaranya tunai", num(closing.Tunai.value, closing.Tunai.ref)],
     ["di antaranya bank", num(closing.Transfer.value, closing.Transfer.ref)],
-    [], head(["Laba Rugi (basis kas)", "Jumlah"]),
+    [], head(["Arus Kas Operasional", "Jumlah"]),
     ["Pendapatan sewa", num(s.income, "Rekap!D5")],
     ...EXPENSES.map((c, i) => [`Beban ${c}`, num(s.exp[i], `Rekap!${"EFGHI"[i]}5`)]),
     ["Total pengeluaran", num(s.spent, "Rekap!J5")],
-    ["LABA BERSIH", num(profit, `B13-B${14 + EXPENSES.length}`)]];
+    ["SELISIH KAS OPERASIONAL", num(profit, `B13-B${14 + EXPENSES.length}`)]];
 
   const orders = [[title("Pesanan dan Tagihan")], [businessName], [], head(["Kode", "Penyewa", "Unit", "Status", "Mulai", "Selesai", "Harga", "Total Tagihan", "Dibayar", "Sisa", "Denda / Tambahan", "Tarif Rekanan", "Utang Rekanan", "Catatan"])];
   for (const b of bookings) {

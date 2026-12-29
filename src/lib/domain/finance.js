@@ -2,10 +2,13 @@ export const EXPENSES = ["BBM", "Cuci", "Sewa unit rekanan", "Servis", "Gaji"];
 const INCOME = ["DP", "Pelunasan"];
 const REFUNDS = ["Pengembalian DP", "Pengembalian Lebih Bayar"];
 const OTHER_IN = ["Jaminan Diterima", "Setoran Owner", "Saldo Awal"];
-const OTHER_OUT = ["Jaminan Dikembalikan", "Ambil Owner"];
+const OTHER_OUT = ["Jaminan Dikembalikan", "Ambil Owner", "Angsuran Kendaraan"];
 export const OLD_DP = "DP Sebelum Sistem";
 export const CATEGORIES = [...INCOME, OLD_DP, ...REFUNDS, ...EXPENSES, ...OTHER_IN, ...OTHER_OUT];
 export const BOOKING_REQUIRED = [...INCOME, ...REFUNDS, OLD_DP, "Sewa unit rekanan"];
+
+// Uang keluar ke pelanggan dan uang milik Owner tidak boleh dicatat Admin.
+export const OWNER_CATEGORIES = [...REFUNDS, OLD_DP, "Gaji", "Setoran Owner", "Saldo Awal", "Ambil Owner", "Angsuran Kendaraan"];
 
 export function cashSign(category) {
   if (category === OLD_DP) return 0;

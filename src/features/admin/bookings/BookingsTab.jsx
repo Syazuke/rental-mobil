@@ -2,7 +2,7 @@
 
 import { FileSpreadsheet } from "lucide-react";
 import WalkInButton from "./WalkInButton";
-import { formatRupiah, getOverdueDays } from "@/lib/utils/format";
+import { formatLate, formatRupiah, getOverdueDays } from "@/lib/utils/format";
 import { BOOKING_STATUS_GROUPS } from "@/lib/domain/status";
 import { isRunning, rowColor } from "@/lib/domain/rental";
 import StatusBadge from "@/components/ui/StatusBadge";
@@ -90,7 +90,7 @@ export default function BookingsTab({
                     <div className="flex flex-wrap items-center gap-1.5">
                       <StatusBadge status={b.booking_status} label={isRunning(b) ? "Sedang Berjalan" : undefined} />
                       <span className="text-[10px] text-ink-secondary">{b.payment_status}</span>
-                      {lateDays > 0 && <StatusBadge status="overdue" label={`Belum Dikembalikan (${lateDays} hari)`} />}
+                      {lateDays > 0 && <StatusBadge status="overdue" label={`Belum Dikembalikan (${formatLate(b, now)})`} />}
                       {b.booking_status === "Completed" && <RepairBadge repaired={b.vehicle_repaired} />}
                     </div>
                   </td>

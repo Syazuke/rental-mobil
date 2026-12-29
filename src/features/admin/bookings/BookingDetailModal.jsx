@@ -1,7 +1,7 @@
 "use client";
 
 import { AlarmClock, MessageCircle, Wrench, X } from "lucide-react";
-import { buildCustomerWhatsAppUrl, buildOfferWhatsAppUrl, findSimilarUnits, formatRupiah, getOverdueDays, hasBookingConflict } from "@/lib/utils/format";
+import { buildCustomerWhatsAppUrl, buildOfferWhatsAppUrl, findSimilarUnits, formatLate, formatRupiah, getOverdueDays, hasBookingConflict } from "@/lib/utils/format";
 import { getStatusLabel } from "@/lib/domain/status";
 import { getServiceLabel } from "@/lib/data/services";
 import RentalPanel from "../components/RentalPanel";
@@ -20,10 +20,7 @@ export default function BookingDetailModal({
   onChangeUnit,
 }) {
   const overdueDays = getOverdueDays(booking, now);
-  const conflict =
-    booking.booking_status === "Pending"
-      ? hasBookingConflict(bookings, booking.unit_id, booking.start_date, booking.end_date, booking.booking_id)
-      : null;
+  const conflict = null; // bentrok diperiksa server berdasarkan jam dan jumlah mobil
   const similar = conflict ? findSimilarUnits(units, bookings, booking) : [];
 
   return (
@@ -34,19 +31,18 @@ export default function BookingDetailModal({
           <button onClick={onClose} className="w-9 h-9 rounded-full bg-elevated hover:bg-hover flex items-center justify-center text-ink-muted cursor-pointer"><X className="w-4 h-4" /></button>
         </div>
         <div className="p-6 space-y-4">
-          <RentalPanel key={booking.booking_id} booking={booking} unitName={unit?.unit_name || booking.unit_id} business={business} />
           <div className="flex items-center justify-between">
             <div><div className="text-xs text-ink-muted">Kode Booking</div><div className="text-lg font-extrabold text-brand-text">{booking.booking_id}</div></div>
             <div className="flex flex-wrap justify-end gap-1.5">
               <StatusBadge status={booking.booking_status} />
-              {overdueDays > 0 && <StatusBadge status="overdue" label={`Belum Dikembalikan (${overdueDays} hari)`} />}
+              {overdueDays > 0 && <StatusBadge status="overdue" label={`Belum Dikembalikan (${formatLate(booking, now)})`} />}
             </div>
           </div>
           {overdueDays > 0 && (
             <div className="p-3 rounded-xl bg-danger-soft border border-danger-border text-xs text-danger-text flex items-start gap-2">
               <AlarmClock className="w-4 h-4 shrink-0 mt-0.5" />
               <span>
-                <strong>Batas waktu pengembalian sudah lewat ({booking.end_date}).</strong> Unit belum ditandai dikembalikan. Hubungi customer atau tekan &ldquo;Dikembalikan&rdquo; setelah unit kembali.
+                <strong>Batas waktu pengembalian sudah lewat ({booking.end_date} {booking.end_time}).</strong> Unit belum ditandai dikembalikan. Hubungi customer atau tekan &ldquo;Dikembalikan&rdquo; setelah unit kembali.
               </span>
             </div>
           )}
@@ -84,17 +80,21 @@ export default function BookingDetailModal({
             </div>
           )}
           <div className="bg-elevated rounded-2xl p-4 text-sm space-y-2 border border-line">
-            <div className="flex justify-between"><span className="text-ink-muted">Pelanggan</span><span className="font-semibold">{booking.customer_name} ({booking.phone_number})</span></div>
-            <div className="flex justify-between"><span className="text-ink-muted">Unit</span><span className="font-semibold">{unit ? unit.unit_name : booking.unit_id}</span></div>
+            <div className="flex justify-between gap-4"><span className="text-ink-muted">Pelanggan</span><span className="font-semibold">{booking.customer_name} ({booking.phone_number})</span></div>
+            <div className="flex justify-between gap-4"><span className="text-ink-muted">Unit</span><span className="font-semibold">{unit ? unit.unit_name : booking.unit_id}</span></div>
             {booking.service_package && (
-              <div className="flex justify-between"><span className="text-ink-muted">Layanan</span><span className="font-semibold">{getServiceLabel(booking.service_package)}</span></div>
+              <div className="flex justify-between gap-4"><span className="text-ink-muted">Layanan</span><span className="font-semibold">{getServiceLabel(booking.service_package)}</span></div>
             )}
-            <div className="flex justify-between"><span className="text-ink-muted">Periode</span><span className="font-semibold">{booking.start_date} s/d {booking.end_date} ({booking.duration} hari)</span></div>
-            <div className="flex justify-between"><span className="text-ink-muted">Lokasi</span><span className="font-semibold">{booking.pickup_location || "-"}</span></div>
-            <div className="flex justify-between"><span className="text-ink-muted">Catatan</span><span className="text-right">{booking.notes || "-"}</span></div>
+            <div className="flex justify-between gap-4"><span className="text-ink-muted">Periode</span><span className="font-semibold">{booking.start_date} s/d {booking.end_date} ({booking.duration} hari)</span></div>
+            <div className="flex justify-between gap-4"><span className="text-ink-muted">Lokasi</span><span className="font-semibold">{booking.pickup_location || "-"}</span></div>
+            <div className="flex justify-between gap-4"><span className="text-ink-muted">Catatan</span><span className="text-right">{booking.notes || "-"}</span></div>
             <div className="flex justify-between pt-2 border-t border-line-subtle"><span className="font-bold">Estimasi Biaya</span><span className="font-extrabold text-brand-text">{formatRupiah(booking.estimated_price)}</span></div>
           </div>
+          <RentalPanel key={booking.booking_id} booking={booking} unitName={unit?.unit_name || booking.unit_id} business={business} vehicles={unit?.vehicles} now={now} />
           <div className="flex flex-wrap gap-2">
+            {booking.booking_status === "Pending" && (
+              <button onClick={async () => { if ((await onUpdateStatus(booking.booking_id, "Confirmed", { partner: true })).ok) onClose(); }} className="flex-1 py-2 rounded-xl border border-line text-xs font-semibold">Pakai rekanan</button>
+            )}
             {booking.booking_status === "Pending" && !conflict && (
               <button onClick={async () => { if ((await onUpdateStatus(booking.booking_id, "Confirmed")).ok) onClose(); }} className="flex-1 py-2 rounded-xl bg-accent hover:bg-accent-hover text-black text-xs font-semibold">Konfirmasi</button>
             )}
@@ -102,10 +102,10 @@ export default function BookingDetailModal({
               <button onClick={() => onUpdateStatus(booking.booking_id, "Completed")} className="flex-1 py-2 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg text-xs font-semibold">Dikembalikan</button>
             )}
             {booking.booking_status === "Pending" && (
-              <button onClick={() => { if (window.confirm("Tolak booking ini?")) { onUpdateStatus(booking.booking_id, "Rejected"); onClose(); } }} className="flex-1 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">Tolak</button>
+              <button onClick={() => { const reason = window.prompt("Alasan tolak:"); if (reason?.trim()) { onUpdateStatus(booking.booking_id, "Rejected", { reason }); onClose(); } }} className="flex-1 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">Tolak</button>
             )}
             {["Pending", "Confirmed"].includes(booking.booking_status) && (
-              <button onClick={() => { if (window.confirm("Batalkan booking ini?")) { onUpdateStatus(booking.booking_id, "Cancelled"); onClose(); } }} className="flex-1 py-2 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-white text-xs font-semibold">Batalkan</button>
+              <button onClick={() => { const reason = window.prompt("Alasan batalkan:"); if (reason?.trim()) { onUpdateStatus(booking.booking_id, "Cancelled", { reason }); onClose(); } }} className="flex-1 py-2 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-white text-xs font-semibold">Batalkan</button>
             )}
           </div>
 

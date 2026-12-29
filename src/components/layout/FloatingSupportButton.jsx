@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useRental } from "@/context/RentalContext";
 
 export function FloatingSupportButton({
@@ -13,6 +14,7 @@ export function FloatingSupportButton({
 }) {
   const { openBookingModal, business } = useRental();
   const [isOpen, setIsOpen] = useState(false);
+  const isAdmin = usePathname()?.startsWith("/admin");
   const containerRef = useRef(null);
   const brandName = business?.business_name || "";
   const waNumber = String(business?.wa_number || "").replace(/[^0-9]/g, "");
@@ -48,6 +50,8 @@ export function FloatingSupportButton({
     setIsOpen(false);
     openBookingModal();
   };
+
+  if (isAdmin) return null;
 
   return (
     <div

@@ -7,7 +7,7 @@ import FinanceExtras from "./FinanceExtras";
 import { api } from "@/lib/utils/api";
 import { downloadFinanceReport } from "@/lib/domain/financeExport";
 import { formatRupiah } from "@/lib/utils/format";
-import { billing, BOOKING_REQUIRED, CATEGORIES, EXPENSES, OLD_DP, summarize } from "@/lib/domain/finance";
+import { billing, BOOKING_REQUIRED, CATEGORIES, OWNER_CATEGORIES, EXPENSES, OLD_DP, summarize } from "@/lib/domain/finance";
 
 const URL = "/api/admin/finance";
 const FIELD = "bg-elevated border border-line rounded-lg px-3 py-2 text-sm text-ink placeholder:text-ink-subtle min-w-0";
@@ -76,9 +76,9 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
 
   const owner = role === "owner";
   const canExport = owner ? section === "finance" : ["transactions", "bills"].includes(section);
-  const categories = owner ? CATEGORIES : CATEGORIES.filter((c) => c !== "Gaji");
+  const categories = owner ? CATEGORIES : CATEGORIES.filter((c) => !OWNER_CATEGORIES.includes(c));
   const s = summarize(rows, month);
-  const cards = [["Pendapatan sewa", s.income], ["Total pengeluaran", s.expense], ["Laba bersih", s.profit], ["Saldo awal", s.opening], ["Di luar laba", s.other], ["Saldo tunai", s.cash], ["Saldo bank", s.bank], ["Saldo akhir", s.closing]];
+  const cards = [["Pendapatan sewa", s.income], ["Total pengeluaran", s.expense], ["Selisih kas operasional", s.profit], ["Saldo awal", s.opening], ["Di luar laba", s.other], ["Saldo tunai", s.cash], ["Saldo bank", s.bank], ["Saldo akhir", s.closing]];
   const bills = bookings.map((b) => ({ ...b, ...billing(b, rows, more.extras) })).filter((b) => b.due > 0);
 
   return (
@@ -130,7 +130,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
         rows={rows.filter((r) => r.trx_date.startsWith(month)).map((r) => ({
           key: r.id,
           muted: Boolean(r.cancel_reason),
-          cells: [r.trx_date, r.category, r.booking_id || "-", r.cancel_reason ? `Batal: ${r.cancel_reason}` : r.description, r.method, formatRupiah(r.amount), !r.cancel_reason && <button onClick={() => cancel(r.id)} className="text-danger-text cursor-pointer">Batalkan</button>],
+          cells: [r.trx_date, r.category, r.booking_id || "-", r.cancel_reason ? `Batal oleh ${r.cancelled_by || "-"}: ${r.cancel_reason}` : r.description, r.method, formatRupiah(r.amount), !r.cancel_reason && <button onClick={() => cancel(r.id)} className="text-danger-text cursor-pointer">Batalkan</button>],
         }))}
       />
         </>

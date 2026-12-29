@@ -26,9 +26,7 @@ Buka XAMPP Control Panel, lalu klik **Start** pada **Apache** dan **MySQL**.
 3. Pilih database `rental_mobil`, buka tab **Import**, lalu impor `database/schema.sql`.
 4. Ulangi **Import** untuk `database/seed.sql` (data awal unit, kategori, dan info usaha).
 
-5. Impor berurutan: `database/finance.sql`, `database/migrasi-v4.sql`, lalu `database/migrasi-v5.sql`. Untuk database yang sudah berjalan, cukup impor `migrasi-v5.sql`.
-
-Tanpa `seed.sql`, website tampil kosong sampai data diisi lewat halaman admin.
+5. Impor berurutan: `finance.sql`, `migrasi-v4.sql`, `migrasi-v5.sql`, `migrasi-v6.sql`, `migrasi-v7.sql`, lalu `kendaraan-dari-papan.sql`. Panduan lengkap ada di `PASANG.md`.
 
 ### 4. Buat file `.env.local`
 
@@ -49,12 +47,7 @@ Sesuaikan `DB_PORT` dan `DB_PASSWORD` dengan pengaturan MySQL Anda.
 
 ### 5. Akun owner dan admin
 
-`migrasi-v5.sql` membuat dua akun awal. Segera ganti password keduanya dengan perintah di bawah.
-
-| Username | Password awal |
-|---|---|
-| `owner` | `Owner@Arshaka2026` |
-| `admin` | `Admin@Arshaka2026` |
+Tidak ada akun bawaan. Buat keduanya dengan perintah di `PASANG.md`.
 
 | Akses | Owner | Admin |
 |---|---|---|

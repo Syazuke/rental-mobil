@@ -14,6 +14,8 @@ test("halaman publik utama dirender di server sebagai Server Component", () => {
     "src/app/(public)/tentang-kami/page.js",
     "src/app/(public)/hubungi-kami/page.js",
     "src/app/(public)/syarat-ketentuan/page.js",
+    "src/app/(public)/area/page.js",
+    "src/app/(public)/area/[slug]/page.js",
   ];
   for (const path of pages) {
     assert.equal(existsSync(path), true, `${path} harus ada`);
@@ -98,4 +100,22 @@ test("URL detail memakai slug dan ID lama diarahkan permanen", () => {
   const detail = read("src/app/(public)/kendaraan/[slug]/page.js");
   assert.match(detail, /permanentRedirect/);
   assert.match(detail, /getUnitBySlugOrId/);
+});
+
+test("halaman area hanya memakai data terbit dan terkonfirmasi", () => {
+  const detail = read("src/app/(public)/area/[slug]/page.js");
+  assert.match(detail, /getAreaPageBySlug/);
+  assert.match(detail, /notFound\(\)/);
+  assert.match(detail, /buildAreaPageSchema/);
+  assert.match(detail, /noopener noreferrer/);
+  const list = read("src/app/(public)/area/page.js");
+  assert.match(list, /getPublishedAreaPages/);
+  const api = read("src/app/api/data/route.js");
+  assert.match(api, /const areaPages = admin/);
+  assert.match(api, /areaPages,/);
+  const footer = read("src/components/layout/Footer.jsx");
+  assert.match(footer, /href="\/area"/);
+  const server = read("src/lib/server/areaPages.js");
+  assert.match(server, /status = 'published' AND client_confirmed = 1/);
+  assert.match(server, /Halaman hanya bisa diterbitkan setelah dikonfirmasi klien/);
 });

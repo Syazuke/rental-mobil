@@ -120,6 +120,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/area" className="hover:text-brand-text">
+                  Area layanan
+                </Link>
+              </li>
+              <li>
                 <Link href="/syarat-ketentuan" className="hover:text-brand-text">
                   Syarat &amp; ketentuan
                 </Link>

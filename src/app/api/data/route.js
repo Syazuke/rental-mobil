@@ -5,6 +5,7 @@ import { billing } from "@/lib/domain/finance";
 import { isPartnerBooking } from "@/lib/utils/format";
 import { mapUnitRow, toPublicUnit } from "@/lib/domain/units";
 import { parseBusinessData } from "@/lib/domain/business";
+import { mapAreaPageRow } from "@/lib/domain/areaPages";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,9 @@ export const GET = handle(async () => {
   );
   const bookings = admin
     ? await query("SELECT * FROM bookings ORDER BY id DESC")
+    : [];
+  const areaPages = admin
+    ? (await query("SELECT * FROM area_pages ORDER BY area_id")).map(mapAreaPageRow)
     : [];
 
   const ledger = admin ? await query("SELECT * FROM finance_transactions") : [];
@@ -50,6 +54,7 @@ export const GET = handle(async () => {
       };
     }),
     business: settings ? parseBusinessData(settings.data) : null,
+    areaPages,
     bookings: bookings.map(({ id, created_at, ...b }) => ({
       ...b,
       ...payment(b),

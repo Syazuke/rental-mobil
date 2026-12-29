@@ -8,6 +8,7 @@ import {
 import { query, transaction } from "@/lib/server/db";
 import { uniqueSlug } from "@/lib/utils/slug";
 import { serializeBusinessData } from "@/lib/domain/business";
+import { saveAreaPage } from "@/lib/server/areaPages";
 
 const UNIT_STATUSES = ["available", "rented", "maintenance", "inactive"];
 
@@ -142,6 +143,7 @@ const ACTIONS = {
   units: saveUnit,
   categories: addCategory,
   business: saveBusiness,
+  areas: saveAreaPage,
 };
 
 export const POST = handle(async (request, { params }) => {

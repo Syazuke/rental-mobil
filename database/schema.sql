@@ -94,6 +94,29 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   window_start DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS area_pages (
+  area_id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(180) NOT NULL,
+  title VARCHAR(150) NOT NULL,
+  meta_title VARCHAR(90) NOT NULL DEFAULT '',
+  meta_description VARCHAR(180) NOT NULL DEFAULT '',
+  area_name VARCHAR(100) NOT NULL DEFAULT '',
+  service_label VARCHAR(80) NOT NULL DEFAULT '',
+  unit_group VARCHAR(10) NOT NULL DEFAULT 'all',
+  intro TEXT,
+  unique_info TEXT,
+  highlights LONGTEXT,
+  status VARCHAR(12) NOT NULL DEFAULT 'draft',
+  client_confirmed TINYINT(1) NOT NULL DEFAULT 0,
+  client_confirmation_source VARCHAR(255) NOT NULL DEFAULT '',
+  client_confirmed_at DATETIME NULL,
+  confirmed_content_hash CHAR(64) NULL,
+  published_at DATETIME NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_area_pages_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS testimonials (
   testimonial_id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   title VARCHAR(120) NOT NULL,

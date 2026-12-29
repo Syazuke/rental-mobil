@@ -6,6 +6,7 @@ import {
   CalendarCheck2,
   CarFront,
   LayoutDashboard,
+  MapPinned,
   Settings,
   Tags,
   Wallet,
@@ -22,7 +23,8 @@ export const ADMIN_NAV_ITEMS = [
   { id: "transactions", icon: ArrowLeftRight, label: "Transaksi", shortLabel: "Transaksi" },
   { id: "bills", icon: Receipt, label: "Tagihan & Rekanan", shortLabel: "Tagihan" },
   { id: "payroll", ownerOnly: true, icon: Banknote, label: "Penggajian", shortLabel: "Gaji" },
-  { group: "Pengaturan", id: "content", icon: Settings, label: "Konten Bisnis", shortLabel: "Konten" },
+  { group: "Pengaturan", id: "areas", icon: MapPinned, label: "Halaman Area", shortLabel: "Area" },
+  { id: "content", icon: Settings, label: "Konten Bisnis", shortLabel: "Konten" },
 ];
 
 export const FINANCE_TABS = ["finance", "transactions", "bills", "payroll"];

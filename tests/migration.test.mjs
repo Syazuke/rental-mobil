@@ -31,3 +31,24 @@ test("migrasi v7 menambahkan tarif per jam dan rincian biaya booking tanpa mengh
   assert.match(sql, /UPDATE bookings/i);
   assert.match(readFileSync("database/schema.sql", "utf8"), /hourly_price/i);
 });
+
+test("migrasi v8 menyiapkan tabel halaman area dan lima draft unpublished", () => {
+  const path = "database/migrasi-v8.sql";
+  assert.equal(existsSync(path), true);
+  const sql = readFileSync(path, "utf8");
+  assert.equal(/\b(DROP|TRUNCATE|DELETE)\b/i.test(sql), false);
+  assert.match(sql, /CREATE TABLE IF NOT EXISTS area_pages/i);
+  assert.match(sql, /client_confirmed/i);
+  assert.match(sql, /confirmed_content_hash/i);
+  for (const slug of [
+    "sewa-mobil-tasikmalaya",
+    "sewa-motor-tasikmalaya",
+    "antar-jemput-stasiun",
+    "sewa-mobil-ciamis",
+    "sewa-mobil-garut",
+  ]) {
+    assert.match(sql, new RegExp(slug), `draft ${slug} harus tersedia`);
+  }
+  assert.equal((sql.match(/'draft',\s*0/g) || []).length, 5);
+  assert.match(readFileSync("database/schema.sql", "utf8"), /area_pages/i);
+});

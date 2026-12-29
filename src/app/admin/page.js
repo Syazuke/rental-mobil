@@ -13,6 +13,8 @@ import UnitsTab from "@/features/admin/units/UnitsTab";
 import BookingsTab from "@/features/admin/bookings/BookingsTab";
 import CategoriesTab from "@/features/admin/units/CategoriesTab";
 import ContentTab from "@/features/admin/overview/ContentTab";
+import AreaPagesTab from "@/features/admin/areas/AreaPagesTab";
+import AreaPageFormModal from "@/features/admin/areas/AreaPageFormModal";
 import FinanceTab from "@/features/admin/finance/FinanceTab";
 import EvaluationTab from "@/features/admin/finance/EvaluationTab";
 import { ADMIN_NAV_ITEMS, FINANCE_TABS, getNavItems } from "@/features/admin/adminConfig";
@@ -33,6 +35,7 @@ export default function AdminDashboardPage() {
     categories,
     units,
     bookings,
+    areaPages,
     getCategoryName,
     updateBookingStatus,
     changeBookingUnit,
@@ -41,6 +44,7 @@ export default function AdminDashboardPage() {
     toggleUnitActive,
     addCategory,
     updateBusiness,
+    saveAreaPage,
     showToast,
     reload,
     loading,
@@ -53,6 +57,7 @@ export default function AdminDashboardPage() {
   const shellRef = useRef(null);
 
   const [unitModal, setUnitModal] = useState({ open: false, unit: null });
+  const [areaModal, setAreaModal] = useState({ open: false, page: null });
   const [detailBookingId, setDetailBookingId] = useState(null);
 
   const [catName, setCatName] = useState("");
@@ -106,6 +111,19 @@ export default function AdminDashboardPage() {
   function handleSaveUnit(data, existingId) {
     saveUnit(data, existingId);
     setUnitModal({ open: false, unit: null });
+  }
+
+  function openAreaModal(page = null) {
+    setAreaModal({ open: true, page });
+  }
+
+  function closeAreaModal() {
+    setAreaModal({ open: false, page: null });
+  }
+
+  async function handleSaveAreaPage(data, existingId) {
+    const result = await saveAreaPage(data, existingId);
+    if (result.ok) closeAreaModal();
   }
 
   function handleAddCategory(e) {
@@ -232,6 +250,14 @@ export default function AdminDashboardPage() {
             />
           )}
 
+          {tab === "areas" && (
+            <AreaPagesTab
+              areaPages={areaPages}
+              onAddArea={() => openAreaModal()}
+              onEditArea={openAreaModal}
+            />
+          )}
+
           {tab === "content" && (
             <ContentTab
               bForm={bForm}
@@ -261,6 +287,14 @@ export default function AdminDashboardPage() {
           categories={categories}
           onSave={handleSaveUnit}
           onClose={closeUnitModal}
+        />
+      )}
+
+      {areaModal.open && (
+        <AreaPageFormModal
+          page={areaModal.page}
+          onSave={handleSaveAreaPage}
+          onClose={closeAreaModal}
         />
       )}
 

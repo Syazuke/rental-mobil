@@ -49,6 +49,7 @@ export function RentalProvider({ children, initialData = null }) {
   const [categories, setCategories] = useState(initialData?.categories || []);
   const [units, setUnits] = useState(initialData?.units || []);
   const [bookings, setBookings] = useState(initialData?.bookings || []);
+  const [areaPages, setAreaPages] = useState(initialData?.areaPages || []);
   const [loading, setLoading] = useState(!initialData);
   const pathname = usePathname();
 
@@ -65,6 +66,7 @@ export function RentalProvider({ children, initialData = null }) {
       setCategories(data.categories);
       setUnits(data.units);
       setBookings(data.bookings);
+      setAreaPages(data.areaPages || []);
       if (data.business) setBusiness({ ...EMPTY_BUSINESS, ...data.business });
     } finally {
       setLoading(false);
@@ -176,6 +178,17 @@ export function RentalProvider({ children, initialData = null }) {
     );
   }
 
+  function saveAreaPage(data, existingId = null) {
+    return mutate(
+      "/api/admin/areas",
+      "POST",
+      { ...data, area_id: existingId || data.area_id || null },
+      existingId
+        ? `Halaman area ${data.title} diperbarui.`
+        : `Halaman area ${data.title} berhasil ditambahkan.`,
+    );
+  }
+
   function getCategoryName(catId) {
     return (
       categories.find((c) => String(c.category_id) === String(catId))
@@ -190,6 +203,7 @@ export function RentalProvider({ children, initialData = null }) {
         categories,
         units,
         bookings,
+        areaPages,
         getCategoryName,
         reload,
         showToast,
@@ -203,6 +217,7 @@ export function RentalProvider({ children, initialData = null }) {
         toggleUnitActive,
         addCategory,
         updateBusiness,
+        saveAreaPage,
         loading,
       }}
     >

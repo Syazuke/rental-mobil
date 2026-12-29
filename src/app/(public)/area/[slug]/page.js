@@ -1,0 +1,225 @@
+import { notFound } from "next/navigation";
+import {
+  ArrowRight,
+  Check,
+  MapPin,
+  MapPinned,
+  MessageCircle,
+  ShieldCheck,
+} from "lucide-react";
+import {
+  getAreaPageBySlug,
+  getBusiness,
+  getCategoryNameFromList,
+  getPublicShellData,
+} from "@/lib/server/publicData";
+import { selectAreaUnits } from "@/lib/domain/areaPages";
+import { getSiteUrl } from "@/lib/seo/site";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildAreaPageSchema,
+  buildBreadcrumbSchema,
+} from "@/lib/seo/jsonLd";
+import { normalizeWhatsAppNumber } from "@/lib/utils/whatsapp";
+import JsonLd from "@/components/seo/JsonLd";
+import VehicleCard from "@/features/kendaraan/VehicleCard";
+import { SharedTransitionLink } from "@/components/shared/SharedTransitionLink";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const page = await getAreaPageBySlug(slug);
+  if (!page) return {};
+  const business = await getBusiness();
+  return buildPageMetadata({
+    title: page.meta_title || page.title,
+    description: page.meta_description || page.intro,
+    path: `/area/${page.slug}`,
+    siteName: business.business_name || "",
+    image: "/images/luxury-mpv.jpg",
+    imageAlt: page.title,
+    baseUrl: getSiteUrl(),
+  });
+}
+
+export default async function AreaDetailPage({ params }) {
+  const { slug } = await params;
+  const page = await getAreaPageBySlug(slug);
+  if (!page) notFound();
+
+  const { business, categories, units } = await getPublicShellData();
+  const siteUrl = getSiteUrl();
+  const breadcrumb = buildBreadcrumbSchema(
+    [
+      { name: "Beranda", path: "/" },
+      { name: "Area Layanan", path: "/area" },
+      { name: page.title, path: `/area/${page.slug}` },
+    ],
+    siteUrl,
+  );
+  const serviceSchema = buildAreaPageSchema({ page, business, siteUrl });
+  const relatedUnits = selectAreaUnits(
+    units,
+    categories,
+    page.unit_group,
+    3,
+  );
+  const waNumber = normalizeWhatsAppNumber(business.wa_number);
+  const waUrl = waNumber
+    ? `https://wa.me/${waNumber}?text=${encodeURIComponent(
+        `Halo ${business.business_name || "admin"}, saya ingin bertanya tentang layanan ${page.title}.`,
+      )}`
+    : "";
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <JsonLd data={breadcrumb} />
+      <JsonLd data={serviceSchema} />
+      <nav
+        aria-label="Breadcrumb"
+        className="text-xs text-ink-muted mb-6 flex flex-wrap items-center gap-1.5"
+      >
+        <SharedTransitionLink href="/" className="hover:text-brand-text">
+          Beranda
+        </SharedTransitionLink>
+        <span>/</span>
+        <SharedTransitionLink href="/area" className="hover:text-brand-text">
+          Area Layanan
+        </SharedTransitionLink>
+        <span>/</span>
+        <span className="text-ink font-semibold">{page.title}</span>
+      </nav>
+
+      <header className="bg-surface rounded-3xl border border-line p-6 sm:p-8 card-shadow mb-6">
+        <div className="flex flex-wrap items-center gap-2 mb-4">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-soft text-brand-text border border-brand/25 text-xs font-semibold">
+            <MapPinned className="w-3.5 h-3.5" />
+            {page.service_label}
+          </span>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-elevated text-ink-muted border border-line text-xs font-medium">
+            <MapPin className="w-3.5 h-3.5" />
+            {page.area_name}
+          </span>
+        </div>
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-ink mb-3">
+          {page.title}
+        </h1>
+        <p className="text-sm sm:text-base text-ink-muted leading-relaxed max-w-3xl">
+          {page.intro}
+        </p>
+        <div className="flex flex-col sm:flex-row gap-3 mt-6">
+          {waUrl && (
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-accent hover:bg-accent-hover text-accent-fg font-semibold text-sm transition"
+            >
+              <MessageCircle className="w-4 h-4" />
+              Tanya via WhatsApp
+            </a>
+          )}
+          <SharedTransitionLink
+            href="/kendaraan"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-elevated border border-line text-ink font-semibold text-sm hover:border-brand hover:text-brand-text transition"
+          >
+            Lihat katalog kendaraan
+            <ArrowRight className="w-4 h-4" />
+          </SharedTransitionLink>
+        </div>
+      </header>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <section className="lg:col-span-2 bg-surface rounded-2xl border border-line p-5 sm:p-6">
+          <h2 className="text-lg font-bold text-ink mb-4">
+            Informasi khusus area ini
+          </h2>
+          <p className="text-sm text-ink-muted leading-relaxed whitespace-pre-line">
+            {page.unique_info}
+          </p>
+          <div className="mt-5 flex items-start gap-2.5 rounded-xl bg-brand-soft border border-brand/25 p-4 text-xs text-ink-secondary leading-relaxed">
+            <ShieldCheck className="w-4 h-4 text-brand-text shrink-0 mt-0.5" />
+            <span>
+              Ketersediaan unit, titik serah terima, dan total biaya
+              dikonfirmasi admin melalui WhatsApp sebelum pembayaran.
+            </span>
+          </div>
+        </section>
+
+        <section className="bg-surface rounded-2xl border border-line p-5 sm:p-6">
+          <h2 className="text-lg font-bold text-ink mb-4">
+            Poin layanan
+          </h2>
+          <ul className="space-y-3">
+            {page.highlights.map((item) => (
+              <li
+                key={item}
+                className="flex gap-2.5 text-sm text-ink-muted leading-relaxed"
+              >
+                <span className="w-5 h-5 rounded-full bg-brand-soft text-brand-text border border-brand/25 flex items-center justify-center shrink-0 mt-0.5">
+                  <Check className="w-3 h-3" />
+                </span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      {relatedUnits.length > 0 && (
+        <section className="mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
+            <div>
+              <h2 className="text-xl font-bold text-ink">
+                Unit yang dapat diajukan
+              </h2>
+              <p className="text-sm text-ink-muted mt-1">
+                Pilih unit untuk melihat detail, lalu ajukan jadwal Anda.
+              </p>
+            </div>
+            <SharedTransitionLink
+              href="/kendaraan"
+              className="text-sm font-semibold text-brand-text hover:underline inline-flex items-center gap-1"
+            >
+              Semua kendaraan
+              <ArrowRight className="w-4 h-4" />
+            </SharedTransitionLink>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {relatedUnits.map((unit) => (
+              <VehicleCard
+                key={unit.unit_id}
+                unit={unit}
+                categoryName={getCategoryNameFromList(categories, unit.category_id)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="bg-brand-soft border border-brand/30 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
+        <div>
+          <h2 className="font-bold text-ink">
+            Rencanakan perjalanan Anda
+          </h2>
+          <p className="text-sm text-ink-muted mt-1">
+            Sampaikan tanggal, tujuan, dan jumlah penumpang agar admin dapat
+            memeriksa ketersediaan unit.
+          </p>
+        </div>
+        {waUrl && (
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0 px-5 py-3 rounded-xl bg-accent hover:bg-accent-hover text-accent-fg font-semibold text-sm transition inline-flex items-center justify-center gap-2"
+          >
+            <MessageCircle className="w-4 h-4" />
+            Hubungi admin
+          </a>
+        )}
+      </section>
+    </div>
+  );
+}

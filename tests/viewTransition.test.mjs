@@ -1,0 +1,124 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { getInternalTarget, prefersReducedMotion } from "../src/lib/utils/viewTransition.js";
+
+const location = {
+  origin: "https://rental.test",
+  pathname: "/kendaraan",
+  search: "",
+  hash: "",
+  href: "https://rental.test/kendaraan",
+};
+
+function makeAnchor(attrs = {}) {
+  return {
+    getAttribute(name) {
+      return Object.prototype.hasOwnProperty.call(attrs, name) ? attrs[name] : null;
+    },
+    hasAttribute(name) {
+      return Object.prototype.hasOwnProperty.call(attrs, name);
+    },
+  };
+}
+
+function makeEvent(overrides = {}) {
+  return {
+    button: 0,
+    metaKey: false,
+    ctrlKey: false,
+    shiftKey: false,
+    altKey: false,
+    defaultPrevented: false,
+    ...overrides,
+  };
+}
+
+test("mengembalikan target untuk tautan internal", () => {
+  const target = getInternalTarget(
+    makeAnchor({ href: "/tentang-kami" }),
+    makeEvent(),
+    location,
+  );
+  assert.equal(target, "/tentang-kami");
+});
+
+test("mengabaikan tautan eksternal", () => {
+  const target = getInternalTarget(
+    makeAnchor({ href: "https://wa.me/6281234567890" }),
+    makeEvent(),
+    location,
+  );
+  assert.equal(target, null);
+});
+
+test("mengabaikan target selain _self dan tautan unduhan", () => {
+  assert.equal(
+    getInternalTarget(
+      makeAnchor({ href: "/kendaraan", target: "_blank" }),
+      makeEvent(),
+      location,
+    ),
+    null,
+  );
+  assert.equal(
+    getInternalTarget(
+      makeAnchor({ href: "/kendaraan", download: "" }),
+      makeEvent(),
+      location,
+    ),
+    null,
+  );
+});
+
+test("mengabaikan klik dengan tombol modifikasi atau selain tombol kiri", () => {
+  const anchor = makeAnchor({ href: "/area" });
+  assert.equal(getInternalTarget(anchor, makeEvent({ ctrlKey: true }), location), null);
+  assert.equal(getInternalTarget(anchor, makeEvent({ metaKey: true }), location), null);
+  assert.equal(getInternalTarget(anchor, makeEvent({ shiftKey: true }), location), null);
+  assert.equal(getInternalTarget(anchor, makeEvent({ altKey: true }), location), null);
+  assert.equal(getInternalTarget(anchor, makeEvent({ button: 1 }), location), null);
+});
+
+test("mengabaikan tautan ke URL yang sama atau hash halaman yang sama", () => {
+  assert.equal(
+    getInternalTarget(makeAnchor({ href: "/kendaraan" }), makeEvent(), location),
+    null,
+  );
+  assert.equal(
+    getInternalTarget(makeAnchor({ href: "#kontak" }), makeEvent(), location),
+    null,
+  );
+  assert.equal(
+    getInternalTarget(makeAnchor({ href: "/kendaraan#kontak" }), makeEvent(), location),
+    null,
+  );
+  assert.equal(
+    getInternalTarget(
+      makeAnchor({ href: "/kendaraan" }),
+      makeEvent({ defaultPrevented: true }),
+      location,
+    ),
+    null,
+  );
+});
+
+test("mengizinkan perubahan query di halaman yang sama", () => {
+  assert.equal(
+    getInternalTarget(
+      makeAnchor({ href: "/kendaraan?kategori=2" }),
+      makeEvent(),
+      location,
+    ),
+    "/kendaraan?kategori=2",
+  );
+});
+
+test("mendeteksi preferensi reduced motion", () => {
+  assert.equal(prefersReducedMotion(), false);
+  globalThis.window = { matchMedia: () => ({ matches: true }) };
+  try {
+    assert.equal(prefersReducedMotion(), true);
+  } finally {
+    delete globalThis.window;
+  }
+});

@@ -8,6 +8,7 @@ import { buildBreadcrumbSchema } from "@/lib/seo/jsonLd";
 import { RENTAL_LOCATION } from "@/lib/utils/location";
 import JsonLd from "@/components/seo/JsonLd";
 import LocationMap from "@/components/shared/LocationMap";
+import { SharedTransitionLink } from "@/components/shared/SharedTransitionLink";
 import ContactBookingForm from "@/features/booking/ContactBookingForm";
 
 export async function generateMetadata() {
@@ -100,24 +101,29 @@ export default async function HubungiKamiPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {ARTICLES.map((article) => (
             <article
-              key={article.title}
+              key={article.slug}
               className="bg-surface rounded-2xl overflow-hidden border border-line hover:border-brand/50 hover:shadow-md transition"
             >
-              <div className="relative aspect-[16/10] w-full overflow-hidden">
-                <Image
-                  src={article.img}
-                  alt={article.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-cover"
-                />
-              </div>
-              <div className="p-5">
-                <div className="text-xs text-ink-muted mb-1.5">
-                  {article.tag} / {article.date}
+              <SharedTransitionLink
+                href={`/artikel/${article.slug}`}
+                className="block h-full cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden">
+                  <Image
+                    src={article.img}
+                    alt={article.title}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover"
+                  />
                 </div>
-                <h3 className="font-bold text-base text-ink">{article.title}</h3>
-              </div>
+                <div className="p-5">
+                  <div className="text-xs text-ink-muted mb-1.5">
+                    {article.tag} / {article.date}
+                  </div>
+                  <h3 className="font-bold text-base text-ink">{article.title}</h3>
+                </div>
+              </SharedTransitionLink>
             </article>
           ))}
         </div>

@@ -1,3 +1,4 @@
+import { ARTICLES } from "@/lib/data/mockData";
 import { getActiveUnits, getPublishedAreaPages } from "@/lib/server/publicData";
 import { getSiteUrl } from "@/lib/seo/site";
 import { buildSitemapEntries } from "@/lib/seo/sitemap";
@@ -20,6 +21,7 @@ export default async function sitemap() {
     baseUrl: getSiteUrl(),
     units,
     areaPages,
+    articles: ARTICLES,
     now: new Date(),
   });
 }

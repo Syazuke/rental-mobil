@@ -1,0 +1,121 @@
+import { handle, HttpError, readJson, requireAdmin, audit, ownerOnly, text } from "@/lib/server/http";
+import { query, transaction } from "@/lib/server/db";
+import { billedDays, calcHours, isPartnerBooking } from "@/lib/utils/format";
+
+import { rentalDays, rentalHours } from "@/lib/domain/guards";
+import { findVehicle, overlapping } from "@/lib/server/fleet";
+
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+// NIK dan alamat hanya dikirim saat detail booking dibuka.
+export const GET = handle(async (request, { params }) => {
+  await requireAdmin();
+  const { id } = await params;
+  const [row] = await query("SELECT nik, address FROM bookings WHERE booking_id = ?", [id]);
+  if (!row) throw new HttpError(404, "Booking tidak ditemukan.");
+  return { nik: row.nik || "", address: row.address || "" };
+});
+
+export const PATCH = handle(async (request, { params }) => {
+  const admin = await requireAdmin();
+  const { id } = await params;
+  const body = await readJson(request);
+
+  return transaction(async (conn) => {
+    const [[found]] = await conn.execute("SELECT unit_id FROM bookings WHERE booking_id = ?", [id]);
+    if (!found) throw new HttpError(404, "Booking tidak ditemukan.");
+    await conn.execute("SELECT unit_id FROM units WHERE unit_id = ? FOR UPDATE", [found.unit_id]);
+    const [[b]] = await conn.execute("SELECT * FROM bookings WHERE booking_id = ? FOR UPDATE", [id]);
+    if (["Rejected", "Cancelled"].includes(b.booking_status)) throw new HttpError(409, "Booking sudah dibatalkan.");
+
+    const next = {
+      start_time: text(body.start_time, 5),
+      end_time: text(body.end_time, 5),
+      end_date: text(body.end_date, 10),
+      package_hours: Number(body.package_hours) === 12 ? 12 : 24,
+      nik: text(body.nik, 20),
+      address: text(body.address, 255),
+      plate_number: text(body.plate_number, 15).toUpperCase(),
+      driver_name: text(body.driver_name, 100),
+      estimated_price: Number(body.estimated_price ?? b.estimated_price),
+      source: text(body.source, 20),
+      source_detail: text(body.source_detail, 100),
+      damage_note: text(body.damage_note, 500),
+    };
+    if (!TIME.test(next.start_time) || !TIME.test(next.end_time)) throw new HttpError(400, "Format jam tidak valid.");
+    const validDate = /^\d{4}-\d{2}-\d{2}$/.test(next.end_date) && !Number.isNaN(Date.parse(next.end_date));
+    if (!validDate || `${next.end_date} ${next.end_time}` <= `${b.start_date} ${next.start_time}`) {
+      throw new HttpError(400, "Waktu kembali harus setelah waktu mulai.");
+    }
+    if (next.nik && !/^\d{16}$/.test(next.nik)) throw new HttpError(400, "NIK harus 16 digit.");
+    if (!Number.isInteger(next.estimated_price) || next.estimated_price < 0) throw new HttpError(400, "Total biaya tidak valid.");
+
+    if (b.booking_status === "Completed" && ["driver_name", "start_time", "end_date", "end_time"].some((k) => next[k] !== (b[k] || ""))) {
+      ownerOnly(admin, "mengubah sopir atau waktu sewa yang sudah selesai");
+    }
+
+    const partner = isPartnerBooking({ history: JSON.parse(b.history || "[]") });
+    const oldEnd = `${b.end_date} ${b.end_time}`, newEnd = `${next.end_date} ${next.end_time}`;
+    const driverRate = b.service_addon === "driver" ? Math.round(b.addon_fee / b.duration) : 0;
+    const priceChanged = next.estimated_price !== Number(b.estimated_price);
+    const billed = billedDays(b.start_date, next.start_time, next.end_date, next.end_time);
+    const hourly = b.duration_unit === "hour";
+    const days = rentalDays({ oldDuration: b.duration, billed, extended: newEnd > oldEnd, priceChanged });
+    const hours = hourly
+      ? rentalHours({ oldHours: Number(b.duration_value) || 0, billed: calcHours(`${b.start_date}T${next.start_time}`, `${next.end_date}T${next.end_time}`), priceChanged })
+      : null;
+    // Untuk sewa per jam, "duration" (hari) hanya dipakai untuk honor sopir dan tampilan.
+    const duration = hourly && !priceChanged ? Math.max(Number(b.duration), billed) : days.duration;
+    const extra = hourly ? hours.extra : days.extra;
+    // Harga tidak pernah diketik admin: perpanjangan dihitung sistem, selain itu hanya owner.
+    if (priceChanged) ownerOnly(admin, "mengubah harga sewa");
+    // Harga 0 berarti belum ditentukan: jangan diisi dengan biaya perpanjangan saja.
+    const addExtra = !priceChanged && extra > 0 && Number(b.estimated_price) > 0;
+    const extraRental = addExtra ? extra * Number(b.unit_price_snapshot) : 0;
+    const extraDriver = addExtra && !hourly ? extra * driverRate : 0;
+    if (!priceChanged) next.estimated_price += extraRental + extraDriver;
+    if (newEnd < oldEnd && (b.picked_up_at || b.booking_status === "Completed")) ownerOnly(admin, "memendekkan sewa yang sudah berjalan");
+
+    if (next.plate_number) {
+      const v = await findVehicle(conn, next.plate_number);
+      next.plate_number = v.plate;
+      if (v.unit_id !== b.unit_id) throw new HttpError(409, "Kendaraan itu bukan model yang dibooking.");
+      if ((v.ownership === "Rekanan") !== partner) throw new HttpError(409, partner ? "Booking rekanan harus memakai mobil rekanan." : "Mobil rekanan hanya untuk booking rekanan.");
+      if (b.booking_status === "Confirmed" && (await overlapping(conn, id, "plate_number", v.plate, `${b.start_date} ${next.start_time}`, newEnd)).length) throw new HttpError(409, "Mobil ini terpakai di waktu tersebut.");
+    }
+    if (next.driver_name && b.booking_status === "Confirmed" && (await overlapping(conn, id, "driver_name", next.driver_name, `${b.start_date} ${next.start_time}`, newEnd)).length) throw new HttpError(409, "Sopir ini sudah bertugas di waktu tersebut.");
+    const before = Object.fromEntries(Object.keys(next).map((k) => [k, b[k]]));
+    await audit(conn, admin, "data_sewa", id, before, next);
+
+    let pickedUp = b.picked_up_at;
+    if (body.start === true) {
+      if (next.source !== "Website" && !next.source_detail) throw new HttpError(400, "Isi asal pelanggan: dari siapa atau dari mana.");
+      if (b.booking_status !== "Confirmed") throw new HttpError(409, "Konfirmasi booking terlebih dahulu.");
+      if (!next.nik || !next.address || !next.plate_number || !next.source) throw new HttpError(400, "Lengkapi NIK, alamat, plat/no. rangka, dan sumber pelanggan.");
+      if (b.service_addon === "driver" && !next.driver_name) throw new HttpError(400, "Isi nama sopir.");
+      pickedUp = pickedUp || new Date();
+    }
+
+    const changed = next.end_date !== b.end_date || next.end_time !== b.end_time || next.estimated_price !== Number(b.estimated_price);
+    const history = JSON.parse(b.history || "[]");
+    history.push({
+      status: b.booking_status,
+      time: new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }),
+      by: admin.username,
+      note: body.start === true ? "Unit diserahkan, sewa berjalan" : next.end_date > b.end_date ? `Sewa diperpanjang sampai ${next.end_date}` : "Data sewa diperbarui",
+    });
+
+    const data = {
+      ...next,
+      duration,
+      duration_value: hourly ? hours.hours : duration,
+      addon_fee: Number(b.addon_fee || 0) + extraDriver,
+      ...(Number(b.rental_fee) > 0 && addExtra ? { rental_fee: Number(b.rental_fee) + extraRental, driver_fee: Number(b.driver_fee || 0) + extraDriver } : {}),
+      picked_up_at: pickedUp,
+      invoice_rev: b.invoice_rev + (changed && b.booking_status !== "Pending" ? 1 : 0),
+      history: JSON.stringify(history),
+    };
+    await conn.execute(`UPDATE bookings SET ${Object.keys(data).map((k) => `${k} = ?`).join(", ")} WHERE booking_id = ?`, [...Object.values(data), id]);
+    return { ok: true };
+  });
+});

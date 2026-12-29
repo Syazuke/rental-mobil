@@ -1,0 +1,138 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import FinanceCharts from "./FinanceCharts";
+import { useRental } from "@/context/RentalContext";
+import FinanceExtras from "./FinanceExtras";
+import BookReport from "./BookReport";
+import { Card, Field, FIELD, BUTTON, PageHeader, Stat, Table } from "../components/ui";
+import { api } from "@/lib/utils/api";
+import { downloadFinanceReport } from "@/lib/domain/financeExport";
+import { formatRupiah } from "@/lib/utils/format";
+import { billing, BOOKING_REQUIRED, CATEGORIES, OWNER_CATEGORIES, EXPENSES, OLD_DP, summarize } from "@/lib/domain/finance";
+
+const URL = "/api/admin/finance";
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+
+export default function FinanceTab({ section, role, title, bookings, showToast }) {
+  const [rows, setRows] = useState([]);
+  const [month, setMonth] = useState(today().slice(0, 7));
+  const [form, setForm] = useState({ trx_date: today(), category: "DP", booking_id: "", method: "Transfer", amount: "", description: "" });
+  const [more, setMore] = useState({ extras: [], payroll: [] });
+  const [saving, setSaving] = useState(false);
+  const { reload, business } = useRental();
+
+  const load = useCallback(() => api(URL).then((d) => { setRows(d.rows); setMore(d); }).catch((e) => showToast(e.message, "error")), [showToast]);
+  useEffect(() => { load(); }, []);
+
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
+
+  async function send(body, done) {
+    setSaving(true);
+    try {
+      await api(URL, "POST", body);
+      await load();
+      await reload();
+      done?.();
+      showToast("Transaksi tersimpan.");
+    } catch (e) {
+      showToast(e.message, "error");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function submit(e) {
+    e.preventDefault();
+    send({ ...form, amount: Number(form.amount) }, () => setForm({ ...form, amount: "", description: "", booking_id: "" }));
+  }
+
+  function cancel(id) {
+    const reason = window.prompt("Alasan batal:");
+    if (reason?.trim()) send({ cancel_id: id, reason });
+  }
+
+  const owner = role === "owner";
+  const canExport = owner ? section === "finance" : ["transactions", "bills"].includes(section);
+  const categories = owner ? CATEGORIES : CATEGORIES.filter((c) => !OWNER_CATEGORIES.includes(c));
+  const s = summarize(rows, month);
+  const groups = [
+    ["Hasil bulan ini", [["Pendapatan sewa", s.income], ["Total pengeluaran", s.expense], ["Selisih kas operasional", s.profit], ["Di luar laba", s.other]]],
+    ["Posisi uang", [["Saldo awal", s.opening], ["Saldo tunai", s.cash], ["Saldo bank", s.bank], ["Saldo akhir", s.closing]]],
+  ];
+  const bills = bookings.map((b) => ({ ...b, ...billing(b, rows, more.extras) })).filter((b) => b.due > 0);
+
+  return (
+    <div className="space-y-5 text-ink">
+      <PageHeader title={title}>
+        {section !== "books" && <input type="month" aria-label="Bulan" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className={FIELD.replace("w-full", "w-auto")} />}
+        {canExport && <button onClick={() => downloadFinanceReport({ ...more, role, rows, bookings, month, businessName: business.business_name })} className={BUTTON}>Export Excel</button>}
+      </PageHeader>
+      {section === "finance" && (
+        <>
+      {groups.map(([name, cards]) => (
+        <div key={name} className="space-y-2">
+          <h2 className="text-sm font-bold text-ink-muted">{name}</h2>
+          <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+            {cards.map(([label, value]) => <Stat key={label} label={label} value={formatRupiah(value)} tone={value < 0 ? "text-danger-text" : "text-brand-text"} />)}
+          </div>
+        </div>
+      ))}
+      <FinanceCharts rows={rows} month={month} />
+        </>
+      )}
+      {section === "books" && <BookReport rows={rows} bookings={bookings} extras={more.extras} owner={owner} showToast={showToast} />}
+      {section === "transactions" && (
+        <>
+      <Card title="Catat transaksi">
+        <form onSubmit={submit} className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
+          <Field label="Tanggal"><input type="date" required value={form.trx_date} onChange={set("trx_date")} className={FIELD} /></Field>
+          <Field label="Kategori">
+            <select value={form.category} onChange={set("category")} className={FIELD}>
+              {categories.map((c) => <option key={c}>{c}</option>)}
+            </select>
+          </Field>
+          <Field label={BOOKING_REQUIRED.includes(form.category) ? "Kode booking (wajib)" : "Kode booking"}>
+            <select value={form.booking_id} onChange={set("booking_id")} required={BOOKING_REQUIRED.includes(form.category)} className={FIELD}>
+              <option value="">Tanpa booking</option>
+              {bookings.map((b) => <option key={b.booking_id} value={b.booking_id}>{b.booking_id} · {b.customer_name}</option>)}
+            </select>
+          </Field>
+          {form.category !== OLD_DP && (
+            <Field label="Metode">
+              <select value={form.method} onChange={set("method")} className={FIELD}>
+                <option>Transfer</option>
+                <option>Tunai</option>
+              </select>
+            </Field>
+          )}
+          <Field label="Jumlah (Rp)"><input type="number" min="1" required value={form.amount} onChange={set("amount")} className={FIELD} /></Field>
+          <Field label="Keterangan"><input value={form.description} onChange={set("description")} className={FIELD} /></Field>
+          <div className="sm:col-span-2 xl:col-span-3 flex justify-end"><button disabled={saving} className={BUTTON}>Simpan transaksi</button></div>
+        </form>
+      </Card>
+      <Table
+        title="Buku Transaksi"
+        head={["Tanggal", "Kategori", "Booking", "Keterangan", "Metode", "Jumlah", "Diinput oleh", ""]}
+        rows={rows.filter((r) => r.trx_date.startsWith(month)).map((r) => ({
+          key: r.id,
+          muted: Boolean(r.cancel_reason),
+          cells: [r.trx_date, r.category, r.booking_id || "-", r.cancel_reason ? `Batal oleh ${r.cancelled_by || "-"}: ${r.cancel_reason}` : r.description, r.method, formatRupiah(r.amount), r.created_by, !r.cancel_reason && <button onClick={() => cancel(r.id)} className="text-danger-text cursor-pointer">Batalkan</button>],
+        }))}
+      />
+        </>
+      )}
+      {section === "bills" && (
+        <>
+      <Table
+        title="Tagihan Belum Lunas"
+        head={["Booking", "Penyewa", "Total", "Dibayar", "Sisa"]}
+        rows={bills.map((b) => ({ key: b.booking_id, cells: [b.booking_id, b.customer_name, formatRupiah(b.total), formatRupiah(b.paid), formatRupiah(b.due)] }))}
+      />
+        </>
+      )}
+      <FinanceExtras section={section} bookings={bookings} rows={rows} extras={more.extras} payroll={more.payroll} month={month} send={send} owner={owner} />
+      {section === "finance" && <Table title="Rincian Pengeluaran" head={["Kategori", "Jumlah"]} rows={EXPENSES.map((c) => ({ key: c, cells: [c, formatRupiah(s.expenses[c])] }))} />}
+    </div>
+  );
+}

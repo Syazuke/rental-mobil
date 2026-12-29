@@ -14,6 +14,7 @@ export function buildSitemapEntries({
   baseUrl,
   units = [],
   areaPages = [],
+  articles = [],
   now = new Date(),
   staticPages = STATIC_PAGES,
 } = {}) {
@@ -56,6 +57,19 @@ export function buildSitemapEntries({
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.75,
+    });
+  }
+  for (const article of articles || []) {
+    const slug = String(article?.slug || "").trim();
+    if (!slug) continue;
+    const url = toAbsoluteUrl(`/artikel/${slug}`, baseUrl);
+    if (seen.has(url)) continue;
+    seen.add(url);
+    entries.push({
+      url,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.6,
     });
   }
   return entries;

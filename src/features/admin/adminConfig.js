@@ -52,7 +52,7 @@ export const PRESET_IMAGES = [
 export const CHART_TOOLTIP = {
   contentStyle: {
     backgroundColor: "#1a1a1f",
-    border: "1px solid rgba(198,161,91,0.4)",
+    border: "1px solid rgba(242,186,5,0.4)",
     borderRadius: 12,
     color: "#f5f2e9",
   },
@@ -60,7 +60,7 @@ export const CHART_TOOLTIP = {
   itemStyle: { color: "#f5f2e9" },
 };
 export const CHART_TICK = { fontSize: 11, fill: "#c2b285" };
-export const CHART_GRID = "rgba(198,161,91,0.14)";
+export const CHART_GRID = "rgba(242,186,5,0.14)";
 export const CHART_LEGEND = { fontSize: 11, color: "#e2d8ba" };
 
 export function getChartTheme(theme) {
@@ -79,7 +79,7 @@ export function getChartTheme(theme) {
       tick: { fontSize: 11, fill: "#45454d" },
       grid: "rgba(11,11,13,0.1)",
       legend: { fontSize: 11, color: "#1e1e22" },
-      primary: "#c6a15b",
+      primary: "#f2ba05",
       secondary: "#111114",
     };
   }
@@ -88,7 +88,7 @@ export function getChartTheme(theme) {
     tick: CHART_TICK,
     grid: CHART_GRID,
     legend: CHART_LEGEND,
-    primary: "#c6a15b",
+    primary: "#f2ba05",
     secondary: "#14b8a6",
   };
 }

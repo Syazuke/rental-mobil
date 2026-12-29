@@ -5,14 +5,14 @@ const esc = (v) => String(v || "-").replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(
 const STYLE = `@page{size:A4;margin:0}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{margin:0;padding:36px 42px;font:13px/1.5 Arial,sans-serif;color:#1f2937}
-header{display:flex;justify-content:space-between;gap:24px;background:#111;color:#fff;padding:22px 24px;border-bottom:5px solid #c6a15b}
-header h1{margin:0;font-size:20px;color:#c6a15b}header h2{margin:0;font-size:24px;letter-spacing:3px}
+header{display:flex;justify-content:space-between;gap:24px;background:#111;color:#fff;padding:22px 24px;border-bottom:5px solid #f2ba05}
+header h1{margin:0;font-size:20px;color:#f2ba05}header h2{margin:0;font-size:24px;letter-spacing:3px}
 .right{text-align:right}.cols{display:flex;gap:24px;margin:22px 0}.cols>div{flex:1}
 h3{margin:0 0 6px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#8a6d12}
 table{width:100%;border-collapse:collapse}td{padding:8px 10px;border-bottom:1px solid #e5e7eb}td+td{text-align:right}
-tr.due td{background:#111;color:#c6a15b;font-size:17px;font-weight:bold}
-.status{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:99px;background:#c6a15b;color:#111;font-weight:bold}
-.pay{display:flex;gap:24px;margin-top:22px;padding:18px;border:1px solid #c6a15b;border-radius:10px;break-inside:avoid}
+tr.due td{background:#111;color:#f2ba05;font-size:17px;font-weight:bold}
+.status{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:99px;background:#f2ba05;color:#111;font-weight:bold}
+.pay{display:flex;gap:24px;margin-top:22px;padding:18px;border:1px solid #f2ba05;border-radius:10px;break-inside:avoid}
 .pay>div{flex:1}.number{font-size:22px;font-weight:bold;letter-spacing:1px}
 .qris{text-align:center;max-width:210px}.qris img{width:180px}
 footer{display:flex;justify-content:space-between;margin-top:36px;color:#6b7280;break-inside:avoid}`;

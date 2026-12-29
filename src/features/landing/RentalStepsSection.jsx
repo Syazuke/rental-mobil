@@ -283,7 +283,7 @@ export default function RentalStepsSection({
                     <div
                       className={`w-full h-full rounded-2xl md:rounded-3xl flex items-center justify-center border-2 transition-all duration-300 ${
                         isActive
-                          ? "bg-brand text-brand-fg border-brand scale-105 shadow-[0_0_38px_rgba(198,161,91,0.42)]"
+                          ? "bg-brand text-brand-fg border-brand scale-105 shadow-[0_0_38px_rgba(242,186,5,0.42)]"
                           : isCompleted
                             ? "bg-brand-soft text-brand-text border-brand/50 group-hover:border-brand"
                             : "bg-elevated text-ink-muted border-line group-hover:border-line-strong group-hover:text-ink"

@@ -23,7 +23,7 @@ const UNITS = [
   {"id": "KAT-094", "kategori": 6, "nama": "Yamaha Fazzio", "transmisi": "Otomatis", "bbm": "Bensin", "kursi": 2, "pintu": 0, "ac": "Tidak", "fitur": ["2 Helm", "Jas Hujan", "Bagasi Bawah Jok"]},
   {"id": "KAT-097", "kategori": 6, "nama": "Yamaha Aerox", "transmisi": "Otomatis", "bbm": "Bensin", "kursi": 2, "pintu": 0, "ac": "Tidak", "fitur": ["2 Helm", "Jas Hujan", "Bagasi Bawah Jok"]},
 ];
-const FOTO_SEMENTARA = "/images/logo-arshakarentcar.jpeg";
+const FOTO_SEMENTARA = "/images/logo-arshaka-putra-pratama.jpeg";
 
 const conn = await mysql.createConnection({
   host: process.env.DB_HOST,

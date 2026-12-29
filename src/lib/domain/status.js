@@ -1,5 +1,5 @@
 export const CHART_COLORS = {
-  gold: "#C6A15B",
+  gold: "#F2BA05",
   teal: "#14B8A6",
   tealDark: "#0F766E",
   red: "#EF4444",
@@ -40,7 +40,7 @@ export const BOOKING_STATUS_GROUPS = [
 
 export function getStatusGroupColor(label, theme) {
   if (theme === "light") {
-    if (label === "Menunggu Konfirmasi") return "#c6a15b";
+    if (label === "Menunggu Konfirmasi") return "#f2ba05";
     if (label === "Dikonfirmasi") return "#111114";
     if (label === "Dikembalikan") return "#52525b";
     return "#dc2626";

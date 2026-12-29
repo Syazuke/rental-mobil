@@ -6,7 +6,7 @@ const INPUT_CLASS =
 const TARIFF_FIELDS = [
   ["delivery_fee", "Tarif Antar-Jemput (Rp)", "Biaya antar-jemput unit per pengantaran. Isi 0 bila belum diatur."],
   ["driver_fee", "Tarif Supir per Hari (Rp)", "Biaya tambahan supir harian untuk unit lepas kunci. Isi 0 bila belum diatur."],
-  ["deposit_amount", "Deposit (Rp)", "Nominal deposit yang ditampilkan pada rincian estimasi booking."],
+  ["deposit_amount", "Deposit (Rp)", "Jaminan yang dikembalikan, tidak masuk total sewa. Isi 0 bila tanpa deposit."],
 ];
 
 export default function ContentTab({ bForm, setBForm, onSubmit }) {

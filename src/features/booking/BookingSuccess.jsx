@@ -21,7 +21,7 @@ export default function BookingSuccess({ submitted, selectedUnit, business, onDo
   ];
   if (addon === "delivery") rows.push(["Antar-jemput", formatTarif(submitted.delivery_fee)]);
   if (addon === "driver") rows.push(["Supir", formatTarif(submitted.driver_fee)]);
-  rows.push(["Deposit", formatTarif(submitted.deposit_fee)]);
+  if (Number(submitted.deposit_fee) > 0) rows.push(["Deposit jaminan (di luar total)", formatTarif(submitted.deposit_fee)]);
 
   return (
     <div className="text-center py-4 space-y-5">

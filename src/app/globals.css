@@ -285,59 +285,7 @@ html[data-theme="light"] .about-page {
   border-radius: 1rem;
 }
 
-@media (min-width: 1024px) {
-  .admin-main {
-    font-size: calc(1rem * var(--admin-content-scale, 1));
-  }
 
-  .admin-main .text-xs {
-    font-size: calc(0.75rem * var(--admin-content-scale, 1));
-  }
-
-  .admin-main .text-sm {
-    font-size: calc(0.875rem * var(--admin-content-scale, 1));
-  }
-
-  .admin-main .text-base {
-    font-size: calc(1rem * var(--admin-content-scale, 1));
-  }
-
-  .admin-main .text-lg {
-    font-size: calc(1.125rem * var(--admin-content-scale, 1));
-  }
-
-  .admin-main .text-xl {
-    font-size: calc(1.25rem * var(--admin-content-scale, 1));
-  }
-
-  .admin-main .text-2xl {
-    font-size: calc(1.5rem * var(--admin-content-scale, 1));
-  }
-
-  .admin-main .text-3xl {
-    font-size: calc(1.875rem * var(--admin-content-scale, 1));
-  }
-
-  .admin-main .sm\:text-sm {
-    font-size: calc(0.875rem * var(--admin-content-scale, 1));
-  }
-
-  .admin-main .sm\:text-3xl {
-    font-size: calc(1.875rem * var(--admin-content-scale, 1));
-  }
-
-  .admin-main [class~="text-[9px]"] {
-    font-size: calc(9px * var(--admin-content-scale, 1));
-  }
-
-  .admin-main [class~="text-[10px]"] {
-    font-size: calc(10px * var(--admin-content-scale, 1));
-  }
-
-  .admin-main [class~="text-[11px]"] {
-    font-size: calc(11px * var(--admin-content-scale, 1));
-  }
-}
 
 @property --admin-sidebar-width {
   syntax: "<length>";

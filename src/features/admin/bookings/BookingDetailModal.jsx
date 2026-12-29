@@ -178,13 +178,15 @@ export default function BookingDetailModal({
                   {Number(booking.driver_fee) > 0 && (
                     <div className="flex justify-between text-xs"><span className="text-ink-muted">Supir</span><span className="font-semibold">{formatTarif(booking.driver_fee)}</span></div>
                   )}
-                  <div className="flex justify-between text-xs"><span className="text-ink-muted">Deposit</span><span className="font-semibold">{formatTarif(booking.deposit_fee)}</span></div>
                 </>
               ) : null}
               <div className="flex justify-between pt-1 border-t border-line-subtle">
                 <span className="font-bold">Estimasi Total</span>
                 <span className="font-extrabold text-brand-text">{formatTarif(booking.estimated_price)}</span>
               </div>
+              {Number(booking.deposit_fee) > 0 && (
+                <div className="flex justify-between text-xs"><span className="text-ink-muted">Deposit jaminan (di luar total)</span><span className="font-semibold">{formatTarif(booking.deposit_fee)}</span></div>
+              )}
             </div>
           </div>
           <RentalPanel key={booking.booking_id} booking={booking} unitName={unit?.unit_name || booking.unit_id} business={business} vehicles={unit?.vehicles} now={now} />

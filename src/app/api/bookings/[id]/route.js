@@ -84,6 +84,9 @@ export const PATCH = handle(async (request, { params }) => {
       throw new HttpError(409, `Booking berstatus ${getStatusLabel(booking.booking_status)} tidak bisa diubah menjadi ${getStatusLabel(body.status)}.`);
     }
 
+    if (body.status === "Cancelled" && booking.picked_up_at) ownerOnly(admin, "membatalkan sewa yang sudah berjalan");
+    if (body.status === "Completed" && !booking.picked_up_at) ownerOnly(admin, "menutup sewa yang belum pernah dimulai");
+
     const partner =
       body.status === "Confirmed" &&
       (body.partner === true || body.unit_source === "partner");

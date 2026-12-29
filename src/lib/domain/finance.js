@@ -5,7 +5,7 @@ const OTHER_IN = ["Jaminan Diterima", "Setoran Owner", "Saldo Awal"];
 const OTHER_OUT = ["Jaminan Dikembalikan", "Ambil Owner", "Angsuran Kendaraan"];
 export const OLD_DP = "DP Sebelum Sistem";
 export const CATEGORIES = [...INCOME, OLD_DP, ...REFUNDS, ...EXPENSES, ...OTHER_IN, ...OTHER_OUT];
-export const BOOKING_REQUIRED = [...INCOME, ...REFUNDS, OLD_DP, "Sewa unit rekanan"];
+export const BOOKING_REQUIRED = [...INCOME, ...REFUNDS, OLD_DP, "Sewa unit rekanan", "Jaminan Diterima", "Jaminan Dikembalikan"];
 
 // Uang keluar ke pelanggan dan uang milik Owner tidak boleh dicatat Admin.
 export const OWNER_CATEGORIES = [...REFUNDS, OLD_DP, "Gaji", "Setoran Owner", "Saldo Awal", "Ambil Owner", "Angsuran Kendaraan"];
@@ -34,7 +34,7 @@ export function summarize(rows, month) {
   return s;
 }
 
-export const payTotal = (p) => p.salary + p.allowance + p.bonus - p.deduction;
+export const payTotal = (p) => p.salary + p.allowance + p.bonus - p.deduction + (p.driver_pay || 0);
 
 export function billing(booking, rows, extras = []) {
   const add = extras.find((e) => e.booking_id === booking.booking_id) || { extra: 0, partner_cost: 0, note: "" };

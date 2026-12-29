@@ -1,7 +1,8 @@
 import { handle, HttpError, readJson, requireAdmin, audit, ownerOnly, text } from "@/lib/server/http";
 import { transaction } from "@/lib/server/db";
-import { billedDays, isPartnerBooking } from "@/lib/utils/format";
+import { billedDays, calcHours, isPartnerBooking } from "@/lib/utils/format";
 
+import { rentalDays, rentalHours } from "@/lib/domain/guards";
 import { findVehicle, overlapping } from "@/lib/server/fleet";
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -43,11 +44,23 @@ export const PATCH = handle(async (request, { params }) => {
     const partner = isPartnerBooking({ history: JSON.parse(b.history || "[]") });
     const oldEnd = `${b.end_date} ${b.end_time}`, newEnd = `${next.end_date} ${next.end_time}`;
     const driverRate = b.service_addon === "driver" ? Math.round(b.addon_fee / b.duration) : 0;
-    const extra = newEnd > oldEnd ? Math.max(0, billedDays(b.start_date, next.start_time, next.end_date, next.end_time) - billedDays(b.start_date, b.start_time, b.end_date, b.end_time)) : 0;
-    const duration = newEnd > oldEnd ? b.duration + extra : newEnd < oldEnd ? billedDays(b.start_date, next.start_time, next.end_date, next.end_time) : b.duration;
+    const priceChanged = next.estimated_price !== Number(b.estimated_price);
+    const billed = billedDays(b.start_date, next.start_time, next.end_date, next.end_time);
+    const hourly = b.duration_unit === "hour";
+    const days = rentalDays({ oldDuration: b.duration, billed, extended: newEnd > oldEnd, priceChanged });
+    const hours = hourly
+      ? rentalHours({ oldHours: Number(b.duration_value) || 0, billed: calcHours(`${b.start_date}T${next.start_time}`, `${next.end_date}T${next.end_time}`), priceChanged })
+      : null;
+    // Untuk sewa per jam, "duration" (hari) hanya dipakai untuk honor sopir dan tampilan.
+    const duration = hourly && !priceChanged ? Math.max(Number(b.duration), billed) : days.duration;
+    const extra = hourly ? hours.extra : days.extra;
     // Harga tidak pernah diketik admin: perpanjangan dihitung sistem, selain itu hanya owner.
-    if (next.estimated_price !== Number(b.estimated_price)) ownerOnly(admin, "mengubah harga sewa");
-    else next.estimated_price += extra * (b.unit_price_snapshot + driverRate);
+    if (priceChanged) ownerOnly(admin, "mengubah harga sewa");
+    // Harga 0 berarti belum ditentukan: jangan diisi dengan biaya perpanjangan saja.
+    const addExtra = !priceChanged && extra > 0 && Number(b.estimated_price) > 0;
+    const extraRental = addExtra ? extra * Number(b.unit_price_snapshot) : 0;
+    const extraDriver = addExtra && !hourly ? extra * driverRate : 0;
+    if (!priceChanged) next.estimated_price += extraRental + extraDriver;
     if (newEnd < oldEnd && (b.picked_up_at || b.booking_status === "Completed")) ownerOnly(admin, "memendekkan sewa yang sudah berjalan");
 
     if (next.plate_number) {
@@ -57,6 +70,7 @@ export const PATCH = handle(async (request, { params }) => {
       if ((v.ownership === "Rekanan") !== partner) throw new HttpError(409, partner ? "Booking rekanan harus memakai mobil rekanan." : "Mobil rekanan hanya untuk booking rekanan.");
       if (b.booking_status === "Confirmed" && (await overlapping(conn, id, "plate_number", v.plate, `${b.start_date} ${next.start_time}`, newEnd)).length) throw new HttpError(409, "Mobil ini terpakai di waktu tersebut.");
     }
+    if (next.driver_name && b.booking_status === "Confirmed" && (await overlapping(conn, id, "driver_name", next.driver_name, `${b.start_date} ${next.start_time}`, newEnd)).length) throw new HttpError(409, "Sopir ini sudah bertugas di waktu tersebut.");
     const before = Object.fromEntries(Object.keys(next).map((k) => [k, b[k]]));
     await audit(conn, admin, "data_sewa", id, before, next);
 
@@ -81,8 +95,9 @@ export const PATCH = handle(async (request, { params }) => {
     const data = {
       ...next,
       duration,
-      ...(b.duration_unit === "hour" ? {} : { duration_value: duration }),
-      addon_fee: b.service_addon === "driver" ? driverRate * duration : b.addon_fee,
+      duration_value: hourly ? hours.hours : duration,
+      addon_fee: Number(b.addon_fee || 0) + extraDriver,
+      ...(Number(b.rental_fee) > 0 && addExtra ? { rental_fee: Number(b.rental_fee) + extraRental, driver_fee: Number(b.driver_fee || 0) + extraDriver } : {}),
       picked_up_at: pickedUp,
       invoice_rev: b.invoice_rev + (changed && b.booking_status !== "Pending" ? 1 : 0),
       history: JSON.stringify(history),

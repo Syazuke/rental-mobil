@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  BookOpen,
   Banknote,
   Receipt,
   BarChart3,
@@ -21,13 +22,14 @@ export const ADMIN_NAV_ITEMS = [
   { id: "categories", icon: Tags, label: "Kategori", shortLabel: "Kategori" },
   { group: "Keuangan", id: "finance", ownerOnly: true, icon: Wallet, label: "Ringkasan & Grafik", shortLabel: "Ringkasan" },
   { id: "transactions", icon: ArrowLeftRight, label: "Transaksi", shortLabel: "Transaksi" },
+  { id: "books", icon: BookOpen, label: "Laporan & Buku Besar", shortLabel: "Buku" },
   { id: "bills", icon: Receipt, label: "Tagihan & Rekanan", shortLabel: "Tagihan" },
-  { id: "payroll", ownerOnly: true, icon: Banknote, label: "Penggajian", shortLabel: "Gaji" },
+  { id: "payroll", icon: Banknote, label: "Penggajian", shortLabel: "Gaji" },
   { group: "Pengaturan", id: "areas", icon: MapPinned, label: "Halaman Area", shortLabel: "Area" },
   { id: "content", icon: Settings, label: "Konten Bisnis", shortLabel: "Konten" },
 ];
 
-export const FINANCE_TABS = ["finance", "transactions", "bills", "payroll"];
+export const FINANCE_TABS = ["finance", "transactions", "books", "bills", "payroll"];
 
 export function getNavItems(role) {
   if (role === "owner") return ADMIN_NAV_ITEMS;

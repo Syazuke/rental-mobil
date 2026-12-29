@@ -36,7 +36,7 @@ export function printInvoice(b, unitName, settings) {
     b.driver_name && ["Sopir", b.driver_name],
     ["Mulai", `${b.start_date} ${b.start_time} WIB`],
     ["Kembali", `${b.end_date} ${b.end_time} WIB`],
-    ["Durasi", Number(b.package_hours) === 12 ? "Paket 12 jam" : `${b.duration} hari`],
+    ["Durasi", b.duration_unit === "hour" ? `${b.duration_value} jam` : Number(b.package_hours) === 12 ? "Paket 12 jam" : `${b.duration} hari`],
   ].filter(Boolean);
   const money = [
     ["Biaya Sewa", formatRupiah(b.estimated_price)],
@@ -44,6 +44,7 @@ export function printInvoice(b, unitName, settings) {
     ["Total Tagihan", formatRupiah(b.total)],
     ["Dibayar", formatRupiah(b.paid)],
     ["Sisa Pembayaran", formatRupiah(b.due), "due"],
+    Number(b.deposit_fee) > 0 && ["Deposit jaminan (terpisah, dikembalikan)", formatRupiah(b.deposit_fee)],
   ].filter(Boolean);
   const bank = business.bank_account
     ? `<h3>Transfer ${esc(business.bank_name)}</h3><div class="number">${esc(business.bank_account)}</div><div>a/n ${esc(business.bank_holder)}</div><p>Cantumkan kode ${esc(b.booking_id)} pada berita transfer.</p>`

@@ -584,10 +584,6 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
                 </span>
               </div>
             )}
-            <div className="flex justify-between text-xs text-ink-secondary mb-2">
-              <span>Deposit</span>
-              <span className="font-semibold">{formatTarif(pricing.depositFee)}</span>
-            </div>
             <div className="flex justify-between pt-2 border-t border-brand/25">
               <span className="text-sm font-bold text-ink">
                 Estimasi Total
@@ -596,6 +592,12 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
                 {formatTarif(pricing.total)}
               </span>
             </div>
+            {pricing.depositFee > 0 && (
+              <div className="flex justify-between text-xs text-ink-secondary mt-1.5">
+                <span>Deposit jaminan (di luar total, dikembalikan)</span>
+                <span className="font-semibold">{formatTarif(pricing.depositFee)}</span>
+              </div>
+            )}
             <p className="text-[11px] text-ink-muted mt-2">
               {pricing.complete
                 ? "Total akhir dan ketersediaan unit dikonfirmasi admin melalui WhatsApp sebelum pembayaran."

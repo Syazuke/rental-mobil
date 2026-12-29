@@ -46,13 +46,13 @@ export function computeBookingPrice({
     (!isHourly && driverRate > 0);
   const driverFee = driverAddonSelected && !isHourly ? driverRate * qty : 0;
 
-  const depositRate = positiveInt(tariffs?.deposit_amount);
-  const depositKnown = depositRate > 0;
-  const depositFee = depositRate;
+  // Deposit adalah jaminan yang dikembalikan: ditampilkan terpisah, tidak masuk total sewa.
+  // Nilai 0 berarti tanpa deposit.
+  const depositFee = positiveInt(tariffs?.deposit_amount);
 
-  const complete = rentalKnown && deliveryKnown && driverKnown && depositKnown;
+  const complete = rentalKnown && deliveryKnown && driverKnown;
   const addonFee = deliveryFee + driverFee;
-  const total = complete ? rentalFee + deliveryFee + driverFee + depositFee : null;
+  const total = complete ? rentalFee + deliveryFee + driverFee : null;
 
   return {
     isHourly,
@@ -71,7 +71,6 @@ export function computeBookingPrice({
     driverFee,
     driverKnown,
     depositFee,
-    depositKnown,
     addonFee,
     total,
     complete,

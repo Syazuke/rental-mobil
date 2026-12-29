@@ -46,7 +46,7 @@ test("menghitung rincian biaya harian tanpa tambahan", () => {
   assert.equal(result.driverFee, 0);
   assert.equal(result.depositFee, 500000);
   assert.equal(result.addonFee, 0);
-  assert.equal(result.total, 1200000);
+  assert.equal(result.total, 700000);
   assert.equal(result.complete, true);
 });
 
@@ -59,7 +59,7 @@ test("menghitung antar-jemput dan supir harian", () => {
     addon: "delivery",
   });
   assert.equal(delivery.deliveryFee, 75000);
-  assert.equal(delivery.total, 350000 * 3 + 75000 + 500000);
+  assert.equal(delivery.total, 350000 * 3 + 75000);
 
   const driver = computeBookingPrice({
     unit,
@@ -70,7 +70,7 @@ test("menghitung antar-jemput dan supir harian", () => {
   });
   assert.equal(driver.driverFee, 300000);
   assert.equal(driver.addonFee, 300000);
-  assert.equal(driver.total, 350000 * 2 + 300000 + 500000);
+  assert.equal(driver.total, 350000 * 2 + 300000);
 });
 
 test("supir sudah termasuk untuk unit Dengan Supir", () => {
@@ -84,21 +84,10 @@ test("supir sudah termasuk untuk unit Dengan Supir", () => {
   assert.equal(result.driverIncluded, true);
   assert.equal(result.driverFee, 0);
   assert.equal(result.complete, true);
-  assert.equal(result.total, 350000 * 2 + 500000);
+  assert.equal(result.total, 350000 * 2);
 });
 
 test("tarif kosong membuat komponen dan total belum bisa dihitung", () => {
-  const noDeposit = computeBookingPrice({
-    unit,
-    tariffs: { ...tariffs, deposit_amount: 0 },
-    durationUnit: "day",
-    durationValue: 1,
-    addon: "none",
-  });
-  assert.equal(noDeposit.depositKnown, false);
-  assert.equal(noDeposit.total, null);
-  assert.equal(noDeposit.complete, false);
-
   const noDelivery = computeBookingPrice({
     unit,
     tariffs: { ...tariffs, delivery_fee: 0 },
@@ -128,7 +117,7 @@ test("menghitung sewa per jam dan supir per jam menunggu konfirmasi", () => {
     addon: "none",
   });
   assert.equal(hourly.rentalFee, 200000);
-  assert.equal(hourly.total, 700000);
+  assert.equal(hourly.total, 200000);
 
   const hourlyDriver = computeBookingPrice({
     unit,
@@ -139,4 +128,13 @@ test("menghitung sewa per jam dan supir per jam menunggu konfirmasi", () => {
   });
   assert.equal(hourlyDriver.driverKnown, false);
   assert.equal(hourlyDriver.total, null);
+});
+
+test("deposit tidak masuk total, dan deposit 0 tetap menghasilkan total", () => {
+  const dengan = computeBookingPrice({ unit, tariffs, durationUnit: "day", durationValue: 2 });
+  const tanpa = computeBookingPrice({ unit, tariffs: { ...tariffs, deposit_amount: 0 }, durationUnit: "day", durationValue: 2 });
+  assert.equal(dengan.total, unit.price * 2);
+  assert.equal(dengan.depositFee, tariffs.deposit_amount);
+  assert.equal(tanpa.total, unit.price * 2);
+  assert.equal(tanpa.complete, true);
 });

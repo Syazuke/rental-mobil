@@ -100,7 +100,7 @@ const SECTIONS = [
     title: "Ketersediaan unit dan konfirmasi admin",
     points: [
       "Semua unit aktif dapat diajukan untuk tanggal yang Anda pilih, tetapi ketersediaan unit dan jadwal selalu dikonfirmasi admin terlebih dahulu.",
-      "Estimasi biaya pada formulir dihitung dari tarif sewa, layanan tambahan, dan deposit yang berlaku; total final dikonfirmasi admin sebelum pembayaran.",
+      "Estimasi biaya pada formulir dihitung dari tarif sewa dan layanan tambahan (deposit jaminan, bila ada, terpisah dari total); total final dikonfirmasi admin sebelum pembayaran.",
       "Jika unit yang diminta tidak tersedia, admin dapat menawarkan unit pengganti atau jadwal lain melalui WhatsApp.",
     ],
   },

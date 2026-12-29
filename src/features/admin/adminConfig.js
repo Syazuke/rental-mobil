@@ -19,6 +19,7 @@ export const ADMIN_NAV_ITEMS = [
   { group: "Operasional", id: "overview", icon: LayoutDashboard, label: "Overview", shortLabel: "Overview" },
   { id: "bookings", icon: CalendarCheck2, label: "Manajemen Booking", shortLabel: "Booking" },
   { id: "board", icon: CalendarRange, label: "Papan Armada", shortLabel: "Papan" },
+  { id: "garage", icon: CarFront, label: "Garasi", shortLabel: "Garasi" },
   { id: "units", icon: CarFront, label: "Manajemen Unit", shortLabel: "Unit" },
   { id: "evaluation", icon: BarChart3, label: "Evaluasi Mobil", shortLabel: "Evaluasi" },
   { id: "categories", icon: Tags, label: "Kategori", shortLabel: "Kategori" },
@@ -109,6 +110,10 @@ export function getUnitFormValues(unit, categories) {
     seats: unit?.seats || 5,
     image: unit?.image_url || DEFAULT_UNIT_IMAGE,
     description: unit?.description || DEFAULT_UNIT_DESCRIPTION,
+    features: (unit?.features || []).filter((f) => !f.startsWith("Bagasi: ")),
+    luggage: (unit?.features || []).find((f) => f.startsWith("Bagasi: "))?.slice(8) || "",
+    ac: unit?.ac || "Ya",
+    doors: unit?.doors ?? 5,
   };
 }
 
@@ -125,5 +130,8 @@ export function buildUnitPayload(form) {
     seats: Number(form.seats) || 5,
     image_url: form.image,
     description: form.description.trim(),
+    features: [...form.features, ...(form.luggage.trim() ? [`Bagasi: ${form.luggage.trim()}`] : [])],
+    ac: form.ac,
+    doors: Number(form.doors) || 0,
   };
 }

@@ -213,7 +213,7 @@ export function FloatingSupportButton({
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className="group relative flex cursor-pointer flex-col items-start gap-1 rounded-2xl border border-line bg-surface px-4 py-3 text-left card-shadow transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong"
+            className="group relative hidden sm:flex cursor-pointer flex-col items-start gap-1 rounded-2xl border border-line bg-surface px-4 py-3 text-left card-shadow transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong"
           >
             <div className="flex items-center gap-2">
               <span className="relative flex h-2.5 w-2.5">

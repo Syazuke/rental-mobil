@@ -30,7 +30,7 @@ function Ranking({ title, note, rows, max }) {
       <div className="space-y-3">
         {rows.map((r) => (
           <div key={r.key}>
-            <div className="flex justify-between gap-3 text-sm">
+            <div className="flex flex-wrap justify-between gap-x-3 text-sm">
               <span className="font-semibold text-ink">{r.name}</span>
               <span className="text-ink-muted whitespace-nowrap">{r.count} sewa &bull; <b className="text-brand">{formatRupiah(r.revenue)}</b></span>
             </div>
@@ -45,7 +45,31 @@ function Ranking({ title, note, rows, max }) {
   );
 }
 
-export default function EvaluationTab({ units, bookings }) {
+function FleetChart({ title, rows }) {
+  const max = Math.max(1, ...rows.map((r) => r.count));
+  return (
+    <section className="bg-surface border border-line rounded-2xl p-4 sm:p-5">
+      <h2 className="font-bold text-ink">{title}</h2>
+      <p className="text-xs text-ink-muted mb-4">Urut dari paling jarang disewa (atas) sampai terlaris (bawah).</p>
+      <ol className="space-y-3">
+        {rows.map((r) => (
+          <li key={r.key} className="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[14rem_minmax(0,1fr)_13rem] items-center gap-x-3 gap-y-1 text-sm">
+            <span className="font-semibold text-ink break-words">{r.name}</span>
+            <span className="text-right text-ink-muted whitespace-nowrap md:order-3">
+              <b className="text-ink">{r.count} sewa</b> &bull; {formatRupiah(r.revenue)}
+            </span>
+            <span className="col-span-2 md:col-span-1 md:order-2 h-3 rounded-full bg-elevated overflow-hidden">
+              <span className="block h-full rounded-full bg-brand" style={{ width: `${(r.count / max) * 100}%` }} />
+            </span>
+          </li>
+        ))}
+      </ol>
+      {rows.length === 0 && <p className="text-sm text-ink-muted">Belum ada data.</p>}
+    </section>
+  );
+}
+
+export default function EvaluationTab({ units, bookings, getCategoryName }) {
   const [period, setPeriod] = useState("month");
   const [first, last] = periodRange(PERIODS.find((p) => p.id === period).months);
 
@@ -53,19 +77,16 @@ export default function EvaluationTab({ units, bookings }) {
     (b) => ["Confirmed", "Completed"].includes(b.booking_status) && b.start_date.slice(0, 7) >= first && b.start_date.slice(0, 7) <= last
   );
 
-  const cars = units
-    .filter((u) => u.active)
-    .map((u) => ({ key: u.unit_id, name: u.unit_name, ...totals(rented.filter((b) => b.unit_id === u.unit_id)) }))
-    .sort((a, b) => b.count - a.count || b.revenue - a.revenue);
-
-  const best = cars.filter((c) => c.count > 0).slice(0, 5);
-  const weak = cars.filter((c) => !best.includes(c)).reverse().slice(0, 5);
+  const fleet = units
+    .map((u) => ({ key: u.unit_id, name: u.active ? u.unit_name : `${u.unit_name} (nonaktif)`, active: u.active, motor: /motor/i.test(getCategoryName(u.category_id)), ...totals(rented.filter((b) => b.unit_id === u.unit_id)) }))
+    .filter((u) => u.active || u.count > 0)
+    .sort((a, b) => a.count - b.count || a.revenue - b.revenue || a.name.localeCompare(b.name));
+  const cars = fleet.filter((u) => !u.motor);
+  const motors = fleet.filter((u) => u.motor);
 
   const services = [...new Set(rented.map((b) => b.service_package || ""))]
     .map((id) => ({ key: id || "none", name: id ? getServiceLabel(id) : "Tanpa paket layanan", ...totals(rented.filter((b) => (b.service_package || "") === id)) }))
     .sort((a, b) => b.revenue - a.revenue);
-
-  const max = Math.max(0, ...cars.map((c) => c.revenue));
 
   return (
     <div className="space-y-5">
@@ -82,10 +103,8 @@ export default function EvaluationTab({ units, bookings }) {
           ))}
         </div>
       </div>
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-        <Ranking title="Mobil Terlaris" note="Paling sering disewa" rows={best} max={max} />
-        <Ranking title="Perlu Ditingkatkan" note="Paling jarang disewa, cocok untuk dipromosikan" rows={weak} max={max} />
-      </div>
+      <FleetChart title="Semua Mobil" rows={cars} />
+      {motors.length > 0 && <FleetChart title="Semua Motor" rows={motors} />}
       <Ranking title="Pendapatan per Jenis Layanan" note="Layanan mana yang paling menghasilkan" rows={services} max={Math.max(0, ...services.map((s) => s.revenue))} />
     </div>
   );

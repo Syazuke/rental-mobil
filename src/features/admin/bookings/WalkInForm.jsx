@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { useRental } from "@/context/RentalContext";
 import { api } from "@/lib/utils/api";
-import { calcDays, formatRupiah } from "@/lib/utils/format";
+import { addDaysISO, billedDays, formatRupiah, nowDateTimeLocal } from "@/lib/utils/format";
 
 const FIELD = "bg-elevated border border-line rounded-lg px-3 py-2 text-sm text-ink placeholder:text-ink-subtle min-w-0";
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
-const empty = () => ({ customer_name: "", phone_number: "", unit_id: "", start_date: today(), end_date: today(), driver: false, source: "Datang langsung", source_detail: "", paid: "", method: "Tunai" });
+const clock = () => nowDateTimeLocal().slice(11, 16);
+const empty = () => ({ start_time: clock(), end_time: clock(),  customer_name: "", phone_number: "", unit_id: "", start_date: today(), end_date: addDaysISO(today(), 1), driver: false, source: "Datang langsung", source_detail: "", paid: "", method: "Tunai" });
 
 export default function WalkInForm({ onSaved }) {
   const { units, reload, showToast } = useRental();
@@ -16,7 +17,7 @@ export default function WalkInForm({ onSaved }) {
 
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
   const unit = units.find((u) => u.unit_id === form.unit_id);
-  const days = form.end_date >= form.start_date ? calcDays(form.start_date, form.end_date) : 0;
+  const days = form.end_date >= form.start_date ? billedDays(form.start_date, form.start_time, form.end_date, form.end_time) : 0;
   const driverFee = form.driver && unit?.service_type !== "Dengan Supir" ? 150000 * days : 0;
   const total = unit ? unit.price * days + driverFee : 0;
 
@@ -57,7 +58,9 @@ export default function WalkInForm({ onSaved }) {
       <select value={form.source} onChange={set("source")} className={FIELD}>{["Datang langsung", "Langganan", "Pegawai", "Rekanan"].map((s) => <option key={s}>{s}</option>)}</select>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.driver} onChange={(e) => setForm({ ...form, driver: e.target.checked })} /> Pakai supir</label>
       <label className="grid gap-1 text-xs text-ink-muted">Mulai<input type="date" required value={form.start_date} onChange={set("start_date")} className={FIELD} /></label>
+      <label className="grid gap-1 text-xs text-ink-muted">Jam mulai<input type="time" required value={form.start_time} onChange={set("start_time")} className={FIELD} /></label>
       <label className="grid gap-1 text-xs text-ink-muted">Kembali<input type="date" required min={form.start_date} value={form.end_date} onChange={set("end_date")} className={FIELD} /></label>
+      <label className="grid gap-1 text-xs text-ink-muted">Jam kembali<input type="time" required value={form.end_time} onChange={set("end_time")} className={FIELD} /></label>
       <label className="grid gap-1 text-xs text-ink-muted">Dibayar sekarang (Rp)<input type="number" min="0" value={form.paid} onChange={set("paid")} className={FIELD} /></label>
       <label className="grid gap-1 text-xs text-ink-muted">Metode<select value={form.method} onChange={set("method")} className={FIELD}><option>Tunai</option><option>Transfer</option></select></label>
       <div className="text-sm self-center">Total: <b className="text-brand-text">{formatRupiah(total)}</b> ({days} hari)</div>

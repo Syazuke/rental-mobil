@@ -1,7 +1,7 @@
 import { handle, HttpError, readJson, text, requireAdmin } from "@/lib/server/http";
 import { transaction } from "@/lib/server/db";
 import {
-  calcDays,
+  billedDays,
   calcHours,
   formatDateTimeDisplay,
   isValidDateStr,
@@ -41,21 +41,23 @@ export const POST = handle(async (request) => {
       throw new HttpError(400, "Durasi sewa per jam maksimal 720 jam (30 hari).");
     start = startDatetime.slice(0, 10);
     end = endDatetime.slice(0, 10);
-    duration = Math.max(1, Math.ceil(durationValue / 24));
+    duration = billedDays(start, startDatetime.slice(11, 16), end, endDatetime.slice(11, 16));
   } else {
     start = text(body.start_date, 10);
     end = text(body.end_date, 10);
     if (!isValidDateStr(start) || !isValidDateStr(end) || end < start)
       throw new HttpError(400, "Tanggal sewa tidak valid (BR-03).");
-    duration = calcDays(start, end);
-    durationValue = duration;
-    if (duration > 365) throw new HttpError(400, "Durasi sewa terlalu panjang.");
   }
 
   const time = (v) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : "08:00");
   const startTime = isHourly ? startDatetime.slice(11, 16) : time(body.start_time);
   const endTime = isHourly ? endDatetime.slice(11, 16) : time(body.end_time);
   if (!isHourly && start === end && endTime <= startTime) throw new HttpError(400, "Jam kembali harus setelah jam mulai.");
+  if (!isHourly) {
+    duration = billedDays(start, startTime, end, endTime);
+    durationValue = duration;
+    if (duration > 365) throw new HttpError(400, "Durasi sewa terlalu panjang.");
+  }
 
   const addon = ["delivery", "driver"].includes(body.service_addon)
     ? body.service_addon

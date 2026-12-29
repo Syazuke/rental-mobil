@@ -1,6 +1,6 @@
 import { handle, HttpError, readJson, requireAdmin, audit, ownerOnly, text } from "@/lib/server/http";
 import { transaction } from "@/lib/server/db";
-import { calcDays, isPartnerBooking } from "@/lib/utils/format";
+import { billedDays, isPartnerBooking } from "@/lib/utils/format";
 
 import { findVehicle, overlapping } from "@/lib/server/fleet";
 
@@ -42,12 +42,12 @@ export const PATCH = handle(async (request, { params }) => {
 
     const partner = isPartnerBooking({ history: JSON.parse(b.history || "[]") });
     const oldEnd = `${b.end_date} ${b.end_time}`, newEnd = `${next.end_date} ${next.end_time}`;
+    const driverRate = b.service_addon === "driver" ? Math.round(b.addon_fee / b.duration) : 0;
+    const extra = newEnd > oldEnd ? Math.max(0, billedDays(b.start_date, next.start_time, next.end_date, next.end_time) - billedDays(b.start_date, b.start_time, b.end_date, b.end_time)) : 0;
+    const duration = newEnd > oldEnd ? b.duration + extra : newEnd < oldEnd ? billedDays(b.start_date, next.start_time, next.end_date, next.end_time) : b.duration;
     // Harga tidak pernah diketik admin: perpanjangan dihitung sistem, selain itu hanya owner.
     if (next.estimated_price !== Number(b.estimated_price)) ownerOnly(admin, "mengubah harga sewa");
-    else if (newEnd > oldEnd) {
-      const extra = Math.ceil((Date.parse(newEnd.replace(" ", "T")) - Date.parse(oldEnd.replace(" ", "T"))) / 86400000);
-      next.estimated_price += extra * (b.unit_price_snapshot + (b.service_addon === "driver" ? Math.round(b.addon_fee / b.duration) : 0));
-    }
+    else next.estimated_price += extra * (b.unit_price_snapshot + driverRate);
     if (newEnd < oldEnd && (b.picked_up_at || b.booking_status === "Completed")) ownerOnly(admin, "memendekkan sewa yang sudah berjalan");
 
     if (next.plate_number) {
@@ -80,7 +80,8 @@ export const PATCH = handle(async (request, { params }) => {
 
     const data = {
       ...next,
-      duration: calcDays(b.start_date, next.end_date),
+      duration,
+      addon_fee: b.service_addon === "driver" ? driverRate * duration : b.addon_fee,
       picked_up_at: pickedUp,
       invoice_rev: b.invoice_rev + (changed && b.booking_status !== "Pending" ? 1 : 0),
       history: JSON.stringify(history),

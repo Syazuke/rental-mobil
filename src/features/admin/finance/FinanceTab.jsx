@@ -18,14 +18,14 @@ export function Table({ title, head, rows }) {
     <section className="bg-surface border border-line rounded-2xl p-4 card-shadow">
       <h2 className="font-bold text-ink mb-3">{title}</h2>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm whitespace-nowrap">
+        <table className={`${head.length > 2 ? "stack-table " : ""}w-full text-sm`}>
           <thead className="text-ink-muted text-left">
             <tr>{head.map((h) => <th key={h} className="py-2 pr-4">{h}</th>)}</tr>
           </thead>
           <tbody>
             {rows.map(({ key, cells, muted }) => (
               <tr key={key} className={`border-t border-line-subtle ${muted ? "opacity-40 line-through" : ""}`}>
-                {cells.map((c, i) => <td key={i} className="py-2 pr-4">{c}</td>)}
+                {cells.map((c, i) => <td key={i} data-label={head[i]} className="py-2 pr-4">{c || c === 0 ? <div className="min-w-0">{c}</div> : null}</td>)}
               </tr>
             ))}
           </tbody>
@@ -94,9 +94,9 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
         <>
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
         {cards.map(([label, value]) => (
-          <div key={label} className="bg-surface border border-line rounded-2xl p-4 card-shadow">
+          <div key={label} className="bg-surface border border-line rounded-2xl p-3 sm:p-4 card-shadow">
             <div className="text-xs text-ink-muted">{label}</div>
-            <div className="text-lg font-bold text-brand-text">{formatRupiah(value)}</div>
+            <div className="text-base sm:text-lg font-bold text-brand-text break-words">{formatRupiah(value)}</div>
           </div>
         ))}
       </div>

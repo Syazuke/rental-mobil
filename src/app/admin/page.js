@@ -193,9 +193,11 @@ export default function AdminDashboardPage() {
         shellRef={shellRef}
       />
 
-      <main className="admin-main flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-y-auto">
-        <div className="w-full">
+      <main className="admin-main flex-1 min-w-0 p-3 pb-24 sm:p-6 sm:pb-24 lg:p-8">
+        <div className="w-full max-w-[1600px] mx-auto">
           <OverdueAlert
+            key={tab === "overview" ? "open" : "closed"}
+            defaultOpen={tab === "overview"}
             overdueBookings={stats.overdueBookings}
             units={units}
             business={business}
@@ -260,7 +262,7 @@ export default function AdminDashboardPage() {
             />
           )}
 
-          {tab === "evaluation" && <EvaluationTab units={units} bookings={bookings} />}
+          {tab === "evaluation" && <EvaluationTab units={units} bookings={bookings} getCategoryName={getCategoryName} />}
 
           {FINANCE_TABS.includes(tab) && navItems.some((item) => item.id === tab) && (
             <FinanceTab

@@ -139,6 +139,7 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
         ) : (
           <div>Total biaya (terkunci)<div className="text-lg font-extrabold text-ink">{formatRupiah(booking.estimated_price)}</div>Perpanjangan dihitung otomatis setelah disimpan.</div>
         )}
+        <p className="sm:col-span-2">Lewat kurang dari 6 jam tidak menambah hari. Lewat 6 jam atau lebih dihitung 1 hari.</p>
       </Section>
 
       {(running || done) && (

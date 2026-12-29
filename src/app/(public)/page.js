@@ -1,7 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Clock, MapPin, Navigation } from "lucide-react";
-import { getPublicShellData, getCategoryNameFromList } from "@/lib/server/publicData";
+import { ArrowRight, Clock, MapPin, MapPinned, Navigation } from "lucide-react";
+import {
+  getCategoryNameFromList,
+  getPublicShellData,
+  getPublishedAreaPages,
+} from "@/lib/server/publicData";
 import { RENTAL_LOCATION } from "@/lib/utils/location";
 import { getSiteUrl } from "@/lib/seo/site";
 import { buildPageMetadata } from "@/lib/seo/metadata";
@@ -33,7 +37,10 @@ export async function generateMetadata() {
 }
 
 export default async function HomePage() {
-  const { business, categories, units } = await getPublicShellData();
+  const [{ business, categories, units }, areaPages] = await Promise.all([
+    getPublicShellData(),
+    getPublishedAreaPages(),
+  ]);
   const siteUrl = getSiteUrl();
   const activeUnits = units.filter((unit) => unit.active !== false);
   const featured = activeUnits.slice(0, 6);
@@ -105,6 +112,61 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+
+      {areaPages.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="rounded-[32px] border border-line bg-surface card-shadow p-6 sm:p-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+              <div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-text mb-2">
+                  <MapPinned className="w-4 h-4" /> Area layanan
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">
+                  Lihat layanan di area Anda
+                </h2>
+                <p className="text-sm text-ink-muted mt-2">
+                  Pilih area untuk melihat unit, tarif aktif, dan informasi
+                  layanan.
+                </p>
+              </div>
+              <Link
+                href="/area"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-ink hover:text-brand-text transition shrink-0"
+              >
+                <span>Semua area</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {areaPages.map((page) => (
+                <Link
+                  key={page.area_id}
+                  href={`/area/${page.slug}`}
+                  className="group flex items-center justify-between gap-4 rounded-2xl border border-line bg-elevated px-4 py-4 hover:border-brand hover:bg-brand-soft transition"
+                >
+                  <span className="flex items-center gap-3 min-w-0">
+                    <span className="w-10 h-10 rounded-xl bg-brand-soft text-brand-text border border-brand/25 flex items-center justify-center shrink-0 group-hover:bg-brand group-hover:text-brand-fg transition">
+                      <MapPinned className="w-4 h-4" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-bold text-ink text-sm truncate">
+                        {page.title}
+                      </span>
+                      <span className="block text-xs text-ink-muted mt-0.5 truncate">
+                        {page.service_label} &bull; {page.area_name}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand-text shrink-0">
+                    Lihat area
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="rounded-[32px] border border-line bg-surface card-shadow overflow-hidden grid grid-cols-1 lg:grid-cols-12">

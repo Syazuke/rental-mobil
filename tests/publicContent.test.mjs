@@ -133,3 +133,14 @@ test("halaman area terhubung langsung ke booking aktual", () => {
   const form = read("src/features/booking/BookingForm.jsx");
   assert.match(form, /useState\(prefill\.notes \|\| ""\)/);
 });
+
+test("tombol area terbit tampil di beranda dan detail area", () => {
+  const home = read("src/app/(public)/page.js");
+  assert.match(home, /getPublishedAreaPages/);
+  assert.match(home, /href=\{`\/area\/\$\{page\.slug\}`\}/);
+  assert.match(home, /Lihat area/);
+  const detail = read("src/app/(public)/area/[slug]/page.js");
+  assert.match(detail, /getPublishedAreaPages/);
+  assert.match(detail, /otherAreaPages/);
+  assert.match(detail, /Area layanan lainnya/);
+});

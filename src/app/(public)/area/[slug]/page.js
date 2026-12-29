@@ -13,6 +13,7 @@ import {
   getBusiness,
   getCategoryNameFromList,
   getPublicShellData,
+  getPublishedAreaPages,
 } from "@/lib/server/publicData";
 import { buildAreaBookingPrefill, selectAreaUnits } from "@/lib/domain/areaPages";
 import { getSiteUrl } from "@/lib/seo/site";
@@ -50,7 +51,11 @@ export default async function AreaDetailPage({ params }) {
   const page = await getAreaPageBySlug(slug);
   if (!page) notFound();
 
-  const { business, categories, units } = await getPublicShellData();
+  const [{ business, categories, units }, publishedAreaPages] =
+    await Promise.all([getPublicShellData(), getPublishedAreaPages()]);
+  const otherAreaPages = publishedAreaPages.filter(
+    (item) => item.slug !== page.slug,
+  );
   const siteUrl = getSiteUrl();
   const breadcrumb = buildBreadcrumbSchema(
     [
@@ -212,6 +217,27 @@ export default async function AreaDetailPage({ params }) {
                 bookingPrefill={bookingPrefill}
                 showHourly
               />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {otherAreaPages.length > 0 && (
+        <section className="mb-8">
+          <h2 className="text-xl font-bold text-ink mb-4">
+            Area layanan lainnya
+          </h2>
+          <div className="flex flex-wrap gap-3">
+            {otherAreaPages.map((item) => (
+              <SharedTransitionLink
+                key={item.area_id}
+                href={`/area/${item.slug}`}
+                className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-surface border border-line text-sm font-semibold text-ink hover:border-brand hover:text-brand-text transition"
+              >
+                <MapPinned className="w-4 h-4 text-brand-text" />
+                {item.title}
+                <ArrowRight className="w-4 h-4" />
+              </SharedTransitionLink>
             ))}
           </div>
         </section>

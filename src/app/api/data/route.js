@@ -59,7 +59,7 @@ export const GET = handle(async () => {
       ? { ...parseBusinessData(settings.data), ...(!admin && { owner_wa: undefined }) }
       : null,
     areaPages,
-    bookings: bookings.map(({ id, created_at, ...b }) => ({
+    bookings: bookings.map(({ id, created_at, nik, address, ...b }) => ({
       ...b,
       ...payment(b),
       vehicle_repaired: Boolean(b.vehicle_repaired),

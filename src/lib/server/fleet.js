@@ -5,7 +5,7 @@ export const jakartaNow = () => new Date().toLocaleString("sv-SE", { timeZone: "
 // Booking lain yang waktunya bertumpuk. Mobil yang belum kembali dianggap masih keluar.
 export async function overlapping(conn, id, column, value, start, end) {
   const [rows] = await conn.execute(
-    `SELECT booking_id FROM bookings WHERE ${column} = ? AND booking_status = 'Confirmed' AND booking_id <> ? AND CONCAT(start_date, ' ', start_time) < ? AND IF(picked_up_at IS NOT NULL, GREATEST(CONCAT(end_date, ' ', end_time), ?), CONCAT(end_date, ' ', end_time)) > ? FOR UPDATE`,
+    `SELECT booking_id, history FROM bookings WHERE ${column} = ? AND booking_status = 'Confirmed' AND booking_id <> ? AND CONCAT(start_date, ' ', start_time) < ? AND IF(picked_up_at IS NOT NULL, GREATEST(CONCAT(end_date, ' ', end_time), ?), CONCAT(end_date, ' ', end_time)) > ? FOR UPDATE`,
     [value, id, end, jakartaNow(), start]
   );
   return rows;

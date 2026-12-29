@@ -1,11 +1,20 @@
 import { handle, HttpError, readJson, requireAdmin, audit, ownerOnly, text } from "@/lib/server/http";
-import { transaction } from "@/lib/server/db";
+import { query, transaction } from "@/lib/server/db";
 import { billedDays, calcHours, isPartnerBooking } from "@/lib/utils/format";
 
 import { rentalDays, rentalHours } from "@/lib/domain/guards";
 import { findVehicle, overlapping } from "@/lib/server/fleet";
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+// NIK dan alamat hanya dikirim saat detail booking dibuka.
+export const GET = handle(async (request, { params }) => {
+  await requireAdmin();
+  const { id } = await params;
+  const [row] = await query("SELECT nik, address FROM bookings WHERE booking_id = ?", [id]);
+  if (!row) throw new HttpError(404, "Booking tidak ditemukan.");
+  return { nik: row.nik || "", address: row.address || "" };
+});
 
 export const PATCH = handle(async (request, { params }) => {
   const admin = await requireAdmin();
@@ -40,6 +49,10 @@ export const PATCH = handle(async (request, { params }) => {
     }
     if (next.nik && !/^\d{16}$/.test(next.nik)) throw new HttpError(400, "NIK harus 16 digit.");
     if (!Number.isInteger(next.estimated_price) || next.estimated_price < 0) throw new HttpError(400, "Total biaya tidak valid.");
+
+    if (b.booking_status === "Completed" && ["driver_name", "start_time", "end_date", "end_time"].some((k) => next[k] !== (b[k] || ""))) {
+      ownerOnly(admin, "mengubah sopir atau waktu sewa yang sudah selesai");
+    }
 
     const partner = isPartnerBooking({ history: JSON.parse(b.history || "[]") });
     const oldEnd = `${b.end_date} ${b.end_time}`, newEnd = `${next.end_date} ${next.end_time}`;

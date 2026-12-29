@@ -3,7 +3,7 @@ import { transaction } from "@/lib/server/db";
 import { getStatusLabel } from "@/lib/domain/status";
 import { computeBookingPrice } from "@/lib/domain/pricing";
 import { parseBusinessData } from "@/lib/domain/business";
-import { paidOf } from "@/lib/server/schedule";
+import { isPartner, paidOf } from "@/lib/server/schedule";
 import { overlapping } from "@/lib/server/fleet";
 
 const STATUSES = ["Confirmed", "Rejected", "Cancelled", "Completed"];
@@ -91,7 +91,8 @@ export const PATCH = handle(async (request, { params }) => {
       body.status === "Confirmed" &&
       (body.partner === true || body.unit_source === "partner");
     if (body.status === "Confirmed" && !partner) {
-      const others = await overlapping(conn, id, "unit_id", booking.unit_id, `${booking.start_date} ${booking.start_time}`, `${booking.end_date} ${booking.end_time}`);
+      // Booking rekanan tidak memakai armada sendiri.
+      const others = (await overlapping(conn, id, "unit_id", booking.unit_id, `${booking.start_date} ${booking.start_time}`, `${booking.end_date} ${booking.end_time}`)).filter((o) => !isPartner(o));
       const [[fleet]] = await conn.execute("SELECT COUNT(*) AS n FROM vehicles WHERE unit_id = ? AND ownership <> 'Rekanan'", [booking.unit_id]);
       if (others.length >= Math.max(1, fleet.n)) throw new HttpError(409, `Semua mobil model ini terpakai (${others.map((o) => o.booking_id).join(", ")}).`);
     }

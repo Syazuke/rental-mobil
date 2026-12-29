@@ -6,6 +6,6 @@ export async function api(url, method = "GET", body) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || "Permintaan gagal.");
+  if (!res.ok) throw Object.assign(new Error(data.error || "Permintaan gagal."), { status: res.status });
   return data;
 }

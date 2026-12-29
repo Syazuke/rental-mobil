@@ -71,13 +71,13 @@ async function saveUnit(body, admin) {
     if (body.unit_id) {
       const unitId = text(body.unit_id, 20);
       const [[unit]] = await conn.execute(
-        "SELECT images, slug, price FROM units WHERE unit_id = ? FOR UPDATE",
+        "SELECT images, slug, price, hourly_price FROM units WHERE unit_id = ? FOR UPDATE",
         [unitId],
       );
       if (!unit) throw new HttpError(404, "Unit tidak ditemukan.");
-      if (Number(unit.price) !== price) {
+      if (Number(unit.price) !== price || Number(unit.hourly_price || 0) !== hourlyPrice) {
         ownerOnly(admin, "mengubah harga unit");
-        await audit(conn, admin, "harga_unit", body.unit_id, { price: unit.price }, { price });
+        await audit(conn, admin, "harga_unit", unitId, { price: unit.price, hourly_price: unit.hourly_price }, { price, hourly_price: hourlyPrice });
       }
       const images = JSON.parse(unit.images || "[]");
       let slug = String(unit.slug || "").trim();
@@ -93,7 +93,8 @@ async function saveUnit(body, admin) {
         [
           ...values,
           slug,
-          JSON.stringify(images.includes(image) ? images : [image]),
+          // Foto baru ditaruh di depan; foto asli unit tetap disimpan.
+          JSON.stringify(images.includes(image) ? images : [image, ...images.filter((i) => i.startsWith("/images/units/"))]),
           unitId,
         ],
       );

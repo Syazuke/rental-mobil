@@ -9,7 +9,7 @@ const TARIFF_FIELDS = [
   ["deposit_amount", "Deposit (Rp)", "Jaminan yang dikembalikan, tidak masuk total sewa. Isi 0 bila tanpa deposit."],
 ];
 
-export default function ContentTab({ bForm, setBForm, onSubmit }) {
+export default function ContentTab({ bForm, setBForm, onSubmit, readOnly }) {
   const updateField = (field) => (e) => setBForm({ ...bForm, [field]: e.target.value });
 
   return (
@@ -19,6 +19,8 @@ export default function ContentTab({ bForm, setBForm, onSubmit }) {
         <p className="text-sm text-ink-muted">Perubahan akan langsung memperbarui header, hero, kontak, dan footer website publik.</p>
       </div>
       <form onSubmit={onSubmit} className="bg-surface rounded-2xl p-6 border border-line space-y-4 w-full card-shadow">
+        {readOnly && <p className="text-sm text-ink-muted">Hanya owner yang bisa mengubah data ini.</p>}
+        <fieldset disabled={readOnly} className="space-y-4 min-w-0">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div><label className="text-xs font-semibold text-ink-secondary mb-1 block">Nama Bisnis</label><input value={bForm.business_name} onChange={updateField("business_name")} className={INPUT_CLASS} /></div>
           <div><label className="text-xs font-semibold text-ink-secondary mb-1 block">Nomor WhatsApp (62...)</label><input value={bForm.wa_number} onChange={updateField("wa_number")} className={INPUT_CLASS} /></div>
@@ -63,6 +65,7 @@ export default function ContentTab({ bForm, setBForm, onSubmit }) {
           <div key={field}><label className="text-xs font-semibold text-ink-secondary mb-1 block">{label}</label><input value={bForm[field] || ""} onChange={updateField(field)} className={INPUT_CLASS} /></div>
         ))}
         <button type="submit" className="px-6 py-3 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm cursor-pointer">Simpan Perubahan Konten</button>
+        </fieldset>
       </form>
     </div>
   );

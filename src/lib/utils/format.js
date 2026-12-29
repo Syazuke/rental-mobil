@@ -1,3 +1,4 @@
+import { findFleetConflict } from "@/lib/domain/guards";
 import { getServiceLabel } from "@/lib/data/services";
 import { formatTarif, priceLabel as pricingPriceLabel } from "../domain/pricing.js";
 import { normalizeWhatsAppNumber } from "./whatsapp.js";
@@ -259,7 +260,7 @@ export function findSimilarUnits(units, bookings, booking) {
       u.active &&
       u.availability_status !== "maintenance" &&
       u.seats >= wanted.seats &&
-      !hasBookingConflict(bookings, u.unit_id, booking.start_date, booking.end_date, booking.booking_id)
+      !findFleetConflict(bookings, { ...booking, unit_id: u.unit_id }, u)
   );
   const score = (u) => (u.category_id === wanted.category_id ? 0 : 2) + (u.transmission === wanted.transmission ? 0 : 1);
   return free

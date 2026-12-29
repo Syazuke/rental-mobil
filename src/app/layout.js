@@ -1,6 +1,7 @@
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
+import ViewTransitionProvider from "@/components/layout/ViewTransitionProvider";
 import { BRAND_LOGO } from "@/lib/utils/constants";
 import { getBusiness } from "@/lib/server/publicData";
 import { getSiteUrl } from "@/lib/seo/site";
@@ -74,7 +75,9 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="font-sans min-h-screen">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <ViewTransitionProvider>{children}</ViewTransitionProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

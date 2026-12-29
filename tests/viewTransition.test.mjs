@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { getInternalTarget, prefersReducedMotion } from "../src/lib/utils/viewTransition.js";
+
+function read(path) {
+  return readFileSync(path, "utf8");
+}
 
 const location = {
   origin: "https://rental.test",
@@ -121,4 +126,28 @@ test("mendeteksi preferensi reduced motion", () => {
   } finally {
     delete globalThis.window;
   }
+});
+
+test("root layout memasang ViewTransitionProvider", () => {
+  const layout = read("src/app/layout.js");
+  assert.match(
+    layout,
+    /import ViewTransitionProvider from "@\/components\/layout\/ViewTransitionProvider"/,
+  );
+  assert.match(
+    layout,
+    /<ViewTransitionProvider>[\s\S]*\{children\}[\s\S]*<\/ViewTransitionProvider>/,
+  );
+});
+
+test("provider mencegat klik tautan internal dengan View Transitions API", () => {
+  const provider = read("src/components/layout/ViewTransitionProvider.jsx");
+  assert.match(provider, /useRouter/);
+  assert.match(provider, /usePathname/);
+  assert.match(provider, /getInternalTarget/);
+  assert.match(provider, /prefersReducedMotion/);
+  assert.match(provider, /addEventListener\("click",\s*\w+,\s*true\)/);
+  assert.match(provider, /document\.startViewTransition/);
+  assert.match(provider, /router\.push\(/);
+  assert.match(provider, /event\.preventDefault\(\)/);
 });

@@ -50,7 +50,7 @@ export default function StatsAndTestimonials({ stats }) {
     { icon: CarFront, value: `${units.length * 5}+`, label: "Unit Armada" },
     { icon: Users, value: "1 Rb+", label: "Pelanggan" },
     { icon: CalendarCheck, value: "3+", label: "Tahun Pengalaman" },
-    { icon: Gauge, value: "1 Jt+", label: "Kilometer" },
+    { icon: Gauge, value: "24", label: "Jam" },
   ];
 
   const items = Array.isArray(stats) && stats.length > 0 ? stats : defaultStats;

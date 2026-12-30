@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Clock, ExternalLink, MapPin, MapPinned, Navigation } from "lucide-react";
+import { ArrowRight, Clock, MapPin, MapPinned, Navigation } from "lucide-react";
 import {
   getCategoryNameFromList,
   getPublicShellData,
@@ -17,9 +17,8 @@ import RentalStepsSection from "@/features/landing/RentalStepsSection";
 import ServicesSection from "@/features/landing/ServicesSection";
 import HeroBookingForm from "@/features/booking/HeroBookingForm";
 import BookingTrigger from "@/components/layout/BookingTrigger";
+import StatsAndTestimonials from "@/features/landing/Testimonial";
 import GoogleReviewsSection from "@/features/landing/GoogleReviewsSection";
-import GoogleMapsPhotos from "@/features/landing/GoogleMapsPhotos";
-import { GOOGLE_MAPS_PLACE } from "@/lib/data/googleMaps";
 
 export async function generateMetadata() {
   const { business } = await getPublicShellData();
@@ -52,8 +51,6 @@ export default async function HomePage() {
 
   return (
     <div>
-      <JsonLd data={autoRental} />
-      <ServicesSection business={business} />
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24">
         <div className="hero-pattern rounded-[32px] p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center text-white overflow-hidden">
           <div className="lg:col-span-7 flex flex-col justify-between">
@@ -92,42 +89,11 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <RentalStepsSection />
-
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-ink">
-            Pilih mobil yang cocok untuk Anda
-          </h2>
-          <Link
-            href="/kendaraan"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-ink hover:text-brand-text transition"
-          >
-            <span>Lihat semua</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {featured.map((unit) => (
-            <VehicleCard
-              key={unit.unit_id}
-              unit={unit}
-              categoryName={getCategoryNameFromList(categories, unit.category_id)}
-            />
-          ))}
-        </div>
-      </section>
-
-      <GoogleReviewsSection />
-
       {areaPages.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="rounded-[32px] border border-line bg-surface card-shadow p-6 sm:p-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
               <div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-text mb-2">
-                  <MapPinned className="w-4 h-4" /> Area layanan
-                </span>
                 <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">
                   Lihat layanan di area Anda
                 </h2>
@@ -175,12 +141,43 @@ export default async function HomePage() {
         </section>
       )}
 
+      <RentalStepsSection />
+      <JsonLd data={autoRental} />
+      <ServicesSection business={business} />
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-ink">
+            Pilih mobil yang cocok untuk Anda
+          </h2>
+          <Link
+            href="/kendaraan"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-ink hover:text-brand-text transition"
+          >
+            <span>Lihat semua</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {featured.map((unit) => (
+            <VehicleCard
+              key={unit.unit_id}
+              unit={unit}
+              categoryName={getCategoryNameFromList(
+                categories,
+                unit.category_id,
+              )}
+            />
+          ))}
+        </div>
+      </section>
+
+      <StatsAndTestimonials />
+
+      <GoogleReviewsSection />
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="rounded-[32px] border border-line bg-surface card-shadow overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           <div className="lg:col-span-5 p-7 sm:p-10 flex flex-col justify-center">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-text mb-3">
-              <MapPin className="w-4 h-4" /> Lokasi Rental
-            </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink mb-3">
               Kunjungi lokasi kami
             </h2>
@@ -212,29 +209,6 @@ export default async function HomePage() {
               className="absolute inset-0 w-full h-full"
             />
           </div>
-        </div>
-
-        <div className="mt-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
-            <div>
-              <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight text-ink">
-                Foto {GOOGLE_MAPS_PLACE.name}
-              </h3>
-              <p className="text-xs sm:text-sm text-ink-muted mt-1.5">
-                Armada dan suasana lokasi kami yang diunggah di Google Maps.
-              </p>
-            </div>
-            <a
-              href={GOOGLE_MAPS_PLACE.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex w-fit items-center gap-1.5 text-xs font-bold text-brand-text hover:text-ink transition shrink-0"
-            >
-              Lihat semua {GOOGLE_MAPS_PLACE.totalPhotos} foto di Google Maps
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          </div>
-          <GoogleMapsPhotos />
         </div>
       </section>
     </div>

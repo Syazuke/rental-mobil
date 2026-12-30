@@ -52,7 +52,7 @@ export default async function HubungiKamiPage() {
 
         <div className="lg:col-span-7 rounded-[28px] overflow-hidden relative bg-elevated h-[400px] sm:h-[380px] lg:h-auto lg:min-h-[340px] border border-line">
           <LocationMap businessName={business.business_name} className="absolute inset-0 w-full h-full" />
-          <div className="absolute left-4 right-4 bottom-4 sm:right-auto sm:max-w-xs bg-surface/95 rounded-2xl p-4 shadow-lg border border-line">
+          <div className="absolute left-4 right-4 bottom-4 sm:left-auto sm:right-4 sm:max-w-xs bg-surface/95 rounded-2xl p-4 shadow-lg border border-line">
             <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-brand-text mb-1">
               <MapPin className="w-3.5 h-3.5" /> Area Layanan Utama
             </div>

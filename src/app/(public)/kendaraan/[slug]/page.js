@@ -11,10 +11,19 @@ import {
   Snowflake,
   Users,
 } from "lucide-react";
-import { getActiveUnits, getBusiness, getCategories, getUnitBySlugOrId, getCategoryNameFromList } from "@/lib/server/publicData";
+import {
+  getActiveUnits,
+  getBusiness,
+  getCategories,
+  getUnitBySlugOrId,
+  getCategoryNameFromList,
+} from "@/lib/server/publicData";
 import { getSiteUrl } from "@/lib/seo/site";
 import { buildPageMetadata } from "@/lib/seo/metadata";
-import { buildBreadcrumbSchema, buildVehicleProductSchema } from "@/lib/seo/jsonLd";
+import {
+  buildBreadcrumbSchema,
+  buildVehicleProductSchema,
+} from "@/lib/seo/jsonLd";
 import { normalizeWhatsAppNumber } from "@/lib/utils/whatsapp";
 import { priceLabel } from "@/lib/utils/format";
 import JsonLd from "@/components/seo/JsonLd";
@@ -67,9 +76,17 @@ export default async function DetailKendaraanPage({ params }) {
   const specs = [
     { icon: Settings2, label: "Transmisi", value: unit.transmission },
     { icon: Fuel, label: "Bahan Bakar", value: unit.fuel },
-    { icon: DoorOpen, label: "Pintu", value: unit.doors ? `${unit.doors} Pintu` : "" },
+    {
+      icon: DoorOpen,
+      label: "Pintu",
+      value: unit.doors ? `${unit.doors} Pintu` : "",
+    },
     { icon: Snowflake, label: "AC", value: unit.ac },
-    { icon: Users, label: "Kursi", value: unit.seats ? `${unit.seats} Penumpang` : "" },
+    {
+      icon: Users,
+      label: "Kursi",
+      value: unit.seats ? `${unit.seats} Penumpang` : "",
+    },
     { icon: Route, label: "Jarak Tempuh", value: unit.range_km },
   ].filter((spec) => spec.value);
 
@@ -98,12 +115,18 @@ export default async function DetailKendaraanPage({ params }) {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <JsonLd data={product} />
       <JsonLd data={breadcrumb} />
-      <nav aria-label="Breadcrumb" className="text-xs text-ink-muted mb-6 flex items-center gap-1.5">
+      <nav
+        aria-label="Breadcrumb"
+        className="text-xs text-ink-muted mb-6 flex items-center gap-1.5"
+      >
         <SharedTransitionLink href="/" className="hover:text-brand-text">
           Beranda
         </SharedTransitionLink>
         <span>/</span>
-        <SharedTransitionLink href="/kendaraan" className="hover:text-brand-text">
+        <SharedTransitionLink
+          href="/kendaraan"
+          className="hover:text-brand-text"
+        >
           Kendaraan
         </SharedTransitionLink>
         <span>/</span>
@@ -111,25 +134,28 @@ export default async function DetailKendaraanPage({ params }) {
       </nav>
 
       <div className="mb-6">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-ink">
-          {unit.unit_name}
-        </h1>
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 mt-2">
-          <span className="text-2xl sm:text-3xl font-extrabold text-brand-text">
-            {priceLabel(unit.price)}
-          </span>
-          {Number(unit.hourly_price) > 0 && (
-            <span className="text-sm sm:text-base font-bold text-ink-secondary">
-              {priceLabel(unit.hourly_price, "jam")}
+        <div className="flex justify-between">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-ink">
+            {unit.unit_name}
+          </h1>
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 mt-2">
+            <span className="text-2xl sm:text-3xl font-extrabold text-brand-text">
+              {priceLabel(unit.price)}
             </span>
-          )}
+            {Number(unit.hourly_price) > 0 && (
+              <span className="text-sm sm:text-base font-bold text-ink-secondary">
+                {priceLabel(unit.hourly_price, "jam")}
+              </span>
+            )}
+          </div>
         </div>
         <p className="text-xs text-ink-muted mt-2">
-          Harga dapat berubah sesuai layanan dan ketersediaan. Ketersediaan unit dikonfirmasi admin melalui WhatsApp sebelum pembayaran.
+          Harga dapat berubah sesuai layanan dan ketersediaan. Ketersediaan unit
+          dikonfirmasi admin melalui WhatsApp sebelum pembayaran.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start w-fulls">
         <div className="lg:col-span-6 flex flex-col gap-6">
           <UnitGallery
             unitId={unit.unit_id}
@@ -137,6 +163,26 @@ export default async function DetailKendaraanPage({ params }) {
             imageUrl={unit.image_url}
             images={unit.images}
           />
+        </div>
+
+        <div className="lg:col-span-6 flex flex-col gap-6">
+          <div>
+            <h2 className="text-xl font-bold text-ink mb-4">
+              {specs.length ? "Spesifikasi Teknis" : "Pemesanan"}
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+              {specs.map(({ icon: Icon, label, value }) => (
+                <div
+                  key={label}
+                  className="bg-surface rounded-2xl p-4 border border-line"
+                >
+                  <Icon className="w-5 h-5 text-brand-text mb-3" />
+                  <div className="text-xs font-bold text-ink">{label}</div>
+                  <div className="text-xs text-ink-muted mt-0.5">{value}</div>
+                </div>
+              ))}
+            </div>
+          </div>
 
           {unit.features?.length > 0 && (
             <div className="bg-surface rounded-2xl p-5 border border-line">
@@ -158,26 +204,6 @@ export default async function DetailKendaraanPage({ params }) {
               </div>
             </div>
           )}
-        </div>
-
-        <div className="lg:col-span-6 flex flex-col gap-6">
-          <div>
-            <h2 className="text-xl font-bold text-ink mb-4">
-              {specs.length ? "Spesifikasi Teknis" : "Pemesanan"}
-            </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-              {specs.map(({ icon: Icon, label, value }) => (
-                <div
-                  key={label}
-                  className="bg-surface rounded-2xl p-4 border border-line"
-                >
-                  <Icon className="w-5 h-5 text-brand-text mb-3" />
-                  <div className="text-xs font-bold text-ink">{label}</div>
-                  <div className="text-xs text-ink-muted mt-0.5">{value}</div>
-                </div>
-              ))}
-            </div>
-          </div>
 
           <div className="bg-surface rounded-2xl p-5 border border-line">
             <h2 className="font-bold text-sm text-ink mb-2">
@@ -253,7 +279,10 @@ export default async function DetailKendaraanPage({ params }) {
               <VehicleCard
                 key={item.unit_id}
                 unit={item}
-                categoryName={getCategoryNameFromList(categories, item.category_id)}
+                categoryName={getCategoryNameFromList(
+                  categories,
+                  item.category_id,
+                )}
               />
             ))}
           </div>

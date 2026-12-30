@@ -1,6 +1,9 @@
 import { findFleetConflict } from "@/lib/domain/guards";
 import { getServiceLabel } from "@/lib/data/services";
-import { formatTarif, priceLabel as pricingPriceLabel } from "../domain/pricing.js";
+import {
+  formatTarif,
+  priceLabel as pricingPriceLabel,
+} from "../domain/pricing.js";
 import { normalizeWhatsAppNumber } from "./whatsapp.js";
 
 const MS_PER_HOUR = 1000 * 60 * 60;
@@ -38,7 +41,11 @@ function parseDateUTC(value) {
   if (!m) return null;
   const [, y, mo, d] = m.map(Number);
   const dt = new Date(Date.UTC(y, mo - 1, d));
-  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) {
+  if (
+    dt.getUTCFullYear() !== y ||
+    dt.getUTCMonth() !== mo - 1 ||
+    dt.getUTCDate() !== d
+  ) {
     return null;
   }
   return dt.getTime();
@@ -75,7 +82,7 @@ export function formatRupiah(value) {
   return "Rp " + num.toLocaleString("id-ID");
 }
 
-export function priceLabel(price, period = "hari") {
+export function priceLabel(price, period = "24 jam") {
   return pricingPriceLabel(price, period);
 }
 
@@ -98,9 +105,15 @@ export function calcDays(start, end) {
 export const TOLERANCE_HOURS = 6;
 
 export function billedDays(startDate, startTime, endDate, endTime) {
-  const hours = (Date.parse(`${endDate}T${endTime}:00Z`) - Date.parse(`${startDate}T${startTime}:00Z`)) / MS_PER_HOUR;
+  const hours =
+    (Date.parse(`${endDate}T${endTime}:00Z`) -
+      Date.parse(`${startDate}T${startTime}:00Z`)) /
+    MS_PER_HOUR;
   if (!(hours > 0)) return 1;
-  return Math.max(1, Math.floor(hours / 24) + (hours % 24 >= TOLERANCE_HOURS ? 1 : 0));
+  return Math.max(
+    1,
+    Math.floor(hours / 24) + (hours % 24 >= TOLERANCE_HOURS ? 1 : 0),
+  );
 }
 
 export function calcHours(startDt, endDt) {
@@ -144,7 +157,8 @@ export function buildWhatsAppUrl(waNumber, businessName, booking, unitName) {
   const cleanNumber = normalizeWhatsAppNumber(waNumber);
   if (!cleanNumber) return "#";
   const isHourly = booking.duration_unit === "hour";
-  const durationValue = Number(booking.duration_value) || Number(booking.duration) || 1;
+  const durationValue =
+    Number(booking.duration_value) || Number(booking.duration) || 1;
   const periodLine = isHourly
     ? `Jadwal: ${formatDateTimeDisplay(booking.start_datetime)} s/d ${formatDateTimeDisplay(booking.end_datetime)}`
     : `Tanggal: ${booking.start_date} s/d ${booking.end_date}`;
@@ -167,7 +181,9 @@ export function buildWhatsAppUrl(waNumber, businessName, booking, unitName) {
     `Nama: ${booking.customer_name}`,
     `No. WA: ${booking.phone_number}`,
     `Unit: ${unitName}`,
-    booking.service_package ? `Layanan: ${getServiceLabel(booking.service_package)}` : "",
+    booking.service_package
+      ? `Layanan: ${getServiceLabel(booking.service_package)}`
+      : "",
     periodLine,
     timeLine,
     durationLine,
@@ -177,7 +193,9 @@ export function buildWhatsAppUrl(waNumber, businessName, booking, unitName) {
     `- Antar-jemput: ${addon === "delivery" ? formatTarif(booking.delivery_fee) : "Tidak dipilih"}`,
     driverLine,
     `Estimasi Total: ${Number(booking.estimated_price) > 0 ? formatRupiah(booking.estimated_price) : "Hubungi kami"}`,
-    Number(booking.deposit_fee) > 0 ? `Deposit jaminan (di luar total, dikembalikan): ${formatRupiah(booking.deposit_fee)}` : "",
+    Number(booking.deposit_fee) > 0
+      ? `Deposit jaminan (di luar total, dikembalikan): ${formatRupiah(booking.deposit_fee)}`
+      : "",
     `Status: Menunggu Konfirmasi`,
     "Ketersediaan unit dan jadwal akan dikonfirmasi admin melalui WhatsApp sebelum saya melakukan pembayaran.",
     booking.notes ? `Catatan: ${booking.notes}` : "",
@@ -203,11 +221,15 @@ function parseLocalDate(dateStr, endOfDay = false) {
   if (!dateStr) return null;
   const [y, m, d] = String(dateStr).split("-").map(Number);
   if (!y || !m || !d) return null;
-  return endOfDay ? new Date(y, m - 1, d, 23, 59, 59, 999) : new Date(y, m - 1, d);
+  return endOfDay
+    ? new Date(y, m - 1, d, 23, 59, 59, 999)
+    : new Date(y, m - 1, d);
 }
 
 export function getDueTime(booking) {
-  return Date.parse(`${booking.end_date}T${booking.end_time || "08:00"}:00+07:00`);
+  return Date.parse(
+    `${booking.end_date}T${booking.end_time || "08:00"}:00+07:00`,
+  );
 }
 
 export function getOverdueDays(booking, now = new Date()) {
@@ -217,7 +239,10 @@ export function getOverdueDays(booking, now = new Date()) {
 }
 
 export function formatLate(booking, now = new Date()) {
-  const minutes = Math.max(0, Math.floor((now.getTime() - getDueTime(booking)) / 60000));
+  const minutes = Math.max(
+    0,
+    Math.floor((now.getTime() - getDueTime(booking)) / 60000),
+  );
   const days = Math.floor(minutes / 1440);
   const hours = Math.floor((minutes % 1440) / 60);
   if (minutes < 1) return "0 menit";
@@ -246,22 +271,39 @@ export function findSimilarUnits(units, bookings, booking) {
       u.active &&
       u.availability_status !== "maintenance" &&
       u.seats >= wanted.seats &&
-      !findFleetConflict(bookings, { ...booking, unit_id: u.unit_id }, u)
+      !findFleetConflict(bookings, { ...booking, unit_id: u.unit_id }, u),
   );
-  const score = (u) => (u.category_id === wanted.category_id ? 0 : 2) + (u.transmission === wanted.transmission ? 0 : 1);
+  const score = (u) =>
+    (u.category_id === wanted.category_id ? 0 : 2) +
+    (u.transmission === wanted.transmission ? 0 : 1);
   return free
-    .sort((a, b) => score(a) - score(b) || Math.abs(a.price - wanted.price) - Math.abs(b.price - wanted.price))
+    .sort(
+      (a, b) =>
+        score(a) - score(b) ||
+        Math.abs(a.price - wanted.price) - Math.abs(b.price - wanted.price),
+    )
     .slice(0, 3);
 }
 
-export function buildOfferWhatsAppUrl(businessName, booking, wantedName, offer, offerTotal = null) {
+export function buildOfferWhatsAppUrl(
+  businessName,
+  booking,
+  wantedName,
+  offer,
+  offerTotal = null,
+) {
   const isHourly = booking.duration_unit === "hour";
   const qty = Number(booking.duration_value) || Number(booking.duration) || 1;
-  const rate = isHourly ? Number(offer.hourly_price) || 0 : Number(offer.price) || 0;
+  const rate = isHourly
+    ? Number(offer.hourly_price) || 0
+    : Number(offer.price) || 0;
   const total = offerTotal ?? (rate > 0 ? rate * qty : 0);
   const period = isHourly
     ? `${booking.start_datetime || booking.start_date} s/d ${booking.end_datetime || booking.end_date}`
     : `${booking.start_date} s/d ${booking.end_date}`;
   const message = `Halo ${booking.customer_name}, kami dari ${businessName}. Terima kasih sudah memesan ${wantedName} untuk ${period}. Kami menawarkan unit pengganti ${offer.unit_name} (${offer.transmission || "-"}, ${offer.seats || "-"} kursi) dengan estimasi ${total > 0 ? formatRupiah(total) : "Hubungi kami"}. Ketersediaan unit dikonfirmasi admin sebelum pembayaran. Apakah berkenan?`;
-  return buildCustomerWhatsAppUrl(businessName, booking, wantedName).split("?")[0] + `?text=${encodeURIComponent(message)}`;
+  return (
+    buildCustomerWhatsAppUrl(businessName, booking, wantedName).split("?")[0] +
+    `?text=${encodeURIComponent(message)}`
+  );
 }

@@ -42,9 +42,6 @@ export default function GoogleReviewsSection() {
       aria-labelledby="ulasan-google-heading"
     >
       <div className="text-center mb-8">
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-text mb-2">
-          <Star className="w-4 h-4 fill-current" /> Ulasan Google Maps
-        </span>
         <h2
           id="ulasan-google-heading"
           className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink"
@@ -62,10 +59,7 @@ export default function GoogleReviewsSection() {
           <div className="text-5xl font-extrabold leading-none text-ink">
             {GOOGLE_MAPS_PLACE.rating.toFixed(1).replace(".", ",")}
           </div>
-          <RatingStars
-            rating={GOOGLE_MAPS_PLACE.rating}
-            className="mt-2.5"
-          />
+          <RatingStars rating={GOOGLE_MAPS_PLACE.rating} className="mt-2.5" />
           <div className="text-xs text-ink-muted mt-2">
             {total} ulasan di Google Maps
           </div>
@@ -160,10 +154,6 @@ export default function GoogleReviewsSection() {
           </article>
         ))}
       </div>
-
-      <p className="text-[11px] text-ink-subtle text-center mt-4">
-        Data ulasan diambil dari Google Maps pada {GOOGLE_MAPS_PLACE.updatedAt}.
-      </p>
     </section>
   );
 }

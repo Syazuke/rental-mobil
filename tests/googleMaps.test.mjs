@@ -38,7 +38,7 @@ test("ulasan Google Maps tampil di beranda dengan data lengkap", () => {
   assert.match(home, /<GoogleReviewsSection \/>/);
 });
 
-test("galeri foto Google Maps tampil di section lokasi", () => {
+test("peta lokasi memakai embed place resmi Google Maps agar datanya dinamis", () => {
   const data = read("src/lib/data/googleMaps.js");
   for (let i = 1; i <= 9; i++) {
     assert.match(data, new RegExp(`/images/google-maps/foto-${i}\\.jpg`));
@@ -48,12 +48,23 @@ test("galeri foto Google Maps tampil di section lokasi", () => {
       `foto-${i}.jpg harus ada`,
     );
   }
-  const photos = read("src/features/landing/GoogleMapsPhotos.jsx");
-  assert.match(photos, /GOOGLE_MAPS_PHOTOS/);
+  const location = read("src/lib/utils/location.js");
+  assert.match(location, /lat:\s*-7\.3442019/);
+  assert.match(location, /lng:\s*108\.141928/);
+  assert.match(location, /google\.com\/maps\/embed\?pb=/);
+  assert.match(location, /0x2e6f55006c281249%3A0x88b44697f4ba6c5d/);
+  assert.match(location, /!2sRental%20mobil%20%26%20motor%20Cv\.Arshaka/);
+  const map = read("src/components/shared/LocationMap.jsx");
+  assert.match(map, /RENTAL_LOCATION\.embedUrl/);
+  assert.match(map, /<iframe/);
+  assert.match(map, /allowFullScreen/);
+  assert.equal(map.includes("GOOGLE_MAPS_PLACE"), false);
+  assert.equal(map.includes("Pin Lokasi Presisi"), false);
+  assert.equal(map.includes("mapEmbedUrl"), false);
+  assert.equal(map.includes("leaflet"), false);
+  assert.equal(map.includes("tile.openstreetmap.org"), false);
+  assert.equal(map.includes("arcgisonline"), false);
   const home = read("src/app/(public)/page.js");
-  assert.match(
-    home,
-    /import GoogleMapsPhotos from "@\/features\/landing\/GoogleMapsPhotos"/,
-  );
-  assert.match(home, /<GoogleMapsPhotos \/>/);
+  assert.match(home, /import LocationMap from "@\/components\/shared\/LocationMap"/);
+  assert.match(home, /<LocationMap/);
 });

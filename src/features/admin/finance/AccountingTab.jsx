@@ -5,17 +5,27 @@ import { buildJournal, buildStatements, COA } from "@/lib/domain/akuntansi";
 import { api } from "@/lib/utils/api";
 import { formatRupiah as rp, todayISO } from "@/lib/utils/format";
 import AssetsSection from "./AssetsSection";
-import { Card, FIELD, PageHeader, Stat, Table } from "../components/ui";
+import { BUTTON, Card, FIELD, PageHeader, Stat, Table } from "../components/ui";
 
 export default function AccountingTab({ bookings, showToast }) {
   const [data, setData] = useState(null);
   const [month, setMonth] = useState(todayISO().slice(0, 7));
   const [account, setAccount] = useState(1101);
 
-  const load = () => api("/api/admin/finance").then(setData).catch((e) => showToast(e.message, "error"));
-  useEffect(() => { load(); }, [showToast]);
+  const [error, setError] = useState("");
 
-  if (!data) return <p className="text-ink-muted">Memuat...</p>;
+  const load = () => api("/api/admin/finance").then((d) => { setData(d); setError(""); }).catch((e) => { setError(e.message); showToast(e.message, "error"); });
+  useEffect(() => { load(); }, []);
+
+  if (!data) {
+    if (!error) return <p className="text-ink-muted">Memuat...</p>;
+    return (
+      <div role="alert" className="space-y-3">
+        <p className="text-danger-text">{error}</p>
+        <button type="button" onClick={load} className={BUTTON}>Coba lagi</button>
+      </div>
+    );
+  }
 
   const journal = buildJournal({ rows: data.rows, bookings, extras: data.extras, assets: data.assets });
   const s = buildStatements(journal, month, bookings);

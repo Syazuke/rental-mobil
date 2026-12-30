@@ -46,3 +46,8 @@ test("periode tanpa transaksi", () => {
   const l = run("2027-01-05");
   assert.deepEqual([l.in, l.out, l.opening, l.closing], [0, 0, 15241452, 15241452]);
 });
+
+test("keterangan sewa per jam memakai jam, bukan hari", () => {
+  const l = buildLedger({ rows: [t("2026-12-10", "DP", "Tunai", 1000, { booking_id: "J" })], bookings: [{ booking_id: "J", customer_name: "Ani", duration: 1, duration_unit: "hour", duration_value: 5, estimated_price: 1000, booking_status: "Confirmed" }], from: "2026-12-10", to: "2026-12-10" });
+  assert.equal(l.entries[0].label, "Ani, 5 jam");
+});

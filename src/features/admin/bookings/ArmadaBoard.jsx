@@ -16,7 +16,7 @@ const STATES = {
 export default function ArmadaBoard({ units, bookings, now, onOpenDetail }) {
   const stamp = new Date(now || Date.now()).toLocaleString("sv-SE", { timeZone: "Asia/Jakarta" }).slice(0, 16);
   const [month, setMonth] = useState(stamp.slice(0, 7));
-  const vehicles = units.flatMap((u) => (u.vehicles || []).map((v) => ({ ...v, name: u.unit_name })));
+  const vehicles = units.flatMap((u) => (u.vehicles || []).map((v) => ({ ...v, name: u.unit_name, off: !u.active || u.availability_status === "maintenance" })));
   const board = buildBoard({ vehicles, bookings, month, now: stamp });
   const today = stamp.slice(0, 10);
 

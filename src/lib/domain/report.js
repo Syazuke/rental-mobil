@@ -1,5 +1,6 @@
 import * as XLSX from "xlsx-js-style";
 import { getStatusLabel } from "@/lib/domain/status";
+import { durationLabel } from "@/lib/domain/rental";
 
 const HEADERS = [
   "No",
@@ -9,7 +10,7 @@ const HEADERS = [
   "Unit",
   "Mulai",
   "Selesai",
-  "Durasi (Hari)",
+  "Durasi",
   "Estimasi Biaya",
   "Status Sewa",
   "Status Perbaikan",
@@ -216,7 +217,7 @@ export function buildReportRows(bookings, units) {
       unit_name: unit ? unit.unit_name : b.unit_id || "-",
       start_date: b.start_date || "-",
       end_date: b.end_date || "-",
-      duration: Number(b.duration) || 0,
+      duration: durationLabel(b),
       estimated_price: Number(b.estimated_price) || 0,
       rental_status: done ? "Selesai" : "Belum Selesai",
       repair_status: repaired ? "Sudah Diperbaiki" : "Belum Diperbaiki",

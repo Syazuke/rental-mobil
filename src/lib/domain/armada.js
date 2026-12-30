@@ -49,7 +49,7 @@ export function buildBoard({ vehicles, bookings, month, now }) {
   });
 
   const open = spans.filter((s) => s.b.booking_status !== "Completed");
-  const busy = new Set(spans.filter((s) => covers(s, today)).map((s) => plateKey(s.b.plate_number)));
+  const busy = new Set(spans.filter((s) => covers(s, today) && !(s.b.booking_status === "Completed" && s.end <= now)).map((s) => plateKey(s.b.plate_number)));
 
   return {
     days,
@@ -61,7 +61,7 @@ export function buildBoard({ vehicles, bookings, month, now }) {
       departing: open.filter((s) => !s.running && s.b.booking_status === "Confirmed" && s.b.start_date === today).map((s) => s.b),
       returning: open.filter((s) => s.running && !s.late && s.b.end_date === today).map((s) => s.b),
       late: open.filter((s) => s.late).map((s) => s.b),
-      free: vehicles.filter((v) => !busy.has(plateKey(v.plate))),
+      free: vehicles.filter((v) => !v.off && !busy.has(plateKey(v.plate))),
     },
   };
 }

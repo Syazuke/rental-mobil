@@ -15,7 +15,7 @@ const FUNDING = ["Setoran Owner", "Ambil Owner", "Angsuran Kendaraan"];
 const RECEIPTS = ["DP", "Pelunasan"];
 const REFUNDS = ["Pengembalian DP", "Pengembalian Lebih Bayar"];
 
-export function buildJournal({ rows, bookings = [], extras = [], assets = [], until = new Date().toISOString().slice(0, 7) }) {
+export function buildJournal({ rows, bookings = [], extras = [], assets = [], until = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }).slice(0, 7) }) {
   const events = rows.filter((r) => !r.cancel_reason).map((r) => ({ date: r.trx_date, order: 1, id: r.id, row: r }));
   for (const b of bookings) {
     if (b.booking_status === "Completed") events.push({ date: b.returned_at?.slice(0, 10) || b.end_date, order: 0, id: 0, booking: b });

@@ -78,11 +78,10 @@ export async function saveAreaPage(body = {}) {
     }
 
     const contentHash = hashAreaContent(validation.data);
-    const sameContent = Boolean(current && current.confirmed_content_hash === contentHash);
     const confirmed = wantsConfirmation;
     const confirmedSource = confirmed ? source : "";
     const confirmedAt = confirmed
-      ? sameContent && current?.client_confirmed && current.confirmed_content_hash === contentHash && current.client_confirmation_source === source
+      ? current?.client_confirmed && current.confirmed_content_hash === contentHash && current.client_confirmation_source === source
         ? current.client_confirmed_at
         : new Date()
       : null;

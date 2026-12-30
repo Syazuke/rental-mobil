@@ -75,6 +75,8 @@ async function saveUnit(body, admin) {
   }
 
   return transaction(async (conn) => {
+    const [[category]] = await conn.execute("SELECT category_id FROM categories WHERE category_id = ?", [Number(body.category_id) || 0]);
+    if (!category) throw new HttpError(400, "Pilih kategori yang valid.");
     if (body.unit_id) {
       const unitId = text(body.unit_id, 20);
       const [[unit]] = await conn.execute(
@@ -115,15 +117,12 @@ async function saveUnit(body, admin) {
     const [existing] = await conn.execute("SELECT slug FROM units");
     const slug = uniqueSlug(name, existing.map((row) => row.slug));
     const unitId = `UNT-${String((Number(last.n) || 0) + 1).padStart(3, "0")}`;
-    const insertColumns = ["unit_id", "slug", ...columns];
-    const insertValues = [unitId, slug, ...values];
+    const defaults = { images: JSON.stringify([image]), range_km: "550 km" };
+    if (!columns.includes("features")) Object.assign(defaults, { doors: 4, ac: "Ya", features: JSON.stringify(["ABS", "Airbag", "AC Digital", "Bluetooth Audio"]) });
+    const insertColumns = ["unit_id", "slug", ...columns, ...Object.keys(defaults)];
     await conn.execute(
-      `INSERT INTO units (${insertColumns.join(", ")}, images, doors, ac, range_km, features) VALUES (${insertColumns.map(() => "?").join(", ")}, ?, 4, 'Ya', '550 km', ?)`,
-      [
-        ...insertValues,
-        JSON.stringify([image]),
-        JSON.stringify(["ABS", "Airbag", "AC Digital", "Bluetooth Audio"]),
-      ],
+      `INSERT INTO units (${insertColumns.join(", ")}) VALUES (${insertColumns.map(() => "?").join(", ")})`,
+      [unitId, slug, ...values, ...Object.values(defaults)],
     );
     return { unit_id: unitId };
   });

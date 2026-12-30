@@ -39,7 +39,7 @@ export const PATCH = handle(async (request, { params }) => {
       address: text(body.address, 255),
       plate_number: text(body.plate_number, 15).toUpperCase(),
       driver_name: text(body.driver_name, 100),
-      estimated_price: Number(body.estimated_price ?? b.estimated_price),
+      estimated_price: Number((body.estimated_price === "" ? null : body.estimated_price) ?? b.estimated_price),
       source: text(body.source, 20),
       source_detail: text(body.source_detail, 100),
       damage_note: text(body.damage_note, 500),

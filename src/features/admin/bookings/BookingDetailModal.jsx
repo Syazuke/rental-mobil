@@ -1,5 +1,6 @@
 "use client";
 
+import { durationLabel } from "@/lib/domain/rental";
 import { useState } from "react";
 import { AlarmClock, MessageCircle, Repeat, Wrench, X } from "lucide-react";
 import { buildCustomerWhatsAppUrl, buildOfferWhatsAppUrl, findSimilarUnits, formatLate, formatTarif, getOverdueDays, isPartnerBooking } from "@/lib/utils/format";
@@ -164,9 +165,7 @@ export default function BookingDetailModal({
             <div className="flex justify-between gap-4">
               <span className="text-ink-muted">Periode</span>
               <span className="font-semibold text-right">
-                {durationUnit === "hour"
-                  ? `${booking.start_date} s/d ${booking.end_date} (${durationValue} jam)`
-                  : `${booking.start_date} s/d ${booking.end_date} (${durationValue} hari)`}
+                {booking.start_date} s/d {booking.end_date} ({durationLabel(booking)})
               </span>
             </div>
             <div className="flex justify-between gap-4"><span className="text-ink-muted">Lokasi</span><span className="font-semibold">{booking.pickup_location || "-"}</span></div>

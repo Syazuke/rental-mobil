@@ -16,30 +16,34 @@ import {
 import { DEFAULT_UNIT_IMAGE } from "@/lib/utils/constants";
 
 export const ADMIN_NAV_ITEMS = [
-  { group: "Operasional", id: "overview", icon: LayoutDashboard, label: "Overview", shortLabel: "Overview" },
-  { id: "bookings", icon: CalendarCheck2, label: "Manajemen Booking", shortLabel: "Booking" },
-  { id: "board", icon: CalendarRange, label: "Papan Armada", shortLabel: "Papan" },
-  { id: "garage", icon: CarFront, label: "Garasi", shortLabel: "Garasi" },
-  { id: "units", icon: CarFront, label: "Manajemen Unit", shortLabel: "Unit" },
-  { id: "evaluation", icon: BarChart3, label: "Evaluasi Mobil", shortLabel: "Evaluasi" },
+  { group: "Operasional", id: "overview", icon: LayoutDashboard, label: "Hari Ini", shortLabel: "Hari Ini" },
+  { id: "bookings", icon: CalendarCheck2, label: "Booking", shortLabel: "Booking" },
+  { id: "board", icon: CalendarRange, label: "Armada", shortLabel: "Armada" },
+  { group: "Katalog", id: "units", icon: CarFront, label: "Unit", shortLabel: "Unit" },
   { id: "categories", icon: Tags, label: "Kategori", shortLabel: "Kategori" },
-  { group: "Keuangan", id: "finance", ownerOnly: true, icon: Wallet, label: "Ringkasan & Grafik", shortLabel: "Ringkasan" },
-  { id: "accounting", ownerOnly: true, icon: BookOpen, label: "Akuntansi", shortLabel: "Akuntansi" },
-  { id: "transactions", icon: ArrowLeftRight, label: "Transaksi", shortLabel: "Transaksi" },
-  { id: "books", icon: BookOpen, label: "Laporan & Buku Besar", shortLabel: "Buku" },
+  { group: "Keuangan", id: "transactions", icon: ArrowLeftRight, label: "Transaksi", shortLabel: "Transaksi" },
   { id: "bills", icon: Receipt, label: "Tagihan & Rekanan", shortLabel: "Tagihan" },
+  { id: "finance", report: true, ownerOnly: true, icon: Wallet, label: "Ringkasan & Grafik", shortLabel: "Ringkasan" },
+  { id: "books", report: true, icon: BookOpen, label: "Laporan & Buku Besar", shortLabel: "Buku Besar" },
+  { id: "accounting", report: true, ownerOnly: true, icon: BookOpen, label: "Akuntansi", shortLabel: "Akuntansi" },
+  { id: "evaluation", report: true, icon: BarChart3, label: "Evaluasi Mobil", shortLabel: "Evaluasi Mobil" },
   { id: "payroll", ownerOnly: true, icon: Banknote, label: "Penggajian", shortLabel: "Gaji" },
-  { group: "Pengaturan", id: "areas", icon: MapPinned, label: "Halaman Area", shortLabel: "Area" },
+  { group: "Website", id: "areas", icon: MapPinned, label: "Halaman Area", shortLabel: "Area" },
   { id: "content", icon: Settings, label: "Konten Bisnis", shortLabel: "Konten" },
 ];
 
 export const FINANCE_TABS = ["finance", "transactions", "books", "bills", "payroll"];
 
+const allowed = (role) => ADMIN_NAV_ITEMS.filter((item) => role === "owner" || !item.ownerOnly);
+
+export const getReportTabs = (role) => allowed(role).filter((item) => item.report);
+
+// Semua halaman laporan diwakili satu menu "Laporan" di sidebar.
 export function getNavItems(role) {
-  if (role === "owner") return ADMIN_NAV_ITEMS;
-  return ADMIN_NAV_ITEMS.filter((item) => !item.ownerOnly).map((item) =>
-    item.id === "transactions" ? { ...item, group: "Keuangan" } : item,
-  );
+  const first = getReportTabs(role)[0];
+  return allowed(role)
+    .filter((item) => !item.report || item === first)
+    .map((item) => (item === first ? { ...item, icon: BarChart3, label: "Laporan", shortLabel: "Laporan" } : item));
 }
 
 export const PRESET_IMAGES = [

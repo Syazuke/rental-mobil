@@ -10,7 +10,7 @@ import AdminSidebar from "@/features/admin/components/AdminSidebar";
 import { getDueTime } from "@/lib/utils/format";
 import OverdueAlert from "@/features/admin/components/OverdueAlert";
 import OverviewTab from "@/features/admin/overview/OverviewTab";
-import GarageTab from "@/features/admin/units/GarageTab";
+import ArmadaTab from "@/features/admin/units/ArmadaTab";
 import UnitsTab from "@/features/admin/units/UnitsTab";
 import BookingsTab from "@/features/admin/bookings/BookingsTab";
 import CategoriesTab from "@/features/admin/units/CategoriesTab";
@@ -18,10 +18,9 @@ import ContentTab from "@/features/admin/overview/ContentTab";
 import AreaPagesTab from "@/features/admin/areas/AreaPagesTab";
 import AreaPageFormModal from "@/features/admin/areas/AreaPageFormModal";
 import FinanceTab from "@/features/admin/finance/FinanceTab";
-import ArmadaBoard from "@/features/admin/bookings/ArmadaBoard";
 import AccountingTab from "@/features/admin/finance/AccountingTab";
 import EvaluationTab from "@/features/admin/finance/EvaluationTab";
-import { ADMIN_NAV_ITEMS, FINANCE_TABS, getNavItems } from "@/features/admin/adminConfig";
+import { ADMIN_NAV_ITEMS, FINANCE_TABS, getNavItems, getReportTabs } from "@/features/admin/adminConfig";
 import UnitFormModal from "@/features/admin/units/UnitFormModal";
 import BookingDetailModal from "@/features/admin/bookings/BookingDetailModal";
 import { AdminSkeleton } from "@/components/ui/Skeletons";
@@ -197,6 +196,8 @@ export default function AdminDashboardPage() {
   }
 
   const navItems = getNavItems(role);
+  const reportTabs = getReportTabs(role);
+  const inReports = reportTabs.some((item) => item.id === tab);
 
   return (
     <div
@@ -206,7 +207,7 @@ export default function AdminDashboardPage() {
       <AdminSidebar
         business={business}
         items={navItems}
-        tab={tab}
+        tab={inReports ? reportTabs[0].id : tab}
         onSelectTab={setTab}
         pendingCount={stats.pendingCount}
         overdueCount={stats.overdueCount}
@@ -230,6 +231,16 @@ export default function AdminDashboardPage() {
             onOpenDetail={setDetailBookingId}
           />
 
+          {inReports && (
+            <div className="flex gap-1 overflow-x-auto bg-surface border border-line rounded-xl p-1 mb-4 w-fit max-w-full">
+              {reportTabs.map((item) => (
+                <button key={item.id} type="button" aria-pressed={tab === item.id} onClick={() => setTab(item.id)} className={`whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold cursor-pointer ${tab === item.id ? "bg-brand text-brand-fg" : "text-ink-muted"}`}>
+                  {item.shortLabel}
+                </button>
+              ))}
+            </div>
+          )}
+
           {tab === "overview" && (
             <OverviewTab
               units={units}
@@ -241,7 +252,6 @@ export default function AdminDashboardPage() {
             />
           )}
 
-          {tab === "garage" && <GarageTab />}
 
           {tab === "units" && (
             <UnitsTab
@@ -266,7 +276,7 @@ export default function AdminDashboardPage() {
             />
           )}
 
-          {tab === "board" && <ArmadaBoard units={units} bookings={bookings} now={now} onOpenDetail={setDetailBookingId} />}
+          {tab === "board" && <ArmadaTab units={units} bookings={bookings} now={now} onOpenDetail={setDetailBookingId} />}
 
           {tab === "accounting" && role === "owner" && <AccountingTab bookings={bookings} showToast={showToast} />}
 
@@ -301,7 +311,7 @@ export default function AdminDashboardPage() {
 
           {tab === "evaluation" && <EvaluationTab units={units} bookings={bookings} getCategoryName={getCategoryName} />}
 
-          {FINANCE_TABS.includes(tab) && navItems.some((item) => item.id === tab) && (
+          {FINANCE_TABS.includes(tab) && (inReports || navItems.some((item) => item.id === tab)) && (
             <FinanceTab
               section={tab}
               role={role}

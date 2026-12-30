@@ -34,7 +34,7 @@ export default function GarageTab() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Garasi" />
+      <PageHeader title="Data kendaraan" />
       <form onSubmit={submit} className="bg-surface border border-line rounded-2xl p-4 grid sm:grid-cols-2 xl:grid-cols-4 gap-3 text-xs text-ink-muted">
         <label className="grid gap-1">Plat nomor<input required disabled={!isNew} value={form.plate} onChange={set("plate")} className={FIELD} /></label>
         <label className="grid gap-1">Model unit<select required value={form.unit_id} onChange={set("unit_id")} className={FIELD}><option value="">Pilih</option>{units.map((u) => <option key={u.unit_id} value={u.unit_id}>{u.unit_name}</option>)}</select></label>

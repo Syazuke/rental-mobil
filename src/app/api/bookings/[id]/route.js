@@ -6,6 +6,7 @@ import { parseBusinessData } from "@/lib/domain/business";
 import { isPartner, paidOf } from "@/lib/server/schedule";
 import { assertCapacity, overlapping } from "@/lib/server/fleet";
 import { assertBookingOpen } from "@/lib/server/period";
+import { billing } from "@/lib/domain/finance";
 
 const STATUSES = ["Confirmed", "Rejected", "Cancelled", "Completed"];
 
@@ -118,6 +119,12 @@ export const PATCH = handle(async (request, { params }) => {
 
     if (body.status === "Cancelled" && booking.picked_up_at) ownerOnly(admin, "membatalkan sewa yang sudah berjalan");
     if (body.status === "Completed" && !booking.picked_up_at) ownerOnly(admin, "menutup sewa yang belum pernah dimulai");
+    if (body.status === "Completed" && admin.role !== "owner") {
+      const [rows] = await conn.execute("SELECT * FROM finance_transactions WHERE booking_id = ? AND cancel_reason IS NULL", [id]);
+      const [extras] = await conn.execute("SELECT * FROM finance_booking_extras WHERE booking_id = ?", [id]);
+      const { due } = billing(booking, rows, extras);
+      if (due > 0) throw new HttpError(409, `Sisa tagihan Rp${due.toLocaleString("id-ID")} belum dibayar. Catat pembayarannya dulu, atau minta Owner menutup sewa ini.`);
+    }
 
     const partner =
       body.status === "Confirmed" &&

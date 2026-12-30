@@ -68,7 +68,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const PAGE = 10;
 export const shortDate = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
-export function Table({ title, head, rows }) {
+export function Table({ title, description, head, rows }) {
   const [query, setQuery] = useState("");
   const [all, setAll] = useState(false);
   const needle = query.trim().toLowerCase();
@@ -80,6 +80,7 @@ export function Table({ title, head, rows }) {
   return (
     <Card
       title={title}
+      description={description}
       action={rows.length > PAGE && <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari di tabel" aria-label={`Cari di ${title}`} className={`${FIELD} sm:w-56`} />}
     >
       {shown.length > 0 && (

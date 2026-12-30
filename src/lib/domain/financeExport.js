@@ -4,6 +4,7 @@ import { billing, cashSign, EXPENSES, OLD_DP, payTotal, periodsOf, INCOME as INC
 const OIN = OTHER_IN.filter((c) => c !== "Saldo Awal");
 const MONEY = "#,##0;(#,##0);-";
 
+const inputBy = (rows) => [...new Set(rows.map((r) => r.created_by).filter(Boolean))].join(", ");
 const column = (i) => XLSX.utils.encode_col(i);
 const serial = (d) => Date.parse(d) / 86400000 + 25569;
 const day = (d) => ({ t: "n", v: serial(d), z: "dd/mm/yyyy" });
@@ -28,10 +29,10 @@ export function buildFinanceWorkbook({ role, rows: allRows, bookings, month, bus
   const col = (c) => `Transaksi!$${c}$5:$${c}$${end}`;
   const active = list.filter((r) => !r.cancel_reason);
 
-  const trx = [[title("Buku Transaksi")], [businessName], [], head(["No.", "Tanggal", "Kategori", "Kode Booking", "Keterangan", "Metode", "Masuk", "Keluar", "Tanpa Uang", "Diinput", "Status", "Alasan Batal"])];
+  const trx = [[title("Buku Transaksi")], [businessName], [], head(["No.", "Tanggal", "Kategori", "Kode Booking", "Keterangan", "Metode", "Masuk", "Keluar", "Tanpa Uang", "Diinput Oleh", "Status", "Alasan Batal", "Waktu Input", "Dibatalkan Oleh"])];
   for (const r of list) {
     const sign = cashSign(r.category);
-    trx.push([`TR-${String(r.id).padStart(3, "0")}`, day(r.trx_date), r.category, r.booking_id || "", r.description, r.method, sign > 0 ? num(r.amount) : "", sign < 0 ? num(r.amount) : "", sign === 0 ? num(r.amount) : "", r.created_by, r.cancel_reason ? "Batal" : "Aktif", r.cancel_reason || ""]);
+    trx.push([`TR-${String(r.id).padStart(3, "0")}`, day(r.trx_date), r.category, r.booking_id || "", r.description, r.method, sign > 0 ? num(r.amount) : "", sign < 0 ? num(r.amount) : "", sign === 0 ? num(r.amount) : "", r.created_by, r.cancel_reason ? "Batal" : "Aktif", r.cancel_reason || "", r.created_at ? String(r.created_at) : "", r.cancelled_by || ""]);
   }
 
   const part = (c, cat, extra) => `SUMIFS(${col(c)},${col("K")},"Aktif",${col("C")},"${cat}"${extra})`;
@@ -65,13 +66,13 @@ export function buildFinanceWorkbook({ role, rows: allRows, bookings, month, bus
   const books = [[title("Buku Besar")], [businessName], []];
   const closing = {};
   for (const [name, method] of [["Kas Tunai", "Tunai"], ["Bank", "Transfer"]]) {
-    books.push([name], head(["Tanggal", "No.", "Keterangan", "Debit", "Kredit", "Saldo"]));
+    books.push([name], head(["Tanggal", "No.", "Keterangan", "Debit", "Kredit", "Saldo", "Diinput Oleh"]));
     let balance = opening(method);
     books.push([day(date(1)), "Awal", "Saldo awal", num(balance), "", num(balance, `D${books.length + 1}`)]);
     for (const r of active.filter((x) => x.method === method && !isOpening(x))) {
       const n = books.length + 1;
       balance += signed(r);
-      books.push([day(r.trx_date), `TR-${String(r.id).padStart(3, "0")}`, r.description || r.category, signed(r) > 0 ? num(r.amount) : "", signed(r) < 0 ? num(r.amount) : "", num(balance, `F${n - 1}+N(D${n})-N(E${n})`)]);
+      books.push([day(r.trx_date), `TR-${String(r.id).padStart(3, "0")}`, r.description || r.category, signed(r) > 0 ? num(r.amount) : "", signed(r) < 0 ? num(r.amount) : "", num(balance, `F${n - 1}+N(D${n})-N(E${n})`), r.created_by || ""]);
     }
     closing[method] = { value: balance, ref: `Buku_Besar!F${books.length}` };
     books.push([]);
@@ -91,7 +92,7 @@ export function buildFinanceWorkbook({ role, rows: allRows, bookings, month, bus
     ["Total pengeluaran", num(s.spent, `Rekap!${column(4 + EXPENSES.length)}5`)],
     ["SELISIH KAS OPERASIONAL", num(profit, `B13-B${14 + EXPENSES.length}`)]];
 
-  const orders = [[title("Pesanan dan Tagihan")], [businessName], [], head(["Kode", "Penyewa", "Unit", "Status", "Mulai", "Selesai", "Harga", "Total Tagihan", "Dibayar", "Sisa", "Denda / Tambahan", "Tarif Rekanan", "Utang Rekanan", "Catatan"])];
+  const orders = [[title("Pesanan dan Tagihan")], [businessName], [], head(["Kode", "Penyewa", "Unit", "Status", "Mulai", "Selesai", "Harga", "Total Tagihan", "Dibayar", "Sisa", "Denda / Tambahan", "Tarif Rekanan", "Utang Rekanan", "Catatan", "Pembayaran Diinput Oleh"])];
   for (const b of bookings) {
     const n = orders.length + 1;
     const bill = billing(b, list, extras);
@@ -99,25 +100,25 @@ export function buildFinanceWorkbook({ role, rows: allRows, bookings, month, bus
     orders.push([b.booking_id, b.customer_name, b.unit_id, b.booking_status, day(b.start_date), day(b.end_date), num(b.estimated_price),
       num(bill.total, `IF(OR(D${n}="Confirmed",D${n}="Completed"),G${n}+K${n},IF(D${n}="Pending",0,I${n}))`),
       num(bill.paid, `${total("G", INC, match)}+${part("I", OLD_DP, match)}-(${total("H", REF, match)})`),
-      num(bill.due, `MAX(0,H${n}-I${n})`), num(bill.extra), num(bill.partnerCost), num(bill.owed, `IF(OR(D${n}="Cancelled",D${n}="Rejected"),0,MAX(0,L${n}-${part("H", "Sewa unit rekanan", match)}))`), bill.note]);
+      num(bill.due, `MAX(0,H${n}-I${n})`), num(bill.extra), num(bill.partnerCost), num(bill.owed, `IF(OR(D${n}="Cancelled",D${n}="Rejected"),0,MAX(0,L${n}-${part("H", "Sewa unit rekanan", match)}))`), bill.note, inputBy(active.filter((r) => r.booking_id === b.booking_id))]);
   }
 
-  const pay = [[title("Penggajian")], [businessName], [], head(["Nama", "Gaji", "Tunjangan", "Bonus", "Potongan", "Total", "Status", "Tanggal Bayar", "Honor Jalan"])];
+  const pay = [[title("Penggajian")], [businessName], [], head(["Nama", "Gaji", "Tunjangan", "Bonus", "Potongan", "Total", "Status", "Tanggal Bayar", "Honor Jalan", "Diinput Oleh", "Dibayar Oleh"])];
   for (const p of payroll.filter((x) => x.period === month)) {
     const n = pay.length + 1;
     const trxRow = active.find((r) => r.id === p.trx_id);
-    pay.push([p.name, num(p.salary), num(p.allowance), num(p.bonus), num(p.deduction), num(payTotal(p), `B${n}+C${n}+D${n}-E${n}+I${n}`), trxRow ? "Dibayar" : "Menunggu", trxRow ? day(trxRow.trx_date) : "", num(p.driver_pay || 0)]);
+    pay.push([p.name, num(p.salary), num(p.allowance), num(p.bonus), num(p.deduction), num(payTotal(p), `B${n}+C${n}+D${n}-E${n}+I${n}`), trxRow ? "Dibayar" : "Menunggu", trxRow ? day(trxRow.trx_date) : "", num(p.driver_pay || 0), p.input_by || "", trxRow?.created_by || ""]);
   }
 
   const wb = XLSX.utils.book_new();
   const add = (name, data, widths) => XLSX.utils.book_append_sheet(wb, sheet(data, widths), name);
   if (owner) add("Ringkasan", summary, [34, 18]);
-  add("Transaksi", trx, [10, 12, 24, 14, 30, 10, 14, 14, 20, 12, 8, 24]);
-  add("Pesanan", orders, [14, 22, 10, 12, 12, 12, 14, 14, 14, 14, 16, 14, 14, 36]);
+  add("Transaksi", trx, [10, 12, 24, 14, 30, 10, 14, 14, 20, 16, 8, 24, 20, 18]);
+  add("Pesanan", orders, [14, 22, 10, 12, 12, 12, 14, 14, 14, 14, 16, 14, 14, 36, 24]);
   if (owner) {
-    add("Gaji", pay, [22, 14, 14, 14, 14, 14, 12, 14]);
+    add("Gaji", pay, [22, 14, 14, 14, 14, 14, 12, 14, 14, 16, 16]);
     add("Rekap", rekap, [12, 12, 12, ...Array(EXPENSES.length + 5).fill(18)]);
-    add("Buku_Besar", books, [12, 10, 32, 14, 14, 14]);
+    add("Buku_Besar", books, [12, 10, 32, 14, 14, 14, 16]);
   }
   return wb;
 }

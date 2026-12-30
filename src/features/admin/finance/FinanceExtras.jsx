@@ -32,17 +32,18 @@ export default function FinanceExtras({ section, bookings, rows, extras, payroll
           <Field label="Booking">
             <select required value={extra.booking_id} onChange={(e) => pick(e.target.value)} className={FIELD}>
               <option value="">Pilih booking</option>
-              {bookings.map((b) => <option key={b.booking_id} value={b.booking_id}>{b.booking_id} · {b.customer_name}</option>)}
+              {bookings.filter((b) => !["Cancelled", "Rejected"].includes(b.booking_status)).map((b) => <option key={b.booking_id} value={b.booking_id}>{b.booking_id} · {b.customer_name}</option>)}
             </select>
           </Field>
           {number(extra, setExtra, "extra", "Total denda / tambahan")}
-          {number(extra, setExtra, "partner_cost", "Tarif rekanan")}
+          {owner && number(extra, setExtra, "partner_cost", "Tarif rekanan")}
           <Field label="Catatan"><input value={extra.note} onChange={(e) => setExtra({ ...extra, note: e.target.value })} className={FIELD} /></Field>
           <div className="sm:col-span-2 xl:col-span-4 flex justify-end"><button className={BUTTON}>Simpan tambahan</button></div>
         </form>
       </Card>
       <Table
         title="Denda, Tambahan, dan Utang Rekanan"
+        description="Semua periode."
         head={["Booking", "Penyewa", "Denda / Tambahan", "Tarif Rekanan", "Utang Rekanan", "Catatan"]}
         rows={partners.map((b) => ({ key: b.booking_id, cells: [b.booking_id, b.customer_name, formatRupiah(b.extra), formatRupiah(b.partnerCost), formatRupiah(b.owed), b.note] }))}
       />

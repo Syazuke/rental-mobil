@@ -23,11 +23,16 @@ export default function OverdueAlert({ overdueBookings, units, business, now, on
 
   return (
     <div className="mb-6 rounded-2xl border border-danger-border bg-danger-soft p-3 sm:p-4">
-      <button onClick={() => setOpen(!open)} aria-expanded={open} className="w-full flex items-center gap-3 cursor-pointer">
+      <div className="flex items-center gap-3">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex-1 min-w-0 flex items-center gap-3 cursor-pointer">
         <BellRing className="w-5 h-5 text-danger-text shrink-0" />
         <span className="font-bold text-danger-strong text-left">{overdueBookings.length} sewa lewat jadwal kembali</span>
         <ChevronDown className={`w-4 h-4 ml-auto text-danger-text transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
+        {!open && overdueBookings.length === 1 && (
+          <button type="button" onClick={() => onOpenDetail(overdueBookings[0].booking.booking_id)} className={`${BUTTON} shrink-0 border border-danger-border text-danger-strong cursor-pointer`}>Buka booking</button>
+        )}
+      </div>
       {open && (
         <div className="mt-3 space-y-2 lg:max-h-72 lg:overflow-y-auto">
           {overdueBookings.map(({ booking: b }) => {
@@ -46,7 +51,8 @@ export default function OverdueAlert({ overdueBookings, units, business, now, on
                   <div className="text-xs text-ink-muted mt-0.5 break-words">{car} &bull; {b.booking_id} &bull; Jatuh tempo {due} &bull; {b.phone_number}</div>
                 </div>
                 <div className="flex flex-wrap gap-2 shrink-0">
-                  {b.picked_up_at ? (
+                  <button type="button" onClick={() => onOpenDetail(b.booking_id)} className={`${BUTTON} border border-line text-ink cursor-pointer`}>Buka booking</button>
+                  {b.picked_up_at && (
                     <>
                       <WaButton href={waLink(b.phone_number, toCustomer)} icon={MessageCircle} label="WA Pelanggan" missing="No. pelanggan kosong" className="bg-accent-soft text-accent-text border border-accent/30" />
                       <WaButton href={waLink(business.owner_wa, toOwner)} icon={UserRound} label="Lapor Owner" missing="Isi no. Owner di Konten Bisnis" className="border border-line text-ink" />
@@ -54,8 +60,6 @@ export default function OverdueAlert({ overdueBookings, units, business, now, on
                         <CheckCircle2 className="w-3.5 h-3.5" /> {confirming === b.booking_id ? "Klik lagi untuk yakin" : "Tandai Dikembalikan"}
                       </button>
                     </>
-                  ) : (
-                    <button onClick={() => onOpenDetail(b.booking_id)} className={`${BUTTON} border border-line text-ink cursor-pointer`}>Cek booking</button>
                   )}
                 </div>
               </div>

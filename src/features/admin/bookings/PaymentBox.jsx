@@ -51,7 +51,7 @@ export default function PaymentBox({ booking }) {
           </div>
         ))}
       </div>
-      {cancelled && held > 0 && <p className="text-danger-text text-xs">Uang {formatRupiah(held)} masih ditahan. Owner memutuskan di menu Transaksi: Pengembalian DP atau Uang Muka Hangus.</p>}
+      {cancelled && held > 0 && <p className="text-danger-text text-xs">Uang {formatRupiah(held)} masih ditahan. Owner memutuskan di menu Tagihan &amp; Rekanan: Kembalikan atau Hanguskan.</p>}
       {!cancelled && !total && <p className="text-danger-text text-xs">Harga sewa belum diisi.</p>}
       {!cancelled && due > 0 && (
         <form onSubmit={submit} className="grid grid-cols-2 sm:grid-cols-[1fr_auto_auto] gap-2">

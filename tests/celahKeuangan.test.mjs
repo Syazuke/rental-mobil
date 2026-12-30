@@ -57,7 +57,8 @@ const sewa = (extra = {}) => ({ start_time: "08:00", end_time: "08:00", end_date
 test("pengembalian tidak boleh melebihi yang dibayar", async () => {
   setup({ rows: [row(1, "DP", 200000)] });
   assert.equal((await call(finance.POST, owner, trx("Pengembalian DP", 500000))).status, 409);
-  assert.equal((await call(finance.POST, owner, trx("Pengembalian DP", 200000))).status, 200);
+  assert.equal((await call(finance.POST, owner, trx("Pengembalian DP", 200000))).status, 400);
+  assert.equal((await call(finance.POST, owner, { ...trx("Pengembalian DP", 200000), description: "batal" })).status, 200);
 });
 test("jaminan kembali tidak boleh melebihi jaminan diterima", async () => {
   setup({ rows: [row(1, "Jaminan Diterima", 500000)] });

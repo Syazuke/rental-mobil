@@ -3,7 +3,7 @@ import { query, transaction } from "@/lib/server/db";
 import { driverHonor, paidTripIds } from "@/lib/domain/payroll";
 import { assertBookingOpen, assertOpen } from "@/lib/server/period";
 import { adminMayCancel, breaksBalance, depositHeld } from "@/lib/domain/guards";
-import { BOOKING_REQUIRED, CATEGORIES, EXPENSES, billing, NON_CASH, OWNER_CATEGORIES } from "@/lib/domain/finance";
+import { BOOKING_REQUIRED, CATEGORIES, EXPENSES, billing, NON_CASH, OWNER_CATEGORIES, REFUNDS } from "@/lib/domain/finance";
 import { isValidDateStr } from "@/lib/utils/format";
 
 export const dynamic = "force-dynamic";
@@ -201,6 +201,7 @@ export const POST = handle(async (request) => {
       if (category === "Jaminan Dikembalikan" && amount > depositHeld(rows)) throw new HttpError(409, `Melebihi jaminan yang dipegang (${depositHeld(rows)}).`);
       if (category === "Sewa unit rekanan" && amount > bill.owed) throw new HttpError(409, "Melebihi utang rekanan yang disetujui owner.");
     }
+    if ([...REFUNDS, "Uang Muka Hangus"].includes(category) && !text(body.description)) throw new HttpError(400, "Alasan wajib diisi.");
     await conn.execute(
       "INSERT INTO finance_transactions (trx_date, category, booking_id, description, method, amount, created_by, plate) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
       [date, category, bookingId, text(body.description), method, amount, admin.username, text(body.plate, 20)]

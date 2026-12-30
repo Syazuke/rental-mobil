@@ -55,6 +55,15 @@ export function billing(booking, rows, extras = []) {
   return { total, paid, forfeited, due: Math.max(0, total - paid), extra: add.extra, note: add.note, partnerCost: add.partner_cost, owed };
 }
 
+// Urutan penagihan: terlambat kembali, sudah selesai, sedang jalan, lalu jadwal mendatang.
+export function billUrgency(booking, overdue, today) {
+  if (overdue) return { rank: 0, label: "Terlambat kembali" };
+  if (booking.booking_status === "Completed") return { rank: 1, label: "Selesai, belum lunas" };
+  if (booking.picked_up_at) return { rank: 2, label: "Sedang jalan" };
+  if (booking.start_date <= today) return { rank: 3, label: "Jadwal ambil sudah tiba" };
+  return { rank: 4, label: "Akan datang" };
+}
+
 export function periodsOf(rows, month) {
   const [y, m] = month.split("-").map(Number);
   const last = new Date(Date.UTC(y, m, 0)).getUTCDate();

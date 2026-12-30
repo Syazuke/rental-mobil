@@ -14,7 +14,7 @@ Database baru (buat dulu `rental_mobil`):
 schema.sql, seed.sql, finance.sql, migrasi-gabungan.sql, kendaraan-dari-papan.sql
 
 Database yang sudah dipakai: backup dulu, lalu impor migrasi-gabungan.sql. Syaratnya finance.sql dan migrasi-v4.sql sudah pernah diimpor.
-File itu mencakup perubahan v5 sampai v12 dan melewati tabel atau kolom yang sudah ada. Impor kendaraan-dari-papan.sql bila belum pernah.
+File itu mencakup perubahan v5 sampai v13 (termasuk kolom garasi dan aset kendaraan) dan melewati tabel atau kolom yang sudah ada. Impor kendaraan-dari-papan.sql bila belum pernah.
 
 ## 3. Akun dan peran
 Peran tidak punya tabel sendiri. Peran adalah kolom `role` di tabel `admin_users`.

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useRental } from "@/context/RentalContext";
-import { downloadBookingReport } from "@/lib/domain/report";
+const downloadBookingReport = async (...args) => (await import("@/lib/domain/report")).downloadBookingReport(...args);
 import { filterBookingsByStatus, getBookingStats } from "@/lib/domain/adminMetrics";
 import { api } from "@/lib/utils/api";
 import AdminSidebar from "@/features/admin/components/AdminSidebar";

@@ -56,8 +56,8 @@ export function buildLedger({ rows, bookings = [], units = [], extras = [], from
   };
 }
 
-// Teks bergaya buku "Laporan Mobil", siap disalin ke WhatsApp.
-export function reportText(l, showBalance) {
+// Teks bergaya buku "Laporan Mobil", siap disalin ke WhatsApp. Jumlah dan saldo hanya untuk owner.
+export function reportText(l, owner) {
   const daily = l.from === l.to;
   const lines = [`*LAPORAN MOBIL ${daily ? l.from : `${l.from} s/d ${l.to}`}*`];
   const list = (title, items, key) => {
@@ -68,12 +68,14 @@ export function reportText(l, showBalance) {
     list("TF", income.filter((e) => e.method === "Transfer"), "in");
     list("Cash", income.filter((e) => e.method === "Tunai"), "in");
     list("Pengeluaran", l.entries.filter((e) => e.out), "out");
+  } else if (!owner) {
+    for (const d of l.days) list(d.name, d.entries.map((e) => ({ ...e, value: e.in || -e.out })), "value");
   } else {
     lines.push("", ...l.days.map((d) => `${d.name}: masuk ${rp(d.in)}, keluar ${rp(d.out)}`));
   }
-  lines.push("", `Pemasukan TF: ${rp(income.filter((e) => e.method === "Transfer").reduce((n, e) => n + e.in, 0))}`,
+  if (owner) lines.push("", `Pemasukan TF: ${rp(income.filter((e) => e.method === "Transfer").reduce((n, e) => n + e.in, 0))}`,
     `Pemasukan Cash: ${rp(income.filter((e) => e.method === "Tunai").reduce((n, e) => n + e.in, 0))}`,
     `Jumlah pemasukan: ${rp(l.in)}`, `Jumlah pengeluaran: ${rp(l.out)}`);
-  if (showBalance) lines.push(`Saldo sebelumnya: ${rp(l.opening)}`, `*Saldo akhir: ${rp(l.closing)}*`, `(tunai ${rp(l.cash)}, bank ${rp(l.bank)})`);
+  if (owner) lines.push(`Saldo sebelumnya: ${rp(l.opening)}`, `*Saldo akhir: ${rp(l.closing)}*`, `(tunai ${rp(l.cash)}, bank ${rp(l.bank)})`);
   return lines.join("\n");
 }

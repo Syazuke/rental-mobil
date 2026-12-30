@@ -4,13 +4,15 @@ import { useCallback, useEffect, useState } from "react";
 import FinanceCharts from "./FinanceCharts";
 import { useRental } from "@/context/RentalContext";
 import FinanceExtras from "./FinanceExtras";
-import BookReport from "./BookReport";
+import BillActions from "./BillActions";
+import dynamic from "next/dynamic";
+const BookReport = dynamic(() => import("./BookReport"));
 import { Card, Field, FIELD, BUTTON, PageHeader, Stat, Table } from "../components/ui";
 import { api } from "@/lib/utils/api";
-import { downloadFinanceReport } from "@/lib/domain/financeExport";
+const downloadFinanceReport = async (data) => (await import("@/lib/domain/financeExport")).downloadFinanceReport(data);
 import { depositHeld } from "@/lib/domain/guards";
-import { formatRupiah } from "@/lib/utils/format";
-import { billing, BOOKING_REQUIRED, CATEGORIES, OWNER_CATEGORIES, EXPENSES, NON_CASH, summarize } from "@/lib/domain/finance";
+import { formatRupiah, getOverdueBookings } from "@/lib/utils/format";
+import { billing, billUrgency, BOOKING_REQUIRED, CATEGORIES, OWNER_CATEGORIES, EXPENSES, NON_CASH, REFUNDS, summarize } from "@/lib/domain/finance";
 
 const URL = "/api/admin/finance";
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
@@ -21,6 +23,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
   const [form, setForm] = useState({ trx_date: today(), category: "DP", booking_id: "", method: "Transfer", amount: "", description: "", plate: "" });
   const [more, setMore] = useState({ extras: [], payroll: [] });
   const [saving, setSaving] = useState(false);
+  const [action, setAction] = useState(null);
   const { reload, business, units } = useRental();
 
   const load = useCallback(() => api(URL).then((d) => { setRows(d.rows); setMore(d); }).catch((e) => showToast(e.message, "error")), [showToast]);
@@ -61,21 +64,43 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
     ["Hasil bulan ini", [["Pendapatan sewa", s.income], ["Total pengeluaran", s.expense], ["Selisih kas operasional", s.profit], ["Di luar laba", s.other]]],
     ["Posisi uang", [["Saldo awal", s.opening], ["Saldo tunai", s.cash], ["Saldo bank", s.bank], ["Saldo akhir", s.closing]]],
   ];
-  const bills = bookings.map((b) => ({ ...b, ...billing(b, rows, more.extras) })).filter((b) => b.due > 0);
+  const link = (label, type, booking, max, tone = "text-brand-text") => (
+    <button key={type} type="button" onClick={() => setAction({ type, booking, max })} className={`${tone} font-semibold mr-3 cursor-pointer`}>{label}</button>
+  );
+  const late = new Set(getOverdueBookings(bookings).map(({ booking }) => booking.booking_id));
+  const bills = bookings
+    .map((b) => ({ ...b, ...billing(b, rows, more.extras) }))
+    .filter((b) => b.due > 0)
+    .map((b) => ({ ...b, urgency: billUrgency(b, late.has(b.booking_id), today()) }))
+    .sort((a, b) => a.urgency.rank - b.urgency.rank || a.start_date.localeCompare(b.start_date));
+  const receivable = bills.reduce((n, b) => n + b.due, 0);
   const followUps = bookings.flatMap((b) => {
     const cancelled = ["Cancelled", "Rejected"].includes(b.booking_status);
     const { paid, forfeited } = billing(b, rows, more.extras);
+    const held = paid - forfeited;
     const deposit = depositHeld(rows.filter((r) => r.booking_id === b.booking_id));
     return [
-      cancelled && paid - forfeited > 0 && { key: `${b.booking_id}-dp`, cells: [b.booking_id, b.customer_name, "Uang booking batal: kembalikan atau hanguskan", formatRupiah(paid - forfeited)] },
-      (cancelled || b.booking_status === "Completed") && deposit > 0 && { key: `${b.booking_id}-jm`, cells: [b.booking_id, b.customer_name, "Jaminan belum dikembalikan", formatRupiah(deposit)] },
+      cancelled && held > 0 && {
+        key: `${b.booking_id}-dp`,
+        cells: [b.booking_id, b.customer_name, "Uang booking batal: kembalikan atau hanguskan", formatRupiah(held),
+          owner ? <span key="aksi">{link("Kembalikan", "refund", b, held)}{link("Hanguskan", "forfeit", b, held, "text-danger-text")}</span> : "Menunggu Owner"],
+      },
+      (cancelled || b.booking_status === "Completed") && deposit > 0 && {
+        key: `${b.booking_id}-jm`,
+        cells: [b.booking_id, b.customer_name, "Jaminan belum dikembalikan", formatRupiah(deposit), link("Kembalikan jaminan", "deposit", b, deposit)],
+      },
     ].filter(Boolean);
   });
 
   return (
     <div className="space-y-5 text-ink">
       <PageHeader title={title}>
-        {section !== "books" && <input type="month" aria-label="Bulan" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className={FIELD.replace("w-full", "w-auto")} />}
+        {section !== "books" && (
+          <label className="flex items-center gap-2 text-xs text-ink-muted">
+            {section === "bills" && "Bulan untuk Excel"}
+            <input type="month" aria-label="Bulan" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className={FIELD.replace("w-full", "w-auto")} />
+          </label>
+        )}
         {canExport && <button onClick={() => downloadFinanceReport({ ...more, role, rows, bookings, month, businessName: business.business_name })} className={BUTTON}>Export Excel</button>}
       </PageHeader>
       {section === "finance" && (
@@ -99,7 +124,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
           <Field label="Tanggal"><input type="date" required value={form.trx_date} onChange={set("trx_date")} className={FIELD} /></Field>
           <Field label="Kategori">
             <select value={form.category} onChange={set("category")} className={FIELD}>
-              {categories.map((c) => <option key={c}>{c}</option>)}
+              {[...new Set(categories)].map((c) => <option key={c}>{c}</option>)}
             </select>
           </Field>
           <Field label={BOOKING_REQUIRED.includes(form.category) ? "Kode booking (wajib)" : "Kode booking"}>
@@ -125,7 +150,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
               </select>
             </Field>
           )}
-          <Field label="Keterangan"><input required={form.category === "Lain-lain"} value={form.description} onChange={set("description")} className={FIELD} /></Field>
+          <Field label="Keterangan"><input required={["Lain-lain", "Uang Muka Hangus", ...REFUNDS].includes(form.category)} value={form.description} onChange={set("description")} className={FIELD} /></Field>
           <div className="sm:col-span-2 xl:col-span-3 flex justify-end"><button disabled={saving} className={BUTTON}>Simpan transaksi</button></div>
         </form>
       </Card>
@@ -142,15 +167,17 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
       )}
       {section === "bills" && (
         <>
-      {followUps.length > 0 && <Table title="Perlu Ditindaklanjuti" head={["Booking", "Penyewa", "Masalah", "Jumlah"]} rows={followUps} />}
+      {followUps.length > 0 && <Table title="Perlu Ditindaklanjuti" head={["Booking", "Penyewa", "Masalah", "Jumlah", "Tindakan"]} rows={followUps} />}
       <Table
         title="Tagihan Belum Lunas"
-        head={["Booking", "Penyewa", "Total", "Dibayar", "Sisa"]}
-        rows={bills.map((b) => ({ key: b.booking_id, cells: [b.booking_id, b.customer_name, formatRupiah(b.total), formatRupiah(b.paid), formatRupiah(b.due)] }))}
+        description={`Semua periode. Total piutang ${formatRupiah(receivable)}.`}
+        head={["Booking", "Penyewa", "Keadaan", "Total", "Dibayar", "Sisa", "Tindakan"]}
+        rows={bills.map((b) => ({ key: b.booking_id, cells: [b.booking_id, b.customer_name, b.urgency.label, formatRupiah(b.total), formatRupiah(b.paid), formatRupiah(b.due), link("Catat pembayaran", "pay", b, b.due)] }))}
       />
         </>
       )}
       <FinanceExtras section={section} bookings={bookings} rows={rows} extras={more.extras} payroll={more.payroll} month={month} send={send} owner={owner} />
+      {action && <BillActions action={action} saving={saving} onClose={() => setAction(null)} onSubmit={(body) => send(body, () => setAction(null))} />}
       {section === "finance" && <Table title="Rincian Pengeluaran" head={["Kategori", "Jumlah"]} rows={EXPENSES.filter((c) => s.expenses[c]).map((c) => ({ key: c, cells: [c, formatRupiah(s.expenses[c])] }))} />}
     </div>
   );

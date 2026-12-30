@@ -22,7 +22,7 @@ export default function ArmadaBoard({ units, bookings, now, onOpenDetail }) {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Papan Armada">
+      <PageHeader title="Jadwal armada">
         <input type="month" aria-label="Bulan" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className={FIELD.replace("w-full", "w-auto")} />
       </PageHeader>
 

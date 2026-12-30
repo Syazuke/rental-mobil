@@ -1,11 +1,11 @@
 export const EXPENSES = ["BBM", "Cuci", "Sewa unit rekanan", "Servis", "Gaji", "Pajak & STNK", "Asuransi", "Sewa Kantor", "Listrik & Internet", "Iklan", "Perlengkapan", "Bunga Angsuran", "Lain-lain"];
-const INCOME = ["DP", "Pelunasan"];
-const REFUNDS = ["Pengembalian DP", "Pengembalian Lebih Bayar"];
-const OTHER_IN = ["Jaminan Diterima", "Setoran Owner", "Saldo Awal"];
-const OTHER_OUT = ["Jaminan Dikembalikan", "Ambil Owner", "Angsuran Kendaraan", "Beli Kendaraan"];
+export const INCOME = ["DP", "Pelunasan"];
+export const REFUNDS = ["Pengembalian DP", "Pengembalian Lebih Bayar"];
+export const OTHER_IN = ["Jaminan Diterima", "Setoran Owner", "Saldo Awal"];
+export const OTHER_OUT = ["Jaminan Dikembalikan", "Ambil Owner", "Angsuran Kendaraan", "Beli Kendaraan"];
 export const OLD_DP = "DP Sebelum Sistem";
 export const NON_CASH = [OLD_DP, "Uang Muka Hangus", "Utang Awal Kendaraan"];
-export const CATEGORIES = ["Uang Muka Hangus", "Utang Awal Kendaraan", "Beli Kendaraan", ...INCOME, OLD_DP, ...REFUNDS, ...EXPENSES, ...OTHER_IN, ...OTHER_OUT];
+export const CATEGORIES = ["Uang Muka Hangus", "Utang Awal Kendaraan", ...INCOME, OLD_DP, ...REFUNDS, ...EXPENSES, ...OTHER_IN, ...OTHER_OUT];
 export const BOOKING_REQUIRED = [...INCOME, ...REFUNDS, OLD_DP, "Uang Muka Hangus", "Sewa unit rekanan", "Jaminan Diterima", "Jaminan Dikembalikan"];
 
 // Uang keluar ke pelanggan dan uang milik Owner tidak boleh dicatat Admin.
@@ -53,6 +53,15 @@ export function billing(booking, rows, extras = []) {
   const total = ["Confirmed", "Completed"].includes(status) ? booking.estimated_price + add.extra : status === "Pending" ? 0 : paid;
   const owed = ["Cancelled", "Rejected"].includes(status) ? 0 : Math.max(0, add.partner_cost - partnerPaid);
   return { total, paid, forfeited, due: Math.max(0, total - paid), extra: add.extra, note: add.note, partnerCost: add.partner_cost, owed };
+}
+
+// Urutan penagihan: terlambat kembali, sudah selesai, sedang jalan, lalu jadwal mendatang.
+export function billUrgency(booking, overdue, today) {
+  if (overdue) return { rank: 0, label: "Terlambat kembali" };
+  if (booking.booking_status === "Completed") return { rank: 1, label: "Selesai, belum lunas" };
+  if (booking.picked_up_at) return { rank: 2, label: "Sedang jalan" };
+  if (booking.start_date <= today) return { rank: 3, label: "Jadwal ambil sudah tiba" };
+  return { rank: 4, label: "Akan datang" };
 }
 
 export function periodsOf(rows, month) {

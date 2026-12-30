@@ -9,7 +9,8 @@ import {
 import { RENTAL_LOCATION } from "@/lib/utils/location";
 import { getSiteUrl } from "@/lib/seo/site";
 import { buildPageMetadata } from "@/lib/seo/metadata";
-import { buildAutoRentalSchema } from "@/lib/seo/jsonLd";
+import { buildAutoRentalSchema, buildFaqSchema } from "@/lib/seo/jsonLd";
+import { FAQS } from "@/lib/data/mockData";
 import JsonLd from "@/components/seo/JsonLd";
 import VehicleCard from "@/features/kendaraan/VehicleCard";
 import LocationMap from "@/components/shared/LocationMap";
@@ -19,6 +20,7 @@ import HeroBookingForm from "@/features/booking/HeroBookingForm";
 import BookingTrigger from "@/components/layout/BookingTrigger";
 import StatsAndTestimonials from "@/features/landing/Testimonial";
 import GoogleReviewsSection from "@/features/landing/GoogleReviewsSection";
+import FaqSection from "@/features/landing/FaqSection";
 
 export async function generateMetadata() {
   const { business } = await getPublicShellData();
@@ -48,6 +50,7 @@ export default async function HomePage() {
   const activeUnits = units.filter((unit) => unit.active !== false);
   const featured = activeUnits.slice(0, 6);
   const autoRental = buildAutoRentalSchema({ business, siteUrl });
+  const faqSchema = buildFaqSchema(FAQS);
 
   return (
     <div>
@@ -211,6 +214,9 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <FaqSection />
+      <JsonLd data={faqSchema} />
     </div>
   );
 }

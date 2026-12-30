@@ -21,6 +21,13 @@ import { DEFAULT_PICKUP_LOCATION } from "@/lib/utils/constants";
 import { DEFAULT_SERVICE_PACKAGE, SERVICES } from "@/lib/data/services";
 import { useRental } from "@/context/RentalContext";
 import BookingSuccess from "@/features/booking/BookingSuccess";
+import MorphingButton from "@/components/shared/MorphingButton";
+import {
+  MORPH_MIN_LOADING_MS,
+  MORPH_SUCCESS_MS,
+  prefersReducedMotion,
+  wait,
+} from "@/lib/utils/motion";
 
 const PHONE_PATTERN = /^(\+62|62|0)8[1-9][0-9]{6,11}$/;
 const MAX_DAYS = 365;
@@ -65,7 +72,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
   const [notes, setNotes] = useState(prefill.notes || "");
   const [address, setAddress] = useState("");
   const [error, setError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [submitState, setSubmitState] = useState("idle");
   const [submitted, setSubmitted] = useState(null);
 
   useEffect(() => {
@@ -219,6 +226,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (submitState !== "idle") return;
     setError("");
 
     const cleanPhone = phone.replace(/[^0-9+]/g, "");
@@ -261,7 +269,8 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
       return;
     }
 
-    setSubmitting(true);
+    setSubmitState("loading");
+    const loadingStartedAt = Date.now();
     const bookingPayload = {
       customer_name: name.trim(),
       phone_number: cleanPhone,
@@ -284,11 +293,23 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
     };
 
     try {
-      setSubmitted(await addBooking(bookingPayload));
+      const booking = await addBooking(bookingPayload);
+      if (!prefersReducedMotion()) {
+        await wait(
+          Math.max(0, MORPH_MIN_LOADING_MS - (Date.now() - loadingStartedAt)),
+        );
+        setSubmitState("success");
+        await wait(MORPH_SUCCESS_MS);
+      }
+      setSubmitted(booking);
     } catch (err) {
+      if (!prefersReducedMotion()) {
+        await wait(
+          Math.max(0, MORPH_MIN_LOADING_MS - (Date.now() - loadingStartedAt)),
+        );
+      }
       setError(err.message || "Gagal menyimpan booking.");
-    } finally {
-      setSubmitting(false);
+      setSubmitState("idle");
     }
   }
 
@@ -613,14 +634,14 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
         </div>
       )}
 
-      <button
-        type="submit"
-        disabled={submitting}
-        className="w-full py-3.5 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+      <MorphingButton
+        state={submitState}
+        icon={Send}
+        loadingLabel="Mengirim permintaan booking"
+        successText="Booking terkirim"
       >
-        <Send className="w-4 h-4" />
-        {submitting ? "Mengirim..." : "Kirim Permintaan Booking"}
-      </button>
+        Kirim Permintaan Booking
+      </MorphingButton>
     </form>
   );
 }

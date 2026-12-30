@@ -10,6 +10,8 @@ import {
   todayISO,
 } from "@/lib/utils/format";
 import { DEFAULT_PICKUP_LOCATION } from "@/lib/utils/constants";
+import MorphingButton from "@/components/shared/MorphingButton";
+import { MORPH_QUICK_MS, prefersReducedMotion, wait } from "@/lib/utils/motion";
 
 export default function HeroBookingForm({ units = [] }) {
   const { openBookingModal } = useRental();
@@ -19,6 +21,7 @@ export default function HeroBookingForm({ units = [] }) {
   const [heroReturn, setHeroReturn] = useState(DEFAULT_PICKUP_LOCATION);
   const [heroStart, setHeroStart] = useState(todayISO(0));
   const [heroEnd, setHeroEnd] = useState(todayISO(1));
+  const [submitState, setSubmitState] = useState("idle");
 
   function handleHeroStartChange(val) {
     if (
@@ -33,14 +36,23 @@ export default function HeroBookingForm({ units = [] }) {
     setHeroStart(val);
   }
 
-  function handleQuickHero(e) {
+  async function handleQuickHero(e) {
     e.preventDefault();
-    openBookingModal(heroUnit, {
+    if (submitState !== "idle") return;
+    const prefill = {
       pickup: heroPickup,
       returnLoc: heroReturn,
       start: heroStart,
       end: heroEnd,
-    });
+    };
+    if (prefersReducedMotion()) {
+      openBookingModal(heroUnit, prefill);
+      return;
+    }
+    setSubmitState("loading");
+    await wait(MORPH_QUICK_MS);
+    openBookingModal(heroUnit, prefill);
+    setSubmitState("idle");
   }
 
   return (
@@ -113,12 +125,13 @@ export default function HeroBookingForm({ units = [] }) {
             />
           </div>
         </div>
-        <button
-          type="submit"
-          className="w-full py-3 mt-1 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition cursor-pointer"
+        <MorphingButton
+          state={submitState}
+          loadingLabel="Membuka formulir booking"
+          className="mt-1"
         >
           Pesan sekarang
-        </button>
+        </MorphingButton>
       </form>
     </div>
   );

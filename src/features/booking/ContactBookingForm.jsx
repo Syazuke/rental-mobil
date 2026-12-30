@@ -10,6 +10,8 @@ import {
   todayISO,
 } from "@/lib/utils/format";
 import { DEFAULT_PICKUP_LOCATION } from "@/lib/utils/constants";
+import MorphingButton from "@/components/shared/MorphingButton";
+import { MORPH_QUICK_MS, prefersReducedMotion, wait } from "@/lib/utils/motion";
 
 export default function ContactBookingForm({ units = [] }) {
   const { openBookingModal } = useRental();
@@ -18,6 +20,7 @@ export default function ContactBookingForm({ units = [] }) {
   const [pickup, setPickup] = useState(DEFAULT_PICKUP_LOCATION);
   const [start, setStart] = useState(todayISO(0));
   const [end, setEnd] = useState(todayISO(1));
+  const [submitState, setSubmitState] = useState("idle");
 
   function handleStartChange(val) {
     if (
@@ -32,9 +35,18 @@ export default function ContactBookingForm({ units = [] }) {
     setStart(val);
   }
 
-  function handleQuick(e) {
+  async function handleQuick(e) {
     e.preventDefault();
-    openBookingModal(unitId, { pickup, start, end });
+    if (submitState !== "idle") return;
+    const prefill = { pickup, start, end };
+    if (prefersReducedMotion()) {
+      openBookingModal(unitId, prefill);
+      return;
+    }
+    setSubmitState("loading");
+    await wait(MORPH_QUICK_MS);
+    openBookingModal(unitId, prefill);
+    setSubmitState("idle");
   }
 
   return (
@@ -79,12 +91,12 @@ export default function ContactBookingForm({ units = [] }) {
           className="w-full px-3 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white text-sm focus:outline-none [color-scheme:dark]"
         />
       </div>
-      <button
-        type="submit"
-        className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition cursor-pointer"
+      <MorphingButton
+        state={submitState}
+        loadingLabel="Membuka formulir booking"
       >
         Lanjutkan Pemesanan
-      </button>
+      </MorphingButton>
     </form>
   );
 }

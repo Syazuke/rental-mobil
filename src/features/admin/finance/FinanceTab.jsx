@@ -4,10 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import FinanceCharts from "./FinanceCharts";
 import { useRental } from "@/context/RentalContext";
 import FinanceExtras from "./FinanceExtras";
-import BookReport from "./BookReport";
+import dynamic from "next/dynamic";
+const BookReport = dynamic(() => import("./BookReport"));
 import { Card, Field, FIELD, BUTTON, PageHeader, Stat, Table } from "../components/ui";
 import { api } from "@/lib/utils/api";
-import { downloadFinanceReport } from "@/lib/domain/financeExport";
+const downloadFinanceReport = async (data) => (await import("@/lib/domain/financeExport")).downloadFinanceReport(data);
 import { depositHeld } from "@/lib/domain/guards";
 import { formatRupiah } from "@/lib/utils/format";
 import { billing, BOOKING_REQUIRED, CATEGORIES, OWNER_CATEGORIES, EXPENSES, NON_CASH, summarize } from "@/lib/domain/finance";
@@ -99,7 +100,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
           <Field label="Tanggal"><input type="date" required value={form.trx_date} onChange={set("trx_date")} className={FIELD} /></Field>
           <Field label="Kategori">
             <select value={form.category} onChange={set("category")} className={FIELD}>
-              {categories.map((c) => <option key={c}>{c}</option>)}
+              {[...new Set(categories)].map((c) => <option key={c}>{c}</option>)}
             </select>
           </Field>
           <Field label={BOOKING_REQUIRED.includes(form.category) ? "Kode booking (wajib)" : "Kode booking"}>

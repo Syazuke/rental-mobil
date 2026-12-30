@@ -1,10 +1,7 @@
 import XLSX from "xlsx-js-style";
-import { billing, cashSign, EXPENSES, OLD_DP, payTotal, periodsOf } from "./finance.js";
+import { billing, cashSign, EXPENSES, OLD_DP, payTotal, periodsOf, INCOME as INC, REFUNDS as REF, OTHER_IN, OTHER_OUT as OOUT } from "./finance.js";
 
-const INC = ["DP", "Pelunasan"];
-const REF = ["Pengembalian DP", "Pengembalian Lebih Bayar"];
-const OIN = ["Jaminan Diterima", "Setoran Owner"];
-const OOUT = ["Jaminan Dikembalikan", "Ambil Owner", "Angsuran Kendaraan", "Beli Kendaraan"];
+const OIN = OTHER_IN.filter((c) => c !== "Saldo Awal");
 const MONEY = "#,##0;(#,##0);-";
 
 const column = (i) => XLSX.utils.encode_col(i);

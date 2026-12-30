@@ -74,7 +74,7 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
   const input = (key, label, props = {}) => (
     <label className={props.wide ? "sm:col-span-2" : undefined}>
       {label}
-      <input disabled={locked && ["driver_name", "start_time", "end_date", "end_time"].includes(key)} type={props.type || "text"} list={props.list} inputMode={props.inputMode} maxLength={props.maxLength} value={form[key] ?? ""} onChange={(e) => set(key, e.target.value)} className={INPUT} />
+      <input disabled={locked && ["driver_name", "start_date", "start_time", "end_date", "end_time"].includes(key)} type={props.type || "text"} list={props.list} inputMode={props.inputMode} maxLength={props.maxLength} value={form[key] ?? ""} onChange={(e) => set(key, e.target.value)} className={INPUT} />
     </label>
   );
 
@@ -109,6 +109,8 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
       )}
 
       <Section title="1. Pelanggan">
+        {input("customer_name", "Nama penyewa", { maxLength: 100 })}
+        {input("phone_number", "No. WhatsApp", { inputMode: "tel", maxLength: 20 })}
         {input("nik", "NIK (16 digit, cocokkan dengan KTP)", { inputMode: "numeric", maxLength: 16 })}
         {input("address", "Alamat")}
         <label>
@@ -131,6 +133,7 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
       </Section>
 
       <Section title="3. Waktu dan biaya">
+        {input("start_date", "Tanggal mulai", { type: "date" })}
         {input("start_time", "Jam mulai", { type: "time" })}
         <label>
           Paket

@@ -1,4 +1,5 @@
 import { HttpError } from "@/lib/server/http";
+import { isPartner } from "@/lib/server/schedule";
 
 export const jakartaNow = () => new Date().toLocaleString("sv-SE", { timeZone: "Asia/Jakarta" }).slice(0, 16);
 
@@ -9,6 +10,12 @@ export async function overlapping(conn, id, column, value, start, end) {
     [value, id, end, jakartaNow(), start]
   );
   return rows;
+}
+
+export async function assertCapacity(conn, id, unitId, start, end) {
+  const others = (await overlapping(conn, id, "unit_id", unitId, start, end)).filter((o) => !isPartner(o));
+  const [[fleet]] = await conn.execute("SELECT COUNT(*) AS n FROM vehicles WHERE unit_id = ? AND ownership <> 'Rekanan'", [unitId]);
+  if (others.length >= Math.max(1, fleet.n)) throw new HttpError(409, `Semua mobil model ini terpakai (${others.map((o) => o.booking_id).join(", ")}).`);
 }
 
 export async function findVehicle(conn, key) {

@@ -8,6 +8,7 @@ import BookReport from "./BookReport";
 import { Card, Field, FIELD, BUTTON, PageHeader, Stat, Table } from "../components/ui";
 import { api } from "@/lib/utils/api";
 import { downloadFinanceReport } from "@/lib/domain/financeExport";
+import { depositHeld } from "@/lib/domain/guards";
 import { formatRupiah } from "@/lib/utils/format";
 import { billing, BOOKING_REQUIRED, CATEGORIES, OWNER_CATEGORIES, EXPENSES, NON_CASH, summarize } from "@/lib/domain/finance";
 
@@ -61,6 +62,15 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
     ["Posisi uang", [["Saldo awal", s.opening], ["Saldo tunai", s.cash], ["Saldo bank", s.bank], ["Saldo akhir", s.closing]]],
   ];
   const bills = bookings.map((b) => ({ ...b, ...billing(b, rows, more.extras) })).filter((b) => b.due > 0);
+  const followUps = bookings.flatMap((b) => {
+    const cancelled = ["Cancelled", "Rejected"].includes(b.booking_status);
+    const { paid, forfeited } = billing(b, rows, more.extras);
+    const deposit = depositHeld(rows.filter((r) => r.booking_id === b.booking_id));
+    return [
+      cancelled && paid - forfeited > 0 && { key: `${b.booking_id}-dp`, cells: [b.booking_id, b.customer_name, "Uang booking batal: kembalikan atau hanguskan", formatRupiah(paid - forfeited)] },
+      (cancelled || b.booking_status === "Completed") && deposit > 0 && { key: `${b.booking_id}-jm`, cells: [b.booking_id, b.customer_name, "Jaminan belum dikembalikan", formatRupiah(deposit)] },
+    ].filter(Boolean);
+  });
 
   return (
     <div className="space-y-5 text-ink">
@@ -132,6 +142,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
       )}
       {section === "bills" && (
         <>
+      {followUps.length > 0 && <Table title="Perlu Ditindaklanjuti" head={["Booking", "Penyewa", "Masalah", "Jumlah"]} rows={followUps} />}
       <Table
         title="Tagihan Belum Lunas"
         head={["Booking", "Penyewa", "Total", "Dibayar", "Sisa"]}

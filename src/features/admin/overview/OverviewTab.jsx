@@ -41,7 +41,7 @@ export default function OverviewTab({ units, bookings, stats, onAddUnit, onGoToB
         {onAddUnit && <button onClick={onAddUnit} className={`${BUTTON} inline-flex items-center gap-2`}><Plus className="w-4 h-4" /> Tambah Unit</button>}
       </PageHeader>
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
-        <Stat label="Terlambat kembali" value={stats.overdueCount} tone={stats.overdueCount ? "text-danger-text" : "text-ink"} onClick={onGoToBookings} />
+        <Stat label="Lewat jadwal kembali" value={stats.overdueCount} tone={stats.overdueCount ? "text-danger-text" : "text-ink"} onClick={onGoToBookings} />
         <Stat label="Menunggu konfirmasi" value={pending.length} onClick={onGoToBookings} />
         <Stat label="Sedang disewa" value={running.length} onClick={onGoToBookings} />
         <Stat label="Belum dibayar" value={formatRupiah(unpaid)} tone="text-brand-text" />

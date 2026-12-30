@@ -106,8 +106,8 @@ export default function BookingsTab({
                   <td data-label="Status" className="px-5 py-3.5">
                     <div className="flex flex-wrap items-center justify-end xl:justify-start gap-1.5">
                       <StatusBadge status={b.booking_status} label={isRunning(b) ? "Sedang Berjalan" : undefined} />
-                      <span className="text-[10px] text-ink-secondary">{b.payment_status}</span>
-                      {lateDays > 0 && <StatusBadge status="overdue" label={`Belum Dikembalikan (${formatLate(b, now)})`} />}
+                      <span className="text-[10px] text-ink-secondary">{b.payment_status}{b.due > 0 && ` · sisa ${formatRupiah(b.due)}`}</span>
+                      {lateDays > 0 && <StatusBadge status="overdue" label={b.picked_up_at ? `Belum Dikembalikan (${formatLate(b, now)})` : "Jadwal lewat, belum diserahkan"} />}
                       {b.booking_status === "Completed" && <RepairBadge repaired={b.vehicle_repaired} />}
                     </div>
                   </td>

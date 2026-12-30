@@ -1,7 +1,7 @@
 import { handle, HttpError, readJson, requireAdmin, audit, ownerOnly, text } from "@/lib/server/http";
 import { query, transaction } from "@/lib/server/db";
 import { driverHonor, paidTripIds } from "@/lib/domain/payroll";
-import { assertOpen } from "@/lib/server/period";
+import { assertBookingOpen, assertOpen } from "@/lib/server/period";
 import { adminMayCancel, breaksBalance, depositHeld } from "@/lib/domain/guards";
 import { BOOKING_REQUIRED, CATEGORIES, EXPENSES, billing, NON_CASH, OWNER_CATEGORIES } from "@/lib/domain/finance";
 
@@ -81,9 +81,12 @@ export const POST = handle(async (request) => {
 
   if (body.action === "extra") {
     const id = text(body.booking_id, 30);
-    const [found] = await query("SELECT booking_id FROM bookings WHERE booking_id = ?", [id]);
-    if (!found) throw new HttpError(404, "Booking tidak ditemukan.");
     await transaction(async (conn) => {
+    await conn.execute("SELECT setting_id FROM business_settings WHERE setting_id = 1 FOR UPDATE");
+    const [[found]] = await conn.execute("SELECT * FROM bookings WHERE booking_id = ?", [id]);
+    if (!found) throw new HttpError(404, "Booking tidak ditemukan.");
+    if (["Cancelled", "Rejected"].includes(found.booking_status)) throw new HttpError(409, "Booking sudah batal. Denda tidak bisa ditambahkan; gunakan Uang Muka Hangus.");
+    await assertBookingOpen(conn, found);
     const [[old]] = await conn.execute("SELECT * FROM finance_booking_extras WHERE booking_id = ? FOR UPDATE", [id]);
     const partnerCost = owner ? money(body.partner_cost) : old?.partner_cost || 0;
     if (!owner && money(body.partner_cost) && money(body.partner_cost) !== partnerCost) ownerOnly(admin, "mengisi tarif rekanan");
@@ -186,7 +189,9 @@ export const POST = handle(async (request) => {
       const bill = billing({ ...b, booking_status: b.booking_status === "Pending" ? "Confirmed" : b.booking_status }, rows, extras);
       if (["DP", "Pelunasan"].includes(category)) {
         if (["Cancelled", "Rejected"].includes(b.booking_status)) throw new HttpError(409, "Booking sudah batal.");
+        if (!bill.total) throw new HttpError(409, "Harga sewa booking ini belum diisi. Minta owner mengisi total biaya dulu.");
         if (amount > bill.due) throw new HttpError(409, `Melebihi sisa tagihan (${bill.due}).`);
+        if (category === "Pelunasan" && amount < bill.due) throw new HttpError(409, `Pelunasan harus sebesar sisa tagihan (${bill.due}). Untuk bayar sebagian pilih DP.`);
       }
       if (category.startsWith("Pengembalian") && amount > bill.paid - bill.forfeited) throw new HttpError(409, `Melebihi uang yang sudah dibayar (${bill.paid}).`);
       if (category === "Uang Muka Hangus") {

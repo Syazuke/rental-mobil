@@ -227,6 +227,7 @@ export default function AdminDashboardPage() {
             business={business}
             now={now}
             onMarkReturned={updateBookingStatus}
+            onOpenDetail={setDetailBookingId}
           />
 
           {tab === "overview" && (

@@ -76,6 +76,15 @@ export const POST = handle(async (request) => {
   if (!staff && start < new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" })) throw new HttpError(400, "Tanggal sewa sudah lewat.");
 
   return transaction(async (conn) => {
+    const unitKey = text(body.unit_id, 20);
+    await conn.execute("SELECT unit_id FROM units WHERE unit_id = ? FOR UPDATE", [unitKey]);
+    if (!(staff && body.allow_duplicate === true)) {
+      const [same] = await conn.execute(
+        "SELECT booking_id FROM bookings WHERE unit_id = ? AND phone_number = ? AND start_date = ? AND start_time = ? AND end_date = ? AND end_time = ? AND booking_status IN ('Pending', 'Confirmed') FOR UPDATE",
+        [unitKey, phone, start, startTime, end, endTime],
+      );
+      if (same.length) throw new HttpError(409, staff ? `Pesanan yang sama sudah ada: ${same[0].booking_id}.` : "Pesanan yang sama sudah kami terima. Hubungi kami bila ingin mengubahnya.");
+    }
     if (!staff) {
       const [[n]] = await conn.execute("SELECT COUNT(*) AS total, COALESCE(SUM(phone_number = ?), 0) AS mine FROM bookings WHERE booking_status = 'Pending' AND created_at > NOW() - INTERVAL 10 MINUTE", [phone]);
       if (n.mine >= 3 || n.total >= 20) throw new HttpError(429, "Terlalu banyak booking. Coba lagi nanti atau hubungi kami.");

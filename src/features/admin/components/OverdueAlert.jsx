@@ -16,7 +16,7 @@ function WaButton({ href, icon: Icon, label, missing, className }) {
   return <a href={href} target="_blank" rel="noopener noreferrer" className={`${BUTTON} hover:opacity-90 ${className}`}><Icon className="w-3.5 h-3.5" /> {label}</a>;
 }
 
-export default function OverdueAlert({ overdueBookings, units, business, now, onMarkReturned, defaultOpen }) {
+export default function OverdueAlert({ overdueBookings, units, business, now, onMarkReturned, onOpenDetail, defaultOpen }) {
   const [open, setOpen] = useState(defaultOpen);
   const [confirming, setConfirming] = useState(null);
   if (overdueBookings.length === 0) return null;
@@ -25,7 +25,7 @@ export default function OverdueAlert({ overdueBookings, units, business, now, on
     <div className="mb-6 rounded-2xl border border-danger-border bg-danger-soft p-3 sm:p-4">
       <button onClick={() => setOpen(!open)} aria-expanded={open} className="w-full flex items-center gap-3 cursor-pointer">
         <BellRing className="w-5 h-5 text-danger-text shrink-0" />
-        <span className="font-bold text-danger-strong text-left">{overdueBookings.length} unit terlambat dikembalikan</span>
+        <span className="font-bold text-danger-strong text-left">{overdueBookings.length} sewa lewat jadwal kembali</span>
         <ChevronDown className={`w-4 h-4 ml-auto text-danger-text transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
@@ -41,16 +41,22 @@ export default function OverdueAlert({ overdueBookings, units, business, now, on
               <div key={b.booking_id} className="bg-surface rounded-xl border border-danger-border px-3 py-2.5 flex flex-col lg:flex-row lg:items-center gap-2">
                 <div className="flex-1 min-w-0">
                   <div className="text-sm text-ink">
-                    <span className="font-bold">{b.customer_name}</span> <span className="text-danger-text font-semibold">&bull; {late === "0 menit" ? "baru jatuh tempo" : `terlambat ${late}`}</span>
+                    <span className="font-bold">{b.customer_name}</span> <span className="text-danger-text font-semibold">&bull; {!b.picked_up_at ? "serah terima belum dicatat: mobil jalan atau batal?" : late === "0 menit" ? "baru jatuh tempo" : `terlambat ${late}`}</span>
                   </div>
                   <div className="text-xs text-ink-muted mt-0.5 break-words">{car} &bull; {b.booking_id} &bull; Jatuh tempo {due} &bull; {b.phone_number}</div>
                 </div>
                 <div className="flex flex-wrap gap-2 shrink-0">
-                  <WaButton href={waLink(b.phone_number, toCustomer)} icon={MessageCircle} label="WA Pelanggan" missing="No. pelanggan kosong" className="bg-accent-soft text-accent-text border border-accent/30" />
-                  <WaButton href={waLink(business.owner_wa, toOwner)} icon={UserRound} label="Lapor Owner" missing="Isi no. Owner di Konten Bisnis" className="border border-line text-ink" />
-                  <button onClick={() => (confirming === b.booking_id ? onMarkReturned(b.booking_id, "Completed") : setConfirming(b.booking_id))} onBlur={() => setConfirming(null)} className={`${BUTTON} bg-red-600 text-white hover:bg-red-700 cursor-pointer`}>
-                    <CheckCircle2 className="w-3.5 h-3.5" /> {confirming === b.booking_id ? "Klik lagi untuk yakin" : "Tandai Dikembalikan"}
-                  </button>
+                  {b.picked_up_at ? (
+                    <>
+                      <WaButton href={waLink(b.phone_number, toCustomer)} icon={MessageCircle} label="WA Pelanggan" missing="No. pelanggan kosong" className="bg-accent-soft text-accent-text border border-accent/30" />
+                      <WaButton href={waLink(business.owner_wa, toOwner)} icon={UserRound} label="Lapor Owner" missing="Isi no. Owner di Konten Bisnis" className="border border-line text-ink" />
+                      <button onClick={() => (confirming === b.booking_id ? onMarkReturned(b.booking_id, "Completed") : setConfirming(b.booking_id))} onBlur={() => setConfirming(null)} className={`${BUTTON} bg-red-600 text-white hover:bg-red-700 cursor-pointer`}>
+                        <CheckCircle2 className="w-3.5 h-3.5" /> {confirming === b.booking_id ? "Klik lagi untuk yakin" : "Tandai Dikembalikan"}
+                      </button>
+                    </>
+                  ) : (
+                    <button onClick={() => onOpenDetail(b.booking_id)} className={`${BUTTON} border border-line text-ink cursor-pointer`}>Cek booking</button>
+                  )}
                 </div>
               </div>
             );

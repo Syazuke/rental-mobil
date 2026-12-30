@@ -11,8 +11,10 @@ export function getPool() {
       ssl: process.env.DB_SSL === "true" ? { minVersion: "TLSv1.2", rejectUnauthorized: true } : undefined,
       connectionLimit: 3,
       dateStrings: true,
+      timezone: "+07:00",
       charset: "utf8mb4",
     });
+    globalThis.mysqlPool.pool.on("connection", (conn) => conn.query("SET time_zone = '+07:00'"));
   }
   return globalThis.mysqlPool;
 }

@@ -28,7 +28,7 @@ export default function AccountingTab({ bookings, showToast }) {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Akuntansi" description="Jurnal dibuat otomatis. Kebijakan pendapatan masih perlu disahkan Owner.">
+      <PageHeader title="Akuntansi" description="Pendapatan dan piutang diakui saat mobil kembali, jadi bisa berbeda dari menu Ringkasan (uang masuk) dan Tagihan (termasuk sewa yang belum selesai). Kebijakan ini masih perlu disahkan Owner.">
         <input type="month" aria-label="Bulan" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className={FIELD.replace("w-full", "w-auto")} />
       </PageHeader>
 

@@ -1,9 +1,11 @@
 import { handle, HttpError, readJson, requireAdmin, audit, ownerOnly, text } from "@/lib/server/http";
 import { query, transaction } from "@/lib/server/db";
-import { billedDays, calcHours, isPartnerBooking } from "@/lib/utils/format";
+import { billedDays, calcHours, isPartnerBooking, isValidDateStr } from "@/lib/utils/format";
 
 import { rentalDays, rentalHours } from "@/lib/domain/guards";
-import { findVehicle, overlapping } from "@/lib/server/fleet";
+import { assertCapacity, findVehicle, overlapping } from "@/lib/server/fleet";
+import { assertBookingOpen } from "@/lib/server/period";
+import { nowWib } from "@/lib/server/schedule";
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -41,16 +43,22 @@ export const PATCH = handle(async (request, { params }) => {
       source: text(body.source, 20),
       source_detail: text(body.source_detail, 100),
       damage_note: text(body.damage_note, 500),
+      customer_name: text(body.customer_name ?? b.customer_name, 100),
+      phone_number: text(body.phone_number ?? b.phone_number, 20),
+      start_date: text(body.start_date ?? b.start_date, 10),
     };
+    if (body.customer_name !== undefined && next.customer_name.length < 2) throw new HttpError(400, "Nama minimal 2 karakter.");
+    if (body.phone_number !== undefined && next.phone_number !== b.phone_number && !/^(\+62|62|0)8[1-9][0-9]{6,11}$/.test(next.phone_number)) throw new HttpError(400, "Format nomor WhatsApp tidak valid.");
+    if (!isValidDateStr(next.start_date)) throw new HttpError(400, "Tanggal mulai tidak valid.");
     if (!TIME.test(next.start_time) || !TIME.test(next.end_time)) throw new HttpError(400, "Format jam tidak valid.");
-    const validDate = /^\d{4}-\d{2}-\d{2}$/.test(next.end_date) && !Number.isNaN(Date.parse(next.end_date));
-    if (!validDate || `${next.end_date} ${next.end_time}` <= `${b.start_date} ${next.start_time}`) {
+    const validDate = isValidDateStr(next.end_date);
+    if (!validDate || `${next.end_date} ${next.end_time}` <= `${next.start_date} ${next.start_time}`) {
       throw new HttpError(400, "Waktu kembali harus setelah waktu mulai.");
     }
     if (next.nik && !/^\d{16}$/.test(next.nik)) throw new HttpError(400, "NIK harus 16 digit.");
     if (!Number.isInteger(next.estimated_price) || next.estimated_price < 0) throw new HttpError(400, "Total biaya tidak valid.");
 
-    if (b.booking_status === "Completed" && ["driver_name", "start_time", "end_date", "end_time"].some((k) => next[k] !== (b[k] || ""))) {
+    if (b.booking_status === "Completed" && ["driver_name", "start_date", "start_time", "end_date", "end_time"].some((k) => next[k] !== (b[k] || ""))) {
       ownerOnly(admin, "mengubah sopir atau waktu sewa yang sudah selesai");
     }
 
@@ -58,11 +66,11 @@ export const PATCH = handle(async (request, { params }) => {
     const oldEnd = `${b.end_date} ${b.end_time}`, newEnd = `${next.end_date} ${next.end_time}`;
     const driverRate = b.service_addon === "driver" ? Math.round(b.addon_fee / b.duration) : 0;
     const priceChanged = next.estimated_price !== Number(b.estimated_price);
-    const billed = billedDays(b.start_date, next.start_time, next.end_date, next.end_time);
+    const billed = billedDays(next.start_date, next.start_time, next.end_date, next.end_time);
     const hourly = b.duration_unit === "hour";
-    const days = rentalDays({ oldDuration: b.duration, billed, extended: newEnd > oldEnd, priceChanged });
+    const days = rentalDays({ oldDuration: b.duration, billed, extended: newEnd > oldEnd || next.start_date < b.start_date, priceChanged });
     const hours = hourly
-      ? rentalHours({ oldHours: Number(b.duration_value) || 0, billed: calcHours(`${b.start_date}T${next.start_time}`, `${next.end_date}T${next.end_time}`), priceChanged })
+      ? rentalHours({ oldHours: Number(b.duration_value) || 0, billed: calcHours(`${next.start_date}T${next.start_time}`, `${next.end_date}T${next.end_time}`), priceChanged })
       : null;
     // Untuk sewa per jam, "duration" (hari) hanya dipakai untuk honor sopir dan tampilan.
     const duration = hourly && !priceChanged ? Math.max(Number(b.duration), billed) : days.duration;
@@ -75,15 +83,20 @@ export const PATCH = handle(async (request, { params }) => {
     const extraDriver = addExtra && !hourly ? extra * driverRate : 0;
     if (!priceChanged) next.estimated_price += extraRental + extraDriver;
     if (newEnd < oldEnd && (b.picked_up_at || b.booking_status === "Completed")) ownerOnly(admin, "memendekkan sewa yang sudah berjalan");
+    if (next.start_date !== b.start_date && b.picked_up_at) ownerOnly(admin, "mengubah tanggal mulai sewa yang sudah berjalan");
+    const start = `${next.start_date} ${next.start_time}`;
+    const rescheduled = start !== `${b.start_date} ${b.start_time}` || newEnd !== oldEnd;
+    if (priceChanged || next.plate_number !== (b.plate_number || "") || rescheduled) await assertBookingOpen(conn, b);
 
     if (next.plate_number) {
       const v = await findVehicle(conn, next.plate_number);
       next.plate_number = v.plate;
       if (v.unit_id !== b.unit_id) throw new HttpError(409, "Kendaraan itu bukan model yang dibooking.");
       if ((v.ownership === "Rekanan") !== partner) throw new HttpError(409, partner ? "Booking rekanan harus memakai mobil rekanan." : "Mobil rekanan hanya untuk booking rekanan.");
-      if (b.booking_status === "Confirmed" && (await overlapping(conn, id, "plate_number", v.plate, `${b.start_date} ${next.start_time}`, newEnd)).length) throw new HttpError(409, "Mobil ini terpakai di waktu tersebut.");
+      if (b.booking_status === "Confirmed" && (await overlapping(conn, id, "plate_number", v.plate, start, newEnd)).length) throw new HttpError(409, "Mobil ini terpakai di waktu tersebut.");
     }
-    if (next.driver_name && b.booking_status === "Confirmed" && (await overlapping(conn, id, "driver_name", next.driver_name, `${b.start_date} ${next.start_time}`, newEnd)).length) throw new HttpError(409, "Sopir ini sudah bertugas di waktu tersebut.");
+    if (next.driver_name && b.booking_status === "Confirmed" && (await overlapping(conn, id, "driver_name", next.driver_name, start, newEnd)).length) throw new HttpError(409, "Sopir ini sudah bertugas di waktu tersebut.");
+    if (b.booking_status === "Confirmed" && !partner && rescheduled) await assertCapacity(conn, id, b.unit_id, start, newEnd);
     const before = Object.fromEntries(Object.keys(next).map((k) => [k, b[k]]));
     await audit(conn, admin, "data_sewa", id, before, next);
 
@@ -93,16 +106,17 @@ export const PATCH = handle(async (request, { params }) => {
       if (b.booking_status !== "Confirmed") throw new HttpError(409, "Konfirmasi booking terlebih dahulu.");
       if (!next.nik || !next.address || !next.plate_number || !next.source) throw new HttpError(400, "Lengkapi NIK, alamat, plat/no. rangka, dan sumber pelanggan.");
       if (b.service_addon === "driver" && !next.driver_name) throw new HttpError(400, "Isi nama sopir.");
+      if (next.start_date > nowWib().slice(0, 10)) throw new HttpError(409, `Jadwal sewa baru mulai ${next.start_date}. Ubah tanggal mulai dulu bila mobil diambil lebih awal.`);
       pickedUp = pickedUp || new Date();
     }
 
-    const changed = next.end_date !== b.end_date || next.end_time !== b.end_time || next.estimated_price !== Number(b.estimated_price);
+    const changed = rescheduled || next.customer_name !== (b.customer_name ?? "") || next.estimated_price !== Number(b.estimated_price);
     const history = JSON.parse(b.history || "[]");
     history.push({
       status: b.booking_status,
       time: new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }),
       by: admin.username,
-      note: body.start === true ? "Unit diserahkan, sewa berjalan" : next.end_date > b.end_date ? `Sewa diperpanjang sampai ${next.end_date}` : "Data sewa diperbarui",
+      note: body.start === true ? "Unit diserahkan, sewa berjalan" : next.start_date !== b.start_date ? `Tanggal mulai diubah dari ${b.start_date} ke ${next.start_date}` : next.customer_name !== b.customer_name || next.phone_number !== b.phone_number ? `Data pelanggan diubah (sebelumnya ${b.customer_name}, ${b.phone_number})` : next.end_date > b.end_date ? `Sewa diperpanjang sampai ${next.end_date}` : "Data sewa diperbarui",
     });
 
     const data = {

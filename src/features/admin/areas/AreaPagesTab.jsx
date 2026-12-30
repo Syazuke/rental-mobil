@@ -30,7 +30,7 @@ export default function AreaPagesTab({ areaPages, onAddArea, onEditArea }) {
       </div>
 
       <div className="bg-surface rounded-2xl border border-line overflow-x-auto card-shadow">
-        <table className="w-full text-sm">
+        <table className="stack-table w-full text-sm">
           <thead className="bg-elevated text-left text-xs text-ink-muted">
             <tr>
               <th className="px-5 py-3.5">Halaman</th>
@@ -45,7 +45,7 @@ export default function AreaPagesTab({ areaPages, onAddArea, onEditArea }) {
               const published = page.status === "published" && page.client_confirmed;
               return (
                 <tr key={page.area_id} className="hover:bg-hover">
-                  <td className="px-5 py-3.5 min-w-[240px]">
+                  <td className="px-5 py-3.5 xl:min-w-[240px]">
                     <div className="flex items-start gap-3">
                       <span className="w-9 h-9 rounded-xl bg-brand-soft text-brand-text border border-brand/25 flex items-center justify-center shrink-0">
                         <MapPinned className="w-4 h-4" />
@@ -56,16 +56,18 @@ export default function AreaPagesTab({ areaPages, onAddArea, onEditArea }) {
                       </div>
                     </div>
                   </td>
-                  <td className="px-5 py-3.5 text-ink-muted whitespace-nowrap">
-                    <div className="font-semibold text-ink-secondary">
-                      {page.area_name}
-                    </div>
-                    <div className="text-xs">
-                      {page.service_label} &bull;{" "}
-                      {GROUP_LABELS[page.unit_group] || "Semua unit"}
+                  <td data-label="Area" className="px-5 py-3.5 text-ink-muted xl:whitespace-nowrap">
+                    <div>
+                      <div className="font-semibold text-ink-secondary">
+                        {page.area_name}
+                      </div>
+                      <div className="text-xs">
+                        {page.service_label} &bull;{" "}
+                        {GROUP_LABELS[page.unit_group] || "Semua unit"}
+                      </div>
                     </div>
                   </td>
-                  <td className="px-5 py-3.5 whitespace-nowrap">
+                  <td data-label="Status" className="px-5 py-3.5 whitespace-nowrap">
                     <span
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
                         page.status === "published"
@@ -81,7 +83,7 @@ export default function AreaPagesTab({ areaPages, onAddArea, onEditArea }) {
                       {page.status === "published" ? "Terbit" : "Draft"}
                     </span>
                   </td>
-                  <td className="px-5 py-3.5 min-w-[210px]">
+                  <td data-label="Konfirmasi" className="px-5 py-3.5 xl:min-w-[210px]">
                     <span
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
                         page.client_confirmed

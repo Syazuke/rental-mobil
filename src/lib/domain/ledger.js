@@ -1,6 +1,7 @@
 // Buku besar berbasis kas. Fungsi murni supaya bisa diuji tanpa database.
 import { billing, cashSign, NON_CASH } from "@/lib/domain/finance";
 import { depositHeld } from "@/lib/domain/guards";
+import { durationLabel } from "@/lib/domain/rental";
 
 const rp = (n) => (n < 0 ? "-" : "") + Math.abs(n).toLocaleString("id-ID");
 const total = (list) => list.reduce((n, e) => n + e.in - e.out, 0);
@@ -24,7 +25,7 @@ export function buildLedger({ rows, bookings = [], units = [], extras = [], from
     const b = bookings.find((x) => x.booking_id === r.booking_id);
     const unit = units.find((u) => u.unit_id === b?.unit_id)?.unit_name || "";
     const value = cashSign(r.category) * r.amount;
-    const label = b ? [b.customer_name, unit, b.plate_number, `${b.duration} hari`].filter(Boolean).join(", ") : r.description || r.category;
+    const label = b ? [b.customer_name, unit, b.plate_number, durationLabel(b)].filter(Boolean).join(", ") : r.description || r.category;
     return { ...r, unit, label, in: Math.max(0, value), out: Math.max(0, -value) };
   };
   const all = live.map(entry);

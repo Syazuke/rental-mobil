@@ -72,7 +72,11 @@ export const POST = handle(async (request) => {
     ? (rawNotes ? `${hourlyNote} ${rawNotes}` : hourlyNote).slice(0, 1000)
     : rawNotes;
 
-  const staff = await requireAdmin().catch(() => null);
+  const staff = await requireAdmin().catch((err) => {
+    if (err instanceof HttpError) return null;
+    throw err;
+  });
+  if (staff && body.manual_price !== undefined && !(Number.isInteger(body.manual_price) && body.manual_price > 0 && body.manual_price <= 1000000000)) throw new HttpError(400, "Harga kesepakatan tidak valid.");
   if (!staff && start < new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" })) throw new HttpError(400, "Tanggal sewa sudah lewat.");
 
   return transaction(async (conn) => {
@@ -141,7 +145,7 @@ export const POST = handle(async (request) => {
         ? Number(unit.hourly_price) || 0
         : Number(unit.price) || 0,
       // Staf mengisi harga untuk paket atau unit tanpa tarif.
-      estimated_price: staff && Number.isInteger(body.manual_price) && body.manual_price > 0 ? body.manual_price : pricing.total ?? 0,
+      estimated_price: staff && body.manual_price ? body.manual_price : pricing.total ?? 0,
       booking_status: "Pending",
       notes: finalNotes,
       history: [

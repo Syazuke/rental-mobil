@@ -13,3 +13,9 @@ export function rowColor(b) {
   if (isRunning(b)) return "bg-sky-500/10";
   return b.payment_status === "Belum Bayar" ? "bg-orange-500/10" : "bg-violet-500/10";
 }
+
+export function durationLabel(b) {
+  if (b.duration_unit === "hour") return `${Number(b.duration_value) || b.duration} jam`;
+  if (Number(b.package_hours) === 12) return "12 jam";
+  return `${Number(b.duration_value) || b.duration} hari`;
+}

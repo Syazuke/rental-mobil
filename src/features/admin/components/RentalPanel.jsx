@@ -5,7 +5,7 @@ import { useRental } from "@/context/RentalContext";
 import { api } from "@/lib/utils/api";
 import { downloadInvoice } from "@/lib/domain/invoice";
 import { isRunning, lateHours } from "@/lib/domain/rental";
-import { formatLate, formatRupiah } from "@/lib/utils/format";
+import { addDaysISO, formatLate, formatRupiah } from "@/lib/utils/format";
 
 const INPUT = "w-full mt-1 px-3 py-2.5 rounded-lg bg-elevated border border-line text-ink text-sm";
 const SOURCES = ["Website", "Datang langsung", "Langganan", "Pegawai", "Rekanan"];
@@ -66,9 +66,8 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
   };
 
   const addDay = () => {
-    const next = new Date(`${form.end_date}T00:00:00Z`);
-    next.setUTCDate(next.getUTCDate() + 1);
-    set("end_date", next.toISOString().slice(0, 10));
+    const next = addDaysISO(form.end_date, 1);
+    if (next) set("end_date", next);
   };
 
   const input = (key, label, props = {}) => (

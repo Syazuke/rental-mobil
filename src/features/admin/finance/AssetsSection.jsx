@@ -16,13 +16,13 @@ export default function AssetsSection({ data, bookings, month, reload, showToast
   const plates = units.flatMap((u) => (u.vehicles || []).filter((v) => v.ownership !== "Rekanan").map((v) => v.plate));
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
-  async function send(body) {
+  async function send(body, message, done) {
     setSaving(true);
     try {
       await api("/api/admin/finance", "POST", body);
       await reload();
-      setForm({ ...EMPTY, start_date: todayISO() });
-      showToast("Data aset tersimpan.");
+      done?.();
+      showToast(message);
     } catch (e) {
       showToast(e.message, "error");
     } finally {
@@ -30,7 +30,10 @@ export default function AssetsSection({ data, bookings, month, reload, showToast
     }
   }
 
-  const input = (key, label, type = "number") => <Field label={label}><input type={type} min="0" required value={form[key]} onChange={set(key)} className={FIELD} /></Field>;
+  const input = (key, label, props = { type: "number", min: "0" }) => <Field label={label}><input {...props} required value={form[key]} onChange={set(key)} className={FIELD} /></Field>;
+
+  const reset = () => setForm({ ...EMPTY, start_date: todayISO() });
+  const remove = (a) => window.confirm(`Hapus aset ${a.plate}? Penyusutannya ikut hilang dari laporan.`) && send({ action: "asset_delete", id: a.id }, "Aset dihapus.");
 
   return (
     <>
@@ -40,7 +43,7 @@ export default function AssetsSection({ data, bookings, month, reload, showToast
         rows={unitProfit({ rows: data.rows, bookings, extras: data.extras, assets: data.assets, month }).map((u) => ({ key: u.plate, cells: [u.plate, rp(u.income), rp(u.cost), rp(u.depreciation), rp(u.profit)] }))}
       />
       <Card title="Tambah aset kendaraan">
-        <form onSubmit={(e) => { e.preventDefault(); send({ ...form, action: "asset" }); }} className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
+        <form onSubmit={(e) => { e.preventDefault(); send({ ...form, action: "asset" }, "Data aset tersimpan.", reset); }} className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
           <Field label="Mobil">
             <select required value={form.plate} onChange={set("plate")} className={FIELD}>
               <option value="">Pilih plat</option>
@@ -53,10 +56,10 @@ export default function AssetsSection({ data, bookings, month, reload, showToast
               <option value="baru">Baru dibeli</option>
             </select>
           </Field>
-          {input("start_date", "Mulai disusutkan", "date")}
+          {input("start_date", "Mulai disusutkan", { type: "date" })}
           {input("cost", form.source === "lama" ? "Nilai saat ini (Rp)" : "Harga beli (Rp)")}
           {input("residual", "Perkiraan nilai jual akhir (Rp)")}
-          {input("months", "Sisa umur pakai (bulan)")}
+          {input("months", "Sisa umur pakai (bulan)", { type: "number", min: "1", max: "240" })}
           {form.source === "baru" && input("financed", "Bagian yang dicicil (Rp)")}
           {form.source === "baru" && <p className="sm:col-span-2 text-sm text-ink-muted">Uang yang dibayar sendiri (DP atau tunai) dicatat di transaksi dengan kategori Beli Kendaraan.</p>}
           <div className="sm:col-span-2 xl:col-span-3 flex justify-end"><button disabled={saving} className={BUTTON}>Simpan aset</button></div>
@@ -65,7 +68,7 @@ export default function AssetsSection({ data, bookings, month, reload, showToast
       <Table
         title="Aset kendaraan"
         head={["Plat", "Mulai", "Nilai", "Susut bulan ini", ""]}
-        rows={data.assets.map((a) => ({ key: a.id, cells: [a.plate, a.start_date, rp(a.cost), rp(depreciation(a, month)), <button key="x" type="button" disabled={saving} onClick={() => send({ action: "asset_delete", id: a.id })} className="text-danger-text underline cursor-pointer">Hapus</button>] }))}
+        rows={data.assets.map((a) => ({ key: a.id, cells: [a.plate, a.start_date, rp(a.cost), rp(depreciation(a, month)), <button key="x" type="button" disabled={saving} onClick={() => remove(a)} className="text-danger-text underline cursor-pointer">Hapus</button>] }))}
       />
     </>
   );

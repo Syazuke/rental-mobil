@@ -1,6 +1,7 @@
 import { EXPENSES } from "./finance.js";
+import { plateKey } from "./armada.js";
 
-export const plateKey = (p) => String(p || "").replace(/\s/g, "").toUpperCase();
+export { plateKey };
 
 export function depreciation(asset, month) {
   const [y, m] = month.split("-").map(Number);

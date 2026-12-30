@@ -4,6 +4,7 @@ import { driverHonor, paidTripIds } from "@/lib/domain/payroll";
 import { assertBookingOpen, assertOpen } from "@/lib/server/period";
 import { adminMayCancel, breaksBalance, depositHeld } from "@/lib/domain/guards";
 import { BOOKING_REQUIRED, CATEGORIES, EXPENSES, billing, NON_CASH, OWNER_CATEGORIES } from "@/lib/domain/finance";
+import { isValidDateStr } from "@/lib/utils/format";
 
 export const dynamic = "force-dynamic";
 
@@ -69,7 +70,7 @@ export const POST = handle(async (request) => {
       const residual = money(body.residual, 4000000000);
       const months = Number(body.months);
       const financed = source === "baru" ? money(body.financed, 4000000000) : 0;
-      if (!plate || !/^\d{4}-\d{2}-\d{2}$/.test(start) || cost <= residual || financed > cost || !Number.isInteger(months) || months < 1 || months > 240) throw new HttpError(400, "Data aset tidak valid.");
+      if (!plate || !isValidDateStr(start) || cost <= residual || financed > cost || !Number.isInteger(months) || months < 1 || months > 240) throw new HttpError(400, "Data aset tidak valid.");
       await assertOpen(conn, start);
       const [dupe] = await conn.execute("SELECT id FROM finance_assets WHERE plate = ? FOR UPDATE", [plate]);
       if (dupe.length) throw new HttpError(409, "Mobil ini sudah tercatat sebagai aset.");
@@ -156,9 +157,8 @@ export const POST = handle(async (request) => {
   const category = body.category;
   const bookingId = text(body.booking_id, 30) || null;
   const method = NON_CASH.includes(category) ? "-" : body.method;
-  const stamp = Date.parse(date);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(stamp) || new Date(stamp).toISOString().slice(0, 10) !== date) throw new HttpError(400, "Tanggal tidak valid.");
-  const age = (Date.parse(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" })) - stamp) / 86400000;
+  if (!isValidDateStr(date)) throw new HttpError(400, "Tanggal tidak valid.");
+  const age = (Date.parse(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" })) - Date.parse(date)) / 86400000;
   if (age < 0) throw new HttpError(400, "Tanggal tidak boleh di masa depan.");
   if (age > 2) ownerOnly(admin, "mencatat transaksi lebih dari 2 hari ke belakang");
   if (!CATEGORIES.includes(category)) throw new HttpError(400, "Kategori tidak valid.");

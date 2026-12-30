@@ -151,10 +151,10 @@ export default function AdminDashboardPage() {
     if (result.ok) closeAreaModal();
   }
 
-  function handleAddCategory(e) {
+  async function handleAddCategory(e) {
     e.preventDefault();
     if (!catName.trim()) return;
-    addCategory(catName.trim(), catDesc.trim());
+    if (!(await addCategory(catName.trim(), catDesc.trim())).ok) return;
     setCatName("");
     setCatDesc("");
   }

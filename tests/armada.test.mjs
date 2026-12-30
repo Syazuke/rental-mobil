@@ -55,3 +55,14 @@ test("booking tanpa plat atau plat tak dikenal tetap terlihat", () => {
   const b = board([rent({ plate_number: "", booking_status: "Pending" }), rent({ booking_id: "B", plate_number: "D1532UBP" })]);
   assert.equal(b.unassigned.length, 2);
 });
+
+test("mobil yang sudah dikembalikan hari ini kembali siap", () => {
+  const b = board([rent({ booking_status: "Completed", returned_at: "2026-12-10 09:00:00" })], "2026-12-10 10:00");
+  assert.equal(b.today.free.length, 2);
+  assert.equal(state(b, 10), "done");
+});
+
+test("mobil perawatan atau nonaktif tidak dihitung siap", () => {
+  const b = buildBoard({ vehicles: [{ plate: "Z1", off: true }, { plate: "Z2" }], bookings: [], month: "2026-12", now: "2026-12-10 09:00" });
+  assert.deepEqual(b.today.free.map((v) => v.plate), ["Z2"]);
+});

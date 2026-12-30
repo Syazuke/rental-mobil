@@ -9,6 +9,8 @@ const FACILITIES = ["AC Dingin", "AC Double Blower", "Audio Bluetooth", "Charger
 export default function UnitFormModal({ unit, categories, canEditPrice, onSave, onClose }) {
   const [form, setForm] = useState(() => getUnitFormValues(unit, categories));
 
+  const [saving, setSaving] = useState(false);
+
   const updateField = (field) => (e) => setForm((prev) => ({ ...prev, [field]: e.target.value }));
 
   const images = [...new Set([...(unit?.images || []), unit?.image_url].filter(Boolean))];
@@ -20,9 +22,14 @@ export default function UnitFormModal({ unit, categories, canEditPrice, onSave, 
   const facilities = [...new Set([...FACILITIES, ...form.features])];
   const toggle = (name) => setForm((prev) => ({ ...prev, features: prev.features.includes(name) ? prev.features.filter((f) => f !== name) : [...prev.features, name] }));
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    onSave(buildUnitPayload(form), unit?.unit_id || null);
+    setSaving(true);
+    try {
+      await onSave(buildUnitPayload(form), unit?.unit_id || null);
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -80,7 +87,7 @@ export default function UnitFormModal({ unit, categories, canEditPrice, onSave, 
             </div>
           </fieldset>
           <div><label className="text-xs font-semibold text-ink-secondary mb-1 block">Deskripsi</label><textarea rows={2} value={form.description} onChange={updateField("description")} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" /></div>
-          <button type="submit" className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm cursor-pointer">Simpan Data Unit</button>
+          <button type="submit" disabled={saving} className="disabled:opacity-50 w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm cursor-pointer">Simpan Data Unit</button>
         </form>
       </div>
     </div>

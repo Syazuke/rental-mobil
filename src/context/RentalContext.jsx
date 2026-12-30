@@ -98,13 +98,17 @@ export function RentalProvider({ children, initialData = null }) {
   async function mutate(url, method, body, message, type = "success") {
     try {
       await api(url, method, body);
-      await reload();
-      showToast(message, type);
-      return { ok: true };
     } catch (err) {
       showToast(err.message, "error");
       return { ok: false, error: err.message };
     }
+    try {
+      await reload();
+      showToast(message, type);
+    } catch {
+      showToast("Tersimpan, tetapi data belum diperbarui. Muat ulang halaman.", "error");
+    }
+    return { ok: true };
   }
 
   async function addBooking(payload) {

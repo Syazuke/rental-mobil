@@ -11,11 +11,13 @@ export default function Closing({ owner, showToast }) {
   const [data, setData] = useState({ counts: [], periods: [] });
   const [form, setForm] = useState({ date: todayISO(), counted: "", note: "" });
   const [period, setPeriod] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const load = useCallback(() => api(URL).then(setData).catch((e) => showToast(e.message, "error")), [showToast]);
   useEffect(() => { load(); }, []);
 
   async function send(body, message) {
+    setSaving(true);
     try {
       await api(URL, "POST", body);
       await load();
@@ -24,6 +26,8 @@ export default function Closing({ owner, showToast }) {
     } catch (e) {
       showToast(e.message, "error");
       return false;
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -34,7 +38,7 @@ export default function Closing({ owner, showToast }) {
           <Field label="Tanggal"><input type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className={FIELD} /></Field>
           <Field label="Uang di laci (Rp)"><input type="number" min="0" required value={form.counted} onChange={(e) => setForm({ ...form, counted: e.target.value })} className={FIELD} /></Field>
           <Field label="Catatan"><input value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} className={FIELD} /></Field>
-          <button className={BUTTON}>Tutup kas</button>
+          <button disabled={saving} className={BUTTON}>Tutup kas</button>
         </form>
       </Card>
       <Table
@@ -46,11 +50,11 @@ export default function Closing({ owner, showToast }) {
         <div className="bg-surface border border-line rounded-2xl p-4 flex flex-wrap items-center gap-2 text-sm">
           <h2 className="font-bold w-full">Tutup Buku Bulanan</h2>
           <input type="month" aria-label="Bulan yang ditutup" value={period} onChange={(e) => setPeriod(e.target.value)} className={FIELD.replace("w-full", "w-auto")} />
-          <button className={BUTTON} onClick={() => period && window.confirm(`Tutup buku ${period} dan semua bulan sebelumnya?`) && send({ action: "close", period }, "Buku ditutup.")}>Tutup buku</button>
+          <button disabled={saving} className={BUTTON} onClick={() => period && window.confirm(`Tutup buku ${period} dan semua bulan sebelumnya?`) && send({ action: "close", period }, "Buku ditutup.")}>Tutup buku</button>
           {data.periods.map((p) => (
             <span key={p.period} className="w-full">
               {p.period} ditutup oleh {p.closed_by}{" "}
-              <button className="text-danger-text cursor-pointer" onClick={() => { const reason = window.prompt("Alasan membuka buku:"); if (reason?.trim()) send({ action: "open", period: p.period, reason }, "Buku dibuka."); }}>Buka lagi</button>
+              <button disabled={saving} className="text-danger-text cursor-pointer disabled:opacity-50" onClick={() => { const reason = window.prompt(`Buku ${p.period} dan semua bulan sesudahnya akan dibuka. Alasan:`); if (reason?.trim()) send({ action: "open", period: p.period, reason }, "Buku dibuka."); }}>Buka lagi</button>
             </span>
           ))}
         </div>

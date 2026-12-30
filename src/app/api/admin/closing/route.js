@@ -1,6 +1,7 @@
 import { handle, HttpError, readJson, requireAdmin, audit, ownerOnly, text } from "@/lib/server/http";
 import { query, transaction } from "@/lib/server/db";
 import { cashSign } from "@/lib/domain/finance";
+import { isValidDateStr } from "@/lib/utils/format";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ export const POST = handle(async (request) => {
       const date = text(body.date, 10);
       const counted = Number(body.counted);
       const age = (Date.parse(today()) - Date.parse(date)) / 86400000;
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !(age >= 0)) throw new HttpError(400, "Tanggal tidak valid.");
+      if (!isValidDateStr(date) || age < 0) throw new HttpError(400, "Tanggal tidak valid.");
       if (age > 1) ownerOnly(admin, "menutup kas lebih dari 1 hari ke belakang");
       if (body.counted === "" || !Number.isInteger(counted) || counted < 0 || counted > 4000000000) throw new HttpError(400, "Isi jumlah uang tunai yang dihitung.");
       const [old] = await conn.execute("SELECT * FROM finance_cash_counts WHERE count_date = ?", [date]);
@@ -49,7 +50,7 @@ export const POST = handle(async (request) => {
       await conn.execute("INSERT IGNORE INTO finance_periods (period, closed_by) VALUES (?, ?)", [period, admin.username]);
     } else if (body.action === "open") {
       if (!text(body.reason)) throw new HttpError(400, "Alasan wajib diisi.");
-      await conn.execute("DELETE FROM finance_periods WHERE period = ?", [period]);
+      await conn.execute("DELETE FROM finance_periods WHERE period >= ?", [period]);
     } else throw new HttpError(400, "Aksi tidak dikenal.");
     await audit(conn, admin, body.action === "close" ? "tutup_buku" : "buka_buku", period, null, { reason: text(body.reason) });
   });

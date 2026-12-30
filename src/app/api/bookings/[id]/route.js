@@ -4,7 +4,8 @@ import { getStatusLabel } from "@/lib/domain/status";
 import { computeBookingPrice } from "@/lib/domain/pricing";
 import { parseBusinessData } from "@/lib/domain/business";
 import { isPartner, paidOf } from "@/lib/server/schedule";
-import { overlapping } from "@/lib/server/fleet";
+import { assertCapacity, overlapping } from "@/lib/server/fleet";
+import { assertBookingOpen } from "@/lib/server/period";
 
 const STATUSES = ["Confirmed", "Rejected", "Cancelled", "Completed"];
 
@@ -24,6 +25,37 @@ export const PATCH = handle(async (request, { params }) => {
     const history = JSON.parse(booking.history || "[]");
     const time = new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" });
     await audit(conn, admin, "booking", id, { status: booking.booking_status, unit_id: booking.unit_id, price: booking.estimated_price, repaired: booking.vehicle_repaired }, body);
+
+    if (body.correction !== undefined) {
+      ownerOnly(admin, "mengoreksi status booking");
+      const reason = text(body.reason);
+      if (!reason) throw new HttpError(400, "Alasan koreksi wajib diisi.");
+      let note;
+      if (body.correction === "reopen") {
+        if (booking.booking_status !== "Completed") throw new HttpError(409, "Hanya sewa yang sudah dikembalikan yang bisa dibuka lagi.");
+        await assertBookingOpen(conn, booking);
+        const [paidTrip] = await conn.execute("SELECT p.id FROM finance_payroll p JOIN finance_transactions t ON t.id = p.trx_id AND t.cancel_reason IS NULL WHERE FIND_IN_SET(?, p.trip_ids)", [id]);
+        if (paidTrip.length) throw new HttpError(409, "Honor sopir perjalanan ini sudah dibayar. Batalkan transaksi gajinya dulu.");
+        const start = `${booking.start_date} ${booking.start_time}`, end = `${booking.end_date} ${booking.end_time}`;
+        if (!isPartner(booking)) await assertCapacity(conn, id, booking.unit_id, start, end);
+        if (booking.plate_number && (await overlapping(conn, id, "plate_number", booking.plate_number, start, end)).length) throw new HttpError(409, "Mobil ini sudah dipakai booking lain.");
+        await conn.execute("UPDATE bookings SET booking_status = 'Confirmed', returned_at = NULL, vehicle_repaired = 0 WHERE booking_id = ?", [id]);
+        note = "Koreksi: batal ditandai dikembalikan";
+      } else if (body.correction === "unstart") {
+        if (booking.booking_status !== "Confirmed" || !booking.picked_up_at) throw new HttpError(409, "Sewa ini tidak sedang berjalan.");
+        await conn.execute("UPDATE bookings SET picked_up_at = NULL WHERE booking_id = ?", [id]);
+        note = "Koreksi: batal mulai sewa";
+      } else if (body.correction === "restore") {
+        if (!["Cancelled", "Rejected"].includes(booking.booking_status)) throw new HttpError(409, "Booking ini tidak dibatalkan.");
+        const [settled] = await conn.execute("SELECT id FROM finance_transactions WHERE booking_id = ? AND cancel_reason IS NULL AND category IN ('Pengembalian DP', 'Pengembalian Lebih Bayar', 'Uang Muka Hangus')", [id]);
+        if (settled.length) throw new HttpError(409, "Batalkan dulu transaksi pengembalian atau hangus pada booking ini.");
+        await conn.execute("UPDATE bookings SET booking_status = 'Pending', picked_up_at = NULL WHERE booking_id = ?", [id]);
+        note = "Koreksi: pembatalan dibatalkan";
+      } else throw new HttpError(400, "Koreksi tidak dikenal.");
+      history.push({ status: body.correction === "restore" ? "Pending" : "Confirmed", time, note: `${note} oleh ${admin.username}. Alasan: ${reason}` });
+      await conn.execute("UPDATE bookings SET history = ? WHERE booking_id = ?", [JSON.stringify(history), id]);
+      return { ok: true };
+    }
 
     if (!hasStatus && body.unit_id !== undefined) {
       const [[money]] = await conn.execute("SELECT COUNT(*) AS n FROM finance_transactions WHERE booking_id = ? AND cancel_reason IS NULL", [id]);
@@ -92,9 +124,13 @@ export const PATCH = handle(async (request, { params }) => {
       (body.partner === true || body.unit_source === "partner");
     if (body.status === "Confirmed" && !partner) {
       // Booking rekanan tidak memakai armada sendiri.
-      const others = (await overlapping(conn, id, "unit_id", booking.unit_id, `${booking.start_date} ${booking.start_time}`, `${booking.end_date} ${booking.end_time}`)).filter((o) => !isPartner(o));
-      const [[fleet]] = await conn.execute("SELECT COUNT(*) AS n FROM vehicles WHERE unit_id = ? AND ownership <> 'Rekanan'", [booking.unit_id]);
-      if (others.length >= Math.max(1, fleet.n)) throw new HttpError(409, `Semua mobil model ini terpakai (${others.map((o) => o.booking_id).join(", ")}).`);
+      await assertCapacity(conn, id, booking.unit_id, `${booking.start_date} ${booking.start_time}`, `${booking.end_date} ${booking.end_time}`);
+    }
+    if (body.status === "Confirmed") {
+      const start = `${booking.start_date} ${booking.start_time}`, end = `${booking.end_date} ${booking.end_time}`;
+      for (const [column, label] of [["plate_number", "Mobil"], ["driver_name", "Sopir"]]) {
+        if (booking[column] && (await overlapping(conn, id, column, booking[column], start, end)).length) throw new HttpError(409, `${label} yang dipilih sudah terpakai di waktu tersebut. Ganti dulu sebelum konfirmasi.`);
+      }
     }
     const reason = text(body.reason);
     if (["Cancelled", "Rejected"].includes(body.status) && !reason) throw new HttpError(400, "Alasan wajib diisi.");

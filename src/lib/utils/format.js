@@ -237,20 +237,6 @@ export function isPartnerBooking(booking) {
   return (booking.history || []).some((h) => h.partner);
 }
 
-export function hasBookingConflict(bookings, unitId, startDate, endDate, excludeId = null) {
-  const s1 = new Date(startDate).getTime();
-  const e1 = new Date(endDate).getTime();
-  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
-  return bookings.find((b) => {
-    if (excludeId && b.booking_id === excludeId) return false;
-    if (b.unit_id !== unitId) return false;
-    if (b.booking_status !== "Confirmed" || isPartnerBooking(b)) return false;
-    const s2 = new Date(b.start_date).getTime();
-    const e2 = new Date(b.end_date < today ? today : b.end_date).getTime();
-    return s1 <= e2 && e1 >= s2;
-  });
-}
-
 export function findSimilarUnits(units, bookings, booking) {
   const wanted = units.find((u) => u.unit_id === booking.unit_id);
   if (!wanted) return [];

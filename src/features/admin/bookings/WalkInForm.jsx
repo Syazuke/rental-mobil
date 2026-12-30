@@ -37,10 +37,16 @@ export default function WalkInForm({ onSaved }) {
 
   async function submit(e) {
     e.preventDefault();
+    const total = needsPrice ? Number(form.price) : pricing.total;
+    if (Number(form.paid) > total) return showToast("Dibayar sekarang melebihi total sewa.", "error");
     setSaving(true);
     let id;
+    const body = { ...form, service_addon: form.driver ? "driver" : "none", pickup_location: "Di tempat", return_location: "Di tempat", notes: `Layanan: ${form.service}. Pesanan di tempat`, manual_price: needsPrice ? Number(form.price) : undefined };
     try {
-      const { booking } = await api("/api/bookings", "POST", { ...form, service_addon: form.driver ? "driver" : "none", pickup_location: "Di tempat", return_location: "Di tempat", notes: `Layanan: ${form.service}. Pesanan di tempat`, manual_price: needsPrice ? Number(form.price) : undefined });
+      const { booking } = await api("/api/bookings", "POST", body).catch((err) => {
+        if (err.message.startsWith("Pesanan yang sama") && window.confirm(`${err.message}\nBuat pesanan kedua? Tekan OK hanya bila penyewa memang memesan dua mobil.`)) return api("/api/bookings", "POST", { ...body, allow_duplicate: true });
+        throw err;
+      });
       id = booking.booking_id;
       await api(`/api/bookings/${id}`, "PATCH", { status: "Confirmed" });
       const paid = Number(form.paid);

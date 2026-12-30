@@ -1,5 +1,3 @@
-export const PAYMENTS = ["Belum Bayar", "DP", "Lunas"];
-
 export const isRunning = (b) => b.booking_status === "Confirmed" && Boolean(b.picked_up_at);
 
 export function lateHours(b, now = new Date()) {

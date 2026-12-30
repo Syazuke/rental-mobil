@@ -28,9 +28,16 @@ export const GET = handle(async () => {
   const ledger = admin ? await query("SELECT * FROM finance_transactions") : [];
   const extras = admin ? await query("SELECT * FROM finance_booking_extras") : [];
   const fleet = admin ? await query("SELECT * FROM vehicles ORDER BY plate") : [];
+  const byBooking = new Map();
+  for (const r of ledger) {
+    if (!byBooking.has(r.booking_id)) byBooking.set(r.booking_id, []);
+    byBooking.get(r.booking_id).push(r);
+  }
   const payment = (b) => {
-    const { total, paid, due } = billing(b, ledger, extras);
-    return { total, paid, due, payment_status: total > 0 && due === 0 ? "Lunas" : paid > 0 ? "DP" : "Belum Bayar" };
+    const { total, paid, due, forfeited } = billing(b, byBooking.get(b.booking_id) || [], extras);
+    const cancelled = ["Cancelled", "Rejected"].includes(b.booking_status);
+    const payment_status = cancelled ? (paid - forfeited > 0 ? "Uang Ditahan" : "Batal") : total > 0 && due === 0 ? "Lunas" : paid > 0 ? "DP" : "Belum Bayar";
+    return { total, paid, due, forfeited, payment_status };
   };
 
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });

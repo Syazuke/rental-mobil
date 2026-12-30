@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { buildJournal, buildStatements, COA } from "@/lib/domain/akuntansi";
 import { api } from "@/lib/utils/api";
 import { formatRupiah as rp, todayISO } from "@/lib/utils/format";
+import AssetsSection from "./AssetsSection";
 import { Card, FIELD, PageHeader, Stat, Table } from "../components/ui";
 
 export default function AccountingTab({ bookings, showToast }) {
@@ -11,24 +12,23 @@ export default function AccountingTab({ bookings, showToast }) {
   const [month, setMonth] = useState(todayISO().slice(0, 7));
   const [account, setAccount] = useState(1101);
 
-  useEffect(() => {
-    api("/api/admin/finance").then(setData).catch((e) => showToast(e.message, "error"));
-  }, [showToast]);
+  const load = () => api("/api/admin/finance").then(setData).catch((e) => showToast(e.message, "error"));
+  useEffect(() => { load(); }, [showToast]);
 
   if (!data) return <p className="text-ink-muted">Memuat...</p>;
 
-  const journal = buildJournal({ rows: data.rows, bookings, extras: data.extras });
+  const journal = buildJournal({ rows: data.rows, bookings, extras: data.extras, assets: data.assets });
   const s = buildStatements(journal, month, bookings);
   const ledger = journal.filter((e) => e.date.startsWith(month)).flatMap((e, i) => e.lines.filter((l) => l.account === account).map((l) => ({ ...e, ...l, key: `${i}-${e.ref}` })));
   const groups = [
     ["Laba rugi bulan ini", [["Pendapatan", s.revenue], ["Beban", s.expense], ["Laba (rugi)", s.profit]]],
     ["Posisi keuangan akhir bulan", [["Aset", s.assets], ["Liabilitas", s.liabilities], ["Ekuitas", s.equity]]],
-    ["Arus kas", [["Kas awal", s.openingCash + s.flow.awal], ["Operasi", s.flow.operasi], ["Pendanaan", s.flow.pendanaan], ["Kas akhir", s.closingCash]]],
+    ["Arus kas", [["Kas awal", s.openingCash + s.flow.awal], ["Operasi", s.flow.operasi], ["Investasi", s.flow.investasi], ["Pendanaan", s.flow.pendanaan], ["Kas akhir", s.closingCash]]],
   ];
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Akuntansi" description="Jurnal dibuat otomatis. Kebijakan pendapatan masih perlu disahkan Owner.">
+      <PageHeader title="Akuntansi" description="Pendapatan dan piutang diakui saat mobil kembali, jadi bisa berbeda dari menu Ringkasan (uang masuk) dan Tagihan (termasuk sewa yang belum selesai). Kebijakan ini masih perlu disahkan Owner.">
         <input type="month" aria-label="Bulan" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className={FIELD.replace("w-full", "w-auto")} />
       </PageHeader>
 
@@ -56,6 +56,8 @@ export default function AccountingTab({ bookings, showToast }) {
         head={["Tanggal", "Keterangan", "Referensi", "Debit", "Kredit"]}
         rows={ledger.map((l) => ({ key: l.key, cells: [l.date, l.memo, l.ref, l.debit ? rp(l.debit) : "", l.credit ? rp(l.credit) : ""] }))}
       />
+
+      <AssetsSection data={data} bookings={bookings} month={month} reload={load} showToast={showToast} />
     </div>
   );
 }

@@ -1,4 +1,4 @@
--- Gabungan migrasi v5 sampai v12. Aman diimpor walaupun sebagian sudah pernah masuk, dan aman diulang.
+-- Gabungan migrasi v5 sampai v13. Aman diimpor walaupun sebagian sudah pernah masuk, dan aman diulang.
 -- Syarat: schema.sql, finance.sql, dan migrasi-v4.sql sudah pernah diimpor. Backup dulu, pilih database rental_mobil, lalu Import.
 -- Hasil query terakhir yang kosong berarti aman. Kalau ada baris, periksa booking itu secara manual.
 
@@ -214,6 +214,44 @@ CREATE TABLE IF NOT EXISTS finance_periods (
   period CHAR(7) NOT NULL PRIMARY KEY,
   closed_by VARCHAR(50) NOT NULL,
   closed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+SET @q := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'finance_transactions' AND COLUMN_NAME = 'plate') = 0,
+  'ALTER TABLE finance_transactions ADD COLUMN plate VARCHAR(20) NOT NULL DEFAULT ''''', 'DO 0');
+PREPARE s FROM @q; EXECUTE s; DEALLOCATE PREPARE s;
+SET @q := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vehicles' AND COLUMN_NAME = 'engine_no') = 0,
+  'ALTER TABLE vehicles ADD COLUMN engine_no VARCHAR(30) NULL', 'DO 0');
+PREPARE s FROM @q; EXECUTE s; DEALLOCATE PREPARE s;
+SET @q := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vehicles' AND COLUMN_NAME = 'color') = 0,
+  'ALTER TABLE vehicles ADD COLUMN color VARCHAR(30) NULL', 'DO 0');
+PREPARE s FROM @q; EXECUTE s; DEALLOCATE PREPARE s;
+SET @q := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vehicles' AND COLUMN_NAME = 'year') = 0,
+  'ALTER TABLE vehicles ADD COLUMN year SMALLINT NULL', 'DO 0');
+PREPARE s FROM @q; EXECUTE s; DEALLOCATE PREPARE s;
+SET @q := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vehicles' AND COLUMN_NAME = 'stnk_name') = 0,
+  'ALTER TABLE vehicles ADD COLUMN stnk_name VARCHAR(100) NULL', 'DO 0');
+PREPARE s FROM @q; EXECUTE s; DEALLOCATE PREPARE s;
+SET @q := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vehicles' AND COLUMN_NAME = 'tax_due') = 0,
+  'ALTER TABLE vehicles ADD COLUMN tax_due VARCHAR(10) NULL', 'DO 0');
+PREPARE s FROM @q; EXECUTE s; DEALLOCATE PREPARE s;
+SET @q := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vehicles' AND COLUMN_NAME = 'stnk_expiry') = 0,
+  'ALTER TABLE vehicles ADD COLUMN stnk_expiry VARCHAR(10) NULL', 'DO 0');
+PREPARE s FROM @q; EXECUTE s; DEALLOCATE PREPARE s;
+SET @q := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vehicles' AND COLUMN_NAME = 'note') = 0,
+  'ALTER TABLE vehicles ADD COLUMN note VARCHAR(255) NULL', 'DO 0');
+PREPARE s FROM @q; EXECUTE s; DEALLOCATE PREPARE s;
+
+CREATE TABLE IF NOT EXISTS finance_assets (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  plate VARCHAR(20) NOT NULL,
+  source VARCHAR(10) NOT NULL,
+  start_date DATE NOT NULL,
+  cost INT UNSIGNED NOT NULL,
+  residual INT UNSIGNED NOT NULL DEFAULT 0,
+  months SMALLINT UNSIGNED NOT NULL,
+  financed INT UNSIGNED NOT NULL DEFAULT 0,
+  UNIQUE KEY uq_asset_plate (plate)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- v12: deposit dipisah dari total booking lama

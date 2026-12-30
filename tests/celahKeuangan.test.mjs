@@ -133,3 +133,12 @@ test("harga yang belum ditentukan tidak diisi dengan biaya perpanjangan saja", a
   await call(detail.PATCH, admin, sampai("16:00"));
   assert.equal(s.b.estimated_price, 0);
 });
+
+test("konfirmasi ditolak bila sopir booking sudah bertugas", async () => {
+  setup({ booking: { booking_status: "Pending", driver_name: "Asep" }, driverBusy: true });
+  assert.equal((await call(status.PATCH, admin, { status: "Confirmed" })).status, 409);
+});
+test("harga sewa di luar batas ditolak", async () => {
+  setup();
+  assert.equal((await call(detail.PATCH, owner, sewa({ estimated_price: 5000000000 }))).status, 400);
+});

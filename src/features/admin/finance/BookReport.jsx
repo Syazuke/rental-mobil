@@ -19,8 +19,8 @@ function download(l, owner) {
   const head = ["Tanggal", "Akun", "Keterangan", "Metode", "Masuk", "Keluar", ...(owner ? ["Saldo"] : []), "Diinput oleh"];
   const line = (e) => [e.trx_date, e.category, e.label, e.method, e.in, e.out, ...(owner ? [e.balance] : []), e.created_by];
   add("Jurnal Kas", [head, ...l.entries.map(line)]);
-  add("Buku Besar", [[...head.slice(0, 6), "Diinput oleh"], ...l.accounts.flatMap((a) => [...a.entries.map((e) => [...line(e).slice(0, 6), e.created_by]), ["", `Total ${a.name}`, "", "", a.in, a.out]])]);
-  add("Ringkasan", [["Pos", "Jumlah"], ...(owner ? [["Saldo sebelumnya", l.opening]] : []), ["Masuk", l.in], ["Keluar", l.out], ...(owner ? [["Saldo akhir", l.closing], ["Tunai", l.cash], ["Bank", l.bank]] : []), ["Jaminan dipegang", l.deposit]]);
+  add("Buku Besar", [[...head.slice(0, 6), "Diinput oleh"], ...l.accounts.flatMap((a) => [...a.entries.map((e) => [...line(e).slice(0, 6), e.created_by]), ...(owner ? [["", `Total ${a.name}`, "", "", a.in, a.out]] : [])])]);
+  add("Ringkasan", [["Pos", "Jumlah"], ...(owner ? [["Saldo sebelumnya", l.opening]] : []), ...(owner ? [["Masuk", l.in], ["Keluar", l.out], ["Saldo akhir", l.closing], ["Tunai", l.cash], ["Bank", l.bank]] : []), ["Jaminan dipegang", l.deposit]]);
   XLSX.writeFile(wb, `buku-besar-${l.from}-${l.to}.xlsx`);
 }
 
@@ -32,7 +32,7 @@ export default function BookReport({ rows, bookings, extras, owner, showToast })
   const l = buildLedger({ rows, bookings, units, extras, ...Object.fromEntries(periodRange(mode, date).map((v, i) => [i ? "to" : "from", v])) });
   const text = reportText(l, owner);
 
-  const cards = [...(owner ? [["Saldo sebelumnya", l.opening]] : []), ["Masuk", l.in], ["Keluar", l.out], ...(owner ? [["Saldo akhir", l.closing], ["Saldo tunai", l.cash], ["Saldo bank", l.bank]] : []), ["Jaminan dipegang", l.deposit]];
+  const cards = [...(owner ? [["Saldo sebelumnya", l.opening], ["Masuk", l.in], ["Keluar", l.out], ["Saldo akhir", l.closing], ["Saldo tunai", l.cash], ["Saldo bank", l.bank]] : []), ["Jaminan dipegang", l.deposit]];
 
   return (
     <div className="space-y-5">
@@ -58,10 +58,10 @@ export default function BookReport({ rows, bookings, extras, owner, showToast })
           <Card title="Teks laporan" description="Sama dengan yang disalin ke WhatsApp">
             <pre className="text-xs whitespace-pre-wrap break-words max-h-[32rem] overflow-y-auto">{text}</pre>
           </Card>
-          <div className="space-y-4 min-w-0">
+          {owner && <div className="space-y-4 min-w-0">
             <Table title="Buku Besar per Akun" head={["Akun", "Transaksi", "Masuk", "Keluar"]} rows={l.accounts.map((a) => ({ key: a.name, cells: [a.name, a.entries.length, rp(a.in), rp(a.out)] }))} />
             <Table title="Hasil per Unit" head={["Unit", "Masuk", "Keluar"]} rows={l.units.map((u) => ({ key: u.name, cells: [u.name, rp(u.in), rp(u.out)] }))} />
-          </div>
+          </div>}
         </div>
       )}
       {view === "Buku Besar" && (

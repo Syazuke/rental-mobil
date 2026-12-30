@@ -202,10 +202,11 @@ export const POST = handle(async (request) => {
       if (category === "Sewa unit rekanan" && amount > bill.owed) throw new HttpError(409, "Melebihi utang rekanan yang disetujui owner.");
     }
     if ([...REFUNDS, "Uang Muka Hangus"].includes(category) && !text(body.description)) throw new HttpError(400, "Alasan wajib diisi.");
-    await conn.execute(
+    const [result] = await conn.execute(
       "INSERT INTO finance_transactions (trx_date, category, booking_id, description, method, amount, created_by, plate) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
       [date, category, bookingId, text(body.description), method, amount, admin.username, text(body.plate, 20)]
     );
+    await audit(conn, admin, "tambah_transaksi", result.insertId, null, { trx_date: date, category, booking_id: bookingId, method, amount });
   });
   return { ok: true };
 });

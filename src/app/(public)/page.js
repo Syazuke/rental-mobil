@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Clock, MapPin, MapPinned, Navigation } from "lucide-react";
+import { ArrowRight, Clock, ExternalLink, MapPin, MapPinned, Navigation } from "lucide-react";
 import {
   getCategoryNameFromList,
   getPublicShellData,
@@ -17,6 +17,9 @@ import RentalStepsSection from "@/features/landing/RentalStepsSection";
 import ServicesSection from "@/features/landing/ServicesSection";
 import HeroBookingForm from "@/features/booking/HeroBookingForm";
 import BookingTrigger from "@/components/layout/BookingTrigger";
+import GoogleReviewsSection from "@/features/landing/GoogleReviewsSection";
+import GoogleMapsPhotos from "@/features/landing/GoogleMapsPhotos";
+import { GOOGLE_MAPS_PLACE } from "@/lib/data/googleMaps";
 
 export async function generateMetadata() {
   const { business } = await getPublicShellData();
@@ -115,6 +118,8 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <GoogleReviewsSection />
+
       {areaPages.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="rounded-[32px] border border-line bg-surface card-shadow p-6 sm:p-8">
@@ -207,6 +212,29 @@ export default async function HomePage() {
               className="absolute inset-0 w-full h-full"
             />
           </div>
+        </div>
+
+        <div className="mt-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
+            <div>
+              <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight text-ink">
+                Foto {GOOGLE_MAPS_PLACE.name}
+              </h3>
+              <p className="text-xs sm:text-sm text-ink-muted mt-1.5">
+                Armada dan suasana lokasi kami yang diunggah di Google Maps.
+              </p>
+            </div>
+            <a
+              href={GOOGLE_MAPS_PLACE.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-fit items-center gap-1.5 text-xs font-bold text-brand-text hover:text-ink transition shrink-0"
+            >
+              Lihat semua {GOOGLE_MAPS_PLACE.totalPhotos} foto di Google Maps
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+          <GoogleMapsPhotos />
         </div>
       </section>
     </div>

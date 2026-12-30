@@ -45,9 +45,9 @@ export const POST = handle(async (request) => {
     return { ok: true };
   }
 
-  const money = (v) => {
+  const money = (v, max = 1000000000) => {
     const n = Number(v || 0);
-    if (!Number.isInteger(n) || n < 0 || n > 1000000000) throw new HttpError(400, "Nominal tidak valid.");
+    if (!Number.isInteger(n) || n < 0 || n > max) throw new HttpError(400, "Nominal tidak valid.");
     return n;
   };
 
@@ -65,10 +65,10 @@ export const POST = handle(async (request) => {
       const plate = text(body.plate, 20);
       const start = text(body.start_date, 10);
       const source = body.source === "baru" ? "baru" : "lama";
-      const cost = money(body.cost);
-      const residual = money(body.residual);
+      const cost = money(body.cost, 4000000000);
+      const residual = money(body.residual, 4000000000);
       const months = Number(body.months);
-      const financed = source === "baru" ? money(body.financed) : 0;
+      const financed = source === "baru" ? money(body.financed, 4000000000) : 0;
       if (!plate || !/^\d{4}-\d{2}-\d{2}$/.test(start) || cost <= residual || financed > cost || !Number.isInteger(months) || months < 1 || months > 240) throw new HttpError(400, "Data aset tidak valid.");
       await assertOpen(conn, start);
       const [dupe] = await conn.execute("SELECT id FROM finance_assets WHERE plate = ? FOR UPDATE", [plate]);

@@ -10,7 +10,7 @@ export default function Corrections({ booking }) {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    api("/api/auth/me").then((me) => setOwner(me.role === "owner")).catch(() => {});
+    api("/api/auth/me").then((me) => setOwner(me.role === "owner")).catch((e) => showToast(e.message, "error"));
   }, []);
 
   const action =

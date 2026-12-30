@@ -29,7 +29,7 @@ export const POST = handle(async (request) => {
       const age = (Date.parse(today()) - Date.parse(date)) / 86400000;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !(age >= 0)) throw new HttpError(400, "Tanggal tidak valid.");
       if (age > 1) ownerOnly(admin, "menutup kas lebih dari 1 hari ke belakang");
-      if (body.counted === "" || !Number.isInteger(counted) || counted < 0) throw new HttpError(400, "Isi jumlah uang tunai yang dihitung.");
+      if (body.counted === "" || !Number.isInteger(counted) || counted < 0 || counted > 4000000000) throw new HttpError(400, "Isi jumlah uang tunai yang dihitung.");
       const [old] = await conn.execute("SELECT * FROM finance_cash_counts WHERE count_date = ?", [date]);
       if (old.length) ownerOnly(admin, "menghitung ulang kas yang sudah ditutup");
       const [rows] = await conn.execute("SELECT trx_date, category, method, amount, cancel_reason FROM finance_transactions");

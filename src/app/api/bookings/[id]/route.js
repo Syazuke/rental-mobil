@@ -126,6 +126,12 @@ export const PATCH = handle(async (request, { params }) => {
       // Booking rekanan tidak memakai armada sendiri.
       await assertCapacity(conn, id, booking.unit_id, `${booking.start_date} ${booking.start_time}`, `${booking.end_date} ${booking.end_time}`);
     }
+    if (body.status === "Confirmed") {
+      const start = `${booking.start_date} ${booking.start_time}`, end = `${booking.end_date} ${booking.end_time}`;
+      for (const [column, label] of [["plate_number", "Mobil"], ["driver_name", "Sopir"]]) {
+        if (booking[column] && (await overlapping(conn, id, column, booking[column], start, end)).length) throw new HttpError(409, `${label} yang dipilih sudah terpakai di waktu tersebut. Ganti dulu sebelum konfirmasi.`);
+      }
+    }
     const reason = text(body.reason);
     if (["Cancelled", "Rejected"].includes(body.status) && !reason) throw new HttpError(400, "Alasan wajib diisi.");
 

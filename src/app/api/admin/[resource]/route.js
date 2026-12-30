@@ -8,6 +8,7 @@ import {
   text,
 } from "@/lib/server/http";
 import { query, transaction } from "@/lib/server/db";
+import { isValidDateStr } from "@/lib/utils/format";
 import { uniqueSlug } from "@/lib/utils/slug";
 import { serializeBusinessData } from "@/lib/domain/business";
 import { saveAreaPage } from "@/lib/server/areaPages";
@@ -174,6 +175,9 @@ async function saveVehicle(body, admin) {
     note: text(body.note, 255) || null,
   };
   if (data.year && (data.year < 1980 || data.year > new Date().getFullYear() + 1)) throw new HttpError(400, "Tahun kendaraan tidak valid.");
+  for (const date of [data.tax_due, data.stnk_expiry]) {
+    if (date && !isValidDateStr(date)) throw new HttpError(400, "Tanggal pajak atau STNK tidak valid.");
+  }
   return transaction(async (conn) => {
     const [[unit]] = await conn.execute("SELECT unit_id FROM units WHERE unit_id = ?", [data.unit_id]);
     if (!unit) throw new HttpError(400, "Pilih model unit.");

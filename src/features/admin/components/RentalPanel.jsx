@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRental } from "@/context/RentalContext";
 import { api } from "@/lib/utils/api";
-import { printInvoice } from "@/lib/domain/invoice";
+import { downloadInvoice } from "@/lib/domain/invoice";
 import { isRunning, lateHours } from "@/lib/domain/rental";
 import { formatLate, formatRupiah } from "@/lib/utils/format";
 
@@ -36,7 +36,7 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
   }, [url, booking.history?.length]);
 
   useEffect(() => {
-    api("/api/auth/me").then((me) => setOwner(me.role === "owner")).catch(() => {});
+    api("/api/auth/me").then((me) => setOwner(me.role === "owner")).catch((e) => showToast(e.message, "error"));
   }, []);
   useEffect(() => {
     if (!dirty) setForm(JSON.parse(snapshot));
@@ -95,9 +95,13 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
     }
   }
 
-  function invoice() {
-    if (dirty) return showToast("Simpan perubahan sebelum mencetak invoice.", "error");
-    if (!printInvoice(full, unitName, business)) showToast("Izinkan pop-up untuk mencetak invoice.", "error");
+  async function invoice() {
+    if (dirty) return showToast("Simpan perubahan sebelum mengunduh invoice.", "error");
+    try {
+      await downloadInvoice(full, unitName, business);
+    } catch {
+      showToast("Invoice gagal dibuat. Coba lagi.", "error");
+    }
   }
 
   return (
@@ -174,7 +178,7 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
         {booking.booking_status === "Confirmed" && !running && (
           <button disabled={busy || !personal || missing.length > 0} onClick={() => save(true)} className="px-4 py-2.5 rounded-lg bg-sky-600 text-white font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Mulai Sewa</button>
         )}
-        <button disabled={!personal} onClick={invoice} className="px-4 py-2.5 rounded-lg border border-line text-ink-secondary cursor-pointer">Invoice PDF</button>
+        <button disabled={!personal} onClick={invoice} className="px-4 py-2.5 rounded-lg border border-line text-ink-secondary cursor-pointer">Unduh Invoice</button>
       </div>
     </div>
   );

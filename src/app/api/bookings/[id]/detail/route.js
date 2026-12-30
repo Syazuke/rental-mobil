@@ -56,7 +56,7 @@ export const PATCH = handle(async (request, { params }) => {
       throw new HttpError(400, "Waktu kembali harus setelah waktu mulai.");
     }
     if (next.nik && !/^\d{16}$/.test(next.nik)) throw new HttpError(400, "NIK harus 16 digit.");
-    if (!Number.isInteger(next.estimated_price) || next.estimated_price < 0) throw new HttpError(400, "Total biaya tidak valid.");
+    if (!Number.isInteger(next.estimated_price) || next.estimated_price < 0 || next.estimated_price > 1000000000) throw new HttpError(400, "Total biaya tidak valid.");
 
     if (b.booking_status === "Completed" && ["driver_name", "start_date", "start_time", "end_date", "end_time"].some((k) => next[k] !== (b[k] || ""))) {
       ownerOnly(admin, "mengubah sopir atau waktu sewa yang sudah selesai");

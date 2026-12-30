@@ -31,3 +31,10 @@ next-env.d.ts
 .vercel
 .env*
 !.env.example
+
+# catatan lokal
+SERAH-TERIMA.md
+LAPORAN-ANALISIS.md
+PASANG.md
+AGENTS.md
+docs/

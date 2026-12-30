@@ -309,7 +309,7 @@ export default function AdminDashboardPage() {
             />
           )}
 
-          {tab === "evaluation" && <EvaluationTab units={units} bookings={bookings} getCategoryName={getCategoryName} />}
+          {tab === "evaluation" && <EvaluationTab units={units} bookings={bookings} getCategoryName={getCategoryName} owner={role === "owner"} />}
 
           {FINANCE_TABS.includes(tab) && (inReports || navItems.some((item) => item.id === tab)) && (
             <FinanceTab

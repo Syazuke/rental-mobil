@@ -22,7 +22,9 @@ function totals(items) {
   return { count: items.length, revenue: items.reduce((sum, b) => sum + (Number(b.estimated_price) || 0), 0) };
 }
 
-function Ranking({ title, note, rows, max }) {
+function Ranking({ title, note, rows, owner }) {
+  const value = (r) => (owner ? r.revenue : r.count);
+  const max = Math.max(1, ...rows.map(value));
   return (
     <section className="bg-surface border border-line rounded-2xl p-5">
       <h2 className="font-bold text-ink">{title}</h2>
@@ -32,10 +34,10 @@ function Ranking({ title, note, rows, max }) {
           <div key={r.key}>
             <div className="flex flex-wrap justify-between gap-x-3 text-sm">
               <span className="font-semibold text-ink">{r.name}</span>
-              <span className="text-ink-muted whitespace-nowrap">{r.count} sewa &bull; <b className="text-brand">{formatRupiah(r.revenue)}</b></span>
+              <span className="text-ink-muted whitespace-nowrap">{r.count} sewa{owner && <> &bull; <b className="text-brand">{formatRupiah(r.revenue)}</b></>}</span>
             </div>
             <div className="h-2 rounded-full bg-elevated mt-1.5">
-              <div className="h-2 rounded-full bg-brand" style={{ width: `${max ? (r.revenue / max) * 100 : 0}%` }} />
+              <div className="h-2 rounded-full bg-brand" style={{ width: `${(value(r) / max) * 100}%` }} />
             </div>
           </div>
         ))}
@@ -45,7 +47,7 @@ function Ranking({ title, note, rows, max }) {
   );
 }
 
-function FleetChart({ title, rows }) {
+function FleetChart({ title, rows, owner }) {
   const max = Math.max(1, ...rows.map((r) => r.count));
   return (
     <section className="bg-surface border border-line rounded-2xl p-4 sm:p-5">
@@ -56,7 +58,7 @@ function FleetChart({ title, rows }) {
           <li key={r.key} className="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[14rem_minmax(0,1fr)_13rem] items-center gap-x-3 gap-y-1 text-sm">
             <span className="font-semibold text-ink break-words">{r.name}</span>
             <span className="text-right text-ink-muted whitespace-nowrap md:order-3">
-              <b className="text-ink">{r.count} sewa</b> &bull; {formatRupiah(r.revenue)}
+              <b className="text-ink">{r.count} sewa</b>{owner && <> &bull; {formatRupiah(r.revenue)}</>}
             </span>
             <span className="col-span-2 md:col-span-1 md:order-2 h-3 rounded-full bg-elevated overflow-hidden">
               <span className="block h-full rounded-full bg-brand" style={{ width: `${(r.count / max) * 100}%` }} />
@@ -69,7 +71,7 @@ function FleetChart({ title, rows }) {
   );
 }
 
-export default function EvaluationTab({ units, bookings, getCategoryName }) {
+export default function EvaluationTab({ units, bookings, getCategoryName, owner }) {
   const [period, setPeriod] = useState("month");
   const [first, last] = periodRange(PERIODS.find((p) => p.id === period).months);
 
@@ -80,20 +82,20 @@ export default function EvaluationTab({ units, bookings, getCategoryName }) {
   const fleet = units
     .map((u) => ({ key: u.unit_id, name: u.active ? u.unit_name : `${u.unit_name} (nonaktif)`, active: u.active, motor: /motor/i.test(getCategoryName(u.category_id)), ...totals(rented.filter((b) => b.unit_id === u.unit_id)) }))
     .filter((u) => u.active || u.count > 0)
-    .sort((a, b) => a.count - b.count || a.revenue - b.revenue || a.name.localeCompare(b.name));
+    .sort((a, b) => a.count - b.count || (owner ? a.revenue - b.revenue : 0) || a.name.localeCompare(b.name));
   const cars = fleet.filter((u) => !u.motor);
   const motors = fleet.filter((u) => u.motor);
 
   const services = [...new Set(rented.map((b) => b.service_package || ""))]
     .map((id) => ({ key: id || "none", name: id ? getServiceLabel(id) : "Tanpa paket layanan", ...totals(rented.filter((b) => (b.service_package || "") === id)) }))
-    .sort((a, b) => b.revenue - a.revenue);
+    .sort((a, b) => (owner ? b.revenue - a.revenue : b.count - a.count));
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-ink">Evaluasi Mobil</h1>
-          <p className="text-sm text-ink-muted">Dihitung dari nilai booking yang dikonfirmasi dan selesai, berdasarkan tanggal mulai sewa.</p>
+          <p className="text-sm text-ink-muted">Dihitung dari {owner ? "nilai" : "jumlah"} booking yang dikonfirmasi dan selesai, berdasarkan tanggal mulai sewa.</p>
         </div>
         <div className="flex gap-2">
           {PERIODS.map((p) => (
@@ -103,9 +105,9 @@ export default function EvaluationTab({ units, bookings, getCategoryName }) {
           ))}
         </div>
       </div>
-      <FleetChart title="Semua Mobil" rows={cars} />
-      {motors.length > 0 && <FleetChart title="Semua Motor" rows={motors} />}
-      <Ranking title="Pendapatan per Jenis Layanan" note="Layanan mana yang paling menghasilkan" rows={services} max={Math.max(0, ...services.map((s) => s.revenue))} />
+      <FleetChart title="Semua Mobil" rows={cars} owner={owner} />
+      {motors.length > 0 && <FleetChart title="Semua Motor" rows={motors} owner={owner} />}
+      <Ranking title={owner ? "Pendapatan per Jenis Layanan" : "Sewa per Jenis Layanan"} note={owner ? "Layanan mana yang paling menghasilkan" : "Layanan mana yang paling sering disewa"} rows={services} owner={owner} />
     </div>
   );
 }

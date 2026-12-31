@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { api } from "@/lib/utils/api";
+import UnitCashDetail from "./UnitCashDetail";
 import { formatRupiah } from "@/lib/utils/format";
 import { getServiceLabel } from "@/lib/data/services";
 
@@ -47,22 +49,26 @@ function Ranking({ title, note, rows, owner }) {
   );
 }
 
-function FleetChart({ title, rows, owner }) {
+function FleetChart({ title, rows, owner, detail }) {
+  const [open, setOpen] = useState(null);
   const max = Math.max(1, ...rows.map((r) => r.count));
   return (
     <section className="bg-surface border border-line rounded-2xl p-4 sm:p-5">
       <h2 className="font-bold text-ink">{title}</h2>
-      <p className="text-xs text-ink-muted mb-4">Urut dari paling jarang disewa (atas) sampai terlaris (bawah).</p>
+      <p className="text-xs text-ink-muted mb-4">Urut dari paling jarang disewa (atas) sampai terlaris (bawah).{owner && " Klik nama unit untuk melihat pemasukan dan pengeluarannya."}</p>
       <ol className="space-y-3">
         {rows.map((r) => (
           <li key={r.key} className="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[14rem_minmax(0,1fr)_13rem] items-center gap-x-3 gap-y-1 text-sm">
-            <span className="font-semibold text-ink break-words">{r.name}</span>
+            {owner ? (
+              <button type="button" aria-expanded={open === r.key} onClick={() => setOpen(open === r.key ? null : r.key)} className="text-left font-semibold text-ink break-words hover:underline cursor-pointer">{r.name}</button>
+            ) : <span className="font-semibold text-ink break-words">{r.name}</span>}
             <span className="text-right text-ink-muted whitespace-nowrap md:order-3">
               <b className="text-ink">{r.count} sewa</b>{owner && <> &bull; {formatRupiah(r.revenue)}</>}
             </span>
             <span className="col-span-2 md:col-span-1 md:order-2 h-3 rounded-full bg-elevated overflow-hidden">
               <span className="block h-full rounded-full bg-brand" style={{ width: `${(r.count / max) * 100}%` }} />
             </span>
+            {owner && open === r.key && detail(r.key)}
           </li>
         ))}
       </ol>
@@ -74,6 +80,16 @@ function FleetChart({ title, rows, owner }) {
 export default function EvaluationTab({ units, bookings, getCategoryName, owner }) {
   const [period, setPeriod] = useState("month");
   const [first, last] = periodRange(PERIODS.find((p) => p.id === period).months);
+  const [finance, setFinance] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (owner) api("/api/admin/finance").then(setFinance).catch((e) => setError(e.message));
+  }, [owner, bookings]);
+
+  const detail = (id) => finance
+    ? <UnitCashDetail unit={units.find((u) => u.unit_id === id)} bookings={bookings} rows={finance.rows} first={first} last={last} />
+    : <p className="col-span-full order-last text-xs text-ink-muted">{error || "Memuat transaksi..."}</p>;
 
   const rented = bookings.filter(
     (b) => ["Confirmed", "Completed"].includes(b.booking_status) && b.start_date.slice(0, 7) >= first && b.start_date.slice(0, 7) <= last
@@ -105,8 +121,8 @@ export default function EvaluationTab({ units, bookings, getCategoryName, owner 
           ))}
         </div>
       </div>
-      <FleetChart title="Semua Mobil" rows={cars} owner={owner} />
-      {motors.length > 0 && <FleetChart title="Semua Motor" rows={motors} owner={owner} />}
+      <FleetChart title="Semua Mobil" rows={cars} owner={owner} detail={detail} />
+      {motors.length > 0 && <FleetChart title="Semua Motor" rows={motors} owner={owner} detail={detail} />}
       <Ranking title={owner ? "Pendapatan per Jenis Layanan" : "Sewa per Jenis Layanan"} note={owner ? "Layanan mana yang paling menghasilkan" : "Layanan mana yang paling sering disewa"} rows={services} owner={owner} />
     </div>
   );

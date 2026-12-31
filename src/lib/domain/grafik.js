@@ -45,8 +45,9 @@ export function popularUnits({ units, bookings, today, days = 30 }) {
     if (!["Confirmed", "Completed"].includes(b.booking_status) || b.start_date < from || b.start_date > today) continue;
     total[b.unit_id] = (total[b.unit_id] || 0) + 1;
   }
-  return Object.entries(total)
-    .map(([id, value]) => ({ label: units.find((u) => u.unit_id === id)?.unit_name || id, value }))
-    .sort((a, b) => b.value - a.value)
-    .slice(0, 5);
+  // Semua unit aktif ikut tampil, termasuk yang belum pernah disewa.
+  const ids = new Set([...units.filter((u) => u.active).map((u) => u.unit_id), ...Object.keys(total)]);
+  return [...ids]
+    .map((id) => ({ label: units.find((u) => u.unit_id === id)?.unit_name || id, value: total[id] || 0 }))
+    .sort((a, b) => b.value - a.value || a.label.localeCompare(b.label));
 }

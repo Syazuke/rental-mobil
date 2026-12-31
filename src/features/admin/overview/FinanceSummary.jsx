@@ -6,7 +6,7 @@ import { api } from "@/lib/utils/api";
 import { formatRupiah, todayISO } from "@/lib/utils/format";
 import { expenseBreakdown, monthlyResult } from "@/lib/domain/grafik";
 import { Card, Stat } from "../components/ui";
-import { BarList, MonthlyBars } from "./Charts";
+import { BarList, ColumnChart } from "./Charts";
 
 export default function FinanceSummary({ bookings }) {
   const [data, setData] = useState(null);
@@ -38,8 +38,13 @@ export default function FinanceSummary({ bookings }) {
           </div>
         </Card>
       ))}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <MonthlyBars items={monthlyResult(journal, todayISO().slice(0, 7))} format={formatRupiah} />
+      <div className="grid gap-4 lg:grid-cols-2 items-start">
+        <ColumnChart
+          title="Pendapatan dan beban 6 bulan"
+          items={monthlyResult(journal, todayISO().slice(0, 7)).map((m) => ({ ...m, label: new Date(`${m.month}-01T00:00:00`).toLocaleDateString("id-ID", { month: "short", year: "2-digit" }) }))}
+          series={[{ key: "revenue", label: "Pendapatan", tone: "bg-emerald-500" }, { key: "expense", label: "Beban", tone: "bg-red-500" }]}
+          format={formatRupiah}
+        />
         <BarList title="Beban bulan ini" items={expenseBreakdown(journal, todayISO().slice(0, 7))} format={formatRupiah} empty="Belum ada beban bulan ini." />
       </div>
     </div>

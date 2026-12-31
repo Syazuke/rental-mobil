@@ -130,7 +130,7 @@ export default function TestimonialFormModal({
             value={form.image_url}
             onChange={(value) => setForm((prev) => ({ ...prev, image_url: value }))}
             folder="testimonials"
-            help="Format JPG, PNG, WebP, AVIF, atau GIF maksimal 5 MB."
+            help="Format JPG, PNG, WebP, AVIF, atau GIF maksimal 4 MB."
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

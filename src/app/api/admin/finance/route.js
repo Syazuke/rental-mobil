@@ -16,7 +16,8 @@ export const GET = handle(async () => {
     !owner ? [] : query("SELECT p.*, t.id IS NOT NULL AS paid, t.created_by AS paid_by, (SELECT a.username FROM audit_log a WHERE a.action = 'tambah_gaji' AND CAST(a.ref AS UNSIGNED) = p.id ORDER BY a.id DESC LIMIT 1) AS input_by FROM finance_payroll p LEFT JOIN finance_transactions t ON t.id = p.trx_id AND t.cancel_reason IS NULL ORDER BY p.period, p.id"),
     !owner ? [] : query("SELECT * FROM finance_assets ORDER BY plate"),
   ]);
-  return { rows, extras: owner ? extras : extras.map((e) => ({ ...e, partner_cost: 0 })), payroll, assets };
+  // Admin ikut menerima tarif rekanan: ia mencatat pembayarannya dan perlu tahu sisa utangnya.
+  return { rows, extras, payroll, assets };
 });
 
 export const POST = handle(async (request) => {
@@ -176,7 +177,7 @@ export const POST = handle(async (request) => {
     await assertOpen(conn, date);
     const limited = EXPENSES.filter((c) => c !== "Sewa unit rekanan");
     if (!owner && limited.includes(category)) {
-      const [[spent]] = await conn.execute(`SELECT COALESCE(SUM(amount), 0) AS n FROM finance_transactions WHERE created_by = ? AND trx_date = ? AND cancel_reason IS NULL AND category IN (${limited.map(() => "?").join(", ")})`, [admin.username, date, ...limited]);
+      const [[spent]] = await conn.execute(`SELECT COALESCE(SUM(amount), 0) AS n FROM finance_transactions WHERE created_by = ? AND created_at >= CURDATE() AND cancel_reason IS NULL AND category IN (${limited.map(() => "?").join(", ")})`, [admin.username, ...limited]);
       if (Number(spent.n) + amount > 500000) ownerOnly(admin, "mencatat pengeluaran lebih dari Rp500.000 dalam sehari");
     }
     const [same] = await conn.execute("SELECT id FROM finance_transactions WHERE category = ? AND amount = ? AND IFNULL(booking_id, '') = ? AND description = ? AND cancel_reason IS NULL AND created_at > NOW() - INTERVAL 60 SECOND FOR UPDATE", [category, amount, bookingId || "", text(body.description)]);

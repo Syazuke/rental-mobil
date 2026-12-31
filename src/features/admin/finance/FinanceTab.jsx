@@ -170,7 +170,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
       {followUps.length > 0 && <Table title="Perlu Ditindaklanjuti" head={["Booking", "Penyewa", "Masalah", "Jumlah", "Tindakan"]} rows={followUps} />}
       <Table
         title="Tagihan Belum Lunas"
-        description={`Semua periode. Total piutang ${formatRupiah(receivable)}.`}
+        description={owner ? `Semua periode. Total piutang ${formatRupiah(receivable)}.` : "Semua periode."}
         head={["Booking", "Penyewa", "Keadaan", "Total", "Dibayar", "Sisa", "Tindakan"]}
         rows={bills.map((b) => ({ key: b.booking_id, cells: [b.booking_id, b.customer_name, b.urgency.label, formatRupiah(b.total), formatRupiah(b.paid), formatRupiah(b.due), link("Catat pembayaran", "pay", b, b.due)] }))}
       />

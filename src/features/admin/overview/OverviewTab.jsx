@@ -3,7 +3,7 @@
 import { Plus } from "lucide-react";
 import { formatRupiah, todayISO } from "@/lib/utils/format";
 import { buildBoard } from "@/lib/domain/armada";
-import { popularUnits, usageAhead } from "@/lib/domain/grafik";
+import { popularUnits, unplatedCount, usageAhead } from "@/lib/domain/grafik";
 import { BarList } from "./Charts";
 import FinanceSummary from "./FinanceSummary";
 import { isRunning } from "@/lib/domain/rental";
@@ -20,6 +20,7 @@ export default function OverviewTab({ owner, units, bookings, stats, onAddUnit, 
   const vehicles = units.flatMap((u) => u.vehicles || []);
   const now = new Date().toLocaleString("sv-SE", { timeZone: "Asia/Jakarta" }).slice(0, 16);
   const free = buildBoard({ vehicles, bookings, month: today.slice(0, 7), now }).today.free.length;
+  const available = Math.max(0, free - unplatedCount({ vehicles, bookings, day: today }));
   const unpaid = bookings.reduce((n, b) => n + (Number(b.due) || 0), 0);
 
   const list = (title, items, when, empty) => (
@@ -51,8 +52,8 @@ export default function OverviewTab({ owner, units, bookings, stats, onAddUnit, 
         <Stat label="Lewat jadwal kembali" value={stats.overdueCount} tone={stats.overdueCount ? "text-danger-text" : "text-ink"} onClick={onGoToBookings} />
         <Stat label="Menunggu konfirmasi" value={pending.length} onClick={onGoToBookings} />
         <Stat label="Sedang disewa" value={running.length} onClick={onGoToBookings} />
-        <Stat label="Mobil tanpa jadwal hari ini" value={`${free} dari ${vehicles.length}`} />
-        <Stat label="Belum dibayar" value={formatRupiah(unpaid)} tone="text-brand-text" />
+        <Stat label="Mobil tanpa jadwal hari ini" value={`${available} dari ${vehicles.length}`} />
+        {owner && <Stat label="Belum dibayar" value={formatRupiah(unpaid)} tone="text-brand-text" />}
       </div>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3 items-start">
         {list("Perlu konfirmasi", pending, (b) => `mulai ${shortDate(b.start_date)}`, "Tidak ada booking baru.")}

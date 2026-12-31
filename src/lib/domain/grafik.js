@@ -1,5 +1,5 @@
 import { buildStatements, COA } from "./akuntansi.js";
-import { buildBoard } from "./armada.js";
+import { buildBoard, plateKey } from "./armada.js";
 
 const iso = (date) => date.toISOString().slice(0, 10);
 const shift = (day, n) => iso(new Date(Date.parse(`${day}T00:00:00Z`) + n * 86400000));
@@ -21,12 +21,20 @@ export function expenseBreakdown(journal, month) {
     .sort((a, b) => b.value - a.value);
 }
 
+// Booking terkonfirmasi yang platnya belum diisi tetap memakai satu mobil.
+export function unplatedCount({ vehicles, bookings, day }) {
+  const plates = new Set(vehicles.map((v) => plateKey(v.plate)));
+  const units = new Set(vehicles.map((v) => v.unit_id));
+  return bookings.filter((b) => b.booking_status === "Confirmed" && !plates.has(plateKey(b.plate_number))
+    && units.has(b.unit_id) && !(b.history || []).some((h) => h.partner || h.unit_source === "partner") && b.start_date <= day && b.end_date >= day).length;
+}
+
 export function usageAhead({ vehicles, bookings, now, days = 7 }) {
   return Array.from({ length: days }, (_, i) => {
     const day = shift(now.slice(0, 10), i);
     const board = buildBoard({ vehicles, bookings, month: day.slice(0, 7), now });
     const used = board.rows.filter((r) => r.cells[Number(day.slice(8)) - 1].state !== "free").length;
-    return { day, used };
+    return { day, used: Math.min(vehicles.length, used + unplatedCount({ vehicles, bookings, day })) };
   });
 }
 

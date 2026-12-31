@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { HttpError } from "@/lib/server/http";
+import { HttpError, audit } from "@/lib/server/http";
 import { query, transaction } from "@/lib/server/db";
 import {
   AREA_STATUSES,
@@ -58,7 +58,7 @@ function confirmationSource(value) {
   return String(value ?? "").replace(/\s+/g, " ").trim().slice(0, 255);
 }
 
-export async function saveAreaPage(body = {}) {
+export async function saveAreaPage(body = {}, admin) {
   return transaction(async (conn) => {
     const areaId = Number(body.area_id) || 0;
     const [existingRows] = await conn.execute("SELECT * FROM area_pages ORDER BY area_id FOR UPDATE");
@@ -124,12 +124,14 @@ export async function saveAreaPage(body = {}) {
           `UPDATE area_pages SET ${AREA_COLUMNS.map((column) => `${column} = ?`).join(", ")} WHERE area_id = ?`,
           [...values, current.area_id],
         );
+        await audit(conn, admin, "halaman_area", current.area_id, current, { ...validation.data, status, client_confirmed: confirmed, client_confirmation_source: confirmedSource });
         return { area_id: current.area_id };
       }
       const [result] = await conn.execute(
         `INSERT INTO area_pages (${AREA_COLUMNS.join(", ")}) VALUES (${AREA_COLUMNS.map(() => "?").join(", ")})`,
         values,
       );
+      await audit(conn, admin, "halaman_area", result.insertId, null, { ...validation.data, status, client_confirmed: confirmed, client_confirmation_source: confirmedSource });
       return { area_id: result.insertId };
     } catch (err) {
       if (err.code === "ER_DUP_ENTRY") {

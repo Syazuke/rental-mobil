@@ -13,10 +13,10 @@ export default function FinanceSummary({ bookings }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api("/api/admin/finance").then(setData).catch((e) => setError(e.message));
-  }, []);
+    api("/api/admin/finance").then((next) => { setData(next); setError(""); }).catch((e) => setError(e.message));
+  }, [bookings]);
 
-  if (error) return <p role="alert" className="text-danger-text text-sm">Ringkasan keuangan gagal dimuat: {error}</p>;
+  if (error && !data) return <p role="alert" className="text-danger-text text-sm">Ringkasan keuangan gagal dimuat: {error}</p>;
   if (!data) return <p className="text-ink-muted text-sm">Memuat ringkasan keuangan...</p>;
 
   const journal = buildJournal({ rows: data.rows, bookings, extras: data.extras, assets: data.assets });

@@ -7,7 +7,7 @@ import {
   requireAdmin,
   text,
 } from "@/lib/server/http";
-import { query, transaction } from "@/lib/server/db";
+import { transaction } from "@/lib/server/db";
 import { isValidDateStr } from "@/lib/utils/format";
 import { uniqueSlug } from "@/lib/utils/slug";
 import { serializeBusinessData } from "@/lib/domain/business";
@@ -27,11 +27,14 @@ function unitMoney(value) {
 
 async function saveUnit(body, admin) {
   if (typeof body.active === "boolean" && body.unit_name === undefined) {
-    await query("UPDATE units SET active = ? WHERE unit_id = ?", [
-      body.active ? 1 : 0,
-      text(body.unit_id, 20),
-    ]);
-    return { ok: true };
+    const unitId = text(body.unit_id, 20);
+    return transaction(async (conn) => {
+      const [[old]] = await conn.execute("SELECT active FROM units WHERE unit_id = ? FOR UPDATE", [unitId]);
+      if (!old) throw new HttpError(404, "Unit tidak ditemukan.");
+      await conn.execute("UPDATE units SET active = ? WHERE unit_id = ?", [body.active ? 1 : 0, unitId]);
+      await audit(conn, admin, "status_unit", unitId, { active: Boolean(old.active) }, { active: body.active });
+      return { ok: true };
+    });
   }
 
   const name = text(body.unit_name, 150);
@@ -146,14 +149,18 @@ async function saveUnit(body, admin) {
   });
 }
 
-async function addCategory(body) {
+async function addCategory(body, admin) {
   const name = text(body.category_name, 100);
   if (!name) throw new HttpError(400, "Nama kategori wajib diisi.");
   try {
-    await query(
-      "INSERT INTO categories (category_name, description) VALUES (?, ?)",
-      [name, text(body.description)],
-    );
+    await transaction(async (conn) => {
+      const description = text(body.description);
+      const [result] = await conn.execute(
+        "INSERT INTO categories (category_name, description) VALUES (?, ?)",
+        [name, description],
+      );
+      await audit(conn, admin, "tambah_kategori", result.insertId, null, { name, description });
+    });
   } catch (err) {
     if (err.code === "ER_DUP_ENTRY")
       throw new HttpError(409, "Kategori sudah ada.");
@@ -201,6 +208,11 @@ async function saveVehicle(body, admin) {
     const [[old]] = await conn.execute("SELECT * FROM vehicles WHERE plate = ? FOR UPDATE", [plate]);
     if (old && body.isNew) throw new HttpError(400, "Plat sudah terdaftar. Tekan Ubah pada daftar.");
     if (old && old.ownership !== data.ownership) ownerOnly(admin, "mengubah status kepemilikan");
+    // Tanpa cek ini, ON DUPLICATE KEY menimpa mobil lain yang no. rangkanya sama.
+    if (data.chassis) {
+      const [[used]] = await conn.execute("SELECT plate FROM vehicles WHERE chassis = ? AND plate <> ? FOR UPDATE", [data.chassis, plate]);
+      if (used) throw new HttpError(409, `No. rangka sudah dipakai ${used.plate}.`);
+    }
     const keys = Object.keys(data);
     await conn.execute(`INSERT INTO vehicles (plate, ${keys.join(", ")}) VALUES (?${", ?".repeat(keys.length)}) ON DUPLICATE KEY UPDATE ${keys.map((k) => `${k} = VALUES(${k})`).join(", ")}`, [plate, ...Object.values(data)]);
     await audit(conn, admin, "kendaraan", plate, old || null, data);

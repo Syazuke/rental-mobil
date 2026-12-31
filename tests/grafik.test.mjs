@@ -25,3 +25,13 @@ test("unit terlaris mengabaikan booking batal", () => {
   const row = (booking_status) => ({ booking_status, unit_id: "U", start_date: "2026-12-20" });
   assert.equal(popularUnits({ units: [], bookings: [row("Completed"), row("Cancelled")], today: "2026-12-31" })[0].value, 1);
 });
+
+test("booking terkonfirmasi tanpa plat tetap dihitung memakai mobil", async () => {
+  const { usageAhead } = await import("../src/lib/domain/grafik.js");
+  const vehicles = [{ plate: "Z1", unit_id: "U1" }, { plate: "Z2", unit_id: "U1" }];
+  const booking = { booking_id: "B1", unit_id: "U1", booking_status: "Confirmed", plate_number: "", start_date: "2026-12-31", end_date: "2027-01-01" };
+  const used = (b) => usageAhead({ vehicles, bookings: [b], now: "2026-12-31 13:00", days: 3 }).map((d) => d.used);
+  assert.deepEqual(used(booking), [1, 1, 0]);
+  assert.deepEqual(used({ ...booking, history: [{ partner: true }] }), [0, 0, 0]);
+  assert.deepEqual(used({ ...booking, booking_status: "Pending" }), [0, 0, 0]);
+});

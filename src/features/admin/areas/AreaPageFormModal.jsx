@@ -366,7 +366,7 @@ export default function AreaPageFormModal({ page, onSave, onClose }) {
               value={form.hero_image}
               onChange={(value) => updateContentValue("hero_image", value)}
               folder="areas"
-              help="Format JPG, PNG, WebP, AVIF, atau GIF maksimal 5 MB."
+              help="Format JPG, PNG, WebP, AVIF, atau GIF maksimal 4 MB."
             />
 
             <div className="space-y-3">

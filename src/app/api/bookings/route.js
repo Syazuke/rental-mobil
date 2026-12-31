@@ -1,5 +1,6 @@
 import { handle, HttpError, readJson, text, requireAdmin } from "@/lib/server/http";
 import { transaction } from "@/lib/server/db";
+import { createHash } from "node:crypto";
 import {
   computeBookingPrice,
   MIN_RENTAL_HOURS,
@@ -126,8 +127,14 @@ export const POST = handle(async (request) => {
       if (same.length) throw new HttpError(409, staff ? `Pesanan yang sama sudah ada: ${same[0].booking_id}.` : "Pesanan yang sama sudah kami terima. Hubungi kami bila ingin mengubahnya.");
     }
     if (!staff) {
+      // Batas per IP; ikut di-rollback bila booking gagal, jadi hanya booking tersimpan yang dihitung.
+      const ip = request.headers.get("x-forwarded-for")?.split(",").pop().trim() || "local";
+      const key = createHash("sha256").update(`booking|${ip}`).digest("hex");
+      await conn.execute("INSERT INTO login_attempts (attempt_key, attempts, window_start) VALUES (?, 1, NOW()) ON DUPLICATE KEY UPDATE attempts = IF(window_start < DATE_SUB(NOW(), INTERVAL 10 MINUTE), 1, attempts + 1), window_start = IF(attempts = 1, NOW(), window_start)", [key]);
+      const [[byIp]] = await conn.execute("SELECT attempts FROM login_attempts WHERE attempt_key = ?", [key]);
       const [[n]] = await conn.execute("SELECT COUNT(*) AS total, COALESCE(SUM(phone_number = ?), 0) AS mine FROM bookings WHERE booking_status = 'Pending' AND created_at > NOW() - INTERVAL 10 MINUTE", [phone]);
-      if (n.mine >= 3 || n.total >= 20) throw new HttpError(429, "Terlalu banyak booking. Coba lagi nanti atau hubungi kami.");
+      // total: pengaman terakhir bila penyerang memakai banyak IP.
+      if (byIp?.attempts > 5 || n.mine >= 3 || n.total >= 200) throw new HttpError(429, "Terlalu banyak booking. Coba lagi nanti atau hubungi kami.");
     }
     const [[unit]] = await conn.execute(
       "SELECT unit_id, unit_name, price, hourly_price, monthly_price, yearly_price, service_type FROM units WHERE unit_id = ? AND active = 1",

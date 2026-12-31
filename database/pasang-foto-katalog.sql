@@ -21,8 +21,8 @@ UPDATE units SET image_url = '/images/units/arshaka_honda-beat.webp', images = '
 UPDATE units SET image_url = '/images/units/arshaka_honda-scoopy.webp', images = '["/images/units/arshaka_honda-scoopy.webp"]' WHERE unit_name = 'Honda Scoopy';
 UPDATE units SET image_url = '/images/units/arshaka_mitsubishi-pajero-sport-dakar.webp', images = '["/images/units/arshaka_mitsubishi-pajero-sport-dakar.webp"]' WHERE unit_name = 'Mitsubishi Pajero Sport Dakar';
 UPDATE units SET image_url = '/images/units/arshaka_mitsubishi-xpander.webp', images = '["/images/units/arshaka_mitsubishi-xpander.webp"]' WHERE unit_name = 'Mitsubishi Xpander';
-UPDATE units SET image_url = '/images/units/arshaka_isuzu-elf-long-giga.webp', images = '["/images/units/arshaka_isuzu-elf-long-giga.webp"]' WHERE unit_name = 'Isuzu Elf Long Giga';
-UPDATE units SET image_url = '/images/units/arshaka_isuzu-elf-long.webp', images = '["/images/units/arshaka_isuzu-elf-long.webp"]' WHERE unit_name = 'Isuzu Elf Long';
+UPDATE units SET image_url = '/images/units/mobil_isuzu_elf-long-giga_u06-v01.webp', images = '["/images/units/mobil_isuzu_elf-long-giga_u06-v01.webp"]' WHERE unit_name = 'Isuzu Elf Long Giga';
+UPDATE units SET image_url = '/images/units/mobil_isuzu_elf-long_u07-v01.webp', images = '["/images/units/mobil_isuzu_elf-long_u07-v01.webp"]' WHERE unit_name = 'Isuzu Elf Long';
 UPDATE units SET image_url = '/images/units/arshaka_suzuki-apv.webp', images = '["/images/units/arshaka_suzuki-apv.webp"]' WHERE unit_name = 'Suzuki APV';
 UPDATE units SET image_url = '/images/units/arshaka_yamaha-nmax.webp', images = '["/images/units/arshaka_yamaha-nmax.webp"]' WHERE unit_name = 'Yamaha NMAX';
 UPDATE units SET image_url = '/images/units/arshaka_toyota-innova-zenix.webp', images = '["/images/units/arshaka_toyota-innova-zenix.webp"]' WHERE unit_name = 'Toyota Innova Zenix';

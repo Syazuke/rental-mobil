@@ -3,11 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useRental } from "@/context/RentalContext";
-const downloadBookingReport = async (...args) => (await import("@/lib/domain/report")).downloadBookingReport(...args);
 import { filterBookingsByStatus, getBookingStats } from "@/lib/domain/adminMetrics";
 import { api } from "@/lib/utils/api";
 import AdminSidebar from "@/features/admin/components/AdminSidebar";
-import { getDueTime } from "@/lib/utils/format";
 import OverdueAlert from "@/features/admin/components/OverdueAlert";
 import OverviewTab from "@/features/admin/overview/OverviewTab";
 import ArmadaTab from "@/features/admin/units/ArmadaTab";
@@ -26,12 +24,11 @@ import { ADMIN_NAV_ITEMS, FINANCE_TABS, getNavItems, getReportTabs } from "@/fea
 import UnitFormModal from "@/features/admin/units/UnitFormModal";
 import BookingDetailModal from "@/features/admin/bookings/BookingDetailModal";
 import { AdminSkeleton } from "@/components/ui/Skeletons";
-import {
-  ADMIN_SIDEBAR_DEFAULT_WIDTH,
-  clampSidebarWidth,
-  readStoredSidebarWidth,
-  writeStoredSidebarWidth,
-} from "@/features/admin/sidebarLayout";
+import useAdminClock from "@/features/admin/hooks/useAdminClock";
+import useSidebarWidth from "@/features/admin/hooks/useSidebarWidth";
+import useAdminModals from "@/features/admin/hooks/useAdminModals";
+
+const downloadBookingReport = async (...args) => (await import("@/lib/domain/report")).downloadBookingReport(...args);
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -60,12 +57,24 @@ export default function AdminDashboardPage() {
   const [role, setRole] = useState(null);
   const [tab, setTab] = useState("overview");
   const [bookingFilter, setBookingFilter] = useState("Semua");
-  const [sidebarWidth, setSidebarWidth] = useState(ADMIN_SIDEBAR_DEFAULT_WIDTH);
+  const [sidebarWidth, handleSidebarWidthChange, handleSidebarReset] = useSidebarWidth();
   const shellRef = useRef(null);
 
-  const [unitModal, setUnitModal] = useState({ open: false, unit: null });
-  const [areaModal, setAreaModal] = useState({ open: false, page: null });
-  const [testimonialModal, setTestimonialModal] = useState({ open: false, item: null });
+  const {
+    openUnitModal,
+    closeUnitModal,
+    handleSaveUnit,
+    openAreaModal,
+    closeAreaModal,
+    handleSaveAreaPage,
+    openTestimonialModal,
+    closeTestimonialModal,
+    handleSaveTestimonial,
+    handleToggleTestimonialActive,
+    unitModal,
+    areaModal,
+    testimonialModal,
+  } = useAdminModals({ saveUnit, saveAreaPage, saveTestimonial });
   const [detailBookingId, setDetailBookingId] = useState(null);
 
   const [catName, setCatName] = useState("");
@@ -74,53 +83,13 @@ export default function AdminDashboardPage() {
   const [bForm, setBForm] = useState(business);
   useEffect(() => setBForm(business), [business]);
 
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const current = Date.now();
-    const wait = bookings.reduce((min, b) => {
-      const left = b.booking_status === "Confirmed" ? getDueTime(b) - current : 0;
-      return left > 0 ? Math.min(min, left) : min;
-    }, 30000);
-    const timer = setTimeout(() => setNow(new Date()), wait);
-    return () => clearTimeout(timer);
-  }, [bookings, now]);
-
-  useEffect(() => {
-    const refresh = () => {
-      setNow(new Date());
-      if (document.hidden) return;
-      api("/api/auth/me")
-        .then(() => tab !== "content" && reload())
-        .catch((err) => err.status === 401 && router.replace("/admin/login"));
-    };
-    const timer = setInterval(refresh, 30000);
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [tab, reload, router]);
-
   useEffect(() => {
     api("/api/auth/me")
       .then((me) => setRole(me.role))
       .catch(() => router.replace("/admin/login"));
   }, [router]);
 
-  useEffect(() => {
-    setSidebarWidth(readStoredSidebarWidth(window.localStorage));
-  }, []);
-
-  function handleSidebarWidthChange(next) {
-    const clamped = clampSidebarWidth(next);
-    setSidebarWidth(clamped);
-    writeStoredSidebarWidth(clamped, window.localStorage);
-  }
-
-  function handleSidebarReset() {
-    handleSidebarWidthChange(ADMIN_SIDEBAR_DEFAULT_WIDTH);
-  }
-
+  const now = useAdminClock({ bookings, tab, reload, router });
   const stats = useMemo(() => getBookingStats(bookings, units, now), [bookings, units, now]);
   const filteredBookings = filterBookingsByStatus(bookings, bookingFilter, stats.overdueBookings);
 
@@ -128,60 +97,6 @@ export default function AdminDashboardPage() {
   const detailUnit = detailBooking
     ? units.find((u) => u.unit_id === detailBooking.unit_id)
     : null;
-
-  function openUnitModal(unit = null) {
-    setUnitModal({ open: true, unit });
-  }
-
-  function closeUnitModal() {
-    setUnitModal({ open: false, unit: null });
-  }
-
-  async function handleSaveUnit(data, existingId) {
-    const result = await saveUnit(data, existingId);
-    if (result.ok) closeUnitModal();
-  }
-
-  function openAreaModal(page = null) {
-    setAreaModal({ open: true, page });
-  }
-
-  function closeAreaModal() {
-    setAreaModal({ open: false, page: null });
-  }
-
-  async function handleSaveAreaPage(data, existingId) {
-    const result = await saveAreaPage(data, existingId);
-    if (result.ok) closeAreaModal();
-  }
-
-  function openTestimonialModal(item = null) {
-    setTestimonialModal({ open: true, item });
-  }
-
-  function closeTestimonialModal() {
-    setTestimonialModal({ open: false, item: null });
-  }
-
-  async function handleSaveTestimonial(data, existingId) {
-    const result = await saveTestimonial(data, existingId);
-    if (result.ok) closeTestimonialModal();
-  }
-
-  function handleToggleTestimonialActive(item) {
-    return saveTestimonial(
-      {
-        title: item.title,
-        location: item.location,
-        handover_date: item.handover_date,
-        image_url: item.image_url,
-        area_id: item.area_id,
-        sort_order: item.sort_order,
-        active: !item.active,
-      },
-      item.testimonial_id,
-    );
-  }
 
   async function handleAddCategory(e) {
     e.preventDefault();

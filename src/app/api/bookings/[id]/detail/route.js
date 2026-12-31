@@ -52,7 +52,8 @@ export const PATCH = handle(async (request, { params }) => {
       estimated_price: Number((body.estimated_price === "" ? null : body.estimated_price) ?? b.estimated_price),
       source: text(body.source, 20),
       source_detail: text(body.source_detail, 100),
-      damage_note: text(body.damage_note, 500),
+      // Setelah selesai, catatan kerusakan hanya diubah lewat Cek unit.
+      damage_note: b.booking_status === "Completed" ? b.damage_note : text(body.damage_note, 500),
       customer_name: text(body.customer_name ?? b.customer_name, 100),
       phone_number: text(body.phone_number ?? b.phone_number, 20),
       start_date: text(body.start_date ?? b.start_date, 10),

@@ -12,6 +12,7 @@ import PaymentBox from "./PaymentBox";
 import Corrections from "./Corrections";
 import StatusBadge from "@/components/ui/StatusBadge";
 import OfferList from "./OfferList";
+import UnitCheck from "./UnitCheck";
 
 export default function BookingDetailModal({
   booking,
@@ -159,9 +160,11 @@ export default function BookingDetailModal({
             )}
           </div>
 
+          {booking.booking_status === "Completed" && <UnitCheck key={`check-${booking.booking_id}`} booking={booking} />}
+
           <Corrections key={`fix-${booking.booking_id}`} booking={booking} />
 
-          {booking.booking_status === "Completed" ? (
+          {booking.booking_status === "Completed" && booking.damage_note?.startsWith("Rusak:") && (
             <div
               className={`p-4 rounded-2xl border ${
                 booking.vehicle_repaired
@@ -192,11 +195,6 @@ export default function BookingDetailModal({
                   {booking.vehicle_repaired ? "Batalkan Tanda Perbaikan" : "Tandai Sudah Diperbaiki"}
                 </button>
               </div>
-            </div>
-          ) : (
-            <div className="p-3.5 rounded-2xl bg-elevated border border-line text-xs text-ink-muted flex items-start gap-2">
-              <Wrench className="w-4 h-4 mt-0.5 shrink-0 text-ink-subtle" />
-              <span>Tandai booking sebagai <strong className="text-ink-secondary">Dikembalikan</strong> terlebih dahulu, lalu Anda dapat menandai kendaraan sudah diperbaiki agar baris laporan berwarna hijau.</span>
             </div>
           )}
           <a

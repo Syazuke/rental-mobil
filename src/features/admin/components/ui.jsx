@@ -34,12 +34,13 @@ export function Card({ title, description, action, children, className = "" }) {
   );
 }
 
-export function Stat({ label, value, tone = "text-ink", onClick }) {
+export function Stat({ label, value, hint, tone = "text-ink", onClick }) {
   const Tag = onClick ? "button" : "div";
   return (
     <Tag onClick={onClick} className={`bg-surface border border-line rounded-2xl p-4 text-left card-shadow min-w-0 ${onClick ? "hover:bg-hover cursor-pointer" : ""}`}>
       <div className="text-xs text-ink-muted">{label}</div>
       <div className={`text-xl font-extrabold break-words tabular-nums ${tone}`}>{value}</div>
+      {hint && <div className="mt-1 text-xs text-ink-muted">{hint}</div>}
     </Tag>
   );
 }

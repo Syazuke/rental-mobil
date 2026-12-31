@@ -3,6 +3,8 @@
 import { Plus } from "lucide-react";
 import { formatRupiah, todayISO } from "@/lib/utils/format";
 import { buildBoard } from "@/lib/domain/armada";
+import { popularUnits, usageAhead } from "@/lib/domain/grafik";
+import { BarList } from "./Charts";
 import FinanceSummary from "./FinanceSummary";
 import { isRunning } from "@/lib/domain/rental";
 import StatusBadge from "@/components/ui/StatusBadge";
@@ -56,6 +58,15 @@ export default function OverviewTab({ owner, units, bookings, stats, onAddUnit, 
         {list("Perlu konfirmasi", pending, (b) => `mulai ${shortDate(b.start_date)}`, "Tidak ada booking baru.")}
         {list("Siap diserahkan", leaving, (b) => `${shortDate(b.start_date)} ${b.start_time}`, "Tidak ada serah terima tertunda.")}
         {list("Kembali hari ini", returning, (b) => `jam ${b.end_time}`, "Tidak ada jadwal kembali.")}
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2 my-4">
+        <BarList
+          title="Mobil terpakai 7 hari ke depan"
+          items={usageAhead({ vehicles, bookings, now }).map((d) => ({ label: shortDate(d.day), value: d.used }))}
+          max={vehicles.length || 1}
+          format={(n) => `${n} dari ${vehicles.length}`}
+        />
+        <BarList title="Paling sering disewa, 30 hari" items={popularUnits({ units, bookings, today })} format={(n) => `${n} kali`} empty="Belum ada sewa dalam 30 hari terakhir." />
       </div>
       {owner && <FinanceSummary bookings={bookings} />}
     </div>

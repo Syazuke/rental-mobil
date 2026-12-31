@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { buildJournal, buildStatements } from "@/lib/domain/akuntansi";
 import { api } from "@/lib/utils/api";
 import { formatRupiah, todayISO } from "@/lib/utils/format";
+import { expenseBreakdown, monthlyResult } from "@/lib/domain/grafik";
 import { Card, Stat } from "../components/ui";
+import { BarList, MonthlyBars } from "./Charts";
 
 export default function FinanceSummary({ bookings }) {
   const [data, setData] = useState(null);
@@ -36,6 +38,10 @@ export default function FinanceSummary({ bookings }) {
           </div>
         </Card>
       ))}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <MonthlyBars items={monthlyResult(journal, todayISO().slice(0, 7))} format={formatRupiah} />
+        <BarList title="Beban bulan ini" items={expenseBreakdown(journal, todayISO().slice(0, 7))} format={formatRupiah} empty="Belum ada beban bulan ini." />
+      </div>
     </div>
   );
 }

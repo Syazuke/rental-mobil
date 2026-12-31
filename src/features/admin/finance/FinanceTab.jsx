@@ -15,6 +15,16 @@ import { formatRupiah, getOverdueBookings } from "@/lib/utils/format";
 import { billing, billUrgency, BOOKING_REQUIRED, CATEGORIES, OWNER_CATEGORIES, EXPENSES, NON_CASH, REFUNDS, summarize } from "@/lib/domain/finance";
 
 const URL = "/api/admin/finance";
+
+async function downloadRenterData(month, showToast) {
+  try {
+    const { rows } = await api(`/api/admin/renters?month=${month}`);
+    if (!rows.length) return showToast("Belum ada penyewa di bulan ini.", "error");
+    (await import("@/lib/domain/renterExport")).downloadRenters(rows, month);
+  } catch (e) {
+    showToast(e.message, "error");
+  }
+}
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
 
 export default function FinanceTab({ section, role, title, bookings, showToast }) {
@@ -102,6 +112,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
           </label>
         )}
         {canExport && <button onClick={() => downloadFinanceReport({ ...more, role, rows, bookings, month, businessName: business.business_name })} className={BUTTON}>Export Excel</button>}
+        {owner && section === "finance" && <button onClick={() => downloadRenterData(month, showToast)} className={BUTTON}>Data Penyewa</button>}
       </PageHeader>
       {section === "finance" && (
         <>

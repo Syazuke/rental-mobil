@@ -179,7 +179,7 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
         <p className="sm:col-span-2">Lewat kurang dari 6 jam tidak menambah hari. Lewat 6 jam atau lebih dihitung 1 hari.</p>
       </Section>
 
-      {(running || done) && (
+      {running && (
         <Section title="4. Saat mobil kembali">
           <label className="sm:col-span-2">
             Kondisi / kerusakan (biaya ke penyewa diisi di menu Tagihan)

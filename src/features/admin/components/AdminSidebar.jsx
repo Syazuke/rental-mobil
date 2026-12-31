@@ -1,74 +1,13 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment } from "react";
 import Link from "next/link";
-import { Ellipsis, ExternalLink, LogOut, X } from "lucide-react";
+import { ExternalLink, LogOut } from "lucide-react";
 import { BRAND_LOGO } from "@/lib/utils/constants";
 import ThemeToggle from "@/components/ui/ThemeToggle";
-import {
-  ADMIN_SIDEBAR_DEFAULT_WIDTH,
-  ADMIN_SIDEBAR_EXPANDED_MIN_WIDTH,
-  ADMIN_SIDEBAR_KEYBOARD_LARGE_STEP,
-  ADMIN_SIDEBAR_KEYBOARD_STEP,
-  ADMIN_SIDEBAR_MAX_WIDTH,
-  ADMIN_SIDEBAR_MIN_WIDTH,
-  applySidebarCssVars,
-  clampSidebarWidth,
-} from "../sidebarLayout";
-
-const PRIMARY = {
-  owner: ["overview", "bookings", "finance", "transactions"],
-  admin: ["overview", "bookings", "transactions", "bills"],
-};
-
-function MobileNav({ items, tab, onSelectTab, alertCount, onLogout }) {
-  const [open, setOpen] = useState(false);
-  const role = items.some((item) => item.id === "finance") ? "owner" : "admin";
-  const main = PRIMARY[role].map((id) => items.find((item) => item.id === id)).filter(Boolean);
-  const rest = items.filter((item) => !main.includes(item));
-  const choose = (id) => {
-    setOpen(false);
-    onSelectTab(id);
-    window.scrollTo(0, 0);
-  };
-  const cell = (active) => `relative min-w-0 flex flex-col items-center gap-1 py-2 text-[11px] cursor-pointer ${active ? "text-brand-text font-bold" : "text-ink-muted font-medium"}`;
-  const row = "flex items-center gap-3 rounded-xl border border-line px-3 py-3 text-sm text-left cursor-pointer";
-
-  return (
-    <div className="lg:hidden">
-      {open && (
-        <div className="fixed inset-0 z-40 bg-overlay" onClick={() => setOpen(false)}>
-          <div className="absolute inset-x-0 bottom-16 bg-surface border-t border-line rounded-t-2xl p-3 grid grid-cols-2 gap-2" onClick={(e) => e.stopPropagation()}>
-            {rest.map(({ id, icon: Icon, shortLabel }) => (
-              <button key={id} type="button" onClick={() => choose(id)} className={`${row} ${tab === id ? "bg-brand text-brand-fg font-bold" : "text-ink"}`}>
-                <Icon className="w-5 h-5 shrink-0" /> {shortLabel}
-              </button>
-            ))}
-            <Link href="/" className={`${row} text-ink`}>
-              <ExternalLink className="w-5 h-5 shrink-0" /> Website
-            </Link>
-            <button type="button" onClick={onLogout} className={`${row} text-danger-text`}>
-              <LogOut className="w-5 h-5 shrink-0" /> Keluar
-            </button>
-          </div>
-        </div>
-      )}
-      <nav aria-label="Menu utama" className="fixed inset-x-0 bottom-0 z-40 h-16 grid grid-cols-5 bg-chrome border-t border-line">
-        {main.map(({ id, icon: Icon, shortLabel }) => (
-          <button key={id} type="button" onClick={() => choose(id)} aria-current={tab === id ? "page" : undefined} className={cell(tab === id && !open)}>
-            <Icon className="w-5 h-5" />
-            <span className="max-w-full truncate">{shortLabel}</span>
-            {id === "bookings" && alertCount > 0 && <span className="absolute top-1 left-1/2 ml-2 min-w-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold">{alertCount}</span>}
-          </button>
-        ))}
-        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className={cell(open || rest.some((item) => item.id === tab))}>
-          {open ? <X className="w-5 h-5" /> : <Ellipsis className="w-5 h-5" />}
-          <span>Lainnya</span>
-        </button>
-      </nav>
-    </div>
-  );
-}
+import { ADMIN_SIDEBAR_MAX_WIDTH, ADMIN_SIDEBAR_MIN_WIDTH } from "../sidebarLayout";
+import MobileNav from "./MobileNav";
+import useSidebarResize from "../hooks/useSidebarResize";
 
 export default function AdminSidebar({
   business,
@@ -83,113 +22,8 @@ export default function AdminSidebar({
   onReset,
   shellRef,
 }) {
-  const [expanded, setExpanded] = useState(
-    () => clampSidebarWidth(width) >= ADMIN_SIDEBAR_EXPANDED_MIN_WIDTH,
-  );
-  const expandedRef = useRef(expanded);
-  const [dragging, setDragging] = useState(false);
-  const drag = useRef(null);
-  const liveWidth = useRef(clampSidebarWidth(width));
-  const frame = useRef(null);
-  const pendingX = useRef(null);
-
-  function applyLiveWidth(next) {
-    const clamped = clampSidebarWidth(next);
-    liveWidth.current = clamped;
-    if (shellRef?.current) applySidebarCssVars(shellRef.current, clamped);
-    const nextExpanded = clamped >= ADMIN_SIDEBAR_EXPANDED_MIN_WIDTH;
-    if (expandedRef.current !== nextExpanded) {
-      expandedRef.current = nextExpanded;
-      setExpanded(nextExpanded);
-    }
-  }
-
-  useEffect(() => {
-    const next = clampSidebarWidth(width);
-    liveWidth.current = next;
-    if (shellRef?.current) applySidebarCssVars(shellRef.current, next);
-    const nextExpanded = next >= ADMIN_SIDEBAR_EXPANDED_MIN_WIDTH;
-    if (expandedRef.current !== nextExpanded) {
-      expandedRef.current = nextExpanded;
-      setExpanded(nextExpanded);
-    }
-  }, [width, shellRef]);
-
-  useEffect(
-    () => () => {
-      if (frame.current !== null) cancelAnimationFrame(frame.current);
-      shellRef?.current?.classList.remove("is-resizing");
-    },
-    [shellRef],
-  );
-
-  function flushPointerWidth() {
-    frame.current = null;
-    if (!drag.current || pendingX.current === null) return;
-    const clientX = pendingX.current;
-    pendingX.current = null;
-    applyLiveWidth(drag.current.startWidth + (clientX - drag.current.startX));
-  }
-
-  function handlePointerDown(e) {
-    e.preventDefault();
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    drag.current = {
-      startX: e.clientX,
-      startWidth: clampSidebarWidth(liveWidth.current),
-    };
-    shellRef?.current?.classList.add("is-resizing");
-    setDragging(true);
-  }
-
-  function handlePointerMove(e) {
-    if (!drag.current) return;
-    pendingX.current = e.clientX;
-    if (frame.current !== null) return;
-    frame.current = requestAnimationFrame(flushPointerWidth);
-  }
-
-  function handlePointerEnd(e) {
-    if (!drag.current) return;
-    if (frame.current !== null) {
-      cancelAnimationFrame(frame.current);
-      frame.current = null;
-    }
-    if (e.type !== "pointercancel") {
-      const clientX = pendingX.current ?? e.clientX;
-      if (typeof clientX === "number") {
-        applyLiveWidth(drag.current.startWidth + (clientX - drag.current.startX));
-      }
-    }
-    pendingX.current = null;
-    drag.current = null;
-    shellRef?.current?.classList.remove("is-resizing");
-    setDragging(false);
-    onWidthChange(liveWidth.current);
-    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    }
-  }
-
-  function handleKeyDown(e) {
-    const step = e.shiftKey
-      ? ADMIN_SIDEBAR_KEYBOARD_LARGE_STEP
-      : ADMIN_SIDEBAR_KEYBOARD_STEP;
-    let next = null;
-    if (e.key === "ArrowLeft") next = liveWidth.current - step;
-    else if (e.key === "ArrowRight") next = liveWidth.current + step;
-    else if (e.key === "Home") next = ADMIN_SIDEBAR_MIN_WIDTH;
-    else if (e.key === "End") next = ADMIN_SIDEBAR_MAX_WIDTH;
-    if (next === null) return;
-    e.preventDefault();
-    applyLiveWidth(next);
-    onWidthChange(clampSidebarWidth(next));
-  }
-
-  function handleReset() {
-    applyLiveWidth(ADMIN_SIDEBAR_DEFAULT_WIDTH);
-    onReset?.();
-  }
+  const { expanded, dragging, liveWidth, handlePointerDown, handlePointerMove, handlePointerEnd, handleKeyDown, handleReset } =
+    useSidebarResize({ width, shellRef, onWidthChange, onReset });
 
   return (
     <aside className="admin-sidebar sticky top-0 z-30 lg:w-[var(--admin-sidebar-width,88px)] lg:h-screen bg-chrome border-b lg:border-b-0 lg:border-r border-line text-ink flex flex-col shrink-0 transition-colors">

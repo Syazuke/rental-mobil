@@ -16,11 +16,11 @@ import { billing, billUrgency, BOOKING_REQUIRED, CATEGORIES, OWNER_CATEGORIES, E
 
 const URL = "/api/admin/finance";
 
-async function downloadRenterData(month, showToast) {
+// NIK dan alamat hanya diambil untuk owner, saat Excel diunduh.
+async function exportFinance(data, showToast) {
   try {
-    const { rows } = await api(`/api/admin/renters?month=${month}`);
-    if (!rows.length) return showToast("Belum ada penyewa di bulan ini.", "error");
-    (await import("@/lib/domain/renterExport")).downloadRenters(rows, month);
+    const renters = data.role === "owner" ? (await api("/api/admin/renters")).rows : [];
+    await downloadFinanceReport({ ...data, renters });
   } catch (e) {
     showToast(e.message, "error");
   }
@@ -111,8 +111,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
             <input type="month" aria-label="Bulan" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className={FIELD.replace("w-full", "w-auto")} />
           </label>
         )}
-        {canExport && <button onClick={() => downloadFinanceReport({ ...more, role, rows, bookings, month, businessName: business.business_name })} className={BUTTON}>Export Excel</button>}
-        {owner && section === "finance" && <button onClick={() => downloadRenterData(month, showToast)} className={BUTTON}>Data Penyewa</button>}
+        {canExport && <button onClick={() => exportFinance({ ...more, role, rows, bookings, month, businessName: business.business_name }, showToast)} className={BUTTON}>Export Excel</button>}
       </PageHeader>
       {section === "finance" && (
         <>

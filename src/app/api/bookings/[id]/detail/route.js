@@ -13,19 +13,21 @@ import {
 
 import { normalizeDurationUnit } from "@/lib/domain/pricing";
 import { rentalDays, rentalHours } from "@/lib/domain/guards";
+import { handoverChecks } from "@/lib/domain/handover";
 import { assertCapacity, findVehicle, overlapping } from "@/lib/server/fleet";
 import { assertBookingOpen } from "@/lib/server/period";
-import { nowWib } from "@/lib/server/schedule";
+import { renterHistory } from "@/lib/server/renterHistory";
+import { nowWib, paidOf } from "@/lib/server/schedule";
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-// NIK dan alamat hanya dikirim saat detail booking dibuka.
+// NIK dan kedua alamat hanya dikirim saat detail booking dibuka.
 export const GET = handle(async (request, { params }) => {
   await requireAdmin();
   const { id } = await params;
-  const [row] = await query("SELECT nik, address FROM bookings WHERE booking_id = ?", [id]);
+  const [row] = await query("SELECT booking_id, phone_number, nik, address, address_ktp FROM bookings WHERE booking_id = ?", [id]);
   if (!row) throw new HttpError(404, "Booking tidak ditemukan.");
-  return { nik: row.nik || "", address: row.address || "" };
+  return { nik: row.nik || "", address: row.address || "", address_ktp: row.address_ktp || "", renter_history: await renterHistory(row) };
 });
 
 export const PATCH = handle(async (request, { params }) => {
@@ -47,6 +49,7 @@ export const PATCH = handle(async (request, { params }) => {
       package_hours: Number(body.package_hours) === 12 ? 12 : 24,
       nik: text(body.nik, 20),
       address: text(body.address, 255),
+      address_ktp: text(body.address_ktp ?? b.address_ktp, 255),
       plate_number: text(body.plate_number, 15).toUpperCase(),
       driver_name: text(body.driver_name, 100),
       estimated_price: Number((body.estimated_price === "" ? null : body.estimated_price) ?? b.estimated_price),
@@ -67,6 +70,9 @@ export const PATCH = handle(async (request, { params }) => {
       throw new HttpError(400, "Waktu kembali harus setelah waktu mulai.");
     }
     if (next.nik && !/^\d{16}$/.test(next.nik)) throw new HttpError(400, "NIK harus 16 digit.");
+    if ((b.picked_up_at || b.booking_status === "Completed") && ["nik", "address", "address_ktp"].some((k) => b[k] && !next[k])) {
+      throw new HttpError(400, "Sewa sudah dimulai: NIK, alamat tinggal, dan alamat KTP tidak boleh dikosongkan.");
+    }
     if (!Number.isInteger(next.estimated_price) || next.estimated_price < 0 || next.estimated_price > 1000000000) throw new HttpError(400, "Total biaya tidak valid.");
 
     if (b.booking_status === "Completed" && ["driver_name", "start_date", "start_time", "end_date", "end_time"].some((k) => next[k] !== (b[k] || ""))) {
@@ -143,12 +149,21 @@ export const PATCH = handle(async (request, { params }) => {
     await audit(conn, admin, "data_sewa", id, before, next);
 
     let pickedUp = b.picked_up_at;
+    let startNote = "";
     if (body.start === true) {
       if (next.source !== "Website" && !next.source_detail) throw new HttpError(400, "Isi asal pelanggan: dari siapa atau dari mana.");
       if (b.booking_status !== "Confirmed") throw new HttpError(409, "Konfirmasi booking terlebih dahulu.");
-      if (!next.nik || !next.address || !next.plate_number || !next.source) throw new HttpError(400, "Lengkapi NIK, alamat, plat/no. rangka, dan sumber pelanggan.");
+      if (!next.nik || !next.address || !next.address_ktp || !next.plate_number || !next.source) throw new HttpError(400, "Lengkapi NIK, alamat tinggal, alamat KTP, plat/no. rangka, dan sumber pelanggan.");
       if (b.service_addon === "driver" && !next.driver_name) throw new HttpError(400, "Isi nama sopir.");
       if (next.start_date > nowWib().slice(0, 10)) throw new HttpError(409, `Jadwal sewa baru mulai ${next.start_date}. Ubah tanggal mulai dulu bila mobil diambil lebih awal.`);
+      const checks = handoverChecks(b);
+      const unchecked = checks.filter((c) => body.checks?.[c.key] !== true);
+      if (unchecked.length) throw new HttpError(400, `Centang dulu: ${unchecked.map((c) => c.label).join(", ")}.`);
+      const payLater = (await paidOf(conn, id)) <= 0;
+      if (payLater && body.pay_later !== true) throw new HttpError(409, "Belum ada pembayaran tercatat. Konfirmasi bayar di akhir untuk memulai sewa.");
+      const verified = checks.map((c) => c.label);
+      await audit(conn, admin, "serah_terima", id, null, { diverifikasi: verified, bayar_di_akhir: payLater });
+      startNote = `Unit diserahkan, sewa berjalan. Diverifikasi ${admin.username}: ${verified.join(", ")}${payLater ? ". Bayar di akhir" : ""}`;
       pickedUp = pickedUp || new Date();
     }
 
@@ -158,7 +173,7 @@ export const PATCH = handle(async (request, { params }) => {
       status: b.booking_status,
       time: new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }),
       by: admin.username,
-      note: body.start === true ? "Unit diserahkan, sewa berjalan" : next.start_date !== b.start_date ? `Tanggal mulai diubah dari ${b.start_date} ke ${next.start_date}` : next.customer_name !== b.customer_name || next.phone_number !== b.phone_number ? `Data pelanggan diubah (sebelumnya ${b.customer_name}, ${b.phone_number})` : next.end_date > b.end_date ? `Sewa diperpanjang sampai ${next.end_date}` : "Data sewa diperbarui",
+      note: startNote ? startNote : next.start_date !== b.start_date ? `Tanggal mulai diubah dari ${b.start_date} ke ${next.start_date}` : next.customer_name !== b.customer_name || next.phone_number !== b.phone_number ? `Data pelanggan diubah (sebelumnya ${b.customer_name}, ${b.phone_number})` : next.end_date > b.end_date ? `Sewa diperpanjang sampai ${next.end_date}` : "Data sewa diperbarui",
     });
 
     const data = {

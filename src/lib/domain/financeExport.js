@@ -1,5 +1,6 @@
 import XLSX from "xlsx-js-style";
 import { billing, cashSign, EXPENSES, OLD_DP, payTotal, periodsOf, INCOME as INC, REFUNDS as REF, OTHER_IN, OTHER_OUT as OOUT } from "./finance.js";
+import { RENTER_HEAD, RENTER_WIDTHS, renterCells } from "./renterExport.js";
 
 const OIN = OTHER_IN.filter((c) => c !== "Saldo Awal");
 const MONEY = "#,##0;(#,##0);-";
@@ -18,7 +19,7 @@ function sheet(rows, widths) {
   return ws;
 }
 
-export function buildFinanceWorkbook({ role, rows: allRows, bookings, month, businessName, extras = [], payroll = [] }) {
+export function buildFinanceWorkbook({ role, rows: allRows, bookings, month, businessName, extras = [], payroll = [], renters = [] }) {
   const owner = role === "owner";
   const rows = owner ? allRows : allRows.filter((r) => r.category !== "Gaji");
   const [y, m] = month.split("-").map(Number);
@@ -92,7 +93,8 @@ export function buildFinanceWorkbook({ role, rows: allRows, bookings, month, bus
     ["Total pengeluaran", num(s.spent, `Rekap!${column(4 + EXPENSES.length)}5`)],
     ["SELISIH KAS OPERASIONAL", num(profit, `B13-B${14 + EXPENSES.length}`)]];
 
-  const orders = [[title("Pesanan dan Tagihan")], [businessName], [], head(["Kode", "Penyewa", "Unit", "Status", "Mulai", "Selesai", "Harga", "Total Tagihan", "Dibayar", "Sisa", "Denda / Tambahan", "Tarif Rekanan", "Utang Rekanan", "Catatan", "Pembayaran Diinput Oleh"])];
+  const orders = [[title("Pesanan dan Tagihan")], [businessName], [], head(["Kode", "Penyewa", "Unit", "Status", "Mulai", "Selesai", "Harga", "Total Tagihan", "Dibayar", "Sisa", "Denda / Tambahan", "Tarif Rekanan", "Utang Rekanan", "Catatan", "Pembayaran Diinput Oleh", ...(owner ? RENTER_HEAD : [])])];
+  const renterOf = new Map(renters.map((r) => [r.booking_id, r]));
   for (const b of bookings) {
     const n = orders.length + 1;
     const bill = billing(b, list, extras);
@@ -100,7 +102,7 @@ export function buildFinanceWorkbook({ role, rows: allRows, bookings, month, bus
     orders.push([b.booking_id, b.customer_name, b.unit_id, b.booking_status, day(b.start_date), day(b.end_date), num(b.estimated_price),
       num(bill.total, `IF(OR(D${n}="Confirmed",D${n}="Completed"),G${n}+K${n},IF(D${n}="Pending",0,I${n}))`),
       num(bill.paid, `${total("G", INC, match)}+${part("I", OLD_DP, match)}-(${total("H", REF, match)})`),
-      num(bill.due, `MAX(0,H${n}-I${n})`), num(bill.extra), num(bill.partnerCost), num(bill.owed, `IF(OR(D${n}="Cancelled",D${n}="Rejected"),0,MAX(0,L${n}-${part("H", "Sewa unit rekanan", match)}))`), bill.note, inputBy(active.filter((r) => r.booking_id === b.booking_id))]);
+      num(bill.due, `MAX(0,H${n}-I${n})`), num(bill.extra), num(bill.partnerCost), num(bill.owed, `IF(OR(D${n}="Cancelled",D${n}="Rejected"),0,MAX(0,L${n}-${part("H", "Sewa unit rekanan", match)}))`), bill.note, inputBy(active.filter((r) => r.booking_id === b.booking_id)), ...(owner ? renterCells(renterOf.get(b.booking_id)) : [])]);
   }
 
   const pay = [[title("Penggajian")], [businessName], [], head(["Nama", "Gaji", "Tunjangan", "Bonus", "Potongan", "Total", "Status", "Tanggal Bayar", "Honor Jalan", "Diinput Oleh", "Dibayar Oleh"])];
@@ -114,7 +116,7 @@ export function buildFinanceWorkbook({ role, rows: allRows, bookings, month, bus
   const add = (name, data, widths) => XLSX.utils.book_append_sheet(wb, sheet(data, widths), name);
   if (owner) add("Ringkasan", summary, [34, 18]);
   add("Transaksi", trx, [10, 12, 24, 14, 30, 10, 14, 14, 20, 16, 8, 24, 20, 18]);
-  add("Pesanan", orders, [14, 22, 10, 12, 12, 12, 14, 14, 14, 14, 16, 14, 14, 36, 24]);
+  add("Pesanan", orders, [14, 22, 10, 12, 12, 12, 14, 14, 14, 14, 16, 14, 14, 36, 24, ...(owner ? RENTER_WIDTHS : [])]);
   if (owner) {
     add("Gaji", pay, [22, 14, 14, 14, 14, 14, 12, 14, 14, 16, 16]);
     add("Rekap", rekap, [12, 12, 12, ...Array(EXPENSES.length + 5).fill(18)]);

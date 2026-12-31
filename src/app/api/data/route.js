@@ -77,7 +77,7 @@ export const GET = handle(async () => {
       : null,
     areaPages,
     testimonials,
-    bookings: bookings.map(({ id, created_at, nik, address, ...b }) => ({
+    bookings: bookings.map(({ id, created_at, nik, address, address_ktp, ...b }) => ({
       ...b,
       ...payment(b),
       vehicle_repaired: Boolean(b.vehicle_repaired),

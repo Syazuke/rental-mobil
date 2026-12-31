@@ -108,6 +108,8 @@ CREATE TABLE IF NOT EXISTS area_pages (
   intro TEXT,
   unique_info TEXT,
   highlights LONGTEXT,
+  hero_image VARCHAR(255) NOT NULL DEFAULT '',
+  attractions LONGTEXT,
   status VARCHAR(12) NOT NULL DEFAULT 'draft',
   client_confirmed TINYINT(1) NOT NULL DEFAULT 0,
   client_confirmation_source VARCHAR(255) NOT NULL DEFAULT '',
@@ -125,7 +127,9 @@ CREATE TABLE IF NOT EXISTS testimonials (
   location VARCHAR(150) NOT NULL DEFAULT '',
   handover_date VARCHAR(50) NOT NULL DEFAULT '',
   image_url VARCHAR(255) NOT NULL,
+  area_id INT UNSIGNED NULL,
   active TINYINT(1) NOT NULL DEFAULT 1,
   sort_order INT NOT NULL DEFAULT 0,
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_testimonials_area (area_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

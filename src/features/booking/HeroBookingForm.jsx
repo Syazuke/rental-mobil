@@ -9,16 +9,16 @@ import {
   priceLabel,
   todayISO,
 } from "@/lib/utils/format";
-import { DEFAULT_PICKUP_LOCATION } from "@/lib/utils/constants";
+import { SHORT_PICKUP_LOCATION } from "@/lib/utils/constants";
 import MorphingButton from "@/components/shared/MorphingButton";
 import { MORPH_QUICK_MS, prefersReducedMotion, wait } from "@/lib/utils/motion";
 
 export default function HeroBookingForm({ units = [] }) {
   const { openBookingModal } = useRental();
   const activeUnits = units.filter((unit) => unit.active !== false);
-  const [heroUnit, setHeroUnit] = useState(activeUnits[0]?.unit_id || "");
-  const [heroPickup, setHeroPickup] = useState(DEFAULT_PICKUP_LOCATION);
-  const [heroReturn, setHeroReturn] = useState(DEFAULT_PICKUP_LOCATION);
+  const [heroUnit, setHeroUnit] = useState("");
+  const [heroPickup, setHeroPickup] = useState(SHORT_PICKUP_LOCATION);
+  const [heroReturn, setHeroReturn] = useState(SHORT_PICKUP_LOCATION);
   const [heroStart, setHeroStart] = useState(todayISO(0));
   const [heroEnd, setHeroEnd] = useState(todayISO(1));
   const [submitState, setSubmitState] = useState("idle");
@@ -38,7 +38,7 @@ export default function HeroBookingForm({ units = [] }) {
 
   async function handleQuickHero(e) {
     e.preventDefault();
-    if (submitState !== "idle") return;
+    if (submitState !== "idle" || !heroUnit) return;
     const prefill = {
       pickup: heroPickup,
       returnLoc: heroReturn,
@@ -56,8 +56,8 @@ export default function HeroBookingForm({ units = [] }) {
   }
 
   return (
-    <div className="lg:col-span-5 bg-surface text-ink rounded-[24px] p-6 sm:p-7 card-shadow border border-line">
-      <h2 className="text-xl font-bold text-center mb-5">Pesan mobil</h2>
+    <div className="lg:col-span-5 xl:col-span-4 bg-surface text-ink rounded-[24px] p-5 sm:p-7 card-shadow border border-line">
+      <h2 className="text-xl font-bold text-center mb-4 sm:mb-5">Pesan mobil</h2>
       <form onSubmit={handleQuickHero} className="space-y-3.5">
         <div>
           <label htmlFor="hero-unit" className="text-xs font-medium text-ink-muted mb-1 block">
@@ -67,14 +67,25 @@ export default function HeroBookingForm({ units = [] }) {
             id="hero-unit"
             value={heroUnit}
             onChange={(e) => setHeroUnit(e.target.value)}
+            required
+            aria-required="true"
+            aria-describedby={!heroUnit ? "hero-unit-hint" : undefined}
             className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
           >
+            <option value="" disabled>
+              Pilih unit
+            </option>
             {activeUnits.map((u) => (
               <option key={u.unit_id} value={u.unit_id}>
                 {u.unit_name} — {priceLabel(u.price)}
               </option>
             ))}
           </select>
+          {!heroUnit && (
+            <p id="hero-unit-hint" className="mt-1.5 text-[11px] font-medium text-ink-muted">
+              Pilih unit terlebih dahulu untuk melanjutkan.
+            </p>
+          )}
         </div>
         <div>
           <label htmlFor="hero-pickup" className="text-xs font-medium text-ink-muted mb-1 block">
@@ -128,7 +139,8 @@ export default function HeroBookingForm({ units = [] }) {
         <MorphingButton
           state={submitState}
           loadingLabel="Membuka formulir booking"
-          className="mt-1"
+          disabled={!heroUnit}
+          className="mt-1 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Pesan sekarang
         </MorphingButton>

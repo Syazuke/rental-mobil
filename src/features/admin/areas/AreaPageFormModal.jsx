@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { X } from "lucide-react";
+import { Plus, Trash2, X } from "lucide-react";
+import ImageUploadInput from "../components/ImageUploadInput";
 
 const INPUT_CLASS =
   "w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40";
@@ -17,6 +18,8 @@ const EMPTY_FORM = {
   intro: "",
   unique_info: "",
   highlights: "",
+  hero_image: "",
+  attractions: [],
   client_confirmed: false,
   client_confirmation_source: "",
   status: "draft",
@@ -37,6 +40,14 @@ function getFormValues(page) {
     highlights: Array.isArray(page.highlights)
       ? page.highlights.join("\n")
       : "",
+    hero_image: page.hero_image || "",
+    attractions: (Array.isArray(page.attractions) ? page.attractions : []).map(
+      (item) => ({
+        nama: item.nama || "",
+        deskripsi: item.deskripsi || "",
+        gambar: item.gambar || "",
+      }),
+    ),
     client_confirmed: Boolean(page.client_confirmed),
     client_confirmation_source: page.client_confirmation_source || "",
     status: page.status === "published" ? "published" : "draft",
@@ -59,6 +70,14 @@ function buildPayload(form) {
       .split(/\r?\n/)
       .map((item) => item.trim())
       .filter(Boolean),
+    hero_image: (form.hero_image || "").trim(),
+    attractions: (form.attractions || [])
+      .map((item) => ({
+        nama: (item.nama || "").trim(),
+        deskripsi: (item.deskripsi || "").trim(),
+        gambar: (item.gambar || "").trim(),
+      }))
+      .filter((item) => item.nama || item.deskripsi || item.gambar),
     client_confirmed: confirmed,
     client_confirmation_source: confirmed
       ? form.client_confirmation_source
@@ -70,17 +89,55 @@ function buildPayload(form) {
 export default function AreaPageFormModal({ page, onSave, onClose }) {
   const [form, setForm] = useState(() => getFormValues(page));
 
+  function updateContentValue(field, value) {
+    setForm((prev) => ({
+      ...prev,
+      [field]: value,
+      client_confirmed: false,
+      client_confirmation_source: "",
+      status: "draft",
+    }));
+  }
+
   function updateContent(field) {
-    return (e) => {
-      const value = e.target.value;
-      setForm((prev) => ({
-        ...prev,
-        [field]: value,
-        client_confirmed: false,
-        client_confirmation_source: "",
-        status: "draft",
-      }));
-    };
+    return (e) => updateContentValue(field, e.target.value);
+  }
+
+  function updateAttraction(index, field, value) {
+    setForm((prev) => ({
+      ...prev,
+      attractions: prev.attractions.map((item, itemIndex) =>
+        itemIndex === index ? { ...item, [field]: value } : item,
+      ),
+      client_confirmed: false,
+      client_confirmation_source: "",
+      status: "draft",
+    }));
+  }
+
+  function addAttraction() {
+    setForm((prev) => ({
+      ...prev,
+      attractions: [
+        ...prev.attractions,
+        { nama: "", deskripsi: "", gambar: "" },
+      ],
+      client_confirmed: false,
+      client_confirmation_source: "",
+      status: "draft",
+    }));
+  }
+
+  function removeAttraction(index) {
+    setForm((prev) => ({
+      ...prev,
+      attractions: prev.attractions.filter(
+        (_, itemIndex) => itemIndex !== index,
+      ),
+      client_confirmed: false,
+      client_confirmation_source: "",
+      status: "draft",
+    }));
   }
 
   function updatePlain(field) {
@@ -290,6 +347,108 @@ export default function AreaPageFormModal({ page, onSave, onClose }) {
             <p className="text-[11px] text-ink-muted mt-1">
               Satu poin per baris. Minimal 2 poin dan maksimal 6 poin.
             </p>
+          </div>
+
+          <div className="pt-2 border-t border-line-subtle space-y-4">
+            <div>
+              <h4 className="text-sm font-bold text-ink">
+                Foto Header &amp; Wisata Populer (Opsional)
+              </h4>
+              <p className="text-xs text-ink-muted mt-1">
+                Foto header tampil sebagai latar bagian atas halaman area.
+                Kosongkan untuk memakai latar gelap polos. Daftar wisata
+                disembunyikan jika kosong.
+              </p>
+            </div>
+
+            <ImageUploadInput
+              label="Foto Header Area"
+              value={form.hero_image}
+              onChange={(value) => updateContentValue("hero_image", value)}
+              folder="areas"
+              help="Format JPG, PNG, WebP, AVIF, atau GIF maksimal 5 MB."
+            />
+
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <label className="text-xs font-semibold text-ink-secondary">
+                  Daftar Wisata Populer ({form.attractions.length}/12)
+                </label>
+                <button
+                  type="button"
+                  onClick={addAttraction}
+                  disabled={form.attractions.length >= 12}
+                  className="px-3 py-1.5 rounded-lg bg-elevated border border-line text-ink-secondary text-xs font-semibold hover:bg-hover transition inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Tambah Wisata
+                </button>
+              </div>
+
+              {form.attractions.length === 0 && (
+                <p className="text-xs text-ink-muted rounded-xl border border-dashed border-line p-4 text-center">
+                  Belum ada wisata. Tambahkan tempat wisata yang relevan dengan
+                  area ini.
+                </p>
+              )}
+
+              {form.attractions.map((item, index) => (
+                <div
+                  key={index}
+                  className="rounded-2xl border border-line bg-elevated/40 p-4 space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-ink-secondary">
+                      Wisata {index + 1}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeAttraction(index)}
+                      aria-label={`Hapus wisata ${index + 1}`}
+                      className="w-8 h-8 rounded-lg bg-elevated border border-line text-danger-text hover:bg-danger-soft flex items-center justify-center cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-ink-secondary mb-1 block">
+                      Nama Wisata
+                    </label>
+                    <input
+                      value={item.nama}
+                      onChange={(event) =>
+                        updateAttraction(index, "nama", event.target.value)
+                      }
+                      placeholder="mis. Nama tempat wisata"
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-ink-secondary mb-1 block">
+                      Deskripsi Singkat
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={item.deskripsi}
+                      onChange={(event) =>
+                        updateAttraction(index, "deskripsi", event.target.value)
+                      }
+                      placeholder="Deskripsi singkat 5-400 karakter"
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <ImageUploadInput
+                    label="Foto Wisata"
+                    value={item.gambar}
+                    onChange={(value) =>
+                      updateAttraction(index, "gambar", value)
+                    }
+                    folder="areas"
+                    compact
+                  />
+                </div>
+              ))}
+            </div>
           </div>
 
           <div className="pt-2 border-t border-line-subtle space-y-4">

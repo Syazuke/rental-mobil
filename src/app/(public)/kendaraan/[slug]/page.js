@@ -25,6 +25,7 @@ import {
   buildVehicleProductSchema,
 } from "@/lib/seo/jsonLd";
 import { normalizeWhatsAppNumber } from "@/lib/utils/whatsapp";
+import { acLabel } from "@/lib/domain/units";
 import { priceLabel } from "@/lib/utils/format";
 import JsonLd from "@/components/seo/JsonLd";
 import VehicleCard from "@/features/kendaraan/VehicleCard";
@@ -81,7 +82,7 @@ export default async function DetailKendaraanPage({ params }) {
       label: "Pintu",
       value: unit.doors ? `${unit.doors} Pintu` : "",
     },
-    { icon: Snowflake, label: "AC", value: unit.ac },
+    { icon: Snowflake, label: "AC", value: acLabel(unit.ac) },
     {
       icon: Users,
       label: "Kursi",
@@ -284,7 +285,7 @@ export default async function DetailKendaraanPage({ params }) {
               <ArrowRight className="w-4 h-4" />
             </SharedTransitionLink>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {others.map((item) => (
               <VehicleCard
                 key={item.unit_id}

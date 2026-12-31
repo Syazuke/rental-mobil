@@ -4,21 +4,21 @@ export function SkeletonBox({ className = "", gold = false }) {
 
 export function VehicleCardSkeleton() {
   return (
-    <article className="bg-surface rounded-[20px] p-5 border border-line flex flex-col card-shadow">
-      <SkeletonBox className="aspect-square w-full rounded-2xl mb-4" />
-      <div className="flex items-start justify-between gap-2 mb-3">
+    <article className="bg-surface rounded-[18px] sm:rounded-[20px] p-3 sm:p-4 lg:p-5 border border-line flex flex-col card-shadow">
+      <SkeletonBox className="aspect-[4/3] w-full rounded-xl sm:rounded-2xl mb-3 sm:mb-4" />
+      <div className="flex items-start justify-between gap-2 mb-2 sm:mb-3">
         <div className="space-y-1.5 flex-1">
-          <SkeletonBox className="h-5 w-3/4 rounded-md" />
+          <SkeletonBox className="h-4 sm:h-5 w-3/4 rounded-md" />
           <SkeletonBox className="h-3 w-1/3 rounded-md" />
         </div>
-        <SkeletonBox className="h-5 w-24 rounded-md shrink-0" gold />
+        <SkeletonBox className="h-4 sm:h-5 w-20 sm:w-24 rounded-md shrink-0" gold />
       </div>
-      <div className="flex items-center justify-between py-3 border-t border-line-subtle mb-4 gap-2">
+      <div className="flex items-center justify-between py-2 sm:py-3 border-t border-line-subtle mb-3 sm:mb-4 gap-2">
         <SkeletonBox className="h-4 w-16 rounded-md" />
         <SkeletonBox className="h-4 w-14 rounded-md" />
         <SkeletonBox className="h-4 w-12 rounded-md" />
       </div>
-      <SkeletonBox className="h-11 w-full rounded-xl mt-auto" gold />
+      <SkeletonBox className="h-10 w-full rounded-xl mt-auto" gold />
     </article>
   );
 }
@@ -27,28 +27,25 @@ export function HomeSkeleton() {
   return (
     <div>
       <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24">
-        <div className="rounded-[32px] border border-line bg-surface p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center overflow-hidden">
-          <div className="lg:col-span-7 flex flex-col justify-between">
-            <div>
-              <div className="space-y-3 mb-4">
-                <SkeletonBox className="h-9 sm:h-12 w-full max-w-xl" />
-                <SkeletonBox className="h-9 sm:h-12 w-4/5 max-w-md" />
-              </div>
-              <div className="space-y-2 mb-7">
-                <SkeletonBox className="h-4 w-full max-w-lg rounded-md" />
-                <SkeletonBox className="h-4 w-3/4 max-w-md rounded-md" />
-              </div>
-              <div className="flex flex-wrap gap-3 mb-6">
-                <SkeletonBox className="h-11 w-40 rounded-xl" gold />
-                <SkeletonBox className="h-11 w-44 rounded-xl" />
-              </div>
+        <div className="rounded-[32px] border border-line bg-surface p-5 sm:p-8 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-start overflow-hidden">
+          <div className="lg:col-span-7 xl:col-span-8 flex flex-col">
+            <div className="space-y-3 mb-4">
+              <SkeletonBox className="h-9 sm:h-12 w-full max-w-xl" />
+              <SkeletonBox className="h-9 sm:h-12 w-4/5 max-w-md" />
             </div>
-            <div className="hidden sm:block mt-2">
-              <SkeletonBox className="w-full max-w-lg h-64 sm:h-72 rounded-2xl" />
+            <div className="space-y-2 mb-6">
+              <SkeletonBox className="h-4 w-full max-w-lg rounded-md" />
+              <SkeletonBox className="h-4 w-3/4 max-w-md rounded-md" />
             </div>
+            <div className="flex flex-wrap gap-3 mb-4">
+              <SkeletonBox className="h-11 w-40 rounded-xl" gold />
+              <SkeletonBox className="h-11 w-44 rounded-xl" />
+            </div>
+            <SkeletonBox className="h-4 w-72 max-w-full rounded-md mb-4" />
+            <SkeletonBox className="aspect-video w-full rounded-2xl mt-2" />
           </div>
 
-          <div className="lg:col-span-5 bg-surface rounded-[24px] p-6 sm:p-7 card-shadow border border-line">
+          <div className="lg:col-span-5 xl:col-span-4 bg-surface rounded-[24px] p-5 sm:p-7 card-shadow border border-line">
             <SkeletonBox className="h-7 w-32 mx-auto mb-5 rounded-lg" />
             <div className="space-y-3.5">
               {Array.from({ length: 3 }).map((_, i) => (
@@ -65,7 +62,7 @@ export function HomeSkeleton() {
                   </div>
                 ))}
               </div>
-              <SkeletonBox className="h-11 w-full rounded-xl mt-1" gold />
+              <SkeletonBox className="h-12 w-full rounded-xl mt-1" gold />
             </div>
           </div>
         </div>
@@ -93,7 +90,7 @@ export function HomeSkeleton() {
           <SkeletonBox className="h-9 sm:h-10 w-full max-w-md" />
           <SkeletonBox className="h-5 w-24 rounded-md" />
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {Array.from({ length: 6 }).map((_, i) => (
             <VehicleCardSkeleton key={i} />
           ))}
@@ -156,7 +153,7 @@ export function KendaraanSkeleton() {
           <SkeletonBox key={i} className="h-10 w-28 rounded-full" />
         ))}
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         {Array.from({ length: 6 }).map((_, i) => (
           <VehicleCardSkeleton key={i} />
         ))}

@@ -6,6 +6,7 @@ import { isPartnerBooking } from "@/lib/utils/format";
 import { mapUnitRow, toPublicUnit } from "@/lib/domain/units";
 import { parseBusinessData } from "@/lib/domain/business";
 import { mapAreaPageRow } from "@/lib/domain/areaPages";
+import { mapTestimonialRow } from "@/lib/domain/testimonials";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,15 @@ export const GET = handle(async () => {
   const areaPages = admin
     ? (await query("SELECT * FROM area_pages ORDER BY area_id")).map(mapAreaPageRow)
     : [];
+  const testimonials = (
+    await query(
+      admin
+        ? "SELECT * FROM testimonials ORDER BY sort_order, testimonial_id"
+        : "SELECT * FROM testimonials WHERE active = 1 ORDER BY sort_order, testimonial_id",
+    )
+  )
+    .map(mapTestimonialRow)
+    .filter(Boolean);
 
   const ledger = admin ? await query("SELECT * FROM finance_transactions") : [];
   const extras = admin ? await query("SELECT * FROM finance_booking_extras") : [];
@@ -66,6 +76,7 @@ export const GET = handle(async () => {
       ? { ...parseBusinessData(settings.data), ...(!admin && { owner_wa: undefined }) }
       : null,
     areaPages,
+    testimonials,
     bookings: bookings.map(({ id, created_at, nik, address, ...b }) => ({
       ...b,
       ...payment(b),

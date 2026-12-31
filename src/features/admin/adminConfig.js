@@ -2,6 +2,7 @@ import {
   ArrowLeftRight,
   BookOpen,
   Banknote,
+  Camera,
   Receipt,
   BarChart3,
   CalendarCheck2,
@@ -29,6 +30,7 @@ export const ADMIN_NAV_ITEMS = [
   { id: "evaluation", report: true, icon: BarChart3, label: "Evaluasi Mobil", shortLabel: "Evaluasi Mobil" },
   { id: "payroll", ownerOnly: true, icon: Banknote, label: "Penggajian", shortLabel: "Gaji" },
   { group: "Website", id: "areas", icon: MapPinned, label: "Halaman Area", shortLabel: "Area" },
+  { id: "testimonials", icon: Camera, label: "Dokumentasi Pelanggan", shortLabel: "Dokumentasi" },
   { id: "content", icon: Settings, label: "Konten Bisnis", shortLabel: "Konten" },
 ];
 

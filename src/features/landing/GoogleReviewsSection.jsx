@@ -2,6 +2,7 @@ import { ExternalLink, Star } from "lucide-react";
 import { GOOGLE_MAPS_PLACE, GOOGLE_MAPS_REVIEWS } from "@/lib/data/googleMaps";
 
 const BREAKDOWN_ROWS = [5, 4, 3, 2, 1];
+const HIDDEN_REVIEW_AUTHORS = new Set(["cv arshaka"]);
 
 function RatingStars({ rating, className = "" }) {
   return (
@@ -28,11 +29,22 @@ function getInitial(name) {
 }
 
 export default function GoogleReviewsSection() {
-  const total = GOOGLE_MAPS_PLACE.totalReviews;
+  const visibleReviews = GOOGLE_MAPS_REVIEWS.filter(
+    (review) =>
+      !HIDDEN_REVIEW_AUTHORS.has(String(review.author || "").trim().toLowerCase()),
+  );
+  const total = visibleReviews.length;
+  const averageRating =
+    total > 0
+      ? visibleReviews.reduce(
+          (sum, review) => sum + (Number(review.rating) || 0),
+          0,
+        ) / total
+      : 0;
   const breakdown = BREAKDOWN_ROWS.map((stars) => ({
     stars,
-    count: GOOGLE_MAPS_REVIEWS.filter(
-      (review) => Math.round(review.rating) === stars,
+    count: visibleReviews.filter(
+      (review) => Math.round(Number(review.rating) || 0) === stars,
     ).length,
   }));
 
@@ -57,9 +69,9 @@ export default function GoogleReviewsSection() {
       <div className="rounded-[32px] border border-line bg-surface card-shadow p-6 sm:p-8 mb-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
         <div className="lg:col-span-3 flex flex-col items-center text-center">
           <div className="text-5xl font-extrabold leading-none text-ink">
-            {GOOGLE_MAPS_PLACE.rating.toFixed(1).replace(".", ",")}
+            {averageRating.toFixed(1).replace(".", ",")}
           </div>
-          <RatingStars rating={GOOGLE_MAPS_PLACE.rating} className="mt-2.5" />
+          <RatingStars rating={averageRating} className="mt-2.5" />
           <div className="text-xs text-ink-muted mt-2">
             {total} ulasan di Google Maps
           </div>
@@ -106,8 +118,8 @@ export default function GoogleReviewsSection() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {GOOGLE_MAPS_REVIEWS.map((review) => (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {visibleReviews.map((review) => (
           <article
             key={review.id}
             className="flex flex-col rounded-2xl border border-line bg-surface card-shadow p-5"

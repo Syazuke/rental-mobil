@@ -1,5 +1,7 @@
 import { slugify } from "../utils/slug.js";
 
+const AC_ON_VALUES = new Set(["ya", "y", "yes", "ada", "ac", "true", "1", "on"]);
+
 export function parseJsonArray(value) {
   if (Array.isArray(value)) return value;
   try {
@@ -8,6 +10,16 @@ export function parseJsonArray(value) {
   } catch {
     return [];
   }
+}
+
+export function hasAc(value) {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "number") return value === 1;
+  return AC_ON_VALUES.has(String(value ?? "").trim().toLowerCase());
+}
+
+export function acLabel(value) {
+  return hasAc(value) ? "AC" : "Non-AC";
 }
 
 export function mapUnitRow(row) {

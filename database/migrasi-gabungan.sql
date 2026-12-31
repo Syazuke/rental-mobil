@@ -1,4 +1,4 @@
--- Gabungan migrasi v5 sampai v15. Aman diimpor walaupun sebagian sudah pernah masuk, dan aman diulang.
+-- Gabungan migrasi v5 sampai v16. Aman diimpor walaupun sebagian sudah pernah masuk, dan aman diulang.
 -- Syarat: schema.sql, finance.sql, dan migrasi-v4.sql sudah pernah diimpor. Backup dulu, pilih database rental_mobil, lalu Import.
 -- Hasil query terakhir yang kosong berarti aman. Kalau ada baris, periksa booking itu secara manual.
 
@@ -57,6 +57,8 @@ CREATE TABLE IF NOT EXISTS area_pages (
   intro TEXT,
   unique_info TEXT,
   highlights LONGTEXT,
+  hero_image VARCHAR(255) NOT NULL DEFAULT '',
+  attractions LONGTEXT,
   status VARCHAR(12) NOT NULL DEFAULT 'draft',
   client_confirmed TINYINT(1) NOT NULL DEFAULT 0,
   client_confirmation_source VARCHAR(255) NOT NULL DEFAULT '',
@@ -280,3 +282,53 @@ PREPARE s FROM @q; EXECUTE s; DEALLOCATE PREPARE s;
 UPDATE business_settings
 SET data = REPLACE(data, '"hours":"Sen–Min: 08.00–22.00 WIB"', '"hours":"24 jam setiap hari"')
 WHERE setting_id = 1 AND data LIKE '%"hours":"Sen–Min: 08.00–22.00 WIB"%';
+
+-- v16: foto header & wisata halaman area, dokumentasi pelanggan per area
+SET @q := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'area_pages' AND COLUMN_NAME = 'hero_image') = 0,
+  'ALTER TABLE area_pages ADD COLUMN hero_image VARCHAR(255) NOT NULL DEFAULT '''' AFTER highlights', 'DO 0');
+PREPARE s FROM @q; EXECUTE s; DEALLOCATE PREPARE s;
+SET @q := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'area_pages' AND COLUMN_NAME = 'attractions') = 0,
+  'ALTER TABLE area_pages ADD COLUMN attractions LONGTEXT NULL AFTER hero_image', 'DO 0');
+PREPARE s FROM @q; EXECUTE s; DEALLOCATE PREPARE s;
+
+CREATE TABLE IF NOT EXISTS testimonials (
+  testimonial_id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(120) NOT NULL,
+  location VARCHAR(150) NOT NULL DEFAULT '',
+  handover_date VARCHAR(50) NOT NULL DEFAULT '',
+  image_url VARCHAR(255) NOT NULL,
+  area_id INT UNSIGNED NULL,
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_testimonials_area (area_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+SET @q := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'testimonials' AND COLUMN_NAME = 'area_id') = 0,
+  'ALTER TABLE testimonials ADD COLUMN area_id INT UNSIGNED NULL AFTER image_url', 'DO 0');
+PREPARE s FROM @q; EXECUTE s; DEALLOCATE PREPARE s;
+SET @q := IF((SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'testimonials' AND INDEX_NAME = 'idx_testimonials_area') = 0,
+  'ALTER TABLE testimonials ADD INDEX idx_testimonials_area (area_id)', 'DO 0');
+PREPARE s FROM @q; EXECUTE s; DEALLOCATE PREPARE s;
+
+-- Pertahankan lima foto dokumentasi lama bila belum ada di tabel testimonials.
+INSERT INTO testimonials (title, location, handover_date, image_url, sort_order)
+SELECT 'Serah Terima SUV Putih', 'Singaparna, Tasikmalaya', '2 Januari 2026', '/images/testimonials/testimonial1.jpg', 1
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM testimonials WHERE image_url = '/images/testimonials/testimonial1.jpg');
+INSERT INTO testimonials (title, location, handover_date, image_url, sort_order)
+SELECT 'Serah Terima Daihatsu Luxio', 'Singaparna, Tasikmalaya', '2 Januari 2026', '/images/testimonials/testimonial2.jpg', 2
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM testimonials WHERE image_url = '/images/testimonials/testimonial2.jpg');
+INSERT INTO testimonials (title, location, handover_date, image_url, sort_order)
+SELECT 'Serah Terima Honda Brio', 'Singaparna, Tasikmalaya', '2 Januari 2026', '/images/testimonials/testimonial3.jpg', 3
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM testimonials WHERE image_url = '/images/testimonials/testimonial3.jpg');
+INSERT INTO testimonials (title, location, handover_date, image_url, sort_order)
+SELECT 'Serah Terima Unit Malam', 'Singaparna, Tasikmalaya', '25 November 2025', '/images/testimonials/testimonial4.jpg', 4
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM testimonials WHERE image_url = '/images/testimonials/testimonial4.jpg');
+INSERT INTO testimonials (title, location, handover_date, image_url, sort_order)
+SELECT 'Serah Terima Honda Brio', 'Singaparna, Tasikmalaya', '12 Desember 2025', '/images/testimonials/testimonial5.jpg', 5
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM testimonials WHERE image_url = '/images/testimonials/testimonial5.jpg');

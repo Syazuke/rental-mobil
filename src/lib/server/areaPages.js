@@ -20,6 +20,8 @@ const AREA_COLUMNS = [
   "intro",
   "unique_info",
   "highlights",
+  "hero_image",
+  "attractions",
   "status",
   "client_confirmed",
   "client_confirmation_source",
@@ -94,6 +96,7 @@ export async function saveAreaPage(body = {}) {
     const publishedAt =
       status === "published" ? current?.published_at || new Date() : null;
     const highlights = JSON.stringify(validation.data.highlights);
+    const attractions = JSON.stringify(validation.data.attractions);
     const values = [
       validation.data.slug,
       validation.data.title,
@@ -105,6 +108,8 @@ export async function saveAreaPage(body = {}) {
       validation.data.intro,
       validation.data.unique_info,
       highlights,
+      validation.data.hero_image,
+      attractions,
       status,
       confirmed ? 1 : 0,
       confirmedSource,

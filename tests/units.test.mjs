@@ -1,12 +1,29 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mapUnitRow, parseJsonArray, toPublicUnit } from "../src/lib/domain/units.js";
+import {
+  acLabel,
+  hasAc,
+  mapUnitRow,
+  parseJsonArray,
+  toPublicUnit,
+} from "../src/lib/domain/units.js";
 
 test("mengurai daftar JSON dengan aman", () => {
   assert.deepEqual(parseJsonArray('["AC","Audio USB"]'), ["AC", "Audio USB"]);
   assert.deepEqual(parseJsonArray(["ABS"]), ["ABS"]);
   assert.deepEqual(parseJsonArray("bukan json"), []);
   assert.deepEqual(parseJsonArray(null), []);
+});
+
+test("memberi label AC hanya untuk unit yang ber-AC", () => {
+  for (const value of ["Ya", "ya", "AC", "true", 1, true]) {
+    assert.equal(hasAc(value), true);
+    assert.equal(acLabel(value), "AC");
+  }
+  for (const value of ["Tidak", "", null, undefined, "Non-AC", "0", 0, false]) {
+    assert.equal(hasAc(value), false);
+    assert.equal(acLabel(value), "Non-AC");
+  }
 });
 
 test("menormalkan baris unit dari database", () => {

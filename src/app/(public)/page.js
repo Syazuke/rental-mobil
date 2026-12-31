@@ -19,9 +19,17 @@ import ServicesSection from "@/features/landing/ServicesSection";
 import AreaServiceSection from "@/features/landing/AreaServiceSection";
 import HeroBookingForm from "@/features/booking/HeroBookingForm";
 import BookingTrigger from "@/components/layout/BookingTrigger";
-import StatsAndTestimonials from "@/features/landing/Testimonial";
+import DokumentasiPelanggan from "@/features/landing/DokumentasiPelanggan";
 import GoogleReviewsSection from "@/features/landing/GoogleReviewsSection";
 import FaqSection from "@/features/landing/FaqSection";
+
+const FEATURED_PRIORITY = ["avanza", "brio", "innova", "fortuner", "xpander"];
+
+function featuredRank(unit) {
+  const name = String(unit?.unit_name || "").toLowerCase();
+  const index = FEATURED_PRIORITY.findIndex((keyword) => name.includes(keyword));
+  return index === -1 ? FEATURED_PRIORITY.length : index;
+}
 
 export async function generateMetadata() {
   const { business } = await getPublicShellData();
@@ -49,23 +57,30 @@ export default async function HomePage() {
   ]);
   const siteUrl = getSiteUrl();
   const activeUnits = units.filter((unit) => unit.active !== false);
-  const featured = activeUnits.slice(0, 6);
+  const featured = activeUnits
+    .map((unit, index) => ({ unit, index }))
+    .sort(
+      (a, b) =>
+        featuredRank(a.unit) - featuredRank(b.unit) || a.index - b.index,
+    )
+    .slice(0, 6)
+    .map(({ unit }) => unit);
   const autoRental = buildAutoRentalSchema({ business, siteUrl });
   const faqSchema = buildFaqSchema(FAQS);
 
   return (
     <div>
       <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24">
-        <div className="hero-pattern rounded-[32px] p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center text-white overflow-hidden">
-          <div className="lg:col-span-7 flex flex-col justify-between">
-            <div>
+        <div className="hero-pattern rounded-[32px] p-5 sm:p-8 lg:p-12 text-white overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-start">
+            <div className="lg:col-span-7 xl:col-span-8 flex flex-col">
               <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] mb-4">
                 {business.tagline || "Sewa mobil & motor di Tasikmalaya"}
               </h1>
-              <p className="text-white/85 text-sm sm:text-base max-w-xl leading-relaxed mb-7">
+              <p className="text-white/85 text-sm sm:text-base max-w-xl leading-relaxed mb-6">
                 {business.subtitle}
               </p>
-              <div className="flex flex-wrap gap-3 mb-6">
+              <div className="flex flex-wrap gap-3 mb-4">
                 <Link
                   href="/kendaraan"
                   className="px-6 py-3 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition shadow-lg"
@@ -76,20 +91,25 @@ export default async function HomePage() {
                   Pesan via WhatsApp
                 </BookingTrigger>
               </div>
+              <p className="text-xs sm:text-sm font-medium text-white/80 leading-relaxed">
+                Buka 24 jam · Lepas kunci atau dengan sopir · Bisa diantar
+              </p>
+              <div className="mt-6 sm:mt-7 overflow-hidden rounded-2xl border border-white/10 bg-black/20 shadow-2xl ring-1 ring-brand/25">
+                <div className="relative aspect-video w-full">
+                  <Image
+                    src="/images/hero-car.jpeg"
+                    alt="Armada sewa mobil di Tasikmalaya"
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 60vw"
+                    className="hero-car-enter object-cover object-center"
+                  />
+                </div>
+              </div>
             </div>
-            <div className="hidden sm:block mt-2">
-              <Image
-                src="/images/hero-car.jpeg"
-                alt="Armada sewa mobil di Tasikmalaya"
-                width={1200}
-                height={675}
-                sizes="(max-width: 1024px) 100vw, 512px"
-                className="hero-car-enter w-full max-w-lg h-auto rounded-2xl object-cover shadow-2xl ring-1 ring-brand/30"
-              />
-            </div>
-          </div>
 
-          <HeroBookingForm units={activeUnits} />
+            <HeroBookingForm units={activeUnits} />
+          </div>
         </div>
       </section>
 
@@ -112,7 +132,7 @@ export default async function HomePage() {
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {featured.map((unit) => (
             <VehicleCard
               key={unit.unit_id}
@@ -126,7 +146,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <StatsAndTestimonials />
+      <DokumentasiPelanggan />
 
       <GoogleReviewsSection />
       <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12">

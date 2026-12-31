@@ -3,8 +3,14 @@ import { query } from "@/lib/server/db";
 import { toPublicUnit } from "@/lib/domain/units";
 import { parseBusinessData } from "@/lib/domain/business";
 import { getAreaPageBySlug, getPublishedAreaPages } from "@/lib/server/areaPages";
+import { getActiveTestimonials } from "@/lib/server/testimonials";
 
-export { parseBusinessData, getAreaPageBySlug, getPublishedAreaPages };
+export {
+  parseBusinessData,
+  getAreaPageBySlug,
+  getPublishedAreaPages,
+  getActiveTestimonials,
+};
 
 export const getBusiness = cache(async () => {
   const rows = await query("SELECT data FROM business_settings WHERE setting_id = 1");
@@ -33,12 +39,13 @@ export const getUnitBySlugOrId = cache(async (value) => {
 });
 
 export const getPublicShellData = cache(async () => {
-  const [business, categories, units] = await Promise.all([
+  const [business, categories, units, testimonials] = await Promise.all([
     getBusiness(),
     getCategories(),
     getActiveUnits(),
+    getActiveTestimonials(),
   ]);
-  return { business, categories, units };
+  return { business, categories, units, testimonials };
 });
 
 export function getCategoryNameFromList(categories, categoryId) {

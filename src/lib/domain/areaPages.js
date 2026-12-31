@@ -1,4 +1,5 @@
 import { slugify } from "../utils/slug.js";
+import { isLocalImagePath } from "./images.js";
 
 export const AREA_UNIT_GROUPS = ["all", "mobil", "motor"];
 export const AREA_STATUSES = ["draft", "published"];
@@ -9,7 +10,13 @@ export const AREA_LIMITS = {
   introMax: 600,
   highlightsMin: 2,
   highlightsMax: 6,
+  attractionsMax: 12,
+  attractionNameMin: 2,
+  attractionNameMax: 120,
+  attractionDescriptionMax: 400,
 };
+
+const FAMILY_CAR_PRIORITY = ["avanza", "innova", "fortuner"];
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -42,6 +49,30 @@ export function parseAreaHighlights(value) {
     .filter(Boolean);
 }
 
+export function parseAreaAttractions(value) {
+  let items = value;
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed) return [];
+    try {
+      items = JSON.parse(trimmed);
+    } catch {
+      return [];
+    }
+  }
+  if (!Array.isArray(items)) return [];
+  return items
+    .map((item) => {
+      if (!item || typeof item !== "object") return null;
+      return {
+        nama: cleanLine(item.nama ?? item.name),
+        deskripsi: clean(item.deskripsi ?? item.description),
+        gambar: cleanLine(item.gambar ?? item.image ?? item.image_url),
+      };
+    })
+    .filter((item) => item && (item.nama || item.deskripsi || item.gambar));
+}
+
 export function mapAreaPageRow(row) {
   if (!row) return null;
   return {
@@ -57,6 +88,8 @@ export function mapAreaPageRow(row) {
     intro: clean(row.intro),
     unique_info: clean(row.unique_info),
     highlights: parseAreaHighlights(row.highlights),
+    hero_image: cleanLine(row.hero_image),
+    attractions: parseAreaAttractions(row.attractions),
     status: row.status === "published" ? "published" : "draft",
     client_confirmed: Boolean(Number(row.client_confirmed)),
     client_confirmation_source: cleanLine(row.client_confirmation_source),
@@ -86,7 +119,7 @@ export function areaContentString(data = {}) {
   const highlights = Array.isArray(data.highlights)
     ? data.highlights.map((item) => cleanLine(item)).filter(Boolean)
     : parseAreaHighlights(data.highlights);
-  return [
+  const parts = [
     data.slug,
     data.title,
     data.meta_title,
@@ -97,9 +130,12 @@ export function areaContentString(data = {}) {
     data.intro,
     data.unique_info,
     highlights.join("\n"),
-  ]
-    .map((value) => clean(value))
-    .join("\n---\n");
+  ];
+  const heroImage = cleanLine(data.hero_image);
+  if (heroImage) parts.push(heroImage);
+  const attractions = parseAreaAttractions(data.attractions);
+  if (attractions.length > 0) parts.push(JSON.stringify(attractions));
+  return parts.map((value) => clean(value)).join("\n---\n");
 }
 
 export function validateAreaPageInput(input = {}, { existingPages = [], areaId = null } = {}) {
@@ -115,6 +151,8 @@ export function validateAreaPageInput(input = {}, { existingPages = [], areaId =
   const uniqueInfo = clean(input.unique_info);
   const unitGroup = AREA_UNIT_GROUPS.includes(input.unit_group) ? input.unit_group : "all";
   const highlights = parseAreaHighlights(input.highlights);
+  const heroImage = cleanLine(input.hero_image);
+  const attractions = parseAreaAttractions(input.attractions);
 
   if (title.length < 5 || title.length > 150) {
     errors.push("Judul halaman harus 5 sampai 150 karakter.");
@@ -152,6 +190,33 @@ export function validateAreaPageInput(input = {}, { existingPages = [], areaId =
   ) {
     errors.push("Setiap highlight harus 5 sampai 160 karakter dan tidak duplikat.");
   }
+  if (heroImage && !isLocalImagePath(heroImage)) {
+    errors.push("Foto header harus berupa file gambar lokal di folder /images atau /uploads.");
+  }
+  if (attractions.length > AREA_LIMITS.attractionsMax) {
+    errors.push("Daftar wisata maksimal 12 tempat.");
+  }
+  if (attractions.length > 0) {
+    const invalidItem = attractions.find(
+      (item) =>
+        item.nama.length < AREA_LIMITS.attractionNameMin ||
+        item.nama.length > AREA_LIMITS.attractionNameMax ||
+        item.deskripsi.length < 5 ||
+        item.deskripsi.length > AREA_LIMITS.attractionDescriptionMax ||
+        (item.gambar && !isLocalImagePath(item.gambar)),
+    );
+    if (invalidItem) {
+      errors.push(
+        "Setiap wisata wajib punya nama (2-120 karakter), deskripsi (5-400 karakter), dan foto lokal bila diisi.",
+      );
+    }
+    const attractionNames = attractions.map((item) =>
+      item.nama.toLowerCase(),
+    );
+    if (new Set(attractionNames).size !== attractionNames.length) {
+      errors.push("Nama wisata tidak boleh duplikat.");
+    }
+  }
 
   const currentId = Number(areaId ?? input.area_id ?? 0) || 0;
   const others = (existingPages || [])
@@ -185,6 +250,8 @@ export function validateAreaPageInput(input = {}, { existingPages = [], areaId =
       intro,
       unique_info: uniqueInfo,
       highlights,
+      hero_image: heroImage,
+      attractions,
     },
   };
 }
@@ -221,5 +288,15 @@ export function selectAreaUnits(units = [], categories = [], group = "all", limi
     const categoryName = categoryMap.get(String(unit.category_id)) || "";
     return matchesAreaUnitGroup(unit, categoryName, group);
   });
-  return Number(limit) > 0 ? selected.slice(0, limit) : selected;
+  const prioritized = selected
+    .map((unit, index) => {
+      const name = String(unit.unit_name || "").toLowerCase();
+      const rank = FAMILY_CAR_PRIORITY.findIndex((keyword) =>
+        name.includes(keyword),
+      );
+      return { unit, index, rank: rank === -1 ? FAMILY_CAR_PRIORITY.length : rank };
+    })
+    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .map(({ unit }) => unit);
+  return Number(limit) > 0 ? prioritized.slice(0, limit) : prioritized;
 }

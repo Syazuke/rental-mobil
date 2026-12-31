@@ -20,3 +20,18 @@ test("migrasi gabungan menyiapkan semua tabel dan kolom v5 sampai v12", () => {
 test("halaman area awal berupa lima draft yang belum terbit", () => {
   assert.equal((sql.match(/'draft',\s*0/g) || []).length, 5);
 });
+
+test("migrasi menambah kolom foto header, wisata, dan area dokumentasi secara aman", () => {
+  for (const column of ["hero_image", "attractions", "area_id"]) {
+    assert.match(sql, new RegExp(`ADD COLUMN ${column} `), column);
+  }
+  assert.match(sql, /CREATE TABLE IF NOT EXISTS testimonials/);
+  for (let index = 1; index <= 5; index += 1) {
+    assert.match(
+      sql,
+      new RegExp(`/images/testimonials/testimonial${index}\\.jpg`),
+      `foto testimonial${index}.jpg harus dipertahankan`,
+    );
+  }
+  assert.match(sql, /WHERE NOT EXISTS \(SELECT 1 FROM testimonials WHERE image_url/);
+});

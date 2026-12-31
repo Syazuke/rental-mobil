@@ -16,6 +16,9 @@
 # misc
 .DS_Store
 *.pem
+
+# unggahan admin saat aplikasi berjalan
+/public/uploads/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

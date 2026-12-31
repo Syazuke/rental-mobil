@@ -386,7 +386,7 @@ export default function KendaraanCatalog({
                       ({section.items.length} unit)
                     </span>
                   </h2>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                     {section.items.map((u, index) => (
                       <VehicleCard
                         key={u.unit_id}

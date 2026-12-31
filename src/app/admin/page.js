@@ -17,6 +17,8 @@ import CategoriesTab from "@/features/admin/units/CategoriesTab";
 import ContentTab from "@/features/admin/overview/ContentTab";
 import AreaPagesTab from "@/features/admin/areas/AreaPagesTab";
 import AreaPageFormModal from "@/features/admin/areas/AreaPageFormModal";
+import TestimonialsTab from "@/features/admin/testimonials/TestimonialsTab";
+import TestimonialFormModal from "@/features/admin/testimonials/TestimonialFormModal";
 import FinanceTab from "@/features/admin/finance/FinanceTab";
 import AccountingTab from "@/features/admin/finance/AccountingTab";
 import EvaluationTab from "@/features/admin/finance/EvaluationTab";
@@ -39,6 +41,7 @@ export default function AdminDashboardPage() {
     units,
     bookings,
     areaPages,
+    testimonials,
     getCategoryName,
     updateBookingStatus,
     changeBookingUnit,
@@ -48,6 +51,7 @@ export default function AdminDashboardPage() {
     addCategory,
     updateBusiness,
     saveAreaPage,
+    saveTestimonial,
     showToast,
     reload,
     loading,
@@ -61,6 +65,7 @@ export default function AdminDashboardPage() {
 
   const [unitModal, setUnitModal] = useState({ open: false, unit: null });
   const [areaModal, setAreaModal] = useState({ open: false, page: null });
+  const [testimonialModal, setTestimonialModal] = useState({ open: false, item: null });
   const [detailBookingId, setDetailBookingId] = useState(null);
 
   const [catName, setCatName] = useState("");
@@ -148,6 +153,34 @@ export default function AdminDashboardPage() {
   async function handleSaveAreaPage(data, existingId) {
     const result = await saveAreaPage(data, existingId);
     if (result.ok) closeAreaModal();
+  }
+
+  function openTestimonialModal(item = null) {
+    setTestimonialModal({ open: true, item });
+  }
+
+  function closeTestimonialModal() {
+    setTestimonialModal({ open: false, item: null });
+  }
+
+  async function handleSaveTestimonial(data, existingId) {
+    const result = await saveTestimonial(data, existingId);
+    if (result.ok) closeTestimonialModal();
+  }
+
+  function handleToggleTestimonialActive(item) {
+    return saveTestimonial(
+      {
+        title: item.title,
+        location: item.location,
+        handover_date: item.handover_date,
+        image_url: item.image_url,
+        area_id: item.area_id,
+        sort_order: item.sort_order,
+        active: !item.active,
+      },
+      item.testimonial_id,
+    );
   }
 
   async function handleAddCategory(e) {
@@ -301,6 +334,16 @@ export default function AdminDashboardPage() {
             />
           )}
 
+          {tab === "testimonials" && (
+            <TestimonialsTab
+              testimonials={testimonials}
+              areaPages={areaPages}
+              onAdd={() => openTestimonialModal()}
+              onEdit={openTestimonialModal}
+              onToggleActive={handleToggleTestimonialActive}
+            />
+          )}
+
           {tab === "content" && (
             <ContentTab
               bForm={bForm}
@@ -340,6 +383,15 @@ export default function AdminDashboardPage() {
           page={areaModal.page}
           onSave={handleSaveAreaPage}
           onClose={closeAreaModal}
+        />
+      )}
+
+      {testimonialModal.open && (
+        <TestimonialFormModal
+          item={testimonialModal.item}
+          areaPages={areaPages}
+          onSave={handleSaveTestimonial}
+          onClose={closeTestimonialModal}
         />
       )}
 

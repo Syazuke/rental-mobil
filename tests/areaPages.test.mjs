@@ -179,3 +179,120 @@ test("menyusun prefill booking dari halaman area", () => {
   });
   assert.deepEqual(buildAreaBookingPrefill({}), {});
 });
+
+test("memetakan dan memvalidasi foto header serta daftar wisata", () => {
+  const mapped = mapAreaPageRow({
+    area_id: "1",
+    slug: "sewa-mobil-tasikmalaya",
+    title: "Sewa Mobil Tasikmalaya",
+    hero_image: "/images/hero-area.jpg",
+    attractions: JSON.stringify([
+      { nama: "Wisata A", deskripsi: "Deskripsi wisata", gambar: "/images/a.jpg" },
+    ]),
+  });
+  assert.equal(mapped.hero_image, "/images/hero-area.jpg");
+  assert.deepEqual(mapped.attractions, [
+    { nama: "Wisata A", deskripsi: "Deskripsi wisata", gambar: "/images/a.jpg" },
+  ]);
+
+  const valid = validateAreaPageInput(
+    validPage({
+      hero_image: "/uploads/areas/hero.webp",
+      attractions: [
+        { nama: "Wisata A", deskripsi: "Deskripsi wisata", gambar: "/images/a.jpg" },
+        { nama: "Wisata B", deskripsi: "Deskripsi lain", gambar: "" },
+      ],
+    }),
+  );
+  assert.equal(valid.ok, true);
+  assert.equal(valid.data.hero_image, "/uploads/areas/hero.webp");
+  assert.equal(valid.data.attractions.length, 2);
+
+  const badImage = validateAreaPageInput(
+    validPage({ hero_image: "https://example.com/gambar.jpg" }),
+  );
+  assert.equal(badImage.ok, false);
+  assert.ok(badImage.errors.some((item) => /foto header/i.test(item)));
+
+  const badAttraction = validateAreaPageInput(
+    validPage({
+      attractions: [{ nama: "A", deskripsi: "x", gambar: "/images/a.jpg" }],
+    }),
+  );
+  assert.equal(badAttraction.ok, false);
+  assert.ok(badAttraction.errors.some((item) => /wisata/i.test(item)));
+
+  const duplicateAttraction = validateAreaPageInput(
+    validPage({
+      attractions: [
+        { nama: "Wisata A", deskripsi: "Deskripsi wisata", gambar: "" },
+        { nama: "wisata a", deskripsi: "Deskripsi lain", gambar: "" },
+      ],
+    }),
+  );
+  assert.equal(duplicateAttraction.ok, false);
+  assert.ok(duplicateAttraction.errors.some((item) => /duplikat/i.test(item)));
+});
+
+test("hash konfirmasi hanya berubah jika foto header atau wisata terisi", () => {
+  const base = validPage();
+  const baseString = areaContentString(base);
+  assert.equal(
+    areaContentString({ ...base, hero_image: "", attractions: [] }),
+    baseString,
+  );
+  assert.equal(
+    areaContentString({ ...base, hero_image: "   ", attractions: "[]" }),
+    baseString,
+  );
+  assert.notEqual(
+    areaContentString({ ...base, hero_image: "/images/hero-area.jpg" }),
+    baseString,
+  );
+  assert.notEqual(
+    areaContentString({
+      ...base,
+      attractions: [
+        { nama: "Wisata A", deskripsi: "Deskripsi wisata", gambar: "/images/a.jpg" },
+      ],
+    }),
+    baseString,
+  );
+  assert.equal(
+    areaContentString({
+      ...base,
+      attractions: [
+        { nama: "Wisata A", deskripsi: "Deskripsi wisata", gambar: "/images/a.jpg" },
+      ],
+    }),
+    areaContentString({
+      ...base,
+      attractions: [
+        { gambar: "/images/a.jpg", nama: "Wisata A", deskripsi: "Deskripsi wisata" },
+      ],
+    }),
+  );
+});
+
+test("mendahulukan mobil keluarga pada pilihan unit area", () => {
+  const categories = [
+    { category_id: 1, category_name: "MPV" },
+    { category_id: 2, category_name: "SUV" },
+    { category_id: 3, category_name: "Hatchback" },
+  ];
+  const units = [
+    { unit_id: "UNT-1", unit_name: "Honda Brio", category_id: 3, active: true },
+    { unit_id: "UNT-2", unit_name: "Toyota Fortuner", category_id: 2, active: true },
+    { unit_id: "UNT-3", unit_name: "Mitsubishi Xpander", category_id: 1, active: true },
+    { unit_id: "UNT-4", unit_name: "Toyota Innova Reborn", category_id: 1, active: true },
+    { unit_id: "UNT-5", unit_name: "Toyota Avanza Facelift", category_id: 1, active: true },
+  ];
+  assert.deepEqual(
+    selectAreaUnits(units, categories, "mobil", 3).map((unit) => unit.unit_id),
+    ["UNT-5", "UNT-4", "UNT-2"],
+  );
+  assert.deepEqual(
+    selectAreaUnits(units, categories, "mobil", 5).map((unit) => unit.unit_id),
+    ["UNT-5", "UNT-4", "UNT-2", "UNT-1", "UNT-3"],
+  );
+});

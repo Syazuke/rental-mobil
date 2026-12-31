@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Clock, MapPin, MapPinned, Navigation } from "lucide-react";
+import { ArrowRight, Clock, MapPin, Navigation } from "lucide-react";
 import {
   getCategoryNameFromList,
   getPublicShellData,
@@ -16,6 +16,7 @@ import VehicleCard from "@/features/kendaraan/VehicleCard";
 import LocationMap from "@/components/shared/LocationMap";
 import RentalStepsSection from "@/features/landing/RentalStepsSection";
 import ServicesSection from "@/features/landing/ServicesSection";
+import AreaServiceSection from "@/features/landing/AreaServiceSection";
 import HeroBookingForm from "@/features/booking/HeroBookingForm";
 import BookingTrigger from "@/components/layout/BookingTrigger";
 import StatsAndTestimonials from "@/features/landing/Testimonial";
@@ -54,7 +55,7 @@ export default async function HomePage() {
 
   return (
     <div>
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24">
         <div className="hero-pattern rounded-[32px] p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center text-white overflow-hidden">
           <div className="lg:col-span-7 flex flex-col justify-between">
             <div>
@@ -83,7 +84,7 @@ export default async function HomePage() {
                 width={1200}
                 height={675}
                 sizes="(max-width: 1024px) 100vw, 512px"
-                className="w-full max-w-lg h-auto rounded-2xl object-cover shadow-2xl ring-1 ring-brand/30"
+                className="hero-car-enter w-full max-w-lg h-auto rounded-2xl object-cover shadow-2xl ring-1 ring-brand/30"
               />
             </div>
           </div>
@@ -92,63 +93,13 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {areaPages.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="rounded-[32px] border border-line bg-surface card-shadow p-6 sm:p-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-              <div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">
-                  Lihat layanan di area Anda
-                </h2>
-                <p className="text-sm text-ink-muted mt-2">
-                  Pilih area untuk melihat unit, tarif aktif, dan informasi
-                  layanan.
-                </p>
-              </div>
-              <Link
-                href="/area"
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-ink hover:text-brand-text transition shrink-0"
-              >
-                <span>Semua area</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {areaPages.map((page) => (
-                <Link
-                  key={page.area_id}
-                  href={`/area/${page.slug}`}
-                  className="group flex items-center justify-between gap-4 rounded-2xl border border-line bg-elevated px-4 py-4 hover:border-brand hover:bg-brand-soft transition"
-                >
-                  <span className="flex items-center gap-3 min-w-0">
-                    <span className="w-10 h-10 rounded-xl bg-brand-soft text-brand-text border border-brand/25 flex items-center justify-center shrink-0 group-hover:bg-brand group-hover:text-brand-fg transition">
-                      <MapPinned className="w-4 h-4" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block font-bold text-ink text-sm truncate">
-                        {page.title}
-                      </span>
-                      <span className="block text-xs text-ink-muted mt-0.5 truncate">
-                        {page.service_label} &bull; {page.area_name}
-                      </span>
-                    </span>
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand-text shrink-0">
-                    Lihat area
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      <AreaServiceSection areaPages={areaPages} />
 
       <RentalStepsSection />
       <JsonLd data={autoRental} />
       <ServicesSection business={business} />
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-ink">
             Pilih mobil yang cocok untuk Anda
@@ -178,7 +129,7 @@ export default async function HomePage() {
       <StatsAndTestimonials />
 
       <GoogleReviewsSection />
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="rounded-[32px] border border-line bg-surface card-shadow overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           <div className="lg:col-span-5 p-7 sm:p-10 flex flex-col justify-center">
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink mb-3">

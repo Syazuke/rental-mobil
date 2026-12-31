@@ -1,7 +1,7 @@
 import { handle, HttpError, readJson, requireAdmin, audit, ownerOnly, text } from "@/lib/server/http";
 import { transaction } from "@/lib/server/db";
 import { getStatusLabel } from "@/lib/domain/status";
-import { computeBookingPrice } from "@/lib/domain/pricing";
+import { computeBookingPrice, normalizeDurationUnit, unitPriceFor } from "@/lib/domain/pricing";
 import { parseBusinessData } from "@/lib/domain/business";
 import { isPartner, paidOf } from "@/lib/server/schedule";
 import { assertCapacity, overlapping } from "@/lib/server/fleet";
@@ -62,14 +62,11 @@ export const PATCH = handle(async (request, { params }) => {
       const [[money]] = await conn.execute("SELECT COUNT(*) AS n FROM finance_transactions WHERE booking_id = ? AND cancel_reason IS NULL", [id]);
       if (money.n) throw new HttpError(409, "Harga sudah terkunci karena ada pembayaran.");
       if (booking.booking_status !== "Pending") throw new HttpError(409, "Unit hanya bisa diganti sebelum booking dikonfirmasi.");
-      const [[next]] = await conn.execute("SELECT unit_id, unit_name, price, hourly_price, service_type FROM units WHERE unit_id = ? AND active = 1", [text(body.unit_id, 20)]);
+      const [[next]] = await conn.execute("SELECT unit_id, unit_name, price, hourly_price, monthly_price, yearly_price, service_type FROM units WHERE unit_id = ? AND active = 1", [text(body.unit_id, 20)]);
       if (!next) throw new HttpError(400, "Unit pengganti tidak aktif atau tidak ditemukan.");
-      const durationUnit = booking.duration_unit === "hour" ? "hour" : "day";
+      const durationUnit = normalizeDurationUnit(booking.duration_unit);
       const durationValue = Number(booking.duration_value) || Number(booking.duration) || 1;
-      const nextRate =
-        durationUnit === "hour"
-          ? Number(next.hourly_price) || 0
-          : Number(next.price) || 0;
+      const nextRate = unitPriceFor(next, durationUnit);
       if (nextRate !== Number(booking.unit_price_snapshot) && (await paidOf(conn, id)) > 0) ownerOnly(admin, "mengganti unit berbeda harga setelah ada pembayaran");
       const [[settings]] = await conn.execute("SELECT data FROM business_settings WHERE setting_id = 1");
       const pricing = computeBookingPrice({
@@ -77,6 +74,7 @@ export const PATCH = handle(async (request, { params }) => {
         tariffs: parseBusinessData(settings?.data),
         durationUnit,
         durationValue,
+        durationDays: Number(booking.duration) || undefined,
         addon: booking.service_addon,
       });
       history.push({ status: booking.booking_status, time, note: `Unit diganti menjadi ${next.unit_name} oleh ${admin.username}` });

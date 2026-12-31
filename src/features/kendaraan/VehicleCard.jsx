@@ -22,6 +22,7 @@ export default function VehicleCard({
   priority = false,
   bookingPrefill = null,
   showHourly = false,
+  cardRef = null,
 }) {
   const { business } = useRental() || {};
   const href = `/kendaraan/${unit.slug || unit.unit_id}`;
@@ -33,7 +34,10 @@ export default function VehicleCard({
     : "/hubungi-kami";
 
   return (
-    <article className="bg-surface rounded-[20px] p-5 border border-line hover:border-brand hover:shadow-lg transition flex flex-col card-shadow">
+    <article
+      ref={cardRef}
+      className="bg-surface rounded-[20px] p-5 border border-line hover:border-brand hover:shadow-lg transition flex flex-col card-shadow"
+    >
       <SharedTransitionLink
         href={href}
         className="group flex flex-1 flex-col cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
@@ -70,6 +74,16 @@ export default function VehicleCard({
             {showHourly && Number(unit.hourly_price) > 0 && (
               <div className="text-[11px] font-semibold text-ink-muted mt-0.5">
                 {priceLabel(unit.hourly_price, "jam")}
+              </div>
+            )}
+            {Number(unit.monthly_price) > 0 && (
+              <div className="text-[11px] font-semibold text-ink-muted mt-0.5">
+                {priceLabel(unit.monthly_price, "bulan")}
+              </div>
+            )}
+            {Number(unit.yearly_price) > 0 && (
+              <div className="text-[11px] font-semibold text-ink-muted mt-0.5">
+                {priceLabel(unit.yearly_price, "tahun")}
               </div>
             )}
           </div>

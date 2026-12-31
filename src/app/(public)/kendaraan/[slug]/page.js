@@ -112,7 +112,7 @@ export default async function DetailKendaraanPage({ params }) {
     : "";
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <JsonLd data={product} />
       <JsonLd data={breadcrumb} />
       <nav
@@ -145,6 +145,16 @@ export default async function DetailKendaraanPage({ params }) {
             {Number(unit.hourly_price) > 0 && (
               <span className="text-sm sm:text-base font-bold text-ink-secondary">
                 {priceLabel(unit.hourly_price, "jam")}
+              </span>
+            )}
+            {Number(unit.monthly_price) > 0 && (
+              <span className="text-sm sm:text-base font-bold text-ink-secondary">
+                {priceLabel(unit.monthly_price, "bulan")}
+              </span>
+            )}
+            {Number(unit.yearly_price) > 0 && (
+              <span className="text-sm sm:text-base font-bold text-ink-secondary">
+                {priceLabel(unit.yearly_price, "tahun")}
               </span>
             )}
           </div>

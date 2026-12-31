@@ -72,7 +72,7 @@ export default async function TentangKamiPage() {
     <>
       <JsonLd data={breadcrumb} />
       <div className="about-page overflow-x-clip">
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
         <div className="relative isolate overflow-hidden rounded-[32px] border border-line bg-[#070708] p-6 text-white sm:p-10 lg:p-14 card-shadow">
           <Image
             src="/images/porsche-suv.jpg"
@@ -126,7 +126,7 @@ export default async function TentangKamiPage() {
       </section>
 
       <section className="cv-defer bg-[var(--about-canvas)] py-20 lg:py-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-5">
               <SectionLabel>{story.label}</SectionLabel>
@@ -185,7 +185,7 @@ export default async function TentangKamiPage() {
       </section>
 
       <section className="cv-defer border-y border-line bg-surface/70">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-14">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-14">
           <SectionLabel>{content.servicesHeading}</SectionLabel>
           <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
             {SERVICES.map((service) => {
@@ -222,7 +222,7 @@ export default async function TentangKamiPage() {
         </div>
       </section>
 
-      <section className="cv-defer max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <section className="cv-defer max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="about-dark-surface relative overflow-hidden rounded-[32px] border border-line p-6 text-white sm:p-10 lg:p-14 card-shadow">
           <div className="pointer-events-none absolute left-1/2 top-0 h-px w-2/3 -translate-x-1/2 bg-gradient-to-r from-transparent via-brand/50 to-transparent" />
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
@@ -266,7 +266,7 @@ export default async function TentangKamiPage() {
       </section>
 
       <section className="cv-defer bg-[var(--about-canvas)] py-20 lg:py-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-4">
               <div className="lg:sticky lg:top-28">
@@ -329,7 +329,7 @@ export default async function TentangKamiPage() {
         </div>
       </section>
 
-      <section className="cv-defer max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 lg:pb-16">
+      <section className="cv-defer max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 lg:pb-16">
         <div className="about-dark-surface relative isolate overflow-hidden rounded-[32px] border border-line text-white card-shadow">
           <Image
             src="/images/mercedes-sedan.jpg"

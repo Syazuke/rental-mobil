@@ -135,6 +135,16 @@ test("harga yang belum ditentukan tidak diisi dengan biaya perpanjangan saja", a
   assert.equal(s.b.estimated_price, 0);
 });
 
+test("perpanjangan sewa bulanan ditagih per paket dan tanggal tidak penuh ditolak", async () => {
+  const bulanan = { duration_unit: "month", duration_value: 1, duration: 28, start_date: "2027-01-31", end_date: "2027-02-28", estimated_price: 3000000, rental_fee: 3000000, unit_price_snapshot: 3000000 };
+  const s = setup({ booking: bulanan });
+  assert.equal((await call(detail.PATCH, admin, sewa({ end_date: "2027-03-28" }))).status, 400);
+  assert.equal((await call(detail.PATCH, admin, sewa({ end_date: "2027-03-31" }))).status, 200);
+  assert.equal(s.b.estimated_price, 6000000);
+  assert.equal(s.b.duration_value, 2);
+  assert.equal(s.b.duration, 59);
+});
+
 test("konfirmasi ditolak bila sopir booking sudah bertugas", async () => {
   setup({ booking: { booking_status: "Pending", driver_name: "Asep" }, driverBusy: true });
   assert.equal((await call(status.PATCH, admin, { status: "Confirmed" })).status, 409);

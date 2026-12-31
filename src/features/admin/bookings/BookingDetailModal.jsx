@@ -4,7 +4,7 @@ import { durationLabel } from "@/lib/domain/rental";
 import { useState } from "react";
 import { AlarmClock, MessageCircle, Repeat, Wrench, X } from "lucide-react";
 import { buildCustomerWhatsAppUrl, buildOfferWhatsAppUrl, findSimilarUnits, formatLate, formatTarif, getOverdueDays, isPartnerBooking } from "@/lib/utils/format";
-import { computeBookingPrice } from "@/lib/domain/pricing";
+import { computeBookingPrice, durationPeriod, normalizeDurationUnit, unitPriceFor } from "@/lib/domain/pricing";
 import { getStatusLabel } from "@/lib/domain/status";
 import { getServiceLabel } from "@/lib/data/services";
 import { findFleetConflict } from "@/lib/domain/guards";
@@ -14,8 +14,9 @@ import Corrections from "./Corrections";
 import StatusBadge from "@/components/ui/StatusBadge";
 
 function OfferList({ booking, unitName, candidates, business, onChangeUnit }) {
-  const durationUnit = booking.duration_unit === "hour" ? "hour" : "day";
+  const durationUnit = normalizeDurationUnit(booking.duration_unit);
   const durationValue = Number(booking.duration_value) || Number(booking.duration) || 1;
+  const period = durationPeriod(durationUnit);
 
   if (candidates.length === 0) {
     return (
@@ -31,19 +32,17 @@ function OfferList({ booking, unitName, candidates, business, onChangeUnit }) {
       tariffs: business || {},
       durationUnit,
       durationValue,
+      durationDays: Number(booking.duration) || undefined,
       addon: booking.service_addon,
     });
+    const rate = unitPriceFor(u, durationUnit);
     return (
       <div key={u.unit_id} className="bg-surface rounded-lg border border-line p-2.5 flex flex-wrap items-center gap-2">
         <div className="flex-1 min-w-0">
           <div className="font-bold text-ink">{u.unit_name}</div>
           <div className="text-ink-muted">
             {u.transmission || "-"} &bull; {u.seats || "-"} kursi &bull;{" "}
-            {durationUnit === "hour" && Number(u.hourly_price) > 0
-              ? `${formatTarif(u.hourly_price)}/jam`
-              : Number(u.price) > 0
-                ? `${formatTarif(u.price)}/hari`
-                : formatTarif(u.price)}
+            {rate > 0 ? `${formatTarif(rate)}/${period}` : formatTarif(rate)}
           </div>
         </div>
         <a
@@ -89,9 +88,6 @@ export default function BookingDetailModal({
     booking.driver_fee,
     booking.deposit_fee,
   ].some((value) => Number(value) > 0);
-  const durationUnit = booking.duration_unit === "hour" ? "hour" : "day";
-  const durationValue = Number(booking.duration_value) || Number(booking.duration) || 1;
-
   async function confirmWithSource(source) {
     if (source === "partner" && !window.confirm(`Konfirmasi booking ${booking.booking_id} memakai unit rekanan?`)) return;
     if ((await onUpdateStatus(booking.booking_id, "Confirmed", { unit_source: source })).ok) onClose();

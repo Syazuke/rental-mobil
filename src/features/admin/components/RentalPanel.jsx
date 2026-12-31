@@ -5,7 +5,8 @@ import { useRental } from "@/context/RentalContext";
 import { api } from "@/lib/utils/api";
 import { downloadInvoice } from "@/lib/domain/invoice";
 import { isRunning, lateHours } from "@/lib/domain/rental";
-import { addDaysISO, formatLate, formatRupiah } from "@/lib/utils/format";
+import { normalizeDurationUnit } from "@/lib/domain/pricing";
+import { addDaysISO, addHoursDateTime, addMonthsISO, addYearsISO, formatLate, formatRupiah } from "@/lib/utils/format";
 
 const INPUT = "w-full mt-1 px-3 py-2.5 rounded-lg bg-elevated border border-line text-ink text-sm";
 const SOURCES = ["Website", "Datang langsung", "Langganan", "Pegawai", "Rekanan"];
@@ -65,8 +66,27 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
     setDirty(true);
   };
 
-  const addDay = () => {
-    const next = addDaysISO(form.end_date, 1);
+  const durationUnit = normalizeDurationUnit(booking.duration_unit);
+  const extendLabel = {
+    hour: "Perpanjang +1 jam",
+    day: "Perpanjang +1 hari",
+    month: "Perpanjang +1 bulan",
+    year: "Perpanjang +1 tahun",
+  }[durationUnit];
+  const addUnit = () => {
+    if (durationUnit === "hour") {
+      const next = addHoursDateTime(`${form.end_date}T${form.end_time || "08:00"}`, 1);
+      if (!next) return;
+      set("end_date", next.slice(0, 10));
+      set("end_time", next.slice(11, 16));
+      return;
+    }
+    const currentUnits = Math.max(1, Number(booking.duration_value) || 1);
+    const next = durationUnit === "day"
+      ? addDaysISO(form.end_date, 1)
+      : durationUnit === "month"
+        ? addMonthsISO(form.start_date, currentUnits + 1)
+        : addYearsISO(form.start_date, currentUnits + 1);
     if (next) set("end_date", next);
   };
 
@@ -147,7 +167,7 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
         </label>
         {input("end_date", "Tanggal kembali", { type: "date" })}
         {input("end_time", "Jam kembali", { type: "time" })}
-        <button type="button" disabled={locked} onClick={addDay} className="px-3 py-2 rounded-lg border border-line text-ink font-semibold cursor-pointer">Perpanjang +1 hari</button>
+        <button type="button" disabled={locked} onClick={addUnit} className="px-3 py-2 rounded-lg border border-line text-ink font-semibold cursor-pointer">{extendLabel}</button>
         {owner ? (
           <label>
             Total biaya (Rp)

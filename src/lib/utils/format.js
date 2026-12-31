@@ -3,7 +3,9 @@ import { getServiceLabel } from "@/lib/data/services";
 import {
   formatTarif,
   priceLabel as pricingPriceLabel,
+  unitPriceFor,
 } from "../domain/pricing.js";
+import { durationLabel } from "../domain/rental.js";
 import { normalizeWhatsAppNumber } from "./whatsapp.js";
 
 const MS_PER_HOUR = 1000 * 60 * 60;
@@ -137,6 +139,39 @@ export function addHoursDateTime(dtStr, hours) {
   return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}T${pad2(dt.getUTCHours())}:${pad2(dt.getUTCMinutes())}`;
 }
 
+export function addMonthsISO(dateStr, months) {
+  if (parseDateUTC(dateStr) === null) return "";
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const total = y * 12 + (m - 1) + (Number(months) || 0);
+  const year = Math.floor(total / 12);
+  const monthIndex = ((total % 12) + 12) % 12;
+  const lastDay = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+  return `${year}-${pad2(monthIndex + 1)}-${pad2(Math.min(d, lastDay))}`;
+}
+
+export function addYearsISO(dateStr, years) {
+  return addMonthsISO(dateStr, (Number(years) || 0) * 12);
+}
+
+// Jumlah bulan/tahun penuh dengan pembulatan tanggal akhir bulan (31 Jan + 1 bulan = 28/29 Feb).
+export function calendarMonthsBetween(startDate, endDate) {
+  if (parseDateUTC(startDate) === null || parseDateUTC(endDate) === null || endDate <= startDate) return 0;
+  const [sy, sm] = startDate.split("-").map(Number);
+  const [ey, em] = endDate.split("-").map(Number);
+  let months = (ey - sy) * 12 + (em - sm);
+  if (months > 0 && addMonthsISO(startDate, months) > endDate) months -= 1;
+  return Math.max(0, months);
+}
+
+export function calendarYearsBetween(startDate, endDate) {
+  if (parseDateUTC(startDate) === null || parseDateUTC(endDate) === null || endDate <= startDate) return 0;
+  const sy = Number(startDate.slice(0, 4));
+  const ey = Number(endDate.slice(0, 4));
+  let years = ey - sy;
+  if (years > 0 && addYearsISO(startDate, years) > endDate) years -= 1;
+  return Math.max(0, years);
+}
+
 export function formatDateTimeDisplay(dtStr) {
   return String(dtStr || "").replace("T", " ");
 }
@@ -157,8 +192,6 @@ export function buildWhatsAppUrl(waNumber, businessName, booking, unitName) {
   const cleanNumber = normalizeWhatsAppNumber(waNumber);
   if (!cleanNumber) return "#";
   const isHourly = booking.duration_unit === "hour";
-  const durationValue =
-    Number(booking.duration_value) || Number(booking.duration) || 1;
   const periodLine = isHourly
     ? `Jadwal: ${formatDateTimeDisplay(booking.start_datetime)} s/d ${formatDateTimeDisplay(booking.end_datetime)}`
     : `Tanggal: ${booking.start_date} s/d ${booking.end_date}`;
@@ -166,9 +199,7 @@ export function buildWhatsAppUrl(waNumber, businessName, booking, unitName) {
     !isHourly && booking.start_time && booking.end_time
       ? `Jam: ${booking.start_time} - ${booking.end_time} WIB`
       : "";
-  const durationLine = isHourly
-    ? `Durasi: ${durationValue} jam`
-    : `Durasi: ${durationValue} hari`;
+  const durationLine = `Durasi: ${durationLabel(booking)}`;
   const addon = booking.service_addon || "none";
   const driverLine =
     addon === "driver"
@@ -294,9 +325,7 @@ export function buildOfferWhatsAppUrl(
 ) {
   const isHourly = booking.duration_unit === "hour";
   const qty = Number(booking.duration_value) || Number(booking.duration) || 1;
-  const rate = isHourly
-    ? Number(offer.hourly_price) || 0
-    : Number(offer.price) || 0;
+  const rate = unitPriceFor(offer, booking.duration_unit);
   const total = offerTotal ?? (rate > 0 ? rate * qty : 0);
   const period = isHourly
     ? `${booking.start_datetime || booking.start_date} s/d ${booking.end_datetime || booking.end_date}`

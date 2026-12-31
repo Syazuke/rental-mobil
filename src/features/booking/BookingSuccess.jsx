@@ -1,14 +1,14 @@
 import { CheckCircle2, MessageCircle } from "lucide-react";
 import { buildWhatsAppUrl, formatDateTimeDisplay, formatTarif } from "@/lib/utils/format";
+import { durationLabel } from "@/lib/domain/rental";
 import { getStatusLabel } from "@/lib/domain/status";
 import { getServiceLabel } from "@/lib/data/services";
 
 export default function BookingSuccess({ submitted, selectedUnit, business, onDone }) {
   const isHourly = submitted.duration_unit === "hour";
-  const durationValue = Number(submitted.duration_value) || Number(submitted.duration) || 1;
   const periodText = isHourly
-    ? `${formatDateTimeDisplay(submitted.start_datetime)} s/d ${formatDateTimeDisplay(submitted.end_datetime)} (${durationValue} jam)`
-    : `${submitted.start_date} s/d ${submitted.end_date} (${durationValue} hari)`;
+    ? `${formatDateTimeDisplay(submitted.start_datetime || `${submitted.start_date} ${submitted.start_time || ""}`)} s/d ${formatDateTimeDisplay(submitted.end_datetime || `${submitted.end_date} ${submitted.end_time || ""}`)} (${durationLabel(submitted)})`
+    : `${submitted.start_date} s/d ${submitted.end_date} (${durationLabel(submitted)})`;
   const waUrl = buildWhatsAppUrl(
     business.wa_number,
     business.business_name,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Bike, Car, Search, SearchX } from "lucide-react";
 import { formatRupiah } from "@/lib/utils/format";
 import {
@@ -24,6 +24,9 @@ const GROUP_TABS = [
 const SELECT_CLASS =
   "w-full px-3 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40";
 
+const useSafeLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 export default function KendaraanCatalog({
   categories = [],
   units = [],
@@ -37,6 +40,27 @@ export default function KendaraanCatalog({
   const [seats, setSeats] = useState("all");
   const [serviceType, setServiceType] = useState("all");
   const [maxPrice, setMaxPrice] = useState(DEFAULT_MAX_PRICE);
+  const cardRefs = useRef(new Map());
+  const previousRectsRef = useRef(new Map());
+  const flipPendingRef = useRef(false);
+
+  function captureCardPositions() {
+    const next = new Map();
+    for (const [id, el] of cardRefs.current) {
+      if (!el?.isConnected) continue;
+      el.getAnimations?.().forEach((animation) => animation.cancel());
+      next.set(id, el.getBoundingClientRect());
+    }
+    previousRectsRef.current = next;
+    flipPendingRef.current = true;
+  }
+
+  function setCardRef(unitId) {
+    return (el) => {
+      if (el) cardRefs.current.set(unitId, el);
+      else cardRefs.current.delete(unitId);
+    };
+  }
 
   const categoryNameById = useMemo(() => {
     const map = new Map();
@@ -80,6 +104,7 @@ export default function KendaraanCatalog({
   }, [categories, activeUnits, group, categoryNameById]);
 
   function changeGroup(nextGroup) {
+    captureCardPositions();
     setGroup(nextGroup);
     if (catId !== "all") {
       const cat = categories.find((c) => String(c.category_id) === catId);
@@ -87,6 +112,11 @@ export default function KendaraanCatalog({
         setCatId("all");
       }
     }
+  }
+
+  function changeCategory(nextCategory) {
+    captureCardPositions();
+    setCatId(nextCategory);
   }
 
   const filtered = useMemo(() => {
@@ -122,6 +152,7 @@ export default function KendaraanCatalog({
   ]);
 
   function resetFilters() {
+    captureCardPositions();
     setQuery("");
     setCatId("all");
     setGroup("all");
@@ -130,6 +161,45 @@ export default function KendaraanCatalog({
     setServiceType("all");
     setMaxPrice(DEFAULT_MAX_PRICE);
   }
+
+  useSafeLayoutEffect(() => {
+    if (!flipPendingRef.current) return;
+    flipPendingRef.current = false;
+    const previous = previousRectsRef.current;
+    previousRectsRef.current = new Map();
+    if (
+      typeof window === "undefined" ||
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    for (const [id, el] of cardRefs.current) {
+      if (!el?.isConnected) continue;
+      const oldRect = previous.get(id);
+      if (!oldRect) {
+        el.animate(
+          [
+            { opacity: 0, transform: "translateY(8px) scale(0.98)" },
+            { opacity: 1, transform: "translateY(0) scale(1)" },
+          ],
+          { duration: 200, easing: "ease-out" },
+        );
+        continue;
+      }
+      const newRect = el.getBoundingClientRect();
+      const dx = oldRect.left - newRect.left;
+      const dy = oldRect.top - newRect.top;
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue;
+      el.animate(
+        [
+          { transform: `translate(${dx}px, ${dy}px)` },
+          { transform: "translate(0, 0)" },
+        ],
+        { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+      );
+    }
+  }, [filtered]);
 
   const sections =
     group === "all"
@@ -181,7 +251,7 @@ export default function KendaraanCatalog({
 
       <div className="flex flex-wrap justify-center gap-2.5 mb-7">
         <button
-          onClick={() => setCatId("all")}
+          onClick={() => changeCategory("all")}
           className={`px-4 py-2 rounded-full text-xs font-semibold transition cursor-pointer ${catId === "all" ? "bg-brand text-brand-fg shadow-md" : "bg-surface text-ink-secondary hover:bg-brand-soft border border-line"}`}
         >
           Semua kategori
@@ -189,7 +259,7 @@ export default function KendaraanCatalog({
         {visibleCategories.map((c) => (
           <button
             key={c.category_id}
-            onClick={() => setCatId(String(c.category_id))}
+            onClick={() => changeCategory(String(c.category_id))}
             className={`px-4 py-2 rounded-full text-xs font-semibold transition cursor-pointer ${catId === String(c.category_id) ? "bg-brand text-brand-fg shadow-md" : "bg-surface text-ink-secondary hover:bg-brand-soft border border-line"}`}
           >
             {c.category_name}
@@ -203,14 +273,20 @@ export default function KendaraanCatalog({
             <Search className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                captureCardPositions();
+                setQuery(e.target.value);
+              }}
               placeholder="Cari nama kendaraan, kategori, atau layanan..."
               className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-elevated border border-line text-ink placeholder:text-ink-subtle text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
             />
           </div>
           <select
             value={transmission}
-            onChange={(e) => setTransmission(e.target.value)}
+            onChange={(e) => {
+              captureCardPositions();
+              setTransmission(e.target.value);
+            }}
             aria-label="Filter transmisi"
             className={`lg:col-span-2 ${SELECT_CLASS}`}
           >
@@ -223,7 +299,10 @@ export default function KendaraanCatalog({
           </select>
           <select
             value={seats}
-            onChange={(e) => setSeats(e.target.value)}
+            onChange={(e) => {
+              captureCardPositions();
+              setSeats(e.target.value);
+            }}
             aria-label="Filter kapasitas kursi"
             className={`lg:col-span-2 ${SELECT_CLASS}`}
           >
@@ -235,7 +314,10 @@ export default function KendaraanCatalog({
           </select>
           <select
             value={serviceType}
-            onChange={(e) => setServiceType(e.target.value)}
+            onChange={(e) => {
+              captureCardPositions();
+              setServiceType(e.target.value);
+            }}
             aria-label="Filter jenis layanan"
             className={`lg:col-span-2 ${SELECT_CLASS}`}
           >
@@ -273,7 +355,10 @@ export default function KendaraanCatalog({
               max={DEFAULT_MAX_PRICE}
               step={PRICE_STEP}
               value={maxPrice}
-              onChange={(e) => setMaxPrice(Number(e.target.value))}
+              onChange={(e) => {
+                captureCardPositions();
+                setMaxPrice(Number(e.target.value));
+              }}
               aria-label="Batas harga maksimal"
               className="w-full accent-[#F2BA05]"
             />
@@ -308,6 +393,7 @@ export default function KendaraanCatalog({
                         unit={u}
                         categoryName={getCategoryName(u.category_id)}
                         priority={index < 3}
+                        cardRef={setCardRef(u.unit_id)}
                       />
                     ))}
                   </div>

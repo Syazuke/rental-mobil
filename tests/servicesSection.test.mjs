@@ -11,7 +11,7 @@ test("beranda memasang bagian layanan di paling atas", () => {
   assert.match(home, /import ServicesSection from "@\/features\/landing\/ServicesSection"/);
   assert.match(home, /<ServicesSection business=\{business\} \/>/);
   const servicesIndex = home.indexOf("<ServicesSection business={business} />");
-  const heroIndex = home.indexOf("<section className=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24\">");
+  const heroIndex = home.indexOf("<section className=\"max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24\">");
   assert.ok(servicesIndex > 0 && heroIndex > 0 && servicesIndex < heroIndex);
 });
 

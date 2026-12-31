@@ -6,9 +6,13 @@ import Link from "next/link";
 import {
   addDaysISO,
   addHoursDateTime,
+  addMonthsISO,
+  addYearsISO,
   billedDays,
   calcDays,
   calcHours,
+  calendarMonthsBetween,
+  calendarYearsBetween,
   formatTarif,
   isValidDateStr,
   isValidDateTimeStr,
@@ -16,7 +20,13 @@ import {
   priceLabel,
   todayISO,
 } from "@/lib/utils/format";
-import { computeBookingPrice } from "@/lib/domain/pricing";
+import {
+  computeBookingPrice,
+  durationPeriod,
+  MIN_RENTAL_HOURS,
+  normalizeDurationUnit,
+  unitPriceFor,
+} from "@/lib/domain/pricing";
 import { DEFAULT_PICKUP_LOCATION } from "@/lib/utils/constants";
 import { DEFAULT_SERVICE_PACKAGE, SERVICES } from "@/lib/data/services";
 import { useRental } from "@/context/RentalContext";
@@ -32,6 +42,23 @@ import {
 const PHONE_PATTERN = /^(\+62|62|0)8[1-9][0-9]{6,11}$/;
 const MAX_DAYS = 365;
 const MAX_HOURS = 720;
+const MAX_MONTHS = 120;
+const MAX_YEARS = 10;
+const CLOCK_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+const DURATION_OPTIONS = [
+  { value: "hour", label: "Per Jam" },
+  { value: "day", label: "Per Hari" },
+  { value: "month", label: "Per Bulan" },
+  { value: "year", label: "Per Tahun" },
+];
+
+const DURATION_LIMITS = {
+  hour: { min: MIN_RENTAL_HOURS, max: MAX_HOURS },
+  day: { min: 1, max: MAX_DAYS },
+  month: { min: 1, max: MAX_MONTHS },
+  year: { min: 1, max: MAX_YEARS },
+};
 
 export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
   const { business, units, addBooking } = useRental();
@@ -79,7 +106,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
     const nowDate = todayISO(0);
     const nowDt = nowDateTimeLocal(0);
     setStartDateTime(nowDt);
-    setEndDateTime(addHoursDateTime(nowDt, 1));
+    setEndDateTime(addHoursDateTime(nowDt, MIN_RENTAL_HOURS));
     if (!prefillStart && !prefillEnd) {
       setStartDate(nowDate);
       setEndDate(addDaysISO(nowDate, 1));
@@ -98,24 +125,47 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
     [activeUnits, unitId],
   );
 
-  const isHourly = durationUnit === "hour";
-  const maxDuration = isHourly ? MAX_HOURS : MAX_DAYS;
-  const unitLabel = isHourly ? "jam" : "hari";
+  const kind = normalizeDurationUnit(durationUnit);
+  const isHourly = kind === "hour";
+  const limits = DURATION_LIMITS[kind] || DURATION_LIMITS.day;
+  const maxDuration = limits.max;
+  const minDuration = limits.min;
+  const unitLabel = durationPeriod(kind);
+  const clockValid = (value) => CLOCK_PATTERN.test(value || "");
 
   const scheduleReady = isHourly
     ? isValidDateTimeStr(startDateTime) && isValidDateTimeStr(endDateTime)
-    : isValidDateStr(startDate) && isValidDateStr(endDate);
+    : isValidDateStr(startDate) &&
+      isValidDateStr(endDate) &&
+      clockValid(startTime) &&
+      clockValid(endTime);
+  const rangeStart = isHourly ? startDateTime : `${startDate}T${startTime}`;
+  const rangeEnd = isHourly ? endDateTime : `${endDate}T${endTime}`;
+  const elapsedHours = scheduleReady ? calcHours(rangeStart, rangeEnd) : 0;
   const invalidDate = scheduleReady
-    ? isHourly
-      ? calcHours(startDateTime, endDateTime) === 0
-      : endDate < startDate
+    ? isHourly || kind === "day"
+      ? elapsedHours <= 0
+      : endDate <= startDate || elapsedHours <= 0
     : false;
+  const belowMinimum =
+    scheduleReady && !invalidDate && elapsedHours < MIN_RENTAL_HOURS;
+  const billedDayCount =
+    scheduleReady && !invalidDate
+      ? billedDays(
+          isHourly ? startDateTime.slice(0, 10) : startDate,
+          isHourly ? startDateTime.slice(11, 16) : startTime,
+          isHourly ? endDateTime.slice(0, 10) : endDate,
+          isHourly ? endDateTime.slice(11, 16) : endTime,
+        )
+      : 0;
   const duration =
-    !scheduleReady || invalidDate
+    !scheduleReady || invalidDate || belowMinimum
       ? 0
       : isHourly
-        ? calcHours(startDateTime, endDateTime)
-        : billedDays(startDate, startTime, endDate, endTime);
+        ? elapsedHours
+        : kind === "day"
+          ? billedDayCount
+          : durationValue;
 
   const pricing = computeBookingPrice({
     unit: selectedUnit || {},
@@ -124,51 +174,78 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
       driver_fee: business.driver_fee,
       deposit_amount: business.deposit_amount,
     },
-    durationUnit,
+    durationUnit: kind,
     durationValue: duration > 0 ? duration : 1,
+    durationDays: isHourly ? undefined : billedDayCount || undefined,
     addon,
   });
   const driverIncluded = selectedUnit?.service_type === "Dengan Supir";
 
-  function handleUnitChange(nextUnit) {
-    if (nextUnit === durationUnit) return;
+  function handleUnitChange(nextRaw) {
+    const nextUnit = normalizeDurationUnit(nextRaw);
+    if (nextUnit === kind) return;
     setError("");
-    if (nextUnit === "hour") {
-      const nowDt = nowDateTimeLocal(0);
-      const baseDate = isValidDateStr(startDate)
+
+    const baseDate = isHourly
+      ? isValidDateTimeStr(startDateTime)
+        ? startDateTime.slice(0, 10)
+        : todayISO(0)
+      : isValidDateStr(startDate)
         ? startDate
-        : nowDt.slice(0, 10);
-      const nextStart = `${baseDate}T${nowDt.slice(11, 16)}`;
-      const nextDuration = Math.min(Math.max(durationValue, 1), 24);
-      setDurationUnit("hour");
+        : todayISO(0);
+    const baseTime = isHourly
+      ? isValidDateTimeStr(startDateTime)
+        ? startDateTime.slice(11, 16)
+        : nowDateTimeLocal(0).slice(11, 16)
+      : clockValid(startTime)
+        ? startTime
+        : "08:00";
+
+    setDurationUnit(nextUnit);
+    if (nextUnit === "hour") {
+      const nextStart = `${baseDate}T${baseTime}`;
+      const nextDuration =
+        kind === "day"
+          ? Math.min(MAX_HOURS, Math.max(MIN_RENTAL_HOURS, durationValue * 24))
+          : MIN_RENTAL_HOURS;
       setDurationValue(nextDuration);
       setDurationInput(String(nextDuration));
       setStartDateTime(nextStart);
       setEndDateTime(addHoursDateTime(nextStart, nextDuration));
       return;
     }
-    const baseDate = isValidDateTimeStr(startDateTime)
-      ? startDateTime.slice(0, 10)
-      : todayISO(0);
-    const nextDuration = Math.max(
-      1,
-      Math.min(MAX_DAYS, Math.ceil(durationValue / 24)),
-    );
-    setDurationUnit("day");
+
+    let nextDuration = 1;
+    let nextEnd = "";
+    if (nextUnit === "day") {
+      nextDuration =
+        kind === "hour"
+          ? Math.min(MAX_DAYS, Math.max(1, Math.ceil(durationValue / 24)))
+          : 1;
+      nextEnd = addDaysISO(baseDate, nextDuration);
+    } else if (nextUnit === "month") {
+      nextEnd = addMonthsISO(baseDate, 1);
+    } else {
+      nextEnd = addYearsISO(baseDate, 1);
+    }
+    setStartDate(baseDate);
+    setStartTime(baseTime);
+    setEndTime(baseTime);
+    setEndDate(nextEnd);
     setDurationValue(nextDuration);
     setDurationInput(String(nextDuration));
-    setStartDate(baseDate);
-    setEndDate(addDaysISO(baseDate, nextDuration));
   }
 
   function applyDuration(nextRaw) {
-    const clamped = Math.min(maxDuration, Math.max(1, nextRaw));
+    const clamped = Math.min(maxDuration, Math.max(minDuration, nextRaw));
     setDurationValue(clamped);
     setDurationInput(String(clamped));
     if (isHourly && isValidDateTimeStr(startDateTime)) {
       setEndDateTime(addHoursDateTime(startDateTime, clamped));
-    } else if (!isHourly && isValidDateStr(startDate)) {
-      setEndDate(addDaysISO(startDate, clamped));
+    } else if (isValidDateStr(startDate)) {
+      if (kind === "day") setEndDate(addDaysISO(startDate, clamped));
+      else if (kind === "month") setEndDate(addMonthsISO(startDate, clamped));
+      else if (kind === "year") setEndDate(addYearsISO(startDate, clamped));
     }
   }
 
@@ -177,14 +254,25 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
     setDurationInput(val);
     if (val === "") return;
     const parsed = Number.parseInt(val, 10);
-    if (Number.isNaN(parsed) || parsed < 1) return;
+    if (Number.isNaN(parsed) || parsed < minDuration) return;
     const clamped = Math.min(maxDuration, parsed);
     setDurationValue(clamped);
     if (isHourly && isValidDateTimeStr(startDateTime)) {
       setEndDateTime(addHoursDateTime(startDateTime, clamped));
-    } else if (!isHourly && isValidDateStr(startDate)) {
-      setEndDate(addDaysISO(startDate, clamped));
+    } else if (isValidDateStr(startDate)) {
+      if (kind === "day") setEndDate(addDaysISO(startDate, clamped));
+      else if (kind === "month") setEndDate(addMonthsISO(startDate, clamped));
+      else if (kind === "year") setEndDate(addYearsISO(startDate, clamped));
     }
+  }
+
+  function handleDurationBlur() {
+    const parsed = Number.parseInt(durationInput, 10);
+    if (Number.isNaN(parsed)) {
+      setDurationInput(String(durationValue));
+      return;
+    }
+    applyDuration(parsed);
   }
 
   function handleStartChange(e) {
@@ -197,9 +285,10 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
       return;
     }
     setStartDate(val);
-    if (isValidDateStr(val)) {
-      setEndDate(addDaysISO(val, durationValue));
-    }
+    if (!isValidDateStr(val)) return;
+    if (kind === "day") setEndDate(addDaysISO(val, durationValue));
+    else if (kind === "month") setEndDate(addMonthsISO(val, durationValue));
+    else if (kind === "year") setEndDate(addYearsISO(val, durationValue));
   }
 
   function handleEndChange(e) {
@@ -209,19 +298,43 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
       if (isValidDateTimeStr(startDateTime) && isValidDateTimeStr(val)) {
         const nextHours = calcHours(startDateTime, val);
         if (nextHours >= 1) {
-          const clamped = Math.min(MAX_HOURS, nextHours);
-          setDurationValue(clamped);
-          setDurationInput(String(clamped));
+          setDurationValue(nextHours);
+          setDurationInput(String(nextHours));
         }
       }
       return;
     }
     setEndDate(val);
-    if (isValidDateStr(startDate) && isValidDateStr(val) && val >= startDate) {
+    if (!isValidDateStr(startDate) || !isValidDateStr(val) || val < startDate) return;
+    if (kind === "day") {
       const nextDays = Math.min(MAX_DAYS, calcDays(startDate, val));
       setDurationValue(nextDays);
       setDurationInput(String(nextDays));
+    } else if (kind === "month") {
+      const nextMonths = Math.max(1, calendarMonthsBetween(startDate, val));
+      setDurationValue(nextMonths);
+      setDurationInput(String(nextMonths));
+      setEndDate(addMonthsISO(startDate, nextMonths));
+    } else if (kind === "year") {
+      const nextYears = Math.max(1, calendarYearsBetween(startDate, val));
+      setDurationValue(nextYears);
+      setDurationInput(String(nextYears));
+      setEndDate(addYearsISO(startDate, nextYears));
     }
+  }
+
+  function handleClockChange(which, value) {
+    if (which === "start") setStartTime(value);
+    else setEndTime(value);
+    if (kind !== "day" || !isValidDateStr(startDate) || !isValidDateStr(endDate)) return;
+    const nextStart = which === "start" ? value : startTime;
+    const nextEnd = which === "end" ? value : endTime;
+    if (!clockValid(nextStart) || !clockValid(nextEnd)) return;
+    const nextHours = calcHours(`${startDate}T${nextStart}`, `${endDate}T${nextEnd}`);
+    if (nextHours <= 0) return;
+    const nextDays = billedDays(startDate, nextStart, endDate, nextEnd);
+    setDurationValue(nextDays);
+    setDurationInput(String(nextDays));
   }
 
   async function handleSubmit(e) {
@@ -256,15 +369,23 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
       setError(
         isHourly
           ? "Waktu selesai harus lebih akhir dari waktu mulai (BR-03)."
-          : "Tanggal selesai tidak boleh lebih awal dari tanggal mulai (BR-03).",
+          : kind === "day"
+            ? "Tanggal selesai tidak boleh lebih awal dari tanggal mulai (BR-03)."
+            : `Tanggal selesai harus setelah tanggal mulai (minimal 1 ${unitLabel}).`,
       );
+      return;
+    }
+    if (belowMinimum) {
+      setError(`Durasi sewa minimal ${MIN_RENTAL_HOURS} jam.`);
       return;
     }
     if (duration > maxDuration) {
       setError(
         isHourly
           ? `Durasi sewa per jam maksimal ${MAX_HOURS} jam (30 hari).`
-          : `Durasi sewa maksimal ${MAX_DAYS} hari.`,
+          : kind === "day"
+            ? `Durasi sewa maksimal ${MAX_DAYS} hari.`
+            : `Durasi sewa per ${unitLabel} maksimal ${maxDuration} ${unitLabel}.`,
       );
       return;
     }
@@ -276,13 +397,13 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
       phone_number: cleanPhone,
       address: address.trim(),
       unit_id: selectedUnit.unit_id,
-      duration_unit: durationUnit,
+      duration_unit: kind,
       duration_value: duration,
       start_date: isHourly ? startDateTime.slice(0, 10) : startDate,
       end_date: isHourly ? endDateTime.slice(0, 10) : endDate,
       start_datetime: isHourly ? startDateTime : undefined,
       end_datetime: isHourly ? endDateTime : undefined,
-      duration,
+      duration: billedDayCount,
       start_time: isHourly ? startDateTime.slice(11, 16) : startTime,
       end_time: isHourly ? endDateTime.slice(11, 16) : endTime,
       pickup_location: pickupLocation.trim(),
@@ -378,7 +499,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
         >
           {activeUnits.map((u) => (
             <option key={u.unit_id} value={u.unit_id}>
-              {u.unit_name} ({priceLabel(isHourly ? u.hourly_price : u.price, isHourly ? "jam" : "hari")})
+              {u.unit_name} ({priceLabel(unitPriceFor(u, kind), unitLabel)})
             </option>
           ))}
         </select>
@@ -408,29 +529,22 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
             <label className="text-xs font-semibold text-ink-secondary mb-1 block">
               Tipe Waktu Sewa *
             </label>
-            <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-elevated border border-line">
-              <button
-                type="button"
-                onClick={() => handleUnitChange("day")}
-                className={`py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                  !isHourly
-                    ? "bg-brand text-brand-fg"
-                    : "text-ink-secondary hover:text-ink"
-                }`}
-              >
-                Per Hari
-              </button>
-              <button
-                type="button"
-                onClick={() => handleUnitChange("hour")}
-                className={`py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                  isHourly
-                    ? "bg-brand text-brand-fg"
-                    : "text-ink-secondary hover:text-ink"
-                }`}
-              >
-                Per Jam
-              </button>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1 rounded-xl bg-elevated border border-line">
+              {DURATION_OPTIONS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => handleUnitChange(option.value)}
+                  aria-pressed={kind === option.value}
+                  className={`py-2 px-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                    kind === option.value
+                      ? "bg-brand text-brand-fg"
+                      : "text-ink-secondary hover:text-ink"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -442,7 +556,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
               <button
                 type="button"
                 onClick={() => applyDuration(durationValue - 1)}
-                disabled={durationValue <= 1}
+                disabled={durationValue <= minDuration}
                 aria-label={`Kurangi durasi ${unitLabel}`}
                 className="px-3 py-2.5 text-ink-secondary hover:bg-hover disabled:opacity-40 transition cursor-pointer"
               >
@@ -450,11 +564,11 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
               </button>
               <input
                 type="number"
-                min={1}
+                min={minDuration}
                 max={maxDuration}
                 value={durationInput}
                 onChange={handleDurationInputChange}
-                onBlur={() => setDurationInput(String(durationValue))}
+                onBlur={handleDurationBlur}
                 className="w-full py-2.5 bg-transparent text-ink text-center text-sm font-semibold focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
               <span className="text-xs text-ink-muted pr-2">{unitLabel}</span>
@@ -578,7 +692,13 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
           <p className="text-xs font-semibold text-danger-text">
             {isHourly
               ? "Waktu selesai harus lebih akhir dari waktu mulai."
-              : "Tanggal selesai tidak boleh lebih awal dari tanggal mulai."}
+              : kind === "day"
+                ? "Tanggal selesai tidak boleh lebih awal dari tanggal mulai."
+                : `Tanggal selesai harus setelah tanggal mulai (minimal 1 ${unitLabel}).`}
+          </p>
+        ) : belowMinimum ? (
+          <p className="text-xs font-semibold text-danger-text">
+            Durasi sewa minimal {MIN_RENTAL_HOURS} jam.
           </p>
         ) : (
           <>
@@ -598,7 +718,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
             {addon === "driver" && (
               <div className="flex justify-between text-xs text-ink-secondary mb-1.5">
                 <span>
-                  Supir {pricing.driverIncluded ? "(termasuk paket)" : isHourly ? "(dikonfirmasi admin)" : `(${duration} hari)`}
+                  Supir {pricing.driverIncluded ? "(termasuk paket)" : isHourly ? "(dikonfirmasi admin)" : `(${pricing.driverDays} hari)`}
                 </span>
                 <span className="font-semibold">
                   {pricing.driverIncluded ? "Termasuk" : formatTarif(pricing.driverFee)}

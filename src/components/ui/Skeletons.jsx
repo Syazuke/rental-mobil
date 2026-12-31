@@ -26,7 +26,7 @@ export function VehicleCardSkeleton() {
 export function HomeSkeleton() {
   return (
     <div>
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24">
         <div className="rounded-[32px] border border-line bg-surface p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center overflow-hidden">
           <div className="lg:col-span-7 flex flex-col justify-between">
             <div>
@@ -88,7 +88,7 @@ export function HomeSkeleton() {
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <SkeletonBox className="h-9 sm:h-10 w-full max-w-md" />
           <SkeletonBox className="h-5 w-24 rounded-md" />
@@ -100,7 +100,7 @@ export function HomeSkeleton() {
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {Array.from({ length: 4 }).map((_, i) => (
             <div
@@ -120,7 +120,7 @@ export function HomeSkeleton() {
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="rounded-[32px] border border-line bg-surface card-shadow overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           <div className="lg:col-span-5 p-7 sm:p-10 flex flex-col justify-center">
             <SkeletonBox className="h-4 w-28 rounded-md mb-3" gold />
@@ -146,7 +146,7 @@ export function HomeSkeleton() {
 
 export function KendaraanSkeleton() {
   return (
-    <div className="max-w-7xl mx-auto px-4 py-10 space-y-8">
+    <div className="max-w-[1440px] mx-auto px-4 py-10 space-y-8">
       <div className="space-y-3">
         <SkeletonBox className="h-8 w-64" gold />
         <SkeletonBox className="h-4 w-96 max-w-full" />

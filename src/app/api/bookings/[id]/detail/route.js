@@ -1,7 +1,17 @@
 import { handle, HttpError, readJson, requireAdmin, audit, ownerOnly, text } from "@/lib/server/http";
 import { query, transaction } from "@/lib/server/db";
-import { billedDays, calcHours, isPartnerBooking, isValidDateStr } from "@/lib/utils/format";
+import {
+  addMonthsISO,
+  addYearsISO,
+  billedDays,
+  calcHours,
+  calendarMonthsBetween,
+  calendarYearsBetween,
+  isPartnerBooking,
+  isValidDateStr,
+} from "@/lib/utils/format";
 
+import { normalizeDurationUnit } from "@/lib/domain/pricing";
 import { rentalDays, rentalHours } from "@/lib/domain/guards";
 import { assertCapacity, findVehicle, overlapping } from "@/lib/server/fleet";
 import { assertBookingOpen } from "@/lib/server/period";
@@ -64,23 +74,54 @@ export const PATCH = handle(async (request, { params }) => {
 
     const partner = isPartnerBooking({ history: JSON.parse(b.history || "[]") });
     const oldEnd = `${b.end_date} ${b.end_time}`, newEnd = `${next.end_date} ${next.end_time}`;
-    const driverRate = b.service_addon === "driver" ? Math.round(b.addon_fee / b.duration) : 0;
+    const durationUnit = normalizeDurationUnit(b.duration_unit);
+    const hourly = durationUnit === "hour";
+    const monthly = durationUnit === "month";
+    const yearly = durationUnit === "year";
+    const oldDuration = Number(b.duration) || 0;
+    const oldUnits = Number(b.duration_value) || oldDuration || 1;
+    const driverRate = b.service_addon === "driver" && oldDuration > 0
+      ? Math.round(Number(b.addon_fee || 0) / oldDuration)
+      : 0;
     const priceChanged = next.estimated_price !== Number(b.estimated_price);
+    const extended = newEnd > oldEnd || next.start_date < b.start_date;
     const billed = billedDays(next.start_date, next.start_time, next.end_date, next.end_time);
-    const hourly = b.duration_unit === "hour";
-    const days = rentalDays({ oldDuration: b.duration, billed, extended: newEnd > oldEnd || next.start_date < b.start_date, priceChanged });
+    const elapsedHours = calcHours(`${next.start_date}T${next.start_time}`, `${next.end_date}T${next.end_time}`);
+    const days = rentalDays({ oldDuration, billed, extended, priceChanged });
     const hours = hourly
-      ? rentalHours({ oldHours: Number(b.duration_value) || 0, billed: calcHours(`${next.start_date}T${next.start_time}`, `${next.end_date}T${next.end_time}`), priceChanged })
+      ? rentalHours({ oldHours: Number(b.duration_value) || 0, billed: elapsedHours, priceChanged })
       : null;
-    // Untuk sewa per jam, "duration" (hari) hanya dipakai untuk honor sopir dan tampilan.
-    const duration = hourly && !priceChanged ? Math.max(Number(b.duration), billed) : days.duration;
-    const extra = hourly ? hours.extra : days.extra;
+
+    // Paket bulanan/tahunan ditagih per paket; hari aktual tetap disimpan untuk honor sopir.
+    let billedUnits = days.duration;
+    let extraUnits = days.extra;
+    if (monthly || yearly) {
+      const rawUnits = monthly
+        ? calendarMonthsBetween(next.start_date, next.end_date)
+        : calendarYearsBetween(next.start_date, next.end_date);
+      if (rawUnits < 1 || (monthly ? addMonthsISO(next.start_date, rawUnits) : addYearsISO(next.start_date, rawUnits)) !== next.end_date) {
+        throw new HttpError(400, `Tanggal selesai sewa per ${monthly ? "bulan" : "tahun"} harus kelipatan ${monthly ? "bulan" : "tahun"} penuh dari tanggal mulai.`);
+      }
+      if (priceChanged) {
+        billedUnits = Math.max(1, rawUnits);
+        extraUnits = 0;
+      } else {
+        extraUnits = extended ? Math.max(0, rawUnits - oldUnits) : 0;
+        billedUnits = oldUnits + extraUnits;
+      }
+    }
+    // Untuk sewa per jam/bulan/tahun, "duration" (hari) hanya dipakai untuk honor sopir dan tampilan.
+    const duration = (hourly || monthly || yearly) && !priceChanged
+      ? Math.max(oldDuration, billed)
+      : days.duration;
+    const extra = hourly ? hours.extra : extraUnits;
     // Harga tidak pernah diketik admin: perpanjangan dihitung sistem, selain itu hanya owner.
     if (priceChanged) ownerOnly(admin, "mengubah harga sewa");
     // Harga 0 berarti belum ditentukan: jangan diisi dengan biaya perpanjangan saja.
     const addExtra = !priceChanged && extra > 0 && Number(b.estimated_price) > 0;
     const extraRental = addExtra ? extra * Number(b.unit_price_snapshot) : 0;
-    const extraDriver = addExtra && !hourly ? extra * driverRate : 0;
+    const extraDriverDays = monthly || yearly ? Math.max(0, billed - oldDuration) : extra;
+    const extraDriver = addExtra && !hourly ? extraDriverDays * driverRate : 0;
     if (!priceChanged) next.estimated_price += extraRental + extraDriver;
     if (newEnd < oldEnd && (b.picked_up_at || b.booking_status === "Completed")) ownerOnly(admin, "memendekkan sewa yang sudah berjalan");
     if (next.start_date !== b.start_date && b.picked_up_at) ownerOnly(admin, "mengubah tanggal mulai sewa yang sudah berjalan");
@@ -122,7 +163,7 @@ export const PATCH = handle(async (request, { params }) => {
     const data = {
       ...next,
       duration,
-      duration_value: hourly ? hours.hours : duration,
+      duration_value: hourly ? hours.hours : monthly || yearly ? billedUnits : duration,
       addon_fee: Number(b.addon_fee || 0) + extraDriver,
       ...(Number(b.rental_fee) > 0 && addExtra ? { rental_fee: Number(b.rental_fee) + extraRental, driver_fee: Number(b.driver_fee || 0) + extraDriver } : {}),
       picked_up_at: pickedUp,

@@ -50,7 +50,7 @@ export default function ServicesSection({ business = {} }) {
     <section
       id="layanan"
       aria-labelledby="layanan-heading"
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12"
+      className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12"
     >
       <div className="space-y-12 sm:space-y-14">
         <div className="text-center">
@@ -76,7 +76,7 @@ export default function ServicesSection({ business = {} }) {
                 {group.items.map((service) => (
                   <article
                     key={service.id}
-                    className="flex flex-col rounded-2xl border border-[#F2BA05]/60 p-5 transition hover:border-[#F2BA05] hover:shadow-[0_0_0_1px_rgba(242,186,5,0.35),0_10px_28px_-14px_rgba(242,186,5,0.45)]"
+                    className="group relative flex cursor-pointer flex-col rounded-2xl border border-[#F2BA05]/60 p-5 transition hover:border-[#F2BA05] hover:shadow-[0_0_0_1px_rgba(242,186,5,0.35),0_10px_28px_-14px_rgba(242,186,5,0.45)] focus-within:border-[#F2BA05] focus-within:shadow-[0_0_0_1px_rgba(242,186,5,0.35),0_10px_28px_-14px_rgba(242,186,5,0.45)]"
                   >
                     <h4 className="text-sm font-bold text-ink sm:text-base">
                       {service.title}
@@ -89,7 +89,7 @@ export default function ServicesSection({ business = {} }) {
                       {...(external
                         ? { target: "_blank", rel: "noopener noreferrer" }
                         : {})}
-                      className="mt-3 inline-flex w-fit items-center gap-1.5 text-xs font-semibold text-brand-text transition hover:text-brand-hover sm:text-sm"
+                      className="mt-3 inline-flex w-fit items-center gap-1.5 text-xs font-semibold text-brand-text transition after:absolute after:inset-0 after:content-[''] hover:text-brand-hover focus-visible:outline-none sm:text-sm"
                     >
                       Tanya layanan ini
                       <ArrowRight className="h-3.5 w-3.5" />

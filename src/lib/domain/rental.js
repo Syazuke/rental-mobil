@@ -15,7 +15,10 @@ export function rowColor(b) {
 }
 
 export function durationLabel(b) {
-  if (b.duration_unit === "hour") return `${Number(b.duration_value) || b.duration} jam`;
+  const qty = Number(b.duration_value) || b.duration;
+  if (b.duration_unit === "hour") return `${qty} jam`;
+  if (b.duration_unit === "month") return `${qty} bulan`;
+  if (b.duration_unit === "year") return `${qty} tahun`;
   if (Number(b.package_hours) === 12) return "12 jam";
-  return `${Number(b.duration_value) || b.duration} hari`;
+  return `${qty} hari`;
 }

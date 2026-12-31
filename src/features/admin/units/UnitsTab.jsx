@@ -19,7 +19,7 @@ export default function UnitsTab({ units, getCategoryName, onAddUnit, onEditUnit
       <div className="bg-surface rounded-2xl border border-line overflow-x-auto card-shadow">
         <table className="stack-table w-full text-sm">
           <thead className="bg-elevated text-left text-xs text-ink-muted">
-            <tr><th className="px-5 py-3.5">Unit</th><th className="px-5 py-3.5">Kategori</th><th className="px-5 py-3.5">Harga / Hari</th><th className="px-5 py-3.5">Status</th><th className="px-5 py-3.5 text-right">Aksi</th></tr>
+            <tr><th className="px-5 py-3.5">Unit</th><th className="px-5 py-3.5">Kategori</th><th className="px-5 py-3.5">Harga Sewa</th><th className="px-5 py-3.5">Status</th><th className="px-5 py-3.5 text-right">Aksi</th></tr>
           </thead>
           <tbody className="divide-y divide-line-subtle">
             {units.map((u) => (
@@ -34,10 +34,16 @@ export default function UnitsTab({ units, getCategoryName, onAddUnit, onEditUnit
                   </div>
                 </td>
                 <td data-label="Kategori" className="px-5 py-3.5 text-ink-muted">{getCategoryName(u.category_id)}</td>
-                <td data-label="Harga / hari" className="px-5 py-3.5">
-                  <div className="font-semibold text-brand-text">{formatTarif(u.price)}</div>
+                <td data-label="Harga sewa" className="px-5 py-3.5">
+                  <div className="font-semibold text-brand-text">{formatTarif(u.price)}/hari</div>
                   {Number(u.hourly_price) > 0 && (
                     <div className="text-[11px] text-ink-muted">{formatTarif(u.hourly_price)}/jam</div>
+                  )}
+                  {Number(u.monthly_price) > 0 && (
+                    <div className="text-[11px] text-ink-muted">{formatTarif(u.monthly_price)}/bulan</div>
+                  )}
+                  {Number(u.yearly_price) > 0 && (
+                    <div className="text-[11px] text-ink-muted">{formatTarif(u.yearly_price)}/tahun</div>
                   )}
                   {u.service_type && (
                     <div className="text-[11px] text-ink-muted">{u.service_type}</div>

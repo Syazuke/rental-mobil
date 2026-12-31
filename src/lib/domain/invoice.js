@@ -1,3 +1,5 @@
+import { durationLabel } from "./rental.js";
+
 const W = 100;
 const M = 6;
 const GOLD = [242, 186, 5];
@@ -87,7 +89,7 @@ export function drawInvoice(doc, { booking: b, unitName, business, today, logo, 
   if (b.driver_name) row("Sopir", b.driver_name);
   row("Mulai", `${b.start_date} ${b.start_time} WIB`);
   row("Kembali", `${b.end_date} ${b.end_time} WIB`);
-  row("Durasi", b.duration_unit === "hour" ? `${b.duration_value} jam` : Number(b.package_hours) === 12 ? "Paket 12 jam" : `${b.duration} hari`);
+  row("Durasi", durationLabel(b));
 
   const a = invoiceAmounts(b);
   heading("PEMBAYARAN");

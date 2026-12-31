@@ -60,6 +60,8 @@ export default function RentalStepsSection({
 
   const containerRef = useRef(null);
   const boxRefs = useRef([]);
+  const autoRunDoneRef = useRef(false);
+  const autoRunTimerRef = useRef(null);
   const gradientPrefix = useId().replace(/:/g, "");
 
   const isControlled = typeof activeStep === "number";
@@ -165,7 +167,55 @@ export default function RentalStepsSection({
     };
   }, [measureConnectors]);
 
+  useEffect(() => {
+    if (isControlled || autoRunDoneRef.current) return;
+    const node = containerRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+
+    let cancelled = false;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (
+          cancelled ||
+          autoRunDoneRef.current ||
+          !entries.some((entry) => entry.isIntersecting)
+        ) {
+          return;
+        }
+        autoRunDoneRef.current = true;
+        observer.disconnect();
+
+        let nextStep = 1;
+        const advance = () => {
+          if (cancelled || nextStep >= RENTAL_STEPS.length) return;
+          setInternalStep(nextStep);
+          nextStep += 1;
+          if (nextStep < RENTAL_STEPS.length) {
+            autoRunTimerRef.current = setTimeout(advance, 700);
+          }
+        };
+
+        setInternalStep(0);
+        autoRunTimerRef.current = setTimeout(advance, 650);
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(node);
+
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+      if (autoRunTimerRef.current) clearTimeout(autoRunTimerRef.current);
+    };
+  }, [isControlled]);
+
   function handleSelectStep(index, step) {
+    if (autoRunTimerRef.current) {
+      clearTimeout(autoRunTimerRef.current);
+      autoRunTimerRef.current = null;
+    }
+    autoRunDoneRef.current = true;
     if (!isControlled) {
       setInternalStep(index);
     }

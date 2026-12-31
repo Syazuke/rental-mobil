@@ -34,7 +34,7 @@ export default async function KendaraanPage({ searchParams }) {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <JsonLd data={breadcrumb} />
       <div className="text-center max-w-2xl mx-auto mb-8">
         <h1 className="text-3xl sm:text-4xl font-extrabold text-ink mb-2">

@@ -20,8 +20,8 @@ export const SERVICES = [
     description: "Perjalanan ziarah rombongan dengan unit yang nyaman.",
   },
   {
-    id: "mobil-pernikahan",
-    label: "Mobil Pernikahan",
+    id: "wedding-car",
+    label: "Wedding Car",
     description: "Mobil elegan untuk melengkapi hari pernikahan Anda.",
   },
   {

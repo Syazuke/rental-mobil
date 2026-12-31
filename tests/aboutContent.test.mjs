@@ -7,7 +7,7 @@ const business = {
   phone: "+62 812-3456-7890",
   wa_number: "6281234567890",
   address: "Jl. Siliwangi No. 45, Tasikmalaya, Jawa Barat",
-  hours: "Sen–Min: 08.00–22.00 WIB",
+  hours: "24 jam setiap hari",
   service_area: "Tasikmalaya, Ciamis, Garut, Bandung & Bandara",
 };
 
@@ -24,7 +24,7 @@ test("menggabungkan data bisnis dan armada aktif", () => {
   assert.equal(content.hero.summary.find((i) => i.label === "Kategori").value, "2 pilihan");
   assert.match(content.story.intro, /cv\.arshakarentcar/);
   assert.match(content.story.intro, /Tasikmalaya, Ciamis/);
-  assert.equal(content.story.badgeValue, "Sen–Min: 08.00–22.00 WIB");
+  assert.equal(content.story.badgeValue, "24 jam setiap hari");
   assert.equal(content.story.location, "Jl. Siliwangi No. 45, Tasikmalaya, Jawa Barat");
   assert.equal(content.cta.whatsappUrl, `https://wa.me/6281234567890?text=${encodeURIComponent("Halo cv.arshakarentcar, saya ingin bertanya tentang sewa mobil.")}`);
   assert.equal(content.cta.phoneUrl, "tel:+6281234567890");

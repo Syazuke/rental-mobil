@@ -77,4 +77,97 @@ test("label durasi mengikuti jenis sewa", () => {
   assert.equal(durationLabel({ duration: 1, duration_unit: "hour", duration_value: 5 }), "5 jam");
   assert.equal(durationLabel({ duration: 1, package_hours: 12 }), "12 jam");
   assert.equal(durationLabel({ duration: 3 }), "3 hari");
+  assert.equal(durationLabel({ duration: 30, duration_unit: "month", duration_value: 2 }), "2 bulan");
+  assert.equal(durationLabel({ duration: 365, duration_unit: "year", duration_value: 1 }), "1 tahun");
+});
+
+const bookingBase = {
+  customer_name: "Uji Durasi",
+  phone_number: "081234567890",
+  unit_id: "UNT-001",
+  address: "Tasikmalaya",
+  service_package: "lepas-kunci",
+  service_addon: "none",
+};
+
+test("booking per jam kurang dari 12 jam ditolak", async () => {
+  globalThis.user = undefined;
+  database();
+  const shortHour = await bookings.POST(request({
+    ...bookingBase,
+    duration_unit: "hour",
+    start_datetime: "2027-02-01T08:00",
+    end_datetime: "2027-02-01T19:00",
+  }));
+  assert.equal(shortHour.status, 400);
+  assert.match(shortHour.body.error, /minimal 12 jam/i);
+});
+
+test("booking harian kurang dari 12 jam ditolak", async () => {
+  globalThis.user = undefined;
+  database();
+  const shortDay = await bookings.POST(request({
+    ...bookingBase,
+    duration_unit: "day",
+    start_date: "2027-02-01",
+    end_date: "2027-02-01",
+    start_time: "08:00",
+    end_time: "19:00",
+  }));
+  assert.equal(shortDay.status, 400);
+  assert.match(shortDay.body.error, /minimal 12 jam/i);
+});
+
+test("booking bulanan menolak tanggal selesai yang bukan kelipatan bulan penuh", async () => {
+  globalThis.user = undefined;
+  database();
+  const invalidMonth = await bookings.POST(request({
+    ...bookingBase,
+    duration_unit: "month",
+    start_date: "2027-01-15",
+    end_date: "2027-02-20",
+    start_time: "08:00",
+    end_time: "08:00",
+  }));
+  assert.equal(invalidMonth.status, 400);
+  assert.match(invalidMonth.body.error, /kelipatan bulan penuh/i);
+});
+
+test("booking bulanan memakai harga bulanan dan menyimpan durasi paket", async () => {
+  globalThis.user = undefined;
+  const calls = database({
+    "SELECT unit_id FROM units": [],
+    "SELECT booking_id FROM bookings": [],
+    "SELECT COUNT(*)": [{ total: 0, mine: 0 }],
+    "SELECT unit_id, unit_name": [{
+      unit_id: "UNT-001",
+      unit_name: "Honda Brio",
+      price: 200000,
+      hourly_price: 40000,
+      monthly_price: 3000000,
+      yearly_price: 30000000,
+      service_type: "Lepas Kunci",
+    }],
+    "SELECT data FROM business_settings": [{ data: JSON.stringify({ delivery_fee: 75000, driver_fee: 150000, deposit_amount: 500000 }) }],
+    "INSERT INTO bookings": { insertId: 7 },
+    "UPDATE bookings SET booking_id": {},
+  });
+  const res = await bookings.POST(request({
+    ...bookingBase,
+    duration_unit: "month",
+    start_date: "2027-01-31",
+    end_date: "2027-02-28",
+    start_time: "08:00",
+    end_time: "08:00",
+  }));
+  assert.equal(res.status, 200);
+  assert.equal(res.body.booking.rental_fee, 3000000);
+  assert.equal(res.body.booking.estimated_price, 3000000);
+  assert.equal(res.body.booking.unit_price_snapshot, 3000000);
+  assert.equal(res.body.booking.duration_unit, "month");
+  assert.equal(res.body.booking.duration_value, 1);
+  assert.equal(res.body.booking.duration, 28);
+  const insert = calls.find((c) => c.sql.startsWith("INSERT INTO bookings"));
+  assert.ok(insert);
+  assert.equal(insert.params[insert.sql.match(/\(([^)]*)\)/)[1].split(", ").indexOf("duration_unit")], "month");
 });

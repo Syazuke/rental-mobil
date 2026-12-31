@@ -56,7 +56,7 @@ export default function StatsAndTestimonials({ stats }) {
   const items = Array.isArray(stats) && stats.length > 0 ? stats : defaultStats;
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+    <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
       <div className="hero-pattern rounded-[32px] p-6 sm:p-12 text-center text-white">
         <h2 className="text-2xl sm:text-4xl font-extrabold mb-2">
           Sekilas Dalam Angka

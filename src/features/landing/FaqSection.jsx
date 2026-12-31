@@ -9,7 +9,7 @@ export default function FaqSection({ faqs = FAQS }) {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12"
+      className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12"
     >
       <div className="rounded-[32px] border border-line bg-surface card-shadow p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
         <div className="lg:col-span-4">
@@ -37,7 +37,7 @@ export default function FaqSection({ faqs = FAQS }) {
             <details
               key={item.q}
               open={index === 0}
-              className="group rounded-2xl border border-line bg-elevated transition-colors open:border-brand/50 open:bg-surface"
+              className="faq-item group rounded-2xl border border-line bg-elevated transition-colors open:border-brand/50 open:bg-surface"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 text-sm font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 sm:text-base [&::-webkit-details-marker]:hidden">
                 <span>{item.q}</span>
@@ -48,9 +48,13 @@ export default function FaqSection({ faqs = FAQS }) {
                   <Plus className="h-4 w-4" />
                 </span>
               </summary>
-              <p className="px-5 pb-5 pr-10 text-sm leading-relaxed text-ink-muted sm:pr-14">
-                {item.a}
-              </p>
+              <div className="faq-answer">
+                <div className="min-h-0 overflow-hidden">
+                  <p className="px-5 pb-5 pr-10 text-sm leading-relaxed text-ink-muted sm:pr-14">
+                    {item.a}
+                  </p>
+                </div>
+              </div>
             </details>
           ))}
         </div>

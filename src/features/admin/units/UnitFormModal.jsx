@@ -46,14 +46,24 @@ export default function UnitFormModal({ unit, categories, canEditPrice, onSave, 
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
+              <label className="text-xs font-semibold text-ink-secondary mb-1 block">Harga per Jam (Rp)</label>
+              <input disabled={!canEditPrice} type="number" min={0} step={5000} value={form.hourlyPrice} onChange={updateField("hourlyPrice")} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" />
+              <p className="text-[11px] text-ink-muted mt-1">Tarif sewa per jam (minimal 12 jam). Isi 0 bila belum tersedia.</p>
+            </div>
+            <div>
               <label className="text-xs font-semibold text-ink-secondary mb-1 block">Harga per Hari (Rp)</label>
               <input disabled={!canEditPrice} type="number" min={0} step={10000} value={form.price} onChange={updateField("price")} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" />
               <p className="text-[11px] text-ink-muted mt-1">Isi 0 bila harga belum ditentukan; publik akan melihat &ldquo;Hubungi kami&rdquo;.</p>
             </div>
             <div>
-              <label className="text-xs font-semibold text-ink-secondary mb-1 block">Harga per Jam (Rp)</label>
-              <input disabled={!canEditPrice} type="number" min={0} step={5000} value={form.hourlyPrice} onChange={updateField("hourlyPrice")} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" />
-              <p className="text-[11px] text-ink-muted mt-1">Tarif sewa per jam. Isi 0 bila belum tersedia.</p>
+              <label className="text-xs font-semibold text-ink-secondary mb-1 block">Harga per Bulan (Rp)</label>
+              <input disabled={!canEditPrice} type="number" min={0} step={100000} value={form.monthlyPrice} onChange={updateField("monthlyPrice")} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" />
+              <p className="text-[11px] text-ink-muted mt-1">Tarif paket bulanan. Isi 0 bila belum tersedia.</p>
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-ink-secondary mb-1 block">Harga per Tahun (Rp)</label>
+              <input disabled={!canEditPrice} type="number" min={0} step={1000000} value={form.yearlyPrice} onChange={updateField("yearlyPrice")} className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40" />
+              <p className="text-[11px] text-ink-muted mt-1">Tarif paket tahunan. Isi 0 bila belum tersedia.</p>
             </div>
           </div>
           <div>

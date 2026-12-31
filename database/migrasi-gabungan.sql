@@ -1,4 +1,4 @@
--- Gabungan migrasi v5 sampai v13. Aman diimpor walaupun sebagian sudah pernah masuk, dan aman diulang.
+-- Gabungan migrasi v5 sampai v15. Aman diimpor walaupun sebagian sudah pernah masuk, dan aman diulang.
 -- Syarat: schema.sql, finance.sql, dan migrasi-v4.sql sudah pernah diimpor. Backup dulu, pilih database rental_mobil, lalu Import.
 -- Hasil query terakhir yang kosong berarti aman. Kalau ada baris, periksa booking itu secara manual.
 
@@ -267,3 +267,16 @@ WHERE estimated_price = 0 AND booking_status IN ('Pending', 'Confirmed') AND ren
 -- 3. Periksa manual: booking yang totalnya mungkin masih memuat deposit (misalnya sudah diperpanjang). Hasil kosong berarti aman.
 SELECT booking_id, booking_status, estimated_price, rental_fee, delivery_fee, driver_fee, deposit_fee FROM bookings
 WHERE deposit_fee > 0 AND estimated_price > rental_fee + delivery_fee + driver_fee;
+
+-- v14: tarif sewa per bulan dan per tahun
+SET @q := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'units' AND COLUMN_NAME = 'monthly_price') = 0,
+  'ALTER TABLE units ADD COLUMN monthly_price INT UNSIGNED NOT NULL DEFAULT 0', 'DO 0');
+PREPARE s FROM @q; EXECUTE s; DEALLOCATE PREPARE s;
+SET @q := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'units' AND COLUMN_NAME = 'yearly_price') = 0,
+  'ALTER TABLE units ADD COLUMN yearly_price INT UNSIGNED NOT NULL DEFAULT 0', 'DO 0');
+PREPARE s FROM @q; EXECUTE s; DEALLOCATE PREPARE s;
+
+-- v15: jam operasional 24 jam setiap hari
+UPDATE business_settings
+SET data = REPLACE(data, '"hours":"Sen–Min: 08.00–22.00 WIB"', '"hours":"24 jam setiap hari"')
+WHERE setting_id = 1 AND data LIKE '%"hours":"Sen–Min: 08.00–22.00 WIB"%';

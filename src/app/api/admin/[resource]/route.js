@@ -37,6 +37,8 @@ async function saveUnit(body, admin) {
   if (!name) throw new HttpError(400, "Nama unit wajib diisi.");
   const price = unitMoney(body.price);
   const hourlyPrice = unitMoney(body.hourly_price);
+  const monthlyPrice = unitMoney(body.monthly_price);
+  const yearlyPrice = unitMoney(body.yearly_price);
 
   const image = text(body.image_url);
   const values = [
@@ -44,6 +46,8 @@ async function saveUnit(body, admin) {
     Number(body.category_id) || 0,
     price,
     hourlyPrice,
+    monthlyPrice,
+    yearlyPrice,
     text(body.service_type, 60) || "Lepas Kunci",
     UNIT_STATUSES.includes(body.availability_status)
       ? body.availability_status
@@ -59,6 +63,8 @@ async function saveUnit(body, admin) {
     "category_id",
     "price",
     "hourly_price",
+    "monthly_price",
+    "yearly_price",
     "service_type",
     "availability_status",
     "transmission",
@@ -80,13 +86,24 @@ async function saveUnit(body, admin) {
     if (body.unit_id) {
       const unitId = text(body.unit_id, 20);
       const [[unit]] = await conn.execute(
-        "SELECT images, slug, price, hourly_price FROM units WHERE unit_id = ? FOR UPDATE",
+        "SELECT images, slug, price, hourly_price, monthly_price, yearly_price FROM units WHERE unit_id = ? FOR UPDATE",
         [unitId],
       );
       if (!unit) throw new HttpError(404, "Unit tidak ditemukan.");
-      if (Number(unit.price) !== price || Number(unit.hourly_price || 0) !== hourlyPrice) {
+      const priceChanged = Number(unit.price) !== price
+        || Number(unit.hourly_price || 0) !== hourlyPrice
+        || Number(unit.monthly_price || 0) !== monthlyPrice
+        || Number(unit.yearly_price || 0) !== yearlyPrice;
+      if (priceChanged) {
         ownerOnly(admin, "mengubah harga unit");
-        await audit(conn, admin, "harga_unit", unitId, { price: unit.price, hourly_price: unit.hourly_price }, { price, hourly_price: hourlyPrice });
+        await audit(
+          conn,
+          admin,
+          "harga_unit",
+          unitId,
+          { price: unit.price, hourly_price: unit.hourly_price, monthly_price: unit.monthly_price, yearly_price: unit.yearly_price },
+          { price, hourly_price: hourlyPrice, monthly_price: monthlyPrice, yearly_price: yearlyPrice },
+        );
       }
       const images = JSON.parse(unit.images || "[]");
       let slug = String(unit.slug || "").trim();

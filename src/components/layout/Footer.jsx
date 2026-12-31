@@ -52,7 +52,7 @@ export default function Footer({ canAccessDashboard = false }) {
 
   return (
     <footer className="bg-chrome border-t border-line pt-14 pb-8 mt-16 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 pb-10 border-b border-line-subtle">
           <div className="flex items-center gap-3">
             <Image

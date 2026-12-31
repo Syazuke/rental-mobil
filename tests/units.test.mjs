@@ -22,6 +22,9 @@ test("menormalkan baris unit dari database", () => {
 
   assert.equal(unit.active, true);
   assert.equal(unit.price, 300000);
+  assert.equal(unit.hourly_price, 0);
+  assert.equal(unit.monthly_price, 0);
+  assert.equal(unit.yearly_price, 0);
   assert.deepEqual(unit.features, ["AC", "Audio"]);
   assert.deepEqual(unit.images, ["/images/units/honda-brio.webp"]);
   assert.equal(unit.slug, "honda-brio");

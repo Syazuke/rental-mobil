@@ -12,7 +12,7 @@ test("migrasi gabungan menyiapkan semua tabel dan kolom v5 sampai v12", () => {
   for (const table of ["audit_log", "vehicles", "area_pages", "finance_cash_counts", "finance_periods"]) {
     assert.match(sql, new RegExp(`CREATE TABLE IF NOT EXISTS ${table}`), table);
   }
-  for (const column of ["role", "source_detail", "cancelled_by", "slug", "hourly_price", "duration_value", "rental_fee", "deposit_fee", "trip_ids"]) {
+  for (const column of ["role", "source_detail", "cancelled_by", "slug", "hourly_price", "monthly_price", "yearly_price", "duration_value", "rental_fee", "deposit_fee", "trip_ids"]) {
     assert.match(sql, new RegExp(`ADD COLUMN ${column} `), column);
   }
 });

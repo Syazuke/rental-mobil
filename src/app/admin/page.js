@@ -28,7 +28,6 @@ import useAdminClock from "@/features/admin/hooks/useAdminClock";
 import useSidebarWidth from "@/features/admin/hooks/useSidebarWidth";
 import useAdminModals from "@/features/admin/hooks/useAdminModals";
 
-const downloadBookingReport = async (...args) => (await import("@/lib/domain/report")).downloadBookingReport(...args);
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -114,18 +113,26 @@ export default function AdminDashboardPage() {
     });
   }
 
-  function exportReport() {
+  async function exportReport() {
     try {
-      const summary = downloadBookingReport({
+      const [{ rows, extras }, renterData] = await Promise.all([
+        api("/api/admin/finance"),
+        role === "owner" ? api("/api/admin/renters") : { rows: [] },
+      ]);
+      const { downloadOrderReport } = await import("@/lib/domain/financeExport");
+      downloadOrderReport({
+        role,
+        rows,
+        extras,
+        renters: renterData.rows,
         bookings,
         units,
+        month: new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }).slice(0, 7),
         businessName: business.business_name,
       });
-      showToast(
-        `Laporan Excel berhasil diunduh (${summary.green} baris hijau, ${summary.total - summary.green} baris putih).`,
-      );
-    } catch {
-      showToast("Gagal mengunduh laporan. Silakan coba lagi.", "error");
+      showToast("Laporan Excel berhasil diunduh.");
+    } catch (e) {
+      showToast(e.message || "Gagal mengunduh laporan. Silakan coba lagi.", "error");
     }
   }
 

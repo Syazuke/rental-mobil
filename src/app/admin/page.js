@@ -243,6 +243,7 @@ export default function AdminDashboardPage() {
 
           {tab === "overview" && (
             <OverviewTab
+              owner={role === "owner"}
               units={units}
               bookings={bookings}
               stats={stats}

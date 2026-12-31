@@ -7,7 +7,6 @@ const downloadBookingReport = async (...args) => (await import("@/lib/domain/rep
 import { filterBookingsByStatus, getBookingStats } from "@/lib/domain/adminMetrics";
 import { api } from "@/lib/utils/api";
 import AdminSidebar from "@/features/admin/components/AdminSidebar";
-import { getDueTime } from "@/lib/utils/format";
 import OverdueAlert from "@/features/admin/components/OverdueAlert";
 import OverviewTab from "@/features/admin/overview/OverviewTab";
 import ArmadaTab from "@/features/admin/units/ArmadaTab";
@@ -26,12 +25,8 @@ import { ADMIN_NAV_ITEMS, FINANCE_TABS, getNavItems, getReportTabs } from "@/fea
 import UnitFormModal from "@/features/admin/units/UnitFormModal";
 import BookingDetailModal from "@/features/admin/bookings/BookingDetailModal";
 import { AdminSkeleton } from "@/components/ui/Skeletons";
-import {
-  ADMIN_SIDEBAR_DEFAULT_WIDTH,
-  clampSidebarWidth,
-  readStoredSidebarWidth,
-  writeStoredSidebarWidth,
-} from "@/features/admin/sidebarLayout";
+import useAdminClock from "@/features/admin/hooks/useAdminClock";
+import useSidebarWidth from "@/features/admin/hooks/useSidebarWidth";
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -60,7 +55,7 @@ export default function AdminDashboardPage() {
   const [role, setRole] = useState(null);
   const [tab, setTab] = useState("overview");
   const [bookingFilter, setBookingFilter] = useState("Semua");
-  const [sidebarWidth, setSidebarWidth] = useState(ADMIN_SIDEBAR_DEFAULT_WIDTH);
+  const [sidebarWidth, handleSidebarWidthChange, handleSidebarReset] = useSidebarWidth();
   const shellRef = useRef(null);
 
   const [unitModal, setUnitModal] = useState({ open: false, unit: null });
@@ -74,53 +69,13 @@ export default function AdminDashboardPage() {
   const [bForm, setBForm] = useState(business);
   useEffect(() => setBForm(business), [business]);
 
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const current = Date.now();
-    const wait = bookings.reduce((min, b) => {
-      const left = b.booking_status === "Confirmed" ? getDueTime(b) - current : 0;
-      return left > 0 ? Math.min(min, left) : min;
-    }, 30000);
-    const timer = setTimeout(() => setNow(new Date()), wait);
-    return () => clearTimeout(timer);
-  }, [bookings, now]);
-
-  useEffect(() => {
-    const refresh = () => {
-      setNow(new Date());
-      if (document.hidden) return;
-      api("/api/auth/me")
-        .then(() => tab !== "content" && reload())
-        .catch((err) => err.status === 401 && router.replace("/admin/login"));
-    };
-    const timer = setInterval(refresh, 30000);
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [tab, reload, router]);
-
   useEffect(() => {
     api("/api/auth/me")
       .then((me) => setRole(me.role))
       .catch(() => router.replace("/admin/login"));
   }, [router]);
 
-  useEffect(() => {
-    setSidebarWidth(readStoredSidebarWidth(window.localStorage));
-  }, []);
-
-  function handleSidebarWidthChange(next) {
-    const clamped = clampSidebarWidth(next);
-    setSidebarWidth(clamped);
-    writeStoredSidebarWidth(clamped, window.localStorage);
-  }
-
-  function handleSidebarReset() {
-    handleSidebarWidthChange(ADMIN_SIDEBAR_DEFAULT_WIDTH);
-  }
-
+  const now = useAdminClock({ bookings, tab, reload, router });
   const stats = useMemo(() => getBookingStats(bookings, units, now), [bookings, units, now]);
   const filteredBookings = filterBookingsByStatus(bookings, bookingFilter, stats.overdueBookings);
 

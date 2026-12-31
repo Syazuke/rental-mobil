@@ -57,7 +57,7 @@ export default function HeroBookingForm({ units = [] }) {
 
   return (
     <div className="lg:col-span-5 xl:col-span-4 bg-surface text-ink rounded-[24px] p-5 sm:p-7 card-shadow border border-line">
-      <h2 className="text-xl font-bold text-center mb-4 sm:mb-5">Pesan mobil</h2>
+      <h2 className="text-xl font-bold text-center mb-4 sm:mb-5">Pesan Kendaraan</h2>
       <form onSubmit={handleQuickHero} className="space-y-3.5">
         <div>
           <label htmlFor="hero-unit" className="text-xs font-medium text-ink-muted mb-1 block">

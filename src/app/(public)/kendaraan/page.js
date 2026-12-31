@@ -10,7 +10,7 @@ export async function generateMetadata() {
   return buildPageMetadata({
     title: "Katalog Sewa Mobil & Motor Tasikmalaya",
     description:
-      "Pilih mobil, minibus, pickup, dan motor untuk disewa di Tasikmalaya. Lihat kategori, transmisi, kapasitas, dan estimasi tarif harian.",
+      "Pilih mobil, motor, minibus, dan pickup untuk disewa di Tasikmalaya. Lihat kategori, transmisi, kapasitas, dan estimasi tarif harian.",
     path: "/kendaraan",
     siteName: business.business_name || "",
     image: "/images/luxury-mpv.jpg",

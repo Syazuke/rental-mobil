@@ -14,7 +14,6 @@ test("halaman publik utama dirender di server sebagai Server Component", () => {
     "src/app/(public)/tentang-kami/page.js",
     "src/app/(public)/hubungi-kami/page.js",
     "src/app/(public)/syarat-ketentuan/page.js",
-    "src/app/(public)/area/page.js",
     "src/app/(public)/area/[slug]/page.js",
   ];
   for (const path of pages) {
@@ -108,13 +107,11 @@ test("halaman area hanya memakai data terbit dan terkonfirmasi", () => {
   assert.match(detail, /notFound\(\)/);
   assert.match(detail, /buildAreaPageSchema/);
   assert.match(detail, /noopener noreferrer/);
-  const list = read("src/app/(public)/area/page.js");
-  assert.match(list, /getPublishedAreaPages/);
   const api = read("src/app/api/data/route.js");
   assert.match(api, /const areaPages = admin/);
   assert.match(api, /areaPages,/);
   const footer = read("src/components/layout/Footer.jsx");
-  assert.match(footer, /href="\/area"/);
+  assert.match(footer, /href="\/#area-layanan"/);
   const server = read("src/lib/server/areaPages.js");
   assert.match(server, /status = 'published' AND client_confirmed = 1/);
   assert.match(server, /Halaman hanya bisa diterbitkan setelah dikonfirmasi klien/);

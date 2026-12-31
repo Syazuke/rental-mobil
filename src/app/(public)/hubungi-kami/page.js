@@ -46,7 +46,7 @@ export default async function HubungiKamiPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
         <div className="lg:col-span-5 hero-pattern text-white rounded-[28px] p-6 sm:p-8">
-          <h2 className="text-xl font-bold text-center mb-5">Pesan mobil</h2>
+          <h2 className="text-xl font-bold text-center mb-5">Pesan Kendaraan</h2>
           <ContactBookingForm units={units} />
         </div>
 

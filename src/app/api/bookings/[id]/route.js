@@ -39,7 +39,7 @@ export const PATCH = handle(async (request, { params }) => {
         if (paidTrip.length) throw new HttpError(409, "Honor sopir perjalanan ini sudah dibayar. Batalkan transaksi gajinya dulu.");
         const start = `${booking.start_date} ${booking.start_time}`, end = `${booking.end_date} ${booking.end_time}`;
         if (!isPartner(booking)) await assertCapacity(conn, id, booking.unit_id, start, end);
-        if (booking.plate_number && (await overlapping(conn, id, "plate_number", booking.plate_number, start, end)).length) throw new HttpError(409, "Mobil ini sudah dipakai booking lain.");
+        if (booking.plate_number && (await overlapping(conn, id, "plate_number", booking.plate_number, start, end)).length) throw new HttpError(409, "Kendaraan ini sudah dipakai booking lain.");
         await conn.execute("UPDATE bookings SET booking_status = 'Confirmed', returned_at = NULL, vehicle_repaired = 0 WHERE booking_id = ?", [id]);
         note = "Koreksi: batal ditandai dikembalikan";
       } else if (body.correction === "unstart") {
@@ -133,7 +133,7 @@ export const PATCH = handle(async (request, { params }) => {
     }
     if (body.status === "Confirmed") {
       const start = `${booking.start_date} ${booking.start_time}`, end = `${booking.end_date} ${booking.end_time}`;
-      for (const [column, label] of [["plate_number", "Mobil"], ["driver_name", "Sopir"]]) {
+      for (const [column, label] of [["plate_number", "Kendaraan"], ["driver_name", "Sopir"]]) {
         if (booking[column] && (await overlapping(conn, id, column, booking[column], start, end)).length) throw new HttpError(409, `${label} yang dipilih sudah terpakai di waktu tersebut. Ganti dulu sebelum konfirmasi.`);
       }
     }

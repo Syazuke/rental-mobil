@@ -4,7 +4,6 @@ import { toAbsoluteUrl } from "./site.js";
 const STATIC_PAGES = [
   { path: "/", priority: 1, changeFrequency: "daily" },
   { path: "/kendaraan", priority: 0.9, changeFrequency: "weekly" },
-  { path: "/area", priority: 0.8, changeFrequency: "weekly" },
   { path: "/tentang-kami", priority: 0.7, changeFrequency: "monthly" },
   { path: "/hubungi-kami", priority: 0.7, changeFrequency: "monthly" },
   { path: "/syarat-ketentuan", priority: 0.5, changeFrequency: "monthly" },

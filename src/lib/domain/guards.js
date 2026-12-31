@@ -30,7 +30,7 @@ export function rentalHours({ oldHours, billed, priceChanged }) {
   return { hours: oldHours + extra, extra };
 }
 
-// Sama dengan aturan server: bentrok bila semua mobil model ini terpakai pada jam tersebut.
+// Sama dengan aturan server: bentrok bila semua kendaraan model ini terpakai pada jam tersebut.
 export function findFleetConflict(bookings, booking, unit) {
   const now = new Date().toLocaleString("sv-SE", { timeZone: "Asia/Jakarta" }).slice(0, 16);
   const start = `${booking.start_date} ${booking.start_time || "00:00"}`;

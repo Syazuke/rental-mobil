@@ -8,7 +8,7 @@ export function FloatingSupportButton({
   title = "Butuh bantuan?",
   actionLabel = "Hubungi kami",
   panelTitle = "Ada yang bisa kami bantu?",
-  panelSubtitle = "Konsultasikan kebutuhan sewa mobil Anda langsung dengan tim kami.",
+  panelSubtitle = "Konsultasikan kebutuhan sewa kendaraan Anda langsung dengan tim kami.",
   bookingLabel = "Booking Sekarang",
   bookingSublabel = "Jadwalkan perjalanan Anda",
 }) {

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Clock, MapPin, Navigation } from "lucide-react";
+import { ArrowRight, Clock, MapPin, MapPinned, Navigation } from "lucide-react";
 import {
   getCategoryNameFromList,
   getPublicShellData,
@@ -27,7 +27,9 @@ const FEATURED_PRIORITY = ["avanza", "brio", "innova", "fortuner", "xpander"];
 
 function featuredRank(unit) {
   const name = String(unit?.unit_name || "").toLowerCase();
-  const index = FEATURED_PRIORITY.findIndex((keyword) => name.includes(keyword));
+  const index = FEATURED_PRIORITY.findIndex((keyword) =>
+    name.includes(keyword),
+  );
   return index === -1 ? FEATURED_PRIORITY.length : index;
 }
 
@@ -85,7 +87,7 @@ export default async function HomePage() {
                   href="/kendaraan"
                   className="px-6 py-3 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition shadow-lg"
                 >
-                  Lihat semua mobil
+                  Lihat semua kendaraan
                 </Link>
                 <BookingTrigger className="px-6 py-3 rounded-xl btn-hero-secondary font-semibold text-sm transition cursor-pointer">
                   Pesan via WhatsApp
@@ -98,7 +100,7 @@ export default async function HomePage() {
                 <div className="relative aspect-video w-full">
                   <Image
                     src="/images/hero-car.jpeg"
-                    alt="Armada sewa mobil di Tasikmalaya"
+                    alt="Armada sewa mobil & motor di Tasikmalaya"
                     fill
                     priority
                     sizes="(max-width: 1024px) 100vw, 60vw"
@@ -115,6 +117,74 @@ export default async function HomePage() {
 
       <AreaServiceSection areaPages={areaPages} />
 
+      {areaPages.length > 0 && (
+        <section
+          id="area-layanan"
+          aria-labelledby="area-layanan-heading"
+          className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12"
+        >
+          <div className="mb-8 text-center">
+            <h2
+              id="area-layanan-heading"
+              className="text-2xl sm:text-4xl font-extrabold tracking-tight text-ink"
+            >
+              Sewa mobil &amp; motor di area Anda
+            </h2>
+            <p className="text-sm sm:text-base text-ink-muted leading-relaxed mt-3">
+              Pilih area layanan untuk melihat informasi, unit yang tersedia,
+              dan proses pemesanan di kota Anda.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            {areaPages.map((page) => (
+              <article
+                key={page.area_id}
+                className="rounded-2xl border border-line bg-surface card-shadow overflow-hidden flex flex-col transition hover:border-brand hover:shadow-lg"
+              >
+                {page.hero_image ? (
+                  <div className="relative h-40 w-full bg-elevated">
+                    <Image
+                      src={page.hero_image}
+                      alt={`Foto area ${page.area_name}`}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover object-center"
+                    />
+                  </div>
+                ) : (
+                  <div className="h-24 w-full bg-brand-soft border-b border-brand/15 flex items-center justify-center">
+                    <MapPinned className="w-8 h-8 text-brand-text" />
+                  </div>
+                )}
+                <div className="p-5 flex flex-col flex-1">
+                  <p className="text-xs font-semibold text-brand-text mb-2">
+                    {page.service_label || "Sewa Mobil & Motor"}
+                  </p>
+                  <h3 className="text-lg font-bold text-ink leading-tight mb-2">
+                    {page.title}
+                  </h3>
+                  <p className="text-xs text-ink-muted inline-flex items-center gap-1 mb-3">
+                    <MapPin className="w-3.5 h-3.5 shrink-0" />
+                    {page.area_name}
+                  </p>
+                  <p className="text-sm text-ink-muted leading-relaxed mb-5">
+                    {page.intro || page.meta_description}
+                  </p>
+                  <Link
+                    href={`/area/${page.slug}`}
+                    className="mt-auto inline-flex items-center justify-center gap-1.5 w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition"
+                  >
+                    Lihat area
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
       <RentalStepsSection />
       <JsonLd data={autoRental} />
       <ServicesSection business={business} />
@@ -122,7 +192,7 @@ export default async function HomePage() {
       <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-ink">
-            Pilih mobil yang cocok untuk Anda
+            Pilih kendaraan yang cocok untuk Anda
           </h2>
           <Link
             href="/kendaraan"

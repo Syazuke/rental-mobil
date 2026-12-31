@@ -234,7 +234,7 @@ export default function RentalStepsSection({
           id="rental-steps-heading"
           className="text-center text-2xl sm:text-3xl md:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-tight text-ink mb-12 sm:mb-14 lg:mb-16"
         >
-          Langkah Mudah Sewa Mobil di{" "}
+          Langkah Mudah Sewa Mobil &amp; Motor di{" "}
           <span className="text-brand-text">{businessName}</span>
         </h2>
 

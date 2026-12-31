@@ -56,10 +56,10 @@ export function buildLedger({ rows, bookings = [], units = [], extras = [], from
   };
 }
 
-// Teks bergaya buku "Laporan Mobil", siap disalin ke WhatsApp. Jumlah dan saldo hanya untuk owner.
+// Teks bergaya buku "Laporan Kendaraan", siap disalin ke WhatsApp. Jumlah dan saldo hanya untuk owner.
 export function reportText(l, owner) {
   const daily = l.from === l.to;
-  const lines = [`*LAPORAN MOBIL ${daily ? l.from : `${l.from} s/d ${l.to}`}*`];
+  const lines = [`*LAPORAN KENDARAAN ${daily ? l.from : `${l.from} s/d ${l.to}`}*`];
   const list = (title, items, key) => {
     if (items.length) lines.push("", title, ...items.map((e) => `- ${e.category === "DP" || e.category === "Pelunasan" ? "" : `${e.category}: `}${e.label}: ${rp(e[key])}`));
   };

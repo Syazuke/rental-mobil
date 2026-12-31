@@ -48,7 +48,7 @@ export default function GarageTab() {
       <input placeholder="Cari plat, model, warna, atau no. rangka" value={search} onChange={(e) => setSearch(e.target.value)} className={`${FIELD} w-full`} />
       <div className="overflow-x-auto bg-surface border border-line rounded-2xl">
         <table className="w-full text-xs text-left [&_th]:p-2 [&_td]:p-2 [&_tr]:border-b [&_tr]:border-line">
-          <thead><tr><th>Mobil</th><th>Warna / Tahun</th><th>No. rangka / mesin</th><th>STNK</th><th>Pajak</th><th /></tr></thead>
+          <thead><tr><th>Kendaraan</th><th>Warna / Tahun</th><th>No. rangka / mesin</th><th>STNK</th><th>Pajak</th><th /></tr></thead>
           <tbody>
             {shown.map((v) => (
               <tr key={v.plate}>

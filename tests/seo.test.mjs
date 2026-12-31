@@ -213,7 +213,7 @@ test("sitemap hanya memasukkan area yang terbit dan terkonfirmasi", () => {
     ],
   });
   const urls = entries.map((entry) => entry.url);
-  assert.equal(urls.includes("https://rental.example.com/area"), true);
+  assert.equal(urls.includes("https://rental.example.com/area"), false);
   assert.equal(urls.includes("https://rental.example.com/area/sewa-mobil-tasikmalaya"), true);
   assert.equal(urls.includes("https://rental.example.com/area/sewa-motor-tasikmalaya"), false);
   assert.equal(urls.includes("https://rental.example.com/area/sewa-mobil-ciamis"), false);

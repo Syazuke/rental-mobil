@@ -26,7 +26,7 @@ test("menggabungkan data bisnis dan armada aktif", () => {
   assert.match(content.story.intro, /Tasikmalaya, Ciamis/);
   assert.equal(content.story.badgeValue, "24 jam setiap hari");
   assert.equal(content.story.location, "Jl. Siliwangi No. 45, Tasikmalaya, Jawa Barat");
-  assert.equal(content.cta.whatsappUrl, `https://wa.me/6281234567890?text=${encodeURIComponent("Halo cv.arshakarentcar, saya ingin bertanya tentang sewa mobil.")}`);
+  assert.equal(content.cta.whatsappUrl, `https://wa.me/6281234567890?text=${encodeURIComponent("Halo cv.arshakarentcar, saya ingin bertanya tentang sewa mobil & motor.")}`);
   assert.equal(content.cta.phoneUrl, "tel:+6281234567890");
   assert.equal(content.cta.phone, "+62 812-3456-7890");
   assert.deepEqual(content.cta.highlights, ["2 unit armada", "7 pilihan layanan", "Konfirmasi via WhatsApp"]);

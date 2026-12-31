@@ -110,7 +110,7 @@ export default function EvaluationTab({ units, bookings, getCategoryName, owner 
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-ink">Evaluasi Mobil</h1>
+          <h1 className="text-2xl font-extrabold text-ink">Evaluasi Kendaraan</h1>
           <p className="text-sm text-ink-muted">Dihitung dari {owner ? "nilai" : "jumlah"} booking yang dikonfirmasi dan selesai, berdasarkan tanggal mulai sewa.</p>
         </div>
         <div className="flex gap-2">
@@ -121,7 +121,7 @@ export default function EvaluationTab({ units, bookings, getCategoryName, owner 
           ))}
         </div>
       </div>
-      <FleetChart title="Semua Mobil" rows={cars} owner={owner} detail={detail} />
+      <FleetChart title="Semua Kendaraan" rows={cars} owner={owner} detail={detail} />
       {motors.length > 0 && <FleetChart title="Semua Motor" rows={motors} owner={owner} detail={detail} />}
       <Ranking title={owner ? "Pendapatan per Jenis Layanan" : "Sewa per Jenis Layanan"} note={owner ? "Layanan mana yang paling menghasilkan" : "Layanan mana yang paling sering disewa"} rows={services} owner={owner} />
     </div>

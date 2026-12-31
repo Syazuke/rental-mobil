@@ -27,7 +27,7 @@ export const ADMIN_NAV_ITEMS = [
   { id: "finance", report: true, ownerOnly: true, icon: Wallet, label: "Ringkasan & Grafik", shortLabel: "Ringkasan" },
   { id: "books", report: true, icon: BookOpen, label: "Laporan & Buku Besar", shortLabel: "Buku Besar" },
   { id: "accounting", report: true, ownerOnly: true, icon: BookOpen, label: "Akuntansi", shortLabel: "Akuntansi" },
-  { id: "evaluation", report: true, icon: BarChart3, label: "Evaluasi Mobil", shortLabel: "Evaluasi Mobil" },
+  { id: "evaluation", report: true, icon: BarChart3, label: "Evaluasi Kendaraan", shortLabel: "Evaluasi Kendaraan" },
   { id: "payroll", ownerOnly: true, icon: Banknote, label: "Penggajian", shortLabel: "Gaji" },
   { group: "Website", id: "areas", icon: MapPinned, label: "Halaman Area", shortLabel: "Area" },
   { id: "testimonials", icon: Camera, label: "Dokumentasi Pelanggan", shortLabel: "Dokumentasi" },

@@ -30,7 +30,7 @@ export default function ArmadaBoard({ units, bookings, now, onOpenDetail }) {
         <Stat label="Berangkat hari ini" value={board.today.departing.length} />
         <Stat label="Kembali hari ini" value={board.today.returning.length} />
         <Stat label="Terlambat" value={board.today.late.length} />
-        <Stat label="Mobil siap" value={board.today.free.length} />
+        <Stat label="Kendaraan siap" value={board.today.free.length} />
       </div>
 
       <div className="flex flex-wrap gap-2 text-xs text-ink-muted">
@@ -46,7 +46,7 @@ export default function ArmadaBoard({ units, bookings, now, onOpenDetail }) {
         <table className="w-full text-xs border-collapse [&_th]:border [&_th]:border-line [&_td]:border [&_td]:border-line">
           <thead>
             <tr>
-              <th className="sticky left-0 bg-surface text-left p-2 min-w-36">Mobil</th>
+              <th className="sticky left-0 bg-surface text-left p-2 min-w-36">Kendaraan</th>
               {board.days.map((d) => (
                 <th key={d} className={`min-w-8 p-1 ${d === today ? "bg-brand text-brand-fg" : "text-ink-muted"}`}>{Number(d.slice(8))}</th>
               ))}

@@ -38,13 +38,13 @@ export default function AssetsSection({ data, bookings, month, reload, showToast
   return (
     <>
       <Table
-        title="Untung bersih per mobil (bulan ini)"
+        title="Untung bersih per kendaraan (bulan ini)"
         head={["Plat", "Pendapatan", "Biaya", "Penyusutan", "Untung bersih"]}
         rows={unitProfit({ rows: data.rows, bookings, extras: data.extras, assets: data.assets, month }).map((u) => ({ key: u.plate, cells: [u.plate, rp(u.income), rp(u.cost), rp(u.depreciation), rp(u.profit)] }))}
       />
       <Card title="Tambah aset kendaraan">
         <form onSubmit={(e) => { e.preventDefault(); send({ ...form, action: "asset" }, "Data aset tersimpan.", reset); }} className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
-          <Field label="Mobil">
+          <Field label="Kendaraan">
             <select required value={form.plate} onChange={set("plate")} className={FIELD}>
               <option value="">Pilih plat</option>
               {plates.filter((p) => !data.assets.some((a) => plateKey(a.plate) === plateKey(p))).map((p) => <option key={p}>{p}</option>)}

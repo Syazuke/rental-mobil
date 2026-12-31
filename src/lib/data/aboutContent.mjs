@@ -3,15 +3,15 @@ export const ABOUT_CONTENT = {
     titleLead: "Mitra perjalanan Anda",
     titleAccent: "di Tasikmalaya",
     description:
-      "{businessName} menyediakan sewa mobil dan kendaraan untuk perjalanan pribadi, keluarga, rombongan, hingga kebutuhan usaha. Pilih unit sesuai kebutuhan, atur jadwal, dan konfirmasi langsung via WhatsApp.",
+      "{businessName} menyediakan sewa mobil dan motor untuk perjalanan pribadi, keluarga, rombongan, hingga kebutuhan usaha. Pilih unit sesuai kebutuhan, atur jadwal, dan konfirmasi langsung via WhatsApp.",
     summaryHeading: "Sekilas perusahaan",
-    businessField: "Sewa mobil & kendaraan",
+    businessField: "Sewa mobil & motor",
   },
   story: {
     label: "Tentang Kami",
     title: "Tumbuh bersama kepercayaan pelanggan",
     intro:
-      "{businessName} adalah penyedia jasa sewa mobil dan kendaraan yang melayani perjalanan pribadi, keluarga, rombongan, dan kebutuhan usaha di {serviceArea}.",
+      "{businessName} adalah penyedia jasa sewa mobil dan motor yang melayani perjalanan pribadi, keluarga, rombongan, dan kebutuhan usaha di {serviceArea}.",
     paragraphs: [
       "Kepercayaan pelanggan menjadi dasar kami untuk terus berkembang. Setiap unit disiapkan agar nyaman dipakai, dengan informasi tarif yang jelas sejak awal dan proses pemesanan yang mudah.",
       "Kami menyediakan beragam merek dan tipe kendaraan, mulai dari mobil harian, MPV keluarga, SUV, kendaraan niaga, minibus, hingga motor. Pilihan layanan mencakup lepas kunci, sewa dengan sopir, paket tour, acara keluarga, ziarah, pernikahan, serta antar-jemput bandara dan stasiun.",
@@ -77,13 +77,13 @@ export const ABOUT_CONTENT = {
   },
   cta: {
     label: "Kontak",
-    title: "Hubungi Kami untuk Penawaran Sewa Mobil Terbaik!",
+    title: "Hubungi Kami untuk Penawaran Sewa Mobil & Motor Terbaik!",
     description:
       "Jadikan {businessName} sebagai mitra perjalanan Anda. Hubungi kami untuk mendapatkan penawaran terbaik, baik untuk kebutuhan harian, liburan keluarga, acara rombongan, maupun perjalanan usaha.",
     helperBadge: "Tim kami siap membantu",
     whatsappLabel: "Chat WhatsApp",
     callLabel: "Telepon",
-    whatsappMessage: "Halo {businessName}, saya ingin bertanya tentang sewa mobil.",
+    whatsappMessage: "Halo {businessName}, saya ingin bertanya tentang sewa mobil & motor.",
     secondaryAction: "Atau buat permintaan booking sekarang",
   },
 };

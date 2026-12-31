@@ -1,8 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
-import { ArrowRight, MapPinned } from "lucide-react";
 import { useRental } from "@/context/RentalContext";
 import { normalizeWhatsAppNumber } from "@/lib/utils/whatsapp";
 import { todayISO } from "@/lib/utils/format";
@@ -19,7 +17,7 @@ const STEPS = [
     description: "Admin mengabari unit yang tersedia dan harganya.",
   },
   {
-    title: "Mobil diantar",
+    title: "Kendaraan diantar",
     description: "Ke lokasi yang Anda tentukan.",
   },
 ];
@@ -65,7 +63,7 @@ export default function AreaServiceSection({ areaPages = [] }) {
 
     const businessName = String(business.business_name || "").trim();
     const greeting = businessName ? `Halo ${businessName}` : "Halo";
-    const message = `${greeting}, saya butuh mobil di ${cleanCity} dari ${startDate} sampai ${endDate}. Apakah tersedia?`;
+    const message = `${greeting}, saya butuh mobil atau motor di ${cleanCity} dari ${startDate} sampai ${endDate}. Apakah tersedia?`;
     const number = normalizeWhatsAppNumber(business.wa_number);
     if (!number) {
       window.location.href = "/hubungi-kami";
@@ -91,7 +89,7 @@ export default function AreaServiceSection({ areaPages = [] }) {
               id="layanan-area-heading"
               className="text-3xl font-extrabold leading-[1.1] tracking-tight text-ink sm:text-4xl lg:text-[2.75rem]"
             >
-              Butuh mobil di luar Tasikmalaya?
+              Butuh mobil atau motor di luar Tasikmalaya?
             </h2>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
               Beri tahu kota dan jadwal Anda. Admin kami akan cek ketersediaan
@@ -141,26 +139,6 @@ export default function AreaServiceSection({ areaPages = [] }) {
                   placeholder="Contoh: Bandung"
                   className={FIELD_CLASS}
                 />
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {QUICK_CITIES.map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => {
-                        setCity(item);
-                        setError("");
-                      }}
-                      aria-pressed={city === item}
-                      className={`min-h-11 rounded-full border px-4 py-2 text-sm font-semibold transition cursor-pointer ${
-                        city === item
-                          ? "border-brand bg-brand text-brand-fg"
-                          : "border-line bg-surface text-ink hover:border-brand hover:bg-brand-soft"
-                      }`}
-                    >
-                      {item}
-                    </button>
-                  ))}
-                </div>
               </div>
 
               <div className="mt-4">
@@ -203,7 +181,10 @@ export default function AreaServiceSection({ areaPages = [] }) {
               </div>
 
               {error && (
-                <p role="alert" className="mt-3 text-xs font-semibold text-red-600">
+                <p
+                  role="alert"
+                  className="mt-3 text-xs font-semibold text-red-600"
+                >
                   {error}
                 </p>
               )}
@@ -222,40 +203,6 @@ export default function AreaServiceSection({ areaPages = [] }) {
           </div>
         </div>
       </div>
-
-      {areaPages.length > 0 && (
-        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-muted">
-          {areaPages.map((page) => (
-            <Link
-              key={page.area_id}
-              href={`/area/${page.slug}`}
-              className="inline-flex items-center gap-1.5 font-semibold text-ink-muted transition hover:text-brand-text"
-            >
-              <MapPinned className="h-3.5 w-3.5 shrink-0" />
-              {page.title || page.area_name}
-            </Link>
-          ))}
-          <Link
-            href="/area"
-            className="inline-flex items-center gap-1 font-bold text-ink transition hover:text-brand-text"
-          >
-            Semua area
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-      )}
-
-      {areaPages.length === 0 && (
-        <div className="mt-5 text-xs">
-          <Link
-            href="/area"
-            className="inline-flex items-center gap-1 font-bold text-ink transition hover:text-brand-text"
-          >
-            Semua area
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-      )}
     </section>
   );
 }

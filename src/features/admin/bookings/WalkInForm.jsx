@@ -82,7 +82,7 @@ export default function WalkInForm({ onSaved }) {
     };
     try {
       const { booking } = await api("/api/bookings", "POST", body).catch((err) => {
-        if (err.message.startsWith("Pesanan yang sama") && window.confirm(`${err.message}\nBuat pesanan kedua? Tekan OK hanya bila penyewa memang memesan dua mobil.`)) return api("/api/bookings", "POST", { ...body, allow_duplicate: true });
+        if (err.message.startsWith("Pesanan yang sama") && window.confirm(`${err.message}\nBuat pesanan kedua? Tekan OK hanya bila penyewa memang memesan dua kendaraan.`)) return api("/api/bookings", "POST", { ...body, allow_duplicate: true });
         throw err;
       });
       id = booking.booking_id;

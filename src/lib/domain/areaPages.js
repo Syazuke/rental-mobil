@@ -300,3 +300,20 @@ export function selectAreaUnits(units = [], categories = [], group = "all", limi
     .map(({ unit }) => unit);
   return Number(limit) > 0 ? prioritized.slice(0, limit) : prioritized;
 }
+
+export function selectAreaShowcaseUnits(units = [], categories = [], limit = 6) {
+  const total = Number(limit) > 0 ? Number(limit) : 6;
+  const cars = selectAreaUnits(units, categories, "mobil", 0);
+  const motors = selectAreaUnits(units, categories, "motor", 0);
+
+  let carCount = Math.min(cars.length, Math.ceil(total / 2));
+  let motorCount = Math.min(motors.length, total - carCount);
+  const remaining = total - carCount - motorCount;
+  if (remaining > 0) {
+    const extraCars = Math.min(cars.length - carCount, remaining);
+    carCount += extraCars;
+    motorCount += Math.min(motors.length - motorCount, remaining - extraCars);
+  }
+
+  return [...cars.slice(0, carCount), ...motors.slice(0, motorCount)];
+}

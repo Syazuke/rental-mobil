@@ -140,8 +140,8 @@ export const PATCH = handle(async (request, { params }) => {
       const v = await findVehicle(conn, next.plate_number);
       next.plate_number = v.plate;
       if (v.unit_id !== b.unit_id) throw new HttpError(409, "Kendaraan itu bukan model yang dibooking.");
-      if ((v.ownership === "Rekanan") !== partner) throw new HttpError(409, partner ? "Booking rekanan harus memakai mobil rekanan." : "Mobil rekanan hanya untuk booking rekanan.");
-      if (b.booking_status === "Confirmed" && (await overlapping(conn, id, "plate_number", v.plate, start, newEnd)).length) throw new HttpError(409, "Mobil ini terpakai di waktu tersebut.");
+      if ((v.ownership === "Rekanan") !== partner) throw new HttpError(409, partner ? "Booking rekanan harus memakai kendaraan rekanan." : "Kendaraan rekanan hanya untuk booking rekanan.");
+      if (b.booking_status === "Confirmed" && (await overlapping(conn, id, "plate_number", v.plate, start, newEnd)).length) throw new HttpError(409, "Kendaraan ini terpakai di waktu tersebut.");
     }
     if (next.driver_name && b.booking_status === "Confirmed" && (await overlapping(conn, id, "driver_name", next.driver_name, start, newEnd)).length) throw new HttpError(409, "Sopir ini sudah bertugas di waktu tersebut.");
     if (b.booking_status === "Confirmed" && !partner && rescheduled) await assertCapacity(conn, id, b.unit_id, start, newEnd);
@@ -155,7 +155,7 @@ export const PATCH = handle(async (request, { params }) => {
       if (b.booking_status !== "Confirmed") throw new HttpError(409, "Konfirmasi booking terlebih dahulu.");
       if (!next.nik || !next.address || !next.address_ktp || !next.plate_number || !next.source) throw new HttpError(400, "Lengkapi NIK, alamat tinggal, alamat KTP, plat/no. rangka, dan sumber pelanggan.");
       if (b.service_addon === "driver" && !next.driver_name) throw new HttpError(400, "Isi nama sopir.");
-      if (next.start_date > nowWib().slice(0, 10)) throw new HttpError(409, `Jadwal sewa baru mulai ${next.start_date}. Ubah tanggal mulai dulu bila mobil diambil lebih awal.`);
+      if (next.start_date > nowWib().slice(0, 10)) throw new HttpError(409, `Jadwal sewa baru mulai ${next.start_date}. Ubah tanggal mulai dulu bila kendaraan diambil lebih awal.`);
       const checks = handoverChecks(b);
       const unchecked = checks.filter((c) => body.checks?.[c.key] !== true);
       if (unchecked.length) throw new HttpError(400, `Centang dulu: ${unchecked.map((c) => c.label).join(", ")}.`);

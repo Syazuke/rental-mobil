@@ -7,6 +7,7 @@ import {
   mapAreaPageRow,
   matchesAreaUnitGroup,
   parseAreaHighlights,
+  selectAreaShowcaseUnits,
   selectAreaUnits,
   validateAreaPageInput,
 } from "../src/lib/domain/areaPages.js";
@@ -294,5 +295,33 @@ test("mendahulukan mobil keluarga pada pilihan unit area", () => {
   assert.deepEqual(
     selectAreaUnits(units, categories, "mobil", 5).map((unit) => unit.unit_id),
     ["UNT-5", "UNT-4", "UNT-2", "UNT-1", "UNT-3"],
+  );
+});
+
+test("menampilkan campuran tiga mobil dan tiga motor di halaman area", () => {
+  const categories = [
+    { category_id: 1, category_name: "MPV" },
+    { category_id: 2, category_name: "SUV" },
+    { category_id: 3, category_name: "Hatchback" },
+    { category_id: 6, category_name: "Motor" },
+  ];
+  const units = [
+    { unit_id: "CAR-1", unit_name: "Honda Brio", category_id: 3, active: true },
+    { unit_id: "CAR-2", unit_name: "Toyota Fortuner", category_id: 2, active: true },
+    { unit_id: "CAR-3", unit_name: "Mitsubishi Xpander", category_id: 1, active: true },
+    { unit_id: "CAR-4", unit_name: "Toyota Innova Reborn", category_id: 1, active: true },
+    { unit_id: "CAR-5", unit_name: "Toyota Avanza Facelift", category_id: 1, active: true },
+    { unit_id: "MTR-1", unit_name: "Honda Beat", category_id: 6, active: true },
+    { unit_id: "MTR-2", unit_name: "Honda Scoopy", category_id: 6, active: true },
+    { unit_id: "MTR-3", unit_name: "Yamaha NMAX", category_id: 6, active: true },
+    { unit_id: "MTR-OFF", unit_name: "Motor Nonaktif", category_id: 6, active: false },
+  ];
+  assert.deepEqual(
+    selectAreaShowcaseUnits(units, categories, 6).map((unit) => unit.unit_id),
+    ["CAR-5", "CAR-4", "CAR-2", "MTR-1", "MTR-2", "MTR-3"],
+  );
+  assert.deepEqual(
+    selectAreaShowcaseUnits(units, categories, 4).map((unit) => unit.unit_id),
+    ["CAR-5", "CAR-4", "MTR-1", "MTR-2"],
   );
 });

@@ -16,7 +16,7 @@ import {
   getPublicShellData,
   getPublishedAreaPages,
 } from "@/lib/server/publicData";
-import { buildAreaBookingPrefill, selectAreaUnits } from "@/lib/domain/areaPages";
+import { buildAreaBookingPrefill, selectAreaShowcaseUnits } from "@/lib/domain/areaPages";
 import { testimonialsForArea } from "@/lib/domain/testimonials";
 import { getSiteUrl } from "@/lib/seo/site";
 import { buildPageMetadata } from "@/lib/seo/metadata";
@@ -63,18 +63,13 @@ export default async function AreaDetailPage({ params }) {
   const breadcrumb = buildBreadcrumbSchema(
     [
       { name: "Beranda", path: "/" },
-      { name: "Area Layanan", path: "/area" },
+      { name: "Area Layanan", path: "/#area-layanan" },
       { name: page.title, path: `/area/${page.slug}` },
     ],
     siteUrl,
   );
   const serviceSchema = buildAreaPageSchema({ page, business, siteUrl });
-  const relatedUnits = selectAreaUnits(
-    units,
-    categories,
-    page.unit_group,
-    3,
-  );
+  const relatedUnits = selectAreaShowcaseUnits(units, categories, 6);
   const areaTestimonials = testimonialsForArea(testimonials || [], page.area_id);
   const bookingPrefill = buildAreaBookingPrefill(page);
   const primaryUnit = relatedUnits[0] || null;
@@ -85,10 +80,7 @@ export default async function AreaDetailPage({ params }) {
       )}`
     : "";
   const attractions = page.attractions || [];
-  const unitHeading =
-    page.unit_group === "motor"
-      ? "Pilih motor untuk perjalanan Anda"
-      : "Pilih mobil untuk perjalanan Anda";
+  const unitHeading = "Pilih mobil & motor untuk perjalanan Anda";
 
   return (
     <div>
@@ -97,40 +89,44 @@ export default async function AreaDetailPage({ params }) {
 
       <nav
         aria-label="Breadcrumb"
-        className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-4 text-xs text-ink-muted flex flex-wrap items-center gap-1.5"
+        className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-5 text-xs text-ink-muted flex flex-wrap items-center gap-1.5"
       >
         <SharedTransitionLink href="/" className="hover:text-brand-text">
           Beranda
         </SharedTransitionLink>
         <span>/</span>
-        <SharedTransitionLink href="/area" className="hover:text-brand-text">
+        <SharedTransitionLink href="/#area-layanan" className="hover:text-brand-text">
           Area Layanan
         </SharedTransitionLink>
         <span>/</span>
         <span className="text-ink font-semibold">{page.title}</span>
       </nav>
 
-      <header
-        className="relative isolate overflow-hidden"
-        style={{ backgroundColor: "var(--theme-hero-bg)" }}
-      >
-        {page.hero_image && (
-          <>
-            <Image
-              src={page.hero_image}
-              alt={`Foto area ${page.area_name}`}
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover object-center"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-black/65"
-            />
-          </>
-        )}
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 text-white">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-2">
+        <header
+          className="relative isolate overflow-hidden rounded-[32px] border"
+          style={{
+            backgroundColor: "var(--theme-hero-bg)",
+            borderColor: "var(--theme-hero-border)",
+          }}
+        >
+          {page.hero_image && (
+            <>
+              <Image
+                src={page.hero_image}
+                alt={`Foto area ${page.area_name}`}
+                fill
+                priority
+                sizes="100vw"
+                className="object-cover object-center"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-black/65"
+              />
+            </>
+          )}
+          <div className="relative px-5 sm:px-8 lg:px-12 py-14 sm:py-20 lg:py-24 text-white">
           <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-white/90 mb-4 backdrop-blur-sm">
             <MapPinned className="w-3.5 h-3.5" />
             {page.service_label} · {page.area_name}
@@ -146,7 +142,7 @@ export default async function AreaDetailPage({ params }) {
               href="#pilih-mobil"
               className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition"
             >
-              Pilih mobil
+              Pilih kendaraan
             </a>
             {waUrl && (
               <a
@@ -160,10 +156,11 @@ export default async function AreaDetailPage({ params }) {
               </a>
             )}
           </div>
-        </div>
-      </header>
+          </div>
+        </header>
+      </section>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-14 sm:pb-20 space-y-10 sm:space-y-12">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-16 sm:pb-24 space-y-12 sm:space-y-14">
         <section
           id="informasi-area"
           aria-label="Informasi area"

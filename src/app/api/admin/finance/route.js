@@ -74,7 +74,7 @@ export const POST = handle(async (request) => {
       if (!plate || !isValidDateStr(start) || cost <= residual || financed > cost || !Number.isInteger(months) || months < 1 || months > 240) throw new HttpError(400, "Data aset tidak valid.");
       await assertOpen(conn, start);
       const [dupe] = await conn.execute("SELECT id FROM finance_assets WHERE plate = ? FOR UPDATE", [plate]);
-      if (dupe.length) throw new HttpError(409, "Mobil ini sudah tercatat sebagai aset.");
+      if (dupe.length) throw new HttpError(409, "Kendaraan ini sudah tercatat sebagai aset.");
       const [result] = await conn.execute("INSERT INTO finance_assets (plate, source, start_date, cost, residual, months, financed) VALUES (?, ?, ?, ?, ?, ?, ?)", [plate, source, start, cost, residual, months, financed]);
       await audit(conn, admin, "tambah_aset", result.insertId, null, { plate, cost, months });
     });

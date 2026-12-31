@@ -150,7 +150,7 @@ export default function BookingDetailModal({
               </>
             )}
             {booking.booking_status === "Confirmed" && (
-              <button onClick={() => window.confirm(`Mobil ${booking.customer_name} sudah kembali?${booking.due > 0 ? `\nSisa tagihan Rp ${Number(booking.due).toLocaleString("id-ID")} BELUM dibayar.` : ""}`) && onUpdateStatus(booking.booking_id, "Completed")} className="flex-1 py-2 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg text-xs font-semibold cursor-pointer">Dikembalikan</button>
+              <button onClick={() => window.confirm(`Kendaraan ${booking.customer_name} sudah kembali?${booking.due > 0 ? `\nSisa tagihan Rp ${Number(booking.due).toLocaleString("id-ID")} BELUM dibayar.` : ""}`) && onUpdateStatus(booking.booking_id, "Completed")} className="flex-1 py-2 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg text-xs font-semibold cursor-pointer">Dikembalikan</button>
             )}
             {isPending && (
               <button onClick={() => { const reason = window.prompt("Alasan tolak:"); if (reason?.trim()) { onUpdateStatus(booking.booking_id, "Rejected", { reason }); onClose(); } }} className="flex-1 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">Tolak</button>

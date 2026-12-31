@@ -176,7 +176,7 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
 
       <RenterHistory items={personal.renter_history} />
 
-      <Section title="2. Mobil">
+      <Section title="2. Kendaraan">
         {input("plate_number", "Plat nomor atau no. rangka", { list: `plat-${booking.booking_id}` })}
         <datalist id={`plat-${booking.booking_id}`}>
           {vehicles.map((v) => <option key={v.plate} value={v.plate}>{v.ownership}{v.chassis ? ` · ${v.chassis}` : ""}</option>)}
@@ -210,7 +210,7 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
       </Section>
 
       {running && (
-        <Section title="4. Saat mobil kembali">
+        <Section title="4. Saat kendaraan kembali">
           <label className="sm:col-span-2">
             Kondisi / kerusakan (biaya ke penyewa diisi di menu Tagihan)
             <textarea rows={2} maxLength={500} value={form.damage_note ?? ""} onChange={(e) => set("damage_note", e.target.value)} className={INPUT} />

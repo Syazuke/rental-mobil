@@ -153,7 +153,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
           )}
           <Field label="Jumlah (Rp)"><input type="number" min="1" required value={form.amount} onChange={set("amount")} className={FIELD} /></Field>
           {EXPENSES.includes(form.category) && (
-            <Field label="Untuk mobil (opsional)">
+            <Field label="Untuk kendaraan (opsional)">
               <select value={form.plate} onChange={set("plate")} className={FIELD}>
                 <option value="">Umum</option>
                 {units.flatMap((u) => u.vehicles || []).map((v) => <option key={v.plate}>{v.plate}</option>)}

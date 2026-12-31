@@ -21,7 +21,7 @@ export const TESTIMONIALS = [
 
 export const FAQS = [
   {
-    q: "Bagaimana cara menyewa mobil?",
+    q: "Bagaimana cara menyewa mobil atau motor?",
     a: "Pilih unit yang Anda inginkan di halaman Katalog, klik Lihat Detail, isi formulir pemesanan dengan tanggal sewa, lalu kirim dan lanjutkan konfirmasi ke WhatsApp admin.",
   },
   {
@@ -29,8 +29,8 @@ export const FAQS = [
     a: "Belum. Estimasi harga dihitung otomatis berdasarkan harga harian, durasi, dan opsi layanan tambahan. Tagihan final akan dikonfirmasi oleh admin melalui WhatsApp.",
   },
   {
-    q: "Apa saja syarat menyewa mobil lepas kunci?",
-    a: "Penyewa wajib memiliki KTP dan SIM A aktif, serta bersedia melakukan verifikasi identitas sebelum serah terima unit.",
+    q: "Apa saja syarat menyewa mobil atau motor lepas kunci?",
+    a: "Penyewa wajib memiliki KTP dan SIM A aktif untuk mobil atau SIM C aktif untuk motor, serta bersedia melakukan verifikasi identitas sebelum serah terima unit.",
   },
   {
     q: "Apakah tersedia layanan antar-jemput unit?",

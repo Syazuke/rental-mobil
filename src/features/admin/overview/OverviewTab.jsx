@@ -3,8 +3,8 @@
 import { Plus } from "lucide-react";
 import { formatRupiah, todayISO } from "@/lib/utils/format";
 import { buildBoard } from "@/lib/domain/armada";
-import { popularUnits, unplatedCount, usageAhead } from "@/lib/domain/grafik";
-import { BarList } from "./Charts";
+import { popularUnits, unplatedCount } from "@/lib/domain/grafik";
+import { ColumnChart } from "./Charts";
 import FinanceSummary from "./FinanceSummary";
 import { isRunning } from "@/lib/domain/rental";
 import StatusBadge from "@/components/ui/StatusBadge";
@@ -48,7 +48,7 @@ export default function OverviewTab({ owner, units, bookings, stats, onAddUnit, 
       <PageHeader title="Overview" description={shortDate(today)}>
         {onAddUnit && <button onClick={onAddUnit} className={`${BUTTON} inline-flex items-center gap-2`}><Plus className="w-4 h-4" /> Tambah Unit</button>}
       </PageHeader>
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+      <div className={`grid grid-cols-2 gap-3 ${owner ? "xl:grid-cols-5" : "xl:grid-cols-4"}`}>
         <Stat label="Lewat jadwal kembali" value={stats.overdueCount} tone={stats.overdueCount ? "text-danger-text" : "text-ink"} onClick={onGoToBookings} />
         <Stat label="Menunggu konfirmasi" value={pending.length} onClick={onGoToBookings} />
         <Stat label="Sedang disewa" value={running.length} onClick={onGoToBookings} />
@@ -60,15 +60,14 @@ export default function OverviewTab({ owner, units, bookings, stats, onAddUnit, 
         {list("Siap diserahkan", leaving, (b) => `${shortDate(b.start_date)} ${b.start_time}`, "Tidak ada serah terima tertunda.")}
         {list("Kembali hari ini", returning, (b) => `jam ${b.end_time}`, "Tidak ada jadwal kembali.")}
       </div>
-      <div className="grid gap-4 lg:grid-cols-2 my-4">
-        <BarList
-          title="Mobil terpakai 7 hari ke depan"
-          items={usageAhead({ vehicles, bookings, now }).map((d) => ({ label: shortDate(d.day), value: d.used }))}
-          max={vehicles.length || 1}
-          format={(n) => `${n} dari ${vehicles.length}`}
-        />
-        <BarList title="Paling sering disewa, 30 hari" items={popularUnits({ units, bookings, today })} format={(n) => `${n} kali`} empty="Belum ada sewa dalam 30 hari terakhir." />
-      </div>
+      <ColumnChart
+        title="Armada paling laris, 30 hari terakhir"
+        items={popularUnits({ units, bookings, today })}
+        series={[{ key: "value", label: "Jumlah sewa", tone: "bg-brand" }]}
+        format={(n) => `${n} kali`}
+        short={String}
+        scroll
+      />
       {owner && <FinanceSummary bookings={bookings} />}
     </div>
   );

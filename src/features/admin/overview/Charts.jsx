@@ -22,25 +22,34 @@ export function BarList({ title, items, format = String, max, empty }) {
   );
 }
 
-export function MonthlyBars({ items, format }) {
-  const top = Math.max(1, ...items.flatMap((i) => [i.revenue, i.expense]));
-  const series = [["Pendapatan", "revenue", "bg-emerald-500"], ["Beban", "expense", "bg-red-500"]];
+const compact = new Intl.NumberFormat("id-ID", { notation: "compact", maximumFractionDigits: 1 });
+
+// Diagram batang tegak. series: [{ key, label, tone }], items: [{ label, ...nilai }].
+export function ColumnChart({ title, items, series, max, format = String, short = compact.format, scroll = false }) {
+  const top = max || Math.max(1, ...items.flatMap((i) => series.map((x) => i[x.key])));
   return (
-    <Card title="Pendapatan dan beban 6 bulan">
-      <ul className="space-y-4">
+    <Card title={title}>
+      {series.length > 1 && (
+        <div className="flex gap-4 mb-3 text-xs text-ink-muted">
+          {series.map((x) => <span key={x.key} className="flex items-center gap-1.5"><i className={`w-3 h-3 rounded-sm ${x.tone}`} />{x.label}</span>)}
+        </div>
+      )}
+      <ul className={`flex gap-2 ${scroll ? "h-64 overflow-x-auto pb-2" : "h-56"}`}>
         {items.map((item) => (
-          <li key={item.month} className="grid grid-cols-[4.5rem_1fr] gap-3 items-center text-xs">
-            <span className="text-ink-muted">{new Date(`${item.month}-01T00:00:00`).toLocaleDateString("id-ID", { month: "short", year: "2-digit" })}</span>
-            <div className="space-y-1">
-              {series.map(([label, key, tone]) => (
-                <div key={key} className="flex items-center gap-2">
-                  <div className="flex-1">
-                    <div className={`h-3 rounded ${tone}`} style={{ width: `${(Math.max(0, item[key]) / top) * 100}%` }} />
+          <li key={item.label} className={`flex-1 flex flex-col ${scroll ? "min-w-[4.5rem]" : "min-w-0"}`}>
+            <div className="flex-1 min-h-0 flex justify-center gap-1 border-b border-line">
+              {series.map((x) => {
+                const value = Math.max(0, item[x.key]);
+                const text = `${item.label}: ${x.label} ${format(item[x.key])}`;
+                return (
+                  <div key={x.key} title={text} aria-label={text} className="h-full w-full max-w-10 flex flex-col justify-end items-center">
+                    <span className="text-[10px] whitespace-nowrap">{value || scroll ? short(value) : ""}</span>
+                    <div className={`w-full rounded-t ${x.tone}`} style={{ height: `${(value / top) * 85}%` }} />
                   </div>
-                  <span className="w-44 text-right">{label} {format(item[key])}</span>
-                </div>
-              ))}
+                );
+              })}
             </div>
+            <span className={`mt-1.5 text-center text-ink-muted ${scroll ? "h-10 text-[10px] leading-tight line-clamp-3" : "text-[11px] truncate"}`}>{item.label}</span>
           </li>
         ))}
       </ul>

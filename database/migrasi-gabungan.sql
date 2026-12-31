@@ -332,3 +332,8 @@ INSERT INTO testimonials (title, location, handover_date, image_url, sort_order)
 SELECT 'Serah Terima Honda Brio', 'Singaparna, Tasikmalaya', '12 Desember 2025', '/images/testimonials/testimonial5.jpg', 5
 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM testimonials WHERE image_url = '/images/testimonials/testimonial5.jpg');
+
+-- v17: alamat KTP penyewa (kolom address tetap alamat tinggal)
+SET @q := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'bookings' AND COLUMN_NAME = 'address_ktp') = 0,
+  'ALTER TABLE bookings ADD COLUMN address_ktp VARCHAR(255) NOT NULL DEFAULT ''''', 'DO 0');
+PREPARE s FROM @q; EXECUTE s; DEALLOCATE PREPARE s;

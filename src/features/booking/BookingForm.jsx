@@ -476,7 +476,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
 
       <div>
         <label className="text-xs font-semibold text-ink-secondary mb-1 block">
-          Alamat Penyewa *
+          Alamat Tinggal *
         </label>
         <input
           value={address}
@@ -484,7 +484,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
           required
           maxLength={255}
           className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink placeholder:text-ink-subtle text-sm focus:ring-2 focus:ring-brand/40 focus:outline-none"
-          placeholder="Alamat sesuai tempat tinggal"
+          placeholder="Alamat tempat tinggal saat ini"
         />
       </div>
 

@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRental } from "@/context/RentalContext";
 import { api } from "@/lib/utils/api";
+import RenterHistory from "@/features/admin/bookings/RenterHistory";
+import { handoverChecks } from "@/lib/domain/handover";
 import { downloadInvoice } from "@/lib/domain/invoice";
 import { isRunning, lateHours } from "@/lib/domain/rental";
 import { normalizeDurationUnit } from "@/lib/domain/pricing";
@@ -28,6 +30,9 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
   const [owner, setOwner] = useState(false);
   const [busy, setBusy] = useState(false);
   const [personal, setPersonal] = useState(null);
+  const [checks, setChecks] = useState({});
+  // null = belum dipilih admin, ikuti data tersimpan.
+  const [sameChoice, setSameChoice] = useState(null);
   const full = { ...booking, ...personal };
   const snapshot = JSON.stringify(full);
   const url = `/api/bookings/${encodeURIComponent(booking.booking_id)}/detail`;
@@ -52,9 +57,13 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
   const late = lateHours(booking, now);
   const locked = done && !owner;
   const needsDriver = booking.service_addon === "driver";
+  const sameAddress = sameChoice ?? Boolean(form.address && form.address === form.address_ktp);
+  const requiredChecks = handoverChecks(booking);
+  const unchecked = requiredChecks.some((c) => !checks[c.key]);
   const missing = [
     !form.nik && "NIK",
-    !form.address && "alamat",
+    !form.address && "alamat tinggal",
+    !form.address_ktp && "alamat KTP",
     !form.source && "sumber pelanggan",
     form.source && form.source !== "Website" && !form.source_detail && "asal pelanggan",
     !form.plate_number && "plat / no. rangka",
@@ -62,8 +71,17 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
   ].filter(Boolean);
 
   const set = (key, value) => {
-    setForm((f) => ({ ...f, [key]: value }));
+    const copyToKtp = key === "address" && sameAddress;
+    setForm((f) => ({ ...f, [key]: value, ...(copyToKtp && { address_ktp: value }) }));
     setDirty(true);
+    // Data yang diubah harus diverifikasi ulang.
+    if (key === "nik" || key === "address_ktp" || copyToKtp) setChecks((c) => ({ ...c, nik_ktp: false }));
+    if (key === "address") setChecks((c) => ({ ...c, alamat: false }));
+  };
+
+  const toggleSameAddress = (checked) => {
+    setSameChoice(checked);
+    if (checked) set("address_ktp", form.address ?? "");
   };
 
   const durationUnit = normalizeDurationUnit(booking.duration_unit);
@@ -93,22 +111,27 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
   const input = (key, label, props = {}) => (
     <label className={props.wide ? "sm:col-span-2" : undefined}>
       {label}
-      <input disabled={locked && ["driver_name", "start_date", "start_time", "end_date", "end_time"].includes(key)} type={props.type || "text"} list={props.list} inputMode={props.inputMode} maxLength={props.maxLength} value={form[key] ?? ""} onChange={(e) => set(key, e.target.value)} className={INPUT} />
+      <input disabled={props.disabled || (locked && ["driver_name", "start_date", "start_time", "end_date", "end_time"].includes(key))} type={props.type || "text"} list={props.list} inputMode={props.inputMode} maxLength={props.maxLength} value={form[key] ?? ""} onChange={(e) => { props.onEdit?.(); set(key, e.target.value); }} className={INPUT} />
     </label>
   );
 
   async function save(start = false) {
     setBusy(true);
     const { estimated_price, ...body } = form;
+    const payLater = start && !(booking.paid > 0);
+    if (payLater && !window.confirm("Belum ada pembayaran tercatat.\nTekan OK untuk tetap memulai sewa dengan BAYAR DI AKHIR.")) return setBusy(false);
     try {
-      await api(url, "PATCH", { ...body, ...(priceEdited && { estimated_price }), start });
+      await api(url, "PATCH", { ...body, ...(priceEdited && { estimated_price }), start, ...(start && { checks, pay_later: payLater }) });
       setPersonal(await api(url));
       await reload();
       setDirty(false);
       setPriceEdited(false);
+      if (start) setChecks({});
       showToast(start ? "Sewa sedang berjalan." : "Data sewa disimpan.");
     } catch (err) {
       showToast(err.message, "error");
+      // Status pembayaran mungkin sudah berubah di perangkat lain.
+      if (start) await reload();
     } finally {
       setBusy(false);
     }
@@ -135,7 +158,12 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
         {input("customer_name", "Nama penyewa", { maxLength: 100 })}
         {input("phone_number", "No. WhatsApp", { inputMode: "tel", maxLength: 20 })}
         {input("nik", "NIK (16 digit, cocokkan dengan KTP)", { inputMode: "numeric", maxLength: 16 })}
-        {input("address", "Alamat")}
+        {input("address", "Alamat tinggal", { maxLength: 255 })}
+        {input("address_ktp", "Alamat KTP", { maxLength: 255, disabled: sameAddress, onEdit: () => setSameChoice(false) })}
+        <label className="flex items-center gap-2 self-end py-2.5">
+          <input type="checkbox" checked={sameAddress} onChange={(e) => toggleSameAddress(e.target.checked)} />
+          Sama dengan alamat tinggal
+        </label>
         <label>
           Sumber pelanggan
           <select value={form.source || ""} onChange={(e) => set("source", e.target.value)} className={INPUT}>
@@ -145,6 +173,8 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
         </label>
         {input("source_detail", "Dari siapa / dari mana")}
       </Section>
+
+      <RenterHistory items={personal.renter_history} />
 
       <Section title="2. Mobil">
         {input("plate_number", "Plat nomor atau no. rangka", { list: `plat-${booking.booking_id}` })}
@@ -188,6 +218,18 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
         </Section>
       )}
 
+      {booking.booking_status === "Confirmed" && !running && (
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-bold text-ink mb-1">4. Verifikasi serah terima (wajib sebelum Mulai Sewa)</legend>
+          {requiredChecks.map((c) => (
+            <label key={c.key} className="flex items-center gap-2">
+              <input type="checkbox" checked={Boolean(checks[c.key])} onChange={(e) => setChecks({ ...checks, [c.key]: e.target.checked })} />
+              {c.label}
+            </label>
+          ))}
+        </fieldset>
+      )}
+
       {booking.booking_status === "Confirmed" && !running && missing.length > 0 && (
         <div className="text-brand-text">Lengkapi sebelum mulai sewa: {missing.join(", ")}.</div>
       )}
@@ -195,7 +237,7 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
       <div className="flex flex-wrap gap-2">
         <button disabled={busy || !personal} onClick={() => save()} className="px-4 py-2.5 rounded-lg bg-brand text-brand-fg font-semibold cursor-pointer disabled:opacity-50">{dirty ? "Simpan perubahan" : "Simpan"}</button>
         {booking.booking_status === "Confirmed" && !running && (
-          <button disabled={busy || !personal || missing.length > 0} onClick={() => save(true)} className="px-4 py-2.5 rounded-lg bg-sky-600 text-white font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Mulai Sewa</button>
+          <button disabled={busy || !personal || missing.length > 0 || unchecked} onClick={() => save(true)} className="px-4 py-2.5 rounded-lg bg-sky-600 text-white font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Mulai Sewa</button>
         )}
         <button disabled={!personal} onClick={invoice} className="px-4 py-2.5 rounded-lg border border-line text-ink-secondary cursor-pointer">Unduh Invoice</button>
       </div>

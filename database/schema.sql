@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS bookings (
   package_hours INT NOT NULL DEFAULT 24,
   nik VARCHAR(16) NOT NULL DEFAULT '',
   address VARCHAR(255) NOT NULL DEFAULT '',
+  address_ktp VARCHAR(255) NOT NULL DEFAULT '',
   plate_number VARCHAR(15) NOT NULL DEFAULT '',
   driver_name VARCHAR(100) NOT NULL DEFAULT '',
   payment_status VARCHAR(12) NOT NULL DEFAULT 'Belum Bayar',

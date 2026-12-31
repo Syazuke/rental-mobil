@@ -116,6 +116,9 @@ export const POST = handle(async (request) => {
   if (staff && body.manual_price !== undefined && !(Number.isInteger(body.manual_price) && body.manual_price > 0 && body.manual_price <= 1000000000)) throw new HttpError(400, "Harga kesepakatan tidak valid.");
   if (!staff && start < new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" })) throw new HttpError(400, "Tanggal sewa sudah lewat.");
 
+  // Walk-in (staf) boleh melengkapi alamat saat serah terima.
+  if (!staff && !text(body.address, 255)) throw new HttpError(400, "Alamat tinggal wajib diisi.");
+
   return transaction(async (conn) => {
     const unitKey = text(body.unit_id, 20);
     await conn.execute("SELECT unit_id FROM units WHERE unit_id = ? FOR UPDATE", [unitKey]);

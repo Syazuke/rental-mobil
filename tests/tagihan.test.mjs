@@ -25,3 +25,12 @@ test("ekspor mencantumkan penginput dan pembatal", () => {
   assert.ok(values("Pesanan").includes("admin2"));
   assert.ok(values("Buku_Besar").includes("admin2"));
 });
+
+test("Excel owner memuat data penyewa, Excel admin tidak", () => {
+  const renters = [{ booking_id: "BK-1", nik: "3278000000000001", address: "Jl. Tinggal", address_ktp: "Jl. KTP", damage_note: "Rusak: Bodi.", damage_count: 2 }];
+  const data = { rows: [], bookings: [booking], month: "2026-12", businessName: "X", renters };
+  const sheet = buildFinanceWorkbook({ ...data, role: "owner" }).Sheets.Pesanan;
+  const values = Object.values(sheet).map((c) => c?.v);
+  for (const v of ["3278000000000001", "Jl. Tinggal", "Jl. KTP", "Pernah, 2 kali"]) assert.ok(values.includes(v), v);
+  assert.equal(Object.values(buildFinanceWorkbook({ ...data, role: "admin" }).Sheets.Pesanan).some((c) => c?.v === "3278000000000001"), false);
+});

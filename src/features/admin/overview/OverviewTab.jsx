@@ -2,17 +2,22 @@
 
 import { Plus } from "lucide-react";
 import { formatRupiah, todayISO } from "@/lib/utils/format";
+import { buildBoard } from "@/lib/domain/armada";
+import FinanceSummary from "./FinanceSummary";
 import { isRunning } from "@/lib/domain/rental";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { Card, PageHeader, Stat, BUTTON, shortDate } from "../components/ui";
 
-export default function OverviewTab({ units, bookings, stats, onAddUnit, onGoToBookings, onOpenBookingDetail }) {
+export default function OverviewTab({ owner, units, bookings, stats, onAddUnit, onGoToBookings, onOpenBookingDetail }) {
   const today = todayISO();
   const unitName = (id) => units.find((u) => u.unit_id === id)?.unit_name || id;
   const pending = bookings.filter((b) => b.booking_status === "Pending");
   const leaving = bookings.filter((b) => b.booking_status === "Confirmed" && !b.picked_up_at && b.start_date <= today);
   const returning = bookings.filter((b) => isRunning(b) && b.end_date === today);
   const running = bookings.filter(isRunning);
+  const vehicles = units.flatMap((u) => u.vehicles || []);
+  const now = new Date().toLocaleString("sv-SE", { timeZone: "Asia/Jakarta" }).slice(0, 16);
+  const free = buildBoard({ vehicles, bookings, month: today.slice(0, 7), now }).today.free.length;
   const unpaid = bookings.reduce((n, b) => n + (Number(b.due) || 0), 0);
 
   const list = (title, items, when, empty) => (
@@ -37,13 +42,14 @@ export default function OverviewTab({ units, bookings, stats, onAddUnit, onGoToB
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Hari Ini" description={shortDate(today)}>
+      <PageHeader title="Overview" description={shortDate(today)}>
         {onAddUnit && <button onClick={onAddUnit} className={`${BUTTON} inline-flex items-center gap-2`}><Plus className="w-4 h-4" /> Tambah Unit</button>}
       </PageHeader>
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
         <Stat label="Lewat jadwal kembali" value={stats.overdueCount} tone={stats.overdueCount ? "text-danger-text" : "text-ink"} onClick={onGoToBookings} />
         <Stat label="Menunggu konfirmasi" value={pending.length} onClick={onGoToBookings} />
         <Stat label="Sedang disewa" value={running.length} onClick={onGoToBookings} />
+        <Stat label="Mobil tanpa jadwal hari ini" value={`${free} dari ${vehicles.length}`} />
         <Stat label="Belum dibayar" value={formatRupiah(unpaid)} tone="text-brand-text" />
       </div>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3 items-start">
@@ -51,6 +57,7 @@ export default function OverviewTab({ units, bookings, stats, onAddUnit, onGoToB
         {list("Siap diserahkan", leaving, (b) => `${shortDate(b.start_date)} ${b.start_time}`, "Tidak ada serah terima tertunda.")}
         {list("Kembali hari ini", returning, (b) => `jam ${b.end_time}`, "Tidak ada jadwal kembali.")}
       </div>
+      {owner && <FinanceSummary bookings={bookings} />}
     </div>
   );
 }

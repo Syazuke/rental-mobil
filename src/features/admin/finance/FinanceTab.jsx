@@ -111,7 +111,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
             <input type="month" aria-label="Bulan" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className={FIELD.replace("w-full", "w-auto")} />
           </label>
         )}
-        {canExport && <button onClick={() => exportFinance({ ...more, role, rows, bookings, month, businessName: business.business_name }, showToast)} className={BUTTON}>Export Excel</button>}
+        {canExport && <button onClick={() => exportFinance({ ...more, role, rows, bookings, month, units, businessName: business.business_name }, showToast)} className={BUTTON}>Export Excel</button>}
       </PageHeader>
       {section === "finance" && (
         <>

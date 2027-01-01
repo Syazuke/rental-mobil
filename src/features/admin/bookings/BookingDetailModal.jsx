@@ -1,5 +1,6 @@
 "use client";
 
+import { garageStatus, garageWarning } from "@/lib/domain/garage";
 import { durationLabel } from "@/lib/domain/rental";
 import { useState } from "react";
 import { AlarmClock, MessageCircle, Repeat, Wrench, X } from "lucide-react";
@@ -34,7 +35,11 @@ export default function BookingDetailModal({
   const conflict = isPending
     ? findFleetConflict(bookings, booking, unit)
     : null;
-  const candidates = isPending ? findSimilarUnits(units, bookings, booking) : [];
+  const garage = garageWarning(bookings, booking, unit);
+  const freePlates = isPending && !garage && !isPartner ? garageStatus(bookings, booking, unit) : null;
+  // Unit pengganti yang ditawarkan harus benar-benar ada di garasi.
+  const inGarage = units.filter((u) => u.unit_id === booking.unit_id || !garageStatus(bookings, { ...booking, unit_id: u.unit_id, plate_number: "" }, u).warning);
+  const candidates = isPending ? findSimilarUnits(inGarage, bookings, booking) : [];
   const hasBreakdown = [
     booking.rental_fee,
     booking.delivery_fee,
@@ -42,6 +47,7 @@ export default function BookingDetailModal({
     booking.deposit_fee,
   ].some((value) => Number(value) > 0);
   async function confirmWithSource(source) {
+    if (source === "own" && garage && !window.confirm(`${garage}\nTetap konfirmasi memakai unit sendiri?`)) return;
     if (source === "partner" && !window.confirm(`Konfirmasi booking ${booking.booking_id} memakai unit rekanan?`)) return;
     if ((await onUpdateStatus(booking.booking_id, "Confirmed", { unit_source: source })).ok) onClose();
   }
@@ -70,6 +76,19 @@ export default function BookingDetailModal({
               </span>
             </div>
           )}
+          {garage && (
+            <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-400">
+              <strong>{garage}</strong> {isPending ? "Ganti mobil atau pinjam rekanan. Hanya terlihat admin." : "Ganti plat atau hubungi pelanggan."}
+            </div>
+          )}
+          {freePlates && (
+            <div className="text-xs text-ink-muted">Plat kosong: {freePlates.free.join(", ")}. {freePlates.note}</div>
+          )}
+          {garage && isPending && !conflict && candidates.length > 0 && (
+            <div className="space-y-3 text-xs">
+              <OfferList booking={booking} unitName={unitName} candidates={candidates} business={business} onChangeUnit={onChangeUnit} />
+            </div>
+          )}
           {conflict && (
             <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs space-y-3">
               <div className="text-red-400">
@@ -87,7 +106,7 @@ export default function BookingDetailModal({
               </button>
             </div>
           )}
-          {isPending && !conflict && candidates.length > 0 && (
+          {isPending && !conflict && !garage && candidates.length > 0 && (
             <div className="space-y-3">
               <button
                 type="button"

@@ -5,7 +5,7 @@ import { useRental } from "@/context/RentalContext";
 import { api } from "@/lib/utils/api";
 import { FIELD, PageHeader } from "../components/ui";
 
-const EMPTY = { plate: "", unit_id: "", ownership: "Milik", chassis: "", engine_no: "", color: "", year: "", stnk_name: "", tax_due: "", stnk_expiry: "", note: "" };
+const EMPTY = { plate: "", unit_id: "", ownership: "Milik", chassis: "", engine_no: "", color: "", year: "", stnk_name: "", tax_due: "", stnk_expiry: "", note: "", maintenance: false };
 const FIELDS = [["chassis", "No. rangka"], ["engine_no", "No. mesin"], ["color", "Warna"], ["year", "Tahun", "number"], ["stnk_name", "Nama di STNK"], ["tax_due", "Jatuh tempo pajak", "date"], ["stnk_expiry", "STNK berlaku sampai", "date"], ["note", "Catatan"]];
 
 export default function GarageTab() {
@@ -40,6 +40,7 @@ export default function GarageTab() {
         <label className="grid gap-1">Model unit<select required value={form.unit_id} onChange={set("unit_id")} className={FIELD}><option value="">Pilih</option>{units.map((u) => <option key={u.unit_id} value={u.unit_id}>{u.unit_name}</option>)}</select></label>
         <label className="grid gap-1">Kepemilikan<select value={form.ownership} onChange={set("ownership")} className={FIELD}><option>Milik</option><option>Titipan</option><option>Rekanan</option></select></label>
         {FIELDS.map(([key, label, type]) => <label key={key} className="grid gap-1">{label}<input type={type || "text"} value={form[key]} onChange={set(key)} className={FIELD} /></label>)}
+        <label className="flex gap-2 items-center"><input type="checkbox" checked={form.maintenance} onChange={(e) => setForm({ ...form, maintenance: e.target.checked })} />Sedang di bengkel</label>
         <div className="flex gap-2 items-end">
           <button className="bg-brand text-brand-fg font-bold rounded-lg px-4 py-2 text-sm cursor-pointer">{isNew ? "Tambah" : "Simpan"}</button>
           {!isNew && <button type="button" onClick={close} className="border border-line rounded-lg px-4 py-2 text-sm cursor-pointer">Batal</button>}
@@ -52,12 +53,12 @@ export default function GarageTab() {
           <tbody>
             {shown.map((v) => (
               <tr key={v.plate}>
-                <td><b>{v.name}</b><br />{v.plate} · {v.ownership}</td>
+                <td><b>{v.name}</b><br />{v.plate} · {v.ownership}{Number(v.maintenance) ? <b className="text-danger-text"> · Di bengkel</b> : null}</td>
                 <td>{v.color || "-"} / {v.year || "-"}</td>
                 <td>{v.chassis || "-"}<br />{v.engine_no || "-"}</td>
                 <td>{v.stnk_name || "-"}<br />{v.stnk_expiry || "-"}</td>
                 <td className={v.tax_due && v.tax_due <= soon ? "text-danger-text font-bold" : ""}>{v.tax_due || "-"}</td>
-                <td><button type="button" onClick={() => { setForm(Object.fromEntries(Object.keys(EMPTY).map((k) => [k, v[k] ?? ""]))); setIsNew(false); }} className="underline cursor-pointer">Ubah</button></td>
+                <td><button type="button" onClick={() => { setForm(Object.fromEntries(Object.keys(EMPTY).map((k) => [k, v[k] ?? ""]))); setForm((f) => ({ ...f, maintenance: Boolean(Number(v.maintenance)) })); setIsNew(false); }} className="underline cursor-pointer">Ubah</button></td>
               </tr>
             ))}
           </tbody>

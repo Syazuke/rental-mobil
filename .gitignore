@@ -44,3 +44,5 @@ docs/
 *.zip
 
 .firecrawl/
+
+lokal.sql

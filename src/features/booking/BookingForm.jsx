@@ -31,6 +31,7 @@ import { DEFAULT_PICKUP_LOCATION } from "@/lib/utils/constants";
 import { DEFAULT_SERVICE_PACKAGE, SERVICES } from "@/lib/data/services";
 import { useRental } from "@/context/RentalContext";
 import BookingSuccess from "@/features/booking/BookingSuccess";
+import UnitSelect from "@/features/booking/UnitSelect";
 import MorphingButton from "@/components/shared/MorphingButton";
 import {
   MORPH_MIN_LOADING_MS,
@@ -95,7 +96,6 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
   );
   const [startTime, setStartTime] = useState("08:00");
   const [endTime, setEndTime] = useState("08:00");
-  const [addon, setAddon] = useState("none");
   const [notes, setNotes] = useState(prefill.notes || "");
   const [address, setAddress] = useState("");
   const [error, setError] = useState("");
@@ -177,9 +177,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
     durationUnit: kind,
     durationValue: duration > 0 ? duration : 1,
     durationDays: isHourly ? undefined : billedDayCount || undefined,
-    addon,
   });
-  const driverIncluded = selectedUnit?.service_type === "Dengan Supir";
 
   function handleUnitChange(nextRaw) {
     const nextUnit = normalizeDurationUnit(nextRaw);
@@ -409,7 +407,7 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
       pickup_location: pickupLocation.trim(),
       return_location: prefill.returnLoc || pickupLocation.trim(),
       service_package: servicePackage,
-      service_addon: addon,
+      service_addon: "none",
       notes: notes.trim(),
     };
 
@@ -492,17 +490,15 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
         <label className="text-xs font-semibold text-ink-secondary mb-1 block">
           Pilih Unit Kendaraan *
         </label>
-        <select
+        <UnitSelect
+          units={activeUnits}
           value={unitId}
-          onChange={(e) => setUnitId(e.target.value)}
-          className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:ring-2 focus:ring-brand/40 focus:outline-none"
-        >
-          {activeUnits.map((u) => (
-            <option key={u.unit_id} value={u.unit_id}>
-              {u.unit_name} ({priceLabel(unitPriceFor(u, kind), unitLabel)})
-            </option>
-          ))}
-        </select>
+          onChange={setUnitId}
+          getOptionLabel={(u) =>
+            `${u.unit_name} (${priceLabel(unitPriceFor(u, kind), unitLabel)})`
+          }
+          ariaLabel="Pilih Unit Kendaraan"
+        />
       </div>
 
       <div>
@@ -633,43 +629,15 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
         .
       </p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label className="text-xs font-semibold text-ink-secondary mb-1 block">
-            Lokasi Pengambilan
-          </label>
-          <input
-            value={pickupLocation}
-            onChange={(e) => setPickupLocation(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:ring-2 focus:ring-brand/40 focus:outline-none"
-          />
-        </div>
-        <div>
-          <label className="text-xs font-semibold text-ink-secondary mb-1 block">
-            Layanan Tambahan
-          </label>
-          <select
-            value={addon}
-            onChange={(e) => setAddon(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:ring-2 focus:ring-brand/40 focus:outline-none"
-          >
-            <option value="none">Tanpa Tambahan</option>
-            <option value="delivery">
-              {Number(business.delivery_fee) > 0
-                ? `Antar-Jemput Unit (+${formatTarif(business.delivery_fee)})`
-                : "Antar-Jemput Unit (Hubungi kami)"}
-            </option>
-            <option value="driver">
-              {driverIncluded
-                ? "Dengan Supir (Termasuk paket unit)"
-                : isHourly
-                  ? "Dengan Supir (Tarif dikonfirmasi admin)"
-                  : Number(business.driver_fee) > 0
-                    ? `Dengan Supir (+${formatTarif(business.driver_fee)} / hari)`
-                    : "Dengan Supir (Hubungi kami)"}
-            </option>
-          </select>
-        </div>
+      <div>
+        <label className="text-xs font-semibold text-ink-secondary mb-1 block">
+          Lokasi Pengambilan
+        </label>
+        <input
+          value={pickupLocation}
+          onChange={(e) => setPickupLocation(e.target.value)}
+          className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:ring-2 focus:ring-brand/40 focus:outline-none"
+        />
       </div>
 
       <div>
@@ -709,22 +677,6 @@ export default function BookingForm({ defaultUnitId, prefill = {}, onDone }) {
               </span>
               <span className="font-semibold">{formatTarif(pricing.rentalFee)}</span>
             </div>
-            {pricing.deliverySelected && (
-              <div className="flex justify-between text-xs text-ink-secondary mb-1.5">
-                <span>Antar-jemput unit</span>
-                <span className="font-semibold">{formatTarif(pricing.deliveryFee)}</span>
-              </div>
-            )}
-            {addon === "driver" && (
-              <div className="flex justify-between text-xs text-ink-secondary mb-1.5">
-                <span>
-                  Supir {pricing.driverIncluded ? "(termasuk paket)" : isHourly ? "(dikonfirmasi admin)" : `(${pricing.driverDays} hari)`}
-                </span>
-                <span className="font-semibold">
-                  {pricing.driverIncluded ? "Termasuk" : formatTarif(pricing.driverFee)}
-                </span>
-              </div>
-            )}
             <div className="flex justify-between pt-2 border-t border-brand/25">
               <span className="text-sm font-bold text-ink">
                 Estimasi Total

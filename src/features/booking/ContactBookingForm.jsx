@@ -11,6 +11,7 @@ import {
 } from "@/lib/utils/format";
 import { DEFAULT_PICKUP_LOCATION } from "@/lib/utils/constants";
 import MorphingButton from "@/components/shared/MorphingButton";
+import UnitSelect from "@/features/booking/UnitSelect";
 import { MORPH_QUICK_MS, prefersReducedMotion, wait } from "@/lib/utils/motion";
 
 export default function ContactBookingForm({ units = [] }) {
@@ -51,22 +52,14 @@ export default function ContactBookingForm({ units = [] }) {
 
   return (
     <form onSubmit={handleQuick} className="space-y-3.5">
-      <select
-        aria-label="Pilih unit kendaraan"
+      <UnitSelect
+        units={activeUnits}
         value={unitId}
-        onChange={(e) => setUnitId(e.target.value)}
-        className="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white text-sm focus:outline-none"
-      >
-        {activeUnits.map((u) => (
-          <option
-            key={u.unit_id}
-            value={u.unit_id}
-            className="bg-zinc-900 text-zinc-100"
-          >
-            {u.unit_name} — {priceLabel(u.price)}
-          </option>
-        ))}
-      </select>
+        onChange={setUnitId}
+        getOptionLabel={(u) => `${u.unit_name} — ${priceLabel(u.price)}`}
+        tone="dark"
+        ariaLabel="Pilih unit kendaraan"
+      />
       <input
         aria-label="Lokasi pengambilan"
         value={pickup}

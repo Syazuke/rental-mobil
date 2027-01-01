@@ -11,6 +11,7 @@ import {
 } from "@/lib/utils/format";
 import { SHORT_PICKUP_LOCATION } from "@/lib/utils/constants";
 import MorphingButton from "@/components/shared/MorphingButton";
+import UnitSelect from "@/features/booking/UnitSelect";
 import { MORPH_QUICK_MS, prefersReducedMotion, wait } from "@/lib/utils/motion";
 
 export default function HeroBookingForm({ units = [] }) {
@@ -63,24 +64,15 @@ export default function HeroBookingForm({ units = [] }) {
           <label htmlFor="hero-unit" className="text-xs font-medium text-ink-muted mb-1 block">
             Pilih unit kendaraan
           </label>
-          <select
+          <UnitSelect
             id="hero-unit"
+            units={activeUnits}
             value={heroUnit}
-            onChange={(e) => setHeroUnit(e.target.value)}
-            required
-            aria-required="true"
-            aria-describedby={!heroUnit ? "hero-unit-hint" : undefined}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
-          >
-            <option value="" disabled>
-              Pilih unit
-            </option>
-            {activeUnits.map((u) => (
-              <option key={u.unit_id} value={u.unit_id}>
-                {u.unit_name} — {priceLabel(u.price)}
-              </option>
-            ))}
-          </select>
+            onChange={setHeroUnit}
+            getOptionLabel={(u) => `${u.unit_name} — ${priceLabel(u.price)}`}
+            placeholder="Pilih unit"
+            ariaDescribedBy={!heroUnit ? "hero-unit-hint" : undefined}
+          />
           {!heroUnit && (
             <p id="hero-unit-hint" className="mt-1.5 text-[11px] font-medium text-ink-muted">
               Pilih unit terlebih dahulu untuk melanjutkan.

@@ -19,16 +19,11 @@ npm install
 
 Buka XAMPP Control Panel, lalu klik **Start** pada **Apache** dan **MySQL**.
 
-### 3. Buat database
+### 3. Buat database kosong
 
-1. Buka `http://localhost/phpmyadmin`. Jika Apache memakai port lain, sertakan port tersebut, misalnya `http://localhost:8080/phpmyadmin`.
-2. Klik **New**, isi nama `rental_mobil`, pilih collation `utf8mb4_general_ci`, lalu klik **Create**.
-3. Pilih database `rental_mobil`, buka tab **Import**, lalu impor `database/schema.sql`.
-4. Ulangi **Import** untuk `database/seed.sql` (data awal unit, kategori, dan info usaha).
+Buka `http://localhost/phpmyadmin`, klik **New**, isi nama `rental_mobil`, pilih collation `utf8mb4_general_ci`, lalu klik **Create**. Tidak perlu impor file apa pun.
 
-5. Impor berurutan: `finance.sql`, `migrasi-gabungan.sql`, lalu `kendaraan-dari-papan.sql`. Database lama juga perlu `migrasi-aset.sql` (sekali saja). Database `schema.sql` terbaru sudah memuat isi `migrasi-v4.sql`, jadi file itu hanya untuk database lama.
-
-### 4. Buat file `.env.local`
+### 4. Buat `.env.local`, lalu isi database
 
 Buat file `.env.local` di folder utama proyek:
 
@@ -43,7 +38,14 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 NEXT_PUBLIC_WHATSAPP_NUMBER=6281234567890
 ```
 
-Sesuaikan `DB_PORT` dan `DB_PASSWORD` dengan pengaturan MySQL Anda.
+Sesuaikan `DB_PORT` dan `DB_PASSWORD` dengan pengaturan MySQL Anda, lalu jalankan:
+
+```bat
+npm run db:migrate
+npm run db:seed
+```
+
+`db:migrate` aman diulang setiap kali ada pembaruan. `db:seed` hanya untuk database baru. Penjelasan ada di `database/README.md`.
 
 ### 5. Akun owner dan admin
 
@@ -99,6 +101,6 @@ npm run dev
 | `ECONNREFUSED` | MySQL belum di-Start, atau `DB_PORT` salah |
 | `Access denied for user` | `DB_USER` atau `DB_PASSWORD` salah |
 | `Unknown database` | Database `rental_mobil` belum dibuat |
-| `Table ... doesn't exist` | `schema.sql` belum diimpor |
+| `Table ... doesn't exist` | `npm run db:migrate` belum dijalankan |
 | `Gagal memuat data dari server` | Periksa pesan error di terminal `npm run dev` |
 | `Terlalu banyak percobaan` | Tunggu 15 menit, atau kosongkan tabel `login_attempts` |

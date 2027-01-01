@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const sql = readFileSync("database/migrasi-gabungan.sql", "utf8");
+const sql = readFileSync("database/legacy/migrasi-gabungan.sql", "utf8");
 
 test("migrasi gabungan tidak menghapus data", () => {
   assert.equal(/\b(DROP|TRUNCATE|DELETE)\b/i.test(sql), false);

@@ -7,6 +7,7 @@ import { mapUnitRow, toPublicUnit } from "@/lib/domain/units";
 import { parseBusinessData } from "@/lib/domain/business";
 import { mapAreaPageRow } from "@/lib/domain/areaPages";
 import { mapTestimonialRow } from "@/lib/domain/testimonials";
+import { maskNik } from "@/lib/domain/privacy";
 
 export const dynamic = "force-dynamic";
 
@@ -80,6 +81,7 @@ export const GET = handle(async () => {
     bookings: bookings.map(({ id, created_at, nik, address, address_ktp, ...b }) => ({
       ...b,
       ...payment(b),
+      nik_masked: maskNik(nik),
       vehicle_repaired: Boolean(b.vehicle_repaired),
       history: JSON.parse(b.history || "[]"),
     })),

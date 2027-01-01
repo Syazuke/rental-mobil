@@ -31,6 +31,119 @@ export function getStatusLabel(status) {
   return STATUS_LABELS[status] ?? status ?? "-";
 }
 
+// Satu-satunya sumber aturan warna status.
+// netral : menunggu / dikonfirmasi / berjalan
+// sukses : selesai / lunas / unit aman
+// bahaya : telat / selesai tapi belum lunas / rusak belum diperbaiki
+// redup  : batal / ditolak
+export const STATUS_TONES = {
+  neutral: {
+    className: "bg-surface text-ink border-line-strong",
+  },
+  success: {
+    className: "bg-success-soft text-success-text border-success-border",
+  },
+  danger: {
+    className: "bg-danger-soft text-danger-text border-danger-border",
+  },
+  muted: {
+    className: "bg-elevated text-ink-muted border-line",
+  },
+};
+
+const STATUS_TONE_MAP = {
+  // netral
+  pending: "neutral",
+  confirmed: "neutral",
+  picked_up: "neutral",
+  pickedup: "neutral",
+  diambil: "neutral",
+  booked: "neutral",
+  dibooking: "neutral",
+  rekanan: "neutral",
+  unpaid: "neutral",
+  "belum bayar": "neutral",
+  dp: "neutral",
+  // sukses
+  completed: "success",
+  returned: "success",
+  dikembalikan: "success",
+  selesai: "success",
+  paid: "success",
+  lunas: "success",
+  "sudah bayar": "success",
+  active: "success",
+  available: "success",
+  tersedia: "success",
+  aman: "success",
+  "sudah diperbaiki": "success",
+  repaired: "success",
+  // bahaya
+  overdue: "danger",
+  "belum dikembalikan": "danger",
+  terlambat: "danger",
+  late: "danger",
+  maintenance: "danger",
+  perawatan: "danger",
+  rusak: "danger",
+  "belum diperbaiki": "danger",
+  unrepaired: "danger",
+  // redup
+  rejected: "muted",
+  cancelled: "muted",
+  dibatalkan: "muted",
+  batal: "muted",
+  inactive: "muted",
+  nonaktif: "muted",
+  "uang ditahan": "muted",
+};
+
+const COMPLETED_STATUSES = new Set([
+  "completed",
+  "returned",
+  "dikembalikan",
+  "selesai",
+]);
+
+const UNPAID_PAYMENT_STATUSES = new Set([
+  "unpaid",
+  "belum bayar",
+  "belum lunas",
+  "dp",
+]);
+
+function normalizeStatus(value) {
+  return String(value ?? "").trim().toLowerCase();
+}
+
+export function isPaymentUnpaid(paymentStatus) {
+  return UNPAID_PAYMENT_STATUSES.has(normalizeStatus(paymentStatus));
+}
+
+export function getStatusTone(status, options = {}) {
+  const { paymentStatus, unpaid } = options;
+  const key = normalizeStatus(status);
+  if (
+    COMPLETED_STATUSES.has(key) &&
+    (unpaid === true || isPaymentUnpaid(paymentStatus))
+  ) {
+    return "danger";
+  }
+  return STATUS_TONE_MAP[key] ?? "neutral";
+}
+
+export function getStatusToneClass(tone) {
+  return (STATUS_TONES[tone] ?? STATUS_TONES.neutral).className;
+}
+
+export function getStatusBadgeClass(status, options = {}) {
+  return getStatusToneClass(getStatusTone(status, options));
+}
+
+export function getRepairTone(repaired) {
+  return repaired ? "success" : "danger";
+}
+
 export const BOOKING_STATUS_GROUPS = [
   { label: "Menunggu Konfirmasi", statuses: ["Pending"], color: CHART_COLORS.gold },
   { label: "Dikonfirmasi", statuses: ["Confirmed"], color: CHART_COLORS.teal },

@@ -38,7 +38,7 @@ function Ranking({ title, note, rows, owner }) {
           <div key={r.key}>
             <div className="flex flex-wrap justify-between gap-x-3 text-sm">
               <span className="font-semibold text-ink">{r.name}</span>
-              <span className="text-ink-muted whitespace-nowrap">{r.count} sewa{owner && <> &bull; <b className="text-brand">{formatRupiah(r.revenue)}</b></>}</span>
+              <span className="text-ink-muted whitespace-nowrap">{r.count} sewa{owner && <> &bull; <b className="text-brand-text">{formatRupiah(r.revenue)}</b></>}</span>
             </div>
             <div className="h-2 rounded-full bg-elevated mt-1.5">
               <div className="h-2 rounded-full bg-brand" style={{ width: `${(value(r) / max) * 100}%` }} />

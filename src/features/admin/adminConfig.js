@@ -30,7 +30,7 @@ export const ADMIN_NAV_ITEMS = [
   { id: "evaluation", report: true, icon: BarChart3, label: "Evaluasi Kendaraan", shortLabel: "Evaluasi Kendaraan" },
   { id: "payroll", ownerOnly: true, icon: Banknote, label: "Penggajian", shortLabel: "Gaji" },
   { group: "Website", id: "areas", icon: MapPinned, label: "Halaman Area", shortLabel: "Area" },
-  { id: "testimonials", icon: Camera, label: "Dokumentasi Pelanggan", shortLabel: "Dokumentasi" },
+  { group: "Website", id: "testimonials", icon: Camera, label: "Dokumentasi Pelanggan", shortLabel: "Dokumentasi" },
   { id: "content", icon: Settings, label: "Konten Bisnis", shortLabel: "Konten" },
 ];
 
@@ -58,45 +58,29 @@ export const PRESET_IMAGES = [
 
 export const CHART_TOOLTIP = {
   contentStyle: {
-    backgroundColor: "#1a1a1f",
-    border: "1px solid rgba(242,186,5,0.4)",
+    backgroundColor: "var(--theme-elevated)",
+    border: "1px solid var(--theme-line-strong)",
     borderRadius: 12,
-    color: "#f5f2e9",
+    color: "var(--theme-ink)",
   },
-  labelStyle: { color: "#e2d8ba" },
-  itemStyle: { color: "#f5f2e9" },
+  labelStyle: { color: "var(--theme-ink-secondary)" },
+  itemStyle: { color: "var(--theme-ink)" },
 };
-export const CHART_TICK = { fontSize: 11, fill: "#c2b285" };
-export const CHART_GRID = "rgba(242,186,5,0.14)";
-export const CHART_LEGEND = { fontSize: 11, color: "#e2d8ba" };
+export const CHART_TICK = { fontSize: 12, fill: "var(--theme-ink-muted)" };
+export const CHART_GRID = "var(--theme-line-subtle)";
+export const CHART_LEGEND = { fontSize: 12, color: "var(--theme-ink-secondary)" };
 
-export function getChartTheme(theme) {
-  if (theme === "light") {
-    return {
-      tooltip: {
-        contentStyle: {
-          backgroundColor: "#ffffff",
-          border: "1px solid rgba(11,11,13,0.18)",
-          borderRadius: 12,
-          color: "#0b0b0d",
-        },
-        labelStyle: { color: "#1e1e22" },
-        itemStyle: { color: "#0b0b0d" },
-      },
-      tick: { fontSize: 11, fill: "#45454d" },
-      grid: "rgba(11,11,13,0.1)",
-      legend: { fontSize: 11, color: "#1e1e22" },
-      primary: "#f2ba05",
-      secondary: "#111114",
-    };
-  }
+// Semua warna grafik mengikuti token tema agar kontras di terang dan gelap.
+export function getChartTheme() {
   return {
     tooltip: CHART_TOOLTIP,
     tick: CHART_TICK,
     grid: CHART_GRID,
     legend: CHART_LEGEND,
-    primary: "#f2ba05",
-    secondary: "#14b8a6",
+    primary: "var(--theme-brand)",
+    secondary: "var(--theme-accent)",
+    revenue: "var(--theme-chart-revenue)",
+    expense: "var(--theme-chart-expense)",
   };
 }
 

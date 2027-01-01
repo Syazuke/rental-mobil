@@ -46,7 +46,7 @@ export default function MobileNav({ items, tab, onSelectTab, alertCount, onLogou
           <button key={id} type="button" onClick={() => choose(id)} aria-current={tab === id ? "page" : undefined} className={cell(tab === id && !open)}>
             <Icon className="w-5 h-5" />
             <span className="max-w-full truncate">{shortLabel}</span>
-            {id === "bookings" && alertCount > 0 && <span className="absolute top-1 left-1/2 ml-2 min-w-4 px-1 rounded-full bg-red-500 text-white text-xs font-bold">{alertCount}</span>}
+            {id === "bookings" && alertCount > 0 && <span className="absolute top-1 left-1/2 ml-2 min-w-4 px-1 rounded-full bg-danger-solid text-white text-xs font-bold">{alertCount}</span>}
           </button>
         ))}
         <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className={cell(open || rest.some((item) => item.id === tab))}>

@@ -7,7 +7,7 @@ import { useRental } from "@/context/RentalContext";
 import { garageWarning } from "@/lib/domain/garage";
 import { lateFee, lateFeeText } from "@/lib/domain/lateFee";
 import { formatLate, formatRupiah, getOverdueDays, isPartnerBooking } from "@/lib/utils/format";
-import { BOOKING_STATUS_GROUPS } from "@/lib/domain/status";
+import { BOOKING_STATUS_GROUPS, getStatusBadgeClass } from "@/lib/domain/status";
 import { isRunning, rowColor, durationLabel } from "@/lib/domain/rental";
 import StatusBadge from "@/components/ui/StatusBadge";
 import NamaNik from "@/features/admin/components/NamaNik";
@@ -15,11 +15,9 @@ import NamaNik from "@/features/admin/components/NamaNik";
 function RepairBadge({ repaired }) {
   return (
     <span
-      className={`px-2 py-0.5 rounded-full text-xs font-bold border ${
-        repaired
-          ? "bg-accent-soft text-accent-text border-accent/30"
-          : "bg-brand-soft text-brand-text border-brand/35"
-      }`}
+      className={`px-2 py-0.5 rounded-full text-xs font-bold border ${getStatusBadgeClass(
+        repaired ? "sudah diperbaiki" : "belum diperbaiki",
+      )}`}
     >
       {repaired ? "Sudah Diperbaiki" : "Belum Diperbaiki"}
     </span>
@@ -68,7 +66,7 @@ export default function BookingsTab({
             className={`px-4 py-2 rounded-full text-sm font-semibold transition cursor-pointer ${
               bookingFilter === filter
                 ? filter === "Belum Dikembalikan"
-                  ? "bg-red-600 text-white"
+                  ? "bg-danger-solid text-white"
                   : "bg-brand text-brand-fg"
                 : filter === "Belum Dikembalikan"
                 ? "bg-danger-soft text-danger-text border border-danger-border hover:opacity-90"
@@ -89,8 +87,8 @@ export default function BookingsTab({
               const u = units.find((x) => x.unit_id === b.unit_id);
               const lateDays = getOverdueDays(b, now);
               return (
-                <tr key={b.booking_id} className={`hover:bg-hover ${lateDays > 0 ? "bg-red-500/20" : rowColor(b)}`}>
-                  <td data-label="Kode" className="px-5 py-3.5 font-bold text-sm text-brand">{b.booking_id}</td>
+                <tr key={b.booking_id} className={`hover:bg-hover ${lateDays > 0 ? "bg-danger-soft" : rowColor(b)}`}>
+                  <td data-label="Kode" className="px-5 py-3.5 font-bold text-sm text-brand-text">{b.booking_id}</td>
                   <td data-label="Penyewa" className="px-5 py-3.5">
                     <NamaNik nama={b.customer_name} nik={b.nik_masked} phone={b.phone_number} />
                   </td>
@@ -102,7 +100,7 @@ export default function BookingsTab({
                       {garageWarning(bookings, b, u) && <span title={garageWarning(bookings, b, u)} className="px-2 py-0.5 rounded-full text-xs font-bold border border-danger-border bg-danger-soft text-danger-text">Tidak ada di garasi</span>}
                     </div>
                     <div className="text-xs text-ink-muted">{b.start_date} {b.start_time} s/d {b.end_date} {b.end_time} ({durationLabel(b)})</div>
-                    {isRunning(b) && <div className="text-sm text-sky-400">{b.plate_number} {b.driver_name && `• Sopir: ${b.driver_name}`}</div>}
+                    {isRunning(b) && <div className="text-sm text-info-text">{b.plate_number} {b.driver_name && `• Sopir: ${b.driver_name}`}</div>}
                     </div>
                   </td>
                   <td data-label="Biaya" className="px-5 py-3.5 font-semibold text-ink">{formatRupiah(b.estimated_price)}</td>

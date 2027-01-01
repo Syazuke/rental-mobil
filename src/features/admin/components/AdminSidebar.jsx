@@ -115,7 +115,7 @@ export default function AdminSidebar({
                     )}
                     {overdueCount > 0 && (
                       <span
-                        className="px-1.5 py-0.5 lg:px-1 lg:py-0 lg:min-w-[16px] lg:h-[16px] lg:flex lg:items-center lg:justify-center text-xs lg:text-xs rounded-full bg-red-500 text-white font-bold"
+                        className="px-1.5 py-0.5 lg:px-1 lg:py-0 lg:min-w-[16px] lg:h-[16px] lg:flex lg:items-center lg:justify-center text-xs lg:text-xs rounded-full bg-danger-solid text-white font-bold"
                         title="Booking terlambat"
                       >
                         {overdueCount}

@@ -27,7 +27,7 @@ function Chart({ title, data, series }) {
           <CartesianGrid stroke={chart.grid} vertical={false} />
           <XAxis dataKey="label" tick={chart.tick} />
           <YAxis tick={chart.tick} tickFormatter={short} />
-          <Tooltip {...chart.tooltip} formatter={(v) => formatRupiah(v)} labelFormatter={result} cursor={{ fill: "rgba(128,128,128,0.12)" }} />
+          <Tooltip {...chart.tooltip} formatter={(v) => formatRupiah(v)} labelFormatter={result} cursor={{ fill: "var(--theme-hover)" }} />
           <Legend wrapperStyle={chart.legend} />
           {series.map(([key, color]) => <Bar key={key} dataKey={key} fill={color} />)}
         </BarChart>
@@ -38,6 +38,8 @@ function Chart({ title, data, series }) {
 
 export default function FinanceCharts({ rows, month }) {
   const [mode, setMode] = useState("Harian");
+  const { theme } = useTheme();
+  const chart = getChartTheme(theme);
   const periods = periodsOf(rows, month);
   return (
     <div className="space-y-3">
@@ -46,7 +48,7 @@ export default function FinanceCharts({ rows, month }) {
           <button key={key} onClick={() => setMode(key)} className={`px-4 py-2 rounded-full text-sm font-semibold ${mode === key ? "bg-brand text-brand-fg" : "border border-line"}`}>{key}</button>
         ))}
       </div>
-      <Chart title={`Keuangan ${mode}`} data={recap(rows, periods[mode])} series={[["Uang Masuk", "#34d399"], ["Uang Keluar", "#f87171"]]} />
+      <Chart title={`Keuangan ${mode}`} data={recap(rows, periods[mode])} series={[["Uang Masuk", chart.revenue], ["Uang Keluar", chart.expense]]} />
     </div>
   );
 }

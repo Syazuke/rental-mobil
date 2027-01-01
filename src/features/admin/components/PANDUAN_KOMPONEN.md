@@ -94,3 +94,21 @@ Badge status unit/armada:
 ```
 
 Jangan menulis warna status langsung dengan kelas seperti `bg-emerald-500` atau `text-red-400`; gunakan `StatusBadge` atau fungsi di atas. Jangan mengubah `BookingDetailModal.jsx`, `WalkInForm.jsx`, dan form sewa lain.
+
+## Warna teks dan kontras (Tahap 3)
+
+Semua teks minimal kontras 4,5:1 di mode terang dan gelap. Pakai token tema, bukan palet Tailwind langsung:
+
+| Kebutuhan | Kelas token |
+| --- | --- |
+| Kode booking, pendapatan, tautan emas | `text-brand-text` (bukan `text-brand`) |
+| Plat nomor / sopir / informasi berjalan | `text-info-text`, latar `bg-info-soft`, garis `border-info-border` |
+| Tombol aksi solid biru | `bg-info-solid text-white` |
+| Tombol bahaya / aksi telat | `bg-danger-solid text-white hover:bg-danger-solid-hover` |
+| Peringatan bentrok / telat | `bg-danger-soft text-danger-text border-danger-border` |
+| Selesai / lunas / aman | `bg-success-soft text-success-text border-success-border` |
+| Grafik pendapatan & beban | `bg-success-solid` / `bg-danger-solid` atau `var(--theme-chart-revenue)` / `var(--theme-chart-expense)` |
+
+`globals.css` hanya memuat override terbatas `.admin-shell` untuk kelas warna lama di file yang belum boleh disentuh (mis. `BookingDetailModal.jsx`). Jangan menambah kelas palet Tailwind baru di tampilan admin.
+
+Catatan yang belum diperbaiki (sesuai batas file): tombol **"Konfirmasi — Unit Sendiri"** di `BookingDetailModal.jsx` memakai `bg-accent text-black`. Di mode terang `--theme-accent` bernilai gelap (`#111114`) sehingga teks hitam di atasnya tidak mencapai kontras 4,5:1. Perbaikan ditunda sampai pemilik file tersebut mengizinkan perubahan (ganti `text-black` menjadi `text-accent-fg`).

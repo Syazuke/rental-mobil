@@ -77,7 +77,7 @@ export default function FinanceSummary({ bookings, children }) {
         <ColumnChart
           title="Pendapatan dan beban 6 bulan"
           items={months.map((m) => ({ ...m, label: new Date(`${m.month}-01T00:00:00`).toLocaleDateString("id-ID", { month: "short", year: "2-digit" }) }))}
-          series={[{ key: "revenue", label: "Pendapatan", tone: "bg-emerald-500" }, { key: "expense", label: "Beban", tone: "bg-red-500" }]}
+          series={[{ key: "revenue", label: "Pendapatan", tone: "bg-success-solid" }, { key: "expense", label: "Beban", tone: "bg-danger-solid" }]}
           format={formatRupiah}
         />
         <div className="space-y-2">

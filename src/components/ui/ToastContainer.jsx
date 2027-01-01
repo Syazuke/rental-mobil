@@ -1,5 +1,5 @@
 const TOAST_STYLES = {
-  error: "bg-red-600 text-white",
+  error: "bg-danger-solid text-white",
   warning: "bg-brand text-brand-fg",
   info: "bg-elevated text-ink border border-line",
   success: "bg-accent text-accent-fg",

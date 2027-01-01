@@ -5,12 +5,12 @@ import { buildBoard } from "@/lib/domain/armada";
 import { Card, FIELD, PageHeader, Stat } from "../components/ui";
 
 const STATES = {
-  booked: ["B", "Dibooking", "bg-violet-500/30"],
-  pending: ["?", "Menunggu", "bg-yellow-500/30"],
-  running: ["J", "Jalan", "bg-sky-500/40"],
-  done: ["S", "Selesai", "bg-emerald-500/30"],
-  late: ["T", "Terlambat", "bg-red-500/50"],
-  conflict: ["!", "Bentrok", "bg-red-600 text-white"],
+  booked: ["B", "Dibooking", "bg-elevated text-ink border border-line"],
+  pending: ["?", "Menunggu", "bg-surface text-ink border border-line-strong"],
+  running: ["J", "Jalan", "bg-info-soft text-info-text"],
+  done: ["S", "Selesai", "bg-success-soft text-success-text"],
+  late: ["T", "Terlambat", "bg-danger-soft text-danger-text"],
+  conflict: ["!", "Bentrok", "bg-danger-solid text-white"],
 };
 
 export default function ArmadaBoard({ units, bookings, now, onOpenDetail }) {

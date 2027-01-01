@@ -208,7 +208,7 @@ export function TestimonialStatusBadge({ active }) {
     <span
       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
         active
-          ? "bg-green-500/10 text-green-700 border-green-500/30"
+          ? "bg-success-soft text-success-text border-success-border"
           : "bg-elevated text-ink-muted border-line"
       }`}
     >

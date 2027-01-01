@@ -8,10 +8,10 @@ export function lateHours(b, now = new Date()) {
 
 export function rowColor(b) {
   if (["Rejected", "Cancelled"].includes(b.booking_status)) return "opacity-50";
-  if (b.booking_status === "Pending") return "bg-yellow-500/10";
-  if (b.booking_status === "Completed") return b.payment_status === "Lunas" ? "bg-emerald-500/10" : "bg-red-500/10";
-  if (isRunning(b)) return "bg-sky-500/10";
-  return b.payment_status === "Belum Bayar" ? "bg-orange-500/10" : "bg-violet-500/10";
+  if (b.booking_status === "Pending") return "bg-elevated";
+  if (b.booking_status === "Completed") return b.payment_status === "Lunas" ? "bg-success-soft" : "bg-danger-soft";
+  if (isRunning(b)) return "bg-info-soft";
+  return b.payment_status === "Belum Bayar" ? "bg-elevated" : "bg-surface";
 }
 
 export function durationLabel(b) {

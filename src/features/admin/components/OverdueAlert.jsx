@@ -61,7 +61,7 @@ export default function OverdueAlert({ overdueBookings, units, business, now, on
                     <>
                       <WaButton href={waLink(b.phone_number, toCustomer)} icon={MessageCircle} label="WA Pelanggan" missing="No. pelanggan kosong" className="bg-accent-soft text-accent-text border border-accent/30" />
                       <WaButton href={waLink(business.owner_wa, toOwner)} icon={UserRound} label="Lapor Owner" missing="Isi no. Owner di Konten Bisnis" className="border border-line text-ink" />
-                      <button onClick={() => (confirming === b.booking_id ? onMarkReturned(b.booking_id, "Completed") : setConfirming(b.booking_id))} onBlur={() => setConfirming(null)} className={`${BUTTON} bg-red-600 text-white hover:bg-red-700 cursor-pointer`}>
+                      <button onClick={() => (confirming === b.booking_id ? onMarkReturned(b.booking_id, "Completed") : setConfirming(b.booking_id))} onBlur={() => setConfirming(null)} className={`${BUTTON} bg-danger-solid text-white hover:bg-danger-solid-hover cursor-pointer`}>
                         <CheckCircle2 className="w-3.5 h-3.5" /> {confirming === b.booking_id ? "Klik lagi untuk yakin" : "Tandai Dikembalikan"}
                       </button>
                     </>

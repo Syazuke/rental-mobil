@@ -113,6 +113,8 @@ export const POST = handle(async (request) => {
     if (err instanceof HttpError) return null;
     throw err;
   });
+  // Asal pelanggan hanya dikirim form walk-in admin. Formulir publik tetap "Website" walau browser sedang login admin.
+  const walkIn = Boolean(staff) && body.source !== undefined;
   if (staff && body.manual_price !== undefined && !(Number.isInteger(body.manual_price) && body.manual_price > 0 && body.manual_price <= 1000000000)) throw new HttpError(400, "Harga kesepakatan tidak valid.");
   if (!staff && start < new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" })) throw new HttpError(400, "Tanggal sewa sudah lewat.");
 
@@ -167,8 +169,8 @@ export const POST = handle(async (request) => {
     });
     const booking = {
       customer_name: name,
-      source: staff ? text(body.source, 20) || "Datang langsung" : "Website",
-      source_detail: staff ? text(body.source_detail, 100) : "",
+      source: walkIn ? text(body.source, 20) || "Datang langsung" : "Website",
+      source_detail: walkIn ? text(body.source_detail, 100) : "",
       phone_number: phone,
       address: text(body.address, 255),
       unit_id: unit.unit_id,
@@ -198,7 +200,7 @@ export const POST = handle(async (request) => {
       ],
     };
 
-    if (staff && booking.source !== "Website" && !booking.source_detail) throw new HttpError(400, "Isi asal pelanggan: dari siapa atau dari mana.");
+    if (walkIn && booking.source !== "Website" && !booking.source_detail) throw new HttpError(400, "Isi asal pelanggan: dari siapa atau dari mana.");
 
     const keys = Object.keys(booking);
     const [result] = await conn.execute(

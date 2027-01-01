@@ -158,9 +158,6 @@ export default async function HomePage() {
                   </div>
                 )}
                 <div className="p-5 flex flex-col flex-1">
-                  <p className="text-xs font-semibold text-brand-text mb-2">
-                    {page.service_label || "Sewa Mobil & Motor"}
-                  </p>
                   <h3 className="text-lg font-bold text-ink leading-tight mb-2">
                     {page.title}
                   </h3>

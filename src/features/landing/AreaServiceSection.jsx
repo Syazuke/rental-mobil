@@ -196,10 +196,6 @@ export default function AreaServiceSection({ areaPages = [] }) {
                 Tanya ketersediaan
               </button>
             </form>
-
-            <p className="mt-4 px-2 text-center text-xs leading-relaxed text-white/80 sm:text-sm">
-              Ketersediaan dan harga dikonfirmasi oleh admin.
-            </p>
           </div>
         </div>
       </div>

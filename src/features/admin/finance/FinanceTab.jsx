@@ -9,6 +9,7 @@ import dynamic from "next/dynamic";
 const BookReport = dynamic(() => import("./BookReport"));
 import { Card, Field, FIELD, BUTTON, PageHeader, Stat, Table } from "../components/ui";
 import { api } from "@/lib/utils/api";
+import SheetButton from "./SheetButton";
 const downloadFinanceReport = async (data) => (await import("@/lib/domain/financeExport")).downloadFinanceReport(data);
 import { depositHeld } from "@/lib/domain/guards";
 import { formatRupiah, getOverdueBookings } from "@/lib/utils/format";
@@ -112,6 +113,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
           </label>
         )}
         {canExport && <button onClick={() => exportFinance({ ...more, role, rows, bookings, month, units, businessName: business.business_name }, showToast)} className={BUTTON}>Export Excel</button>}
+        {canExport && <SheetButton />}
       </PageHeader>
       {section === "finance" && (
         <>

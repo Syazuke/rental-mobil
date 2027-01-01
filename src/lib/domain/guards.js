@@ -1,3 +1,6 @@
+import { fitsFleet, toSlot } from "./capacity.js";
+import { isPartnerHistory } from "./partner.js";
+
 // Aturan pengaman uang. Fungsi murni supaya bisa diuji tanpa database.
 const active = (rows) => rows.filter((r) => !r.cancel_reason);
 const sum = (rows, categories) => active(rows).filter((r) => categories.includes(r.category)).reduce((n, r) => n + Number(r.amount), 0);
@@ -33,15 +36,11 @@ export function rentalHours({ oldHours, billed, priceChanged }) {
 // Sama dengan aturan server: bentrok bila semua kendaraan model ini terpakai pada jam tersebut.
 export function findFleetConflict(bookings, booking, unit) {
   const now = new Date().toLocaleString("sv-SE", { timeZone: "Asia/Jakarta" }).slice(0, 16);
-  const start = `${booking.start_date} ${booking.start_time || "00:00"}`;
-  const end = `${booking.end_date} ${booking.end_time || "23:59"}`;
-  const others = bookings.filter((b) => {
-    if (b.booking_id === booking.booking_id || b.unit_id !== booking.unit_id) return false;
-    if (b.booking_status !== "Confirmed" || (b.history || []).some((h) => h.partner || h.unit_source === "partner")) return false;
-    let until = `${b.end_date} ${b.end_time || "23:59"}`;
-    if (b.picked_up_at && until < now) until = now;
-    return `${b.start_date} ${b.start_time || "00:00"}` < end && start < until;
-  });
-  const capacity = Math.max(1, (unit?.vehicles || []).filter((v) => v.ownership !== "Rekanan").length);
-  return others.length >= capacity ? others[0] : null;
+  const others = bookings
+    .filter((b) => b.booking_id !== booking.booking_id && b.unit_id === booking.unit_id && b.booking_status === "Confirmed" && !isPartnerHistory(b.history || []))
+    .map((b) => ({ ...toSlot(b, now), booking: b }));
+  const plates = (unit?.vehicles || []).filter((v) => v.ownership !== "Rekanan").map((v) => v.plate);
+  const target = toSlot(booking, now);
+  if (fitsFleet(target, others, plates)) return null;
+  return others.find((o) => o.start < target.end && target.start < o.end)?.booking || null;
 }

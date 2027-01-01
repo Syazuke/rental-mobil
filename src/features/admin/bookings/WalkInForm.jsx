@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRental } from "@/context/RentalContext";
 import { garageStatus } from "@/lib/domain/garage";
+import { findFleetConflict } from "@/lib/domain/guards";
 import { api } from "@/lib/utils/api";
 import { addDaysISO, addMonthsISO, addYearsISO, billedDays, calcHours, calendarMonthsBetween, calendarYearsBetween, formatTarif, nowDateTimeLocal } from "@/lib/utils/format";
 import { computeBookingPrice, durationPeriod, MIN_RENTAL_HOURS, normalizeDurationUnit } from "@/lib/domain/pricing";
@@ -45,6 +46,8 @@ export default function WalkInForm({ onSaved }) {
 
   const garage = unit ? garageStatus(bookings, { unit_id: form.unit_id, start_date: form.start_date, start_time: form.start_time, end_date: form.end_date, end_time: form.end_time }, unit).warning : "";
 
+  const full = unit && findFleetConflict(bookings, { unit_id: form.unit_id, start_date: form.start_date, start_time: form.start_time, end_date: form.end_date, end_time: form.end_time }, unit);
+
   const manual = form.service !== "Lepas Kunci" && form.service !== "Dengan Sopir";
   const needsPrice = manual || !pricing.total;
 
@@ -68,7 +71,8 @@ export default function WalkInForm({ onSaved }) {
     if (isHourly && durationValue < MIN_RENTAL_HOURS) return showToast(`Durasi sewa minimal ${MIN_RENTAL_HOURS} jam.`, "error");
     if (kind === "month" && packageUnits < 1) return showToast("Pilih tanggal kembali minimal 1 bulan penuh.", "error");
     if (kind === "year" && packageUnits < 1) return showToast("Pilih tanggal kembali minimal 1 tahun penuh.", "error");
-    if (garage && !window.confirm(`${garage}\nTetap simpan dan konfirmasi memakai unit sendiri?`)) return;
+    if (full && !window.confirm("Semua mobil sendiri terpakai di jadwal ini.\nSimpan dan konfirmasi memakai unit rekanan?")) return;
+    if (!full && garage && !window.confirm(`${garage}\nTetap simpan dan konfirmasi memakai unit sendiri?`)) return;
     setSaving(true);
     let id;
     const body = {
@@ -90,7 +94,7 @@ export default function WalkInForm({ onSaved }) {
         throw err;
       });
       id = booking.booking_id;
-      await api(`/api/bookings/${id}`, "PATCH", { status: "Confirmed" });
+      await api(`/api/bookings/${id}`, "PATCH", { status: "Confirmed", unit_source: full ? "partner" : "own" });
       const paid = Number(form.paid);
       if (paid > 0) {
         await api("/api/admin/finance", "POST", { trx_date: today(), category: booking.estimated_price > 0 && paid >= booking.estimated_price ? "Pelunasan" : "DP", booking_id: id, method: form.method, amount: paid, description: "Bayar di tempat" });

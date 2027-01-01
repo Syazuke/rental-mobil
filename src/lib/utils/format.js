@@ -1,4 +1,5 @@
 import { findFleetConflict } from "@/lib/domain/guards";
+import { isPartnerHistory } from "@/lib/domain/partner";
 import { getServiceLabel } from "@/lib/data/services";
 import {
   formatTarif,
@@ -290,7 +291,7 @@ export function getOverdueBookings(bookings, now = new Date()) {
 }
 
 export function isPartnerBooking(booking) {
-  return (booking.history || []).some((h) => h.partner);
+  return isPartnerHistory(booking.history || []);
 }
 
 export function findSimilarUnits(units, bookings, booking) {

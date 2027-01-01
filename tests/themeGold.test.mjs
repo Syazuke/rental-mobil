@@ -85,6 +85,6 @@ test("logo dan nama website memakai identitas baru", () => {
   const script = read("scripts/tambah-katalog.mjs");
   assert.equal(script.includes("logo-arshakarentcar.jpeg"), false);
   assert.match(script, /logo-arshaka-putra-pratama\.jpeg/);
-  const seed = read("database/seed.sql");
+  const seed = read("database/seeds/01_data_awal.sql");
   assert.match(seed, /CV\. ARSHAKA PUTRA PRATAMA FAMILY/);
 });

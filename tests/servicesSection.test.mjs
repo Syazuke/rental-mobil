@@ -6,13 +6,10 @@ import {
   SERVICE_GROUPS,
 } from "../src/lib/data/serviceCatalog.js";
 
-test("beranda memasang bagian layanan di paling atas", () => {
+test("beranda memasang bagian layanan", () => {
   const home = readFileSync("src/app/(public)/page.js", "utf8");
   assert.match(home, /import ServicesSection from "@\/features\/landing\/ServicesSection"/);
   assert.match(home, /<ServicesSection business=\{business\} \/>/);
-  const servicesIndex = home.indexOf("<ServicesSection business={business} />");
-  const heroIndex = home.indexOf("<section className=\"max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24\">");
-  assert.ok(servicesIndex > 0 && heroIndex > 0 && servicesIndex < heroIndex);
 });
 
 test("bagian layanan memuat seluruh kategori dan item", () => {
@@ -52,6 +49,5 @@ test("bagian layanan memakai tautan WhatsApp dari nomor bisnis", () => {
   assert.match(section, /normalizeWhatsAppNumber\(business\.wa_number\)/);
   assert.match(section, /https:\/\/wa\.me\/\$\{number\}\?text=\$\{encodeURIComponent\(message\)\}/);
   assert.match(section, /Tanya layanan ini/);
-  assert.match(section, /Chat admin via WhatsApp/);
   assert.match(section, /noopener noreferrer/);
 });

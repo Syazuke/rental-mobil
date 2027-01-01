@@ -43,7 +43,6 @@ export default function AdminDashboardPage() {
     changeBookingUnit,
     setVehicleRepaired,
     saveUnit,
-    toggleUnitActive,
     addCategory,
     updateBusiness,
     saveAreaPage,
@@ -215,7 +214,6 @@ export default function AdminDashboardPage() {
               getCategoryName={getCategoryName}
               onAddUnit={role === "owner" ? () => openUnitModal() : undefined}
               onEditUnit={openUnitModal}
-              onToggleUnitActive={toggleUnitActive}
             />
           )}
 

@@ -1,6 +1,7 @@
 import XLSX from "xlsx-js-style";
 import { billing, cashSign, EXPENSES, OLD_DP, payTotal, periodsOf, INCOME as INC, REFUNDS as REF, OTHER_IN, OTHER_OUT as OOUT } from "./finance.js";
 import { renterCells } from "./renterExport.js";
+import { addTripSheets } from "./tripSheets.js";
 
 const OIN = OTHER_IN.filter((c) => c !== "Saldo Awal");
 const MONEY = "#,##0;(#,##0);-";
@@ -158,7 +159,13 @@ export function buildFinanceWorkbook({ role, rows: allRows, bookings, month, bus
   return wb;
 }
 
-export const downloadFinanceReport = (data) => XLSX.writeFile(buildFinanceWorkbook(data), `${data.role === "owner" ? "Keuangan" : "Transaksi_Pesanan"}_${data.month}.xlsx`);
+export async function downloadFinanceReport(data) {
+  const res = await fetch(`/api/admin/trips?month=${data.month}`, { cache: "no-store" });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || "Gagal mengambil data laporan mobil.");
+  const wb = addTripSheets(buildFinanceWorkbook(data), { ...body, month: data.month, businessName: data.businessName });
+  XLSX.writeFile(wb, `${data.role === "owner" ? "Keuangan" : "Transaksi_Pesanan"}_${data.month}.xlsx`);
+}
 
 // Laporan booking: lembar Pesanan yang sama persis. Lembar Transaksi ikut karena dirujuk rumusnya.
 export function downloadOrderReport(data) {

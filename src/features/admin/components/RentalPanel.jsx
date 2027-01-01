@@ -7,11 +7,25 @@ import RenterHistory from "@/features/admin/bookings/RenterHistory";
 import { handoverChecks } from "@/lib/domain/handover";
 import { downloadInvoice } from "@/lib/domain/invoice";
 import { isRunning, lateHours } from "@/lib/domain/rental";
+import { lateFee, lateFeeText } from "@/lib/domain/lateFee";
 import { normalizeDurationUnit } from "@/lib/domain/pricing";
 import { addDaysISO, addHoursDateTime, addMonthsISO, addYearsISO, formatLate, formatRupiah } from "@/lib/utils/format";
 
 const INPUT = "w-full mt-1 px-3 py-2.5 rounded-lg bg-elevated border border-line text-ink text-sm";
 const SOURCES = ["Website", "Datang langsung", "Langganan", "Pegawai", "Rekanan"];
+
+// Isian yang belum disimpan, per booking. Tetap ada walau detail ditutup; hilang bila halaman dimuat ulang.
+const drafts = new Map();
+const detailUrl = (id) => `/api/bookings/${encodeURIComponent(id)}/detail`;
+
+// Dipanggil sebelum status diubah, supaya isian admin tidak terbuang.
+export async function saveDraft(booking) {
+  const edits = drafts.get(booking.booking_id);
+  if (!edits) return false;
+  await api(detailUrl(booking.booking_id), "PATCH", { ...edits, version: booking.history?.length });
+  drafts.delete(booking.booking_id);
+  return true;
+}
 
 function Section({ title, children }) {
   return (
@@ -22,11 +36,10 @@ function Section({ title, children }) {
   );
 }
 
-export default function RentalPanel({ booking, unitName, business, vehicles = [], now }) {
+export default function RentalPanel({ booking, unitName, business, vehicles = [], unit, now }) {
   const { reload, showToast } = useRental();
-  const [form, setForm] = useState(booking);
-  const [dirty, setDirty] = useState(false);
-  const [priceEdited, setPriceEdited] = useState(false);
+  // Hanya kolom yang diubah admin; sisanya selalu mengikuti data terbaru.
+  const [edits, setEdits] = useState(() => drafts.get(booking.booking_id) ?? {});
   const [owner, setOwner] = useState(false);
   const [busy, setBusy] = useState(false);
   const [personal, setPersonal] = useState(null);
@@ -34,8 +47,9 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
   // null = belum dipilih admin, ikuti data tersimpan.
   const [sameChoice, setSameChoice] = useState(null);
   const full = { ...booking, ...personal };
-  const snapshot = JSON.stringify(full);
-  const url = `/api/bookings/${encodeURIComponent(booking.booking_id)}/detail`;
+  const form = { ...full, ...edits };
+  const dirty = Object.keys(edits).length > 0;
+  const url = detailUrl(booking.booking_id);
 
   useEffect(() => {
     api(url).then(setPersonal).catch((err) => showToast(err.message, "error"));
@@ -44,9 +58,6 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
   useEffect(() => {
     api("/api/auth/me").then((me) => setOwner(me.role === "owner")).catch((e) => showToast(e.message, "error"));
   }, []);
-  useEffect(() => {
-    if (!dirty) setForm(JSON.parse(snapshot));
-  }, [snapshot, dirty]);
 
   if (["Rejected", "Cancelled"].includes(booking.booking_status)) return null;
 
@@ -55,6 +66,7 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
   const running = isRunning(booking);
   const done = booking.booking_status === "Completed";
   const late = lateHours(booking, now);
+  const penalty = lateFee(booking, unit, now);
   const locked = done && !owner;
   const needsDriver = booking.service_addon === "driver";
   const sameAddress = sameChoice ?? Boolean(form.address && form.address === form.address_ktp);
@@ -72,8 +84,11 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
 
   const set = (key, value) => {
     const copyToKtp = key === "address" && sameAddress;
-    setForm((f) => ({ ...f, [key]: value, ...(copyToKtp && { address_ktp: value }) }));
-    setDirty(true);
+    setEdits((current) => {
+      const next = { ...current, [key]: value, ...(copyToKtp && { address_ktp: value }) };
+      drafts.set(booking.booking_id, next);
+      return next;
+    });
     // Data yang diubah harus diverifikasi ulang.
     if (key === "nik" || key === "address_ktp" || copyToKtp) setChecks((c) => ({ ...c, nik_ktp: false }));
     if (key === "address") setChecks((c) => ({ ...c, alamat: false }));
@@ -117,15 +132,14 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
 
   async function save(start = false) {
     setBusy(true);
-    const { estimated_price, ...body } = form;
     const payLater = start && !(booking.paid > 0);
     if (payLater && !window.confirm("Belum ada pembayaran tercatat.\nTekan OK untuk tetap memulai sewa dengan BAYAR DI AKHIR.")) return setBusy(false);
     try {
-      await api(url, "PATCH", { ...body, version: form.history?.length, ...(priceEdited && { estimated_price }), start, ...(start && { checks, pay_later: payLater }) });
+      await api(url, "PATCH", { ...edits, version: booking.history?.length, start, ...(start && { checks, pay_later: payLater }) });
       setPersonal(await api(url));
       await reload();
-      setDirty(false);
-      setPriceEdited(false);
+      drafts.delete(booking.booking_id);
+      setEdits({});
       if (start) setChecks({});
       showToast(start ? "Sewa sedang berjalan." : "Data sewa disimpan.");
     } catch (err) {
@@ -148,9 +162,9 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
 
   return (
     <div className="p-4 rounded-2xl border border-line space-y-5 text-xs text-ink-muted">
-      {late > 0 && (
+      {(late > 0 || penalty.hours > 0) && (
         <div className="text-danger-text font-semibold">
-          Terlambat {formatLate(booking, now)}: {late >= 6 ? "kena denda (nominal ditentukan owner)" : "belum kena denda"}
+          Terlambat {formatLate(booking, now)}: {penalty.hours ? lateFeeText(penalty) : "masih dalam toleransi 1 jam"}
         </div>
       )}
 
@@ -202,7 +216,7 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
         {owner ? (
           <label>
             Total biaya (Rp)
-            <input type="number" value={form.estimated_price ?? ""} onChange={(e) => { set("estimated_price", e.target.value); setPriceEdited(true); }} className={INPUT} />
+            <input type="number" value={form.estimated_price ?? ""} onChange={(e) => set("estimated_price", e.target.value)} className={INPUT} />
           </label>
         ) : (
           <div>Total biaya (terkunci)<div className="text-lg font-extrabold text-ink">{formatRupiah(booking.estimated_price)}</div>Perpanjangan dihitung otomatis setelah disimpan.</div>

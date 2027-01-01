@@ -1,3 +1,4 @@
+import { bookingHours, toDays } from "./unitReport.js";
 import { isPartnerHistory } from "./partner.js";
 import { buildStatements, COA } from "./akuntansi.js";
 import { buildBoard, plateKey } from "./armada.js";
@@ -42,13 +43,15 @@ export function usageAhead({ vehicles, bookings, now, days = 7 }) {
 export function popularUnits({ units, bookings, today, days = 30 }) {
   const from = shift(today, -days);
   const total = {};
+  const hours = {};
   for (const b of bookings) {
     if (!["Confirmed", "Completed"].includes(b.booking_status) || b.start_date < from || b.start_date > today) continue;
     total[b.unit_id] = (total[b.unit_id] || 0) + 1;
+    hours[b.unit_id] = (hours[b.unit_id] || 0) + bookingHours(b);
   }
   // Semua unit aktif ikut tampil, termasuk yang belum pernah disewa.
   const ids = new Set([...units.filter((u) => u.active).map((u) => u.unit_id), ...Object.keys(total)]);
   return [...ids]
-    .map((id) => ({ label: units.find((u) => u.unit_id === id)?.unit_name || id, value: total[id] || 0 }))
-    .sort((a, b) => b.value - a.value || a.label.localeCompare(b.label));
+    .map((id) => ({ label: units.find((u) => u.unit_id === id)?.unit_name || id, value: total[id] || 0, days: toDays(hours[id] || 0) }))
+    .sort((a, b) => b.days - a.days || b.value - a.value || a.label.localeCompare(b.label));
 }

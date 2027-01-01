@@ -9,14 +9,14 @@ import { Card, Stat } from "../components/ui";
 import { BarList, ColumnChart } from "./Charts";
 
 // Ringkasan untuk owner: uang di atas, `children` (operasional) di tengah, grafik di bawah.
-export default function FinanceSummary({ bookings, children }) {
+export default function FinanceSummary({ bookings, children, refreshToken }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     api("/api/admin/finance").then((next) => { setData(next); setError(""); }).catch((e) => setError(e.message));
-  }, [bookings, attempt]);
+  }, [bookings, attempt, refreshToken]);
 
   // Bagian operasional tetap tampil walau keuangan masih dimuat atau gagal.
   if (!data) {

@@ -87,7 +87,7 @@ export default function AdminDashboardPage() {
       .catch(() => router.replace("/admin/login"));
   }, [router]);
 
-  const now = useAdminClock({ bookings, tab, reload, router });
+  const { now, refreshToken } = useAdminClock({ bookings, tab, reload, router });
   const stats = useMemo(() => getBookingStats(bookings, units, now), [bookings, units, now]);
   const filteredBookings = filterBookingsByStatus(bookings, bookingFilter, stats.overdueBookings);
 
@@ -201,6 +201,7 @@ export default function AdminDashboardPage() {
               units={units}
               bookings={bookings}
               stats={stats}
+              refreshToken={refreshToken}
               onAddUnit={role === "owner" ? () => openUnitModal() : undefined}
               onGoToBookings={() => setTab("bookings")}
               onOpenBookingDetail={setDetailBookingId}
@@ -281,6 +282,7 @@ export default function AdminDashboardPage() {
               role={role}
               title={ADMIN_NAV_ITEMS.find((item) => item.id === tab).label}
               bookings={bookings}
+              refreshToken={refreshToken}
               showToast={showToast}
             />
           )}

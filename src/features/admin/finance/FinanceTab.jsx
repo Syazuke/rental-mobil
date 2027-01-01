@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import FinanceCharts from "./FinanceCharts";
 import { useRental } from "@/context/RentalContext";
 import FinanceExtras from "./FinanceExtras";
@@ -29,7 +29,7 @@ async function exportFinance(data, showToast) {
 }
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
 
-export default function FinanceTab({ section, role, title, bookings, showToast }) {
+export default function FinanceTab({ section, role, title, bookings, showToast, refreshToken = 0 }) {
   const [rows, setRows] = useState([]);
   const [month, setMonth] = useState(today().slice(0, 7));
   const [form, setForm] = useState({ trx_date: today(), category: "DP", booking_id: "", method: "Transfer", amount: "", description: "", plate: "" });
@@ -38,8 +38,12 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
   const [action, setAction] = useState(null);
   const { reload, business, units } = useRental();
 
-  const load = useCallback(() => api(URL).then((d) => { setRows(d.rows); setMore(d); }).catch((e) => showToast(e.message, "error")), [showToast]);
+  const load = useCallback((silent = false) => api(URL).then((d) => { setRows(d.rows); setMore(d); }).catch((e) => { if (!silent) showToast(e.message, "error"); }), [showToast]);
+  const loadRef = useRef(load);
+  loadRef.current = load;
   useEffect(() => { load(); }, []);
+  // Refresh otomatis hanya memperbarui data; isian form, modal, dan pilihan bulan tetap.
+  useEffect(() => { if (refreshToken > 0) loadRef.current(true); }, [refreshToken]);
 
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 

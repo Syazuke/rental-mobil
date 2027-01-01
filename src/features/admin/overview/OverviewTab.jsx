@@ -18,6 +18,7 @@ export default function OverviewTab({
   bookings,
   stats,
   partnerCars,
+  refreshToken,
   onAddUnit,
   onGoToBookings,
   onOpenBookingDetail,
@@ -118,7 +119,7 @@ export default function OverviewTab({
         </div>
       </section>
 
-      {owner && <FinanceSummary bookings={bookings} />}
+      {owner && <FinanceSummary bookings={bookings} refreshToken={refreshToken} />}
 
       <div className="space-y-2">
         <ColumnChart

@@ -5,6 +5,7 @@ import { FileSpreadsheet, Search } from "lucide-react";
 import WalkInButton from "./WalkInButton";
 import { useRental } from "@/context/RentalContext";
 import { garageWarning } from "@/lib/domain/garage";
+import { lateFee, lateFeeText } from "@/lib/domain/lateFee";
 import { formatLate, formatRupiah, getOverdueDays, isPartnerBooking } from "@/lib/utils/format";
 import { BOOKING_STATUS_GROUPS } from "@/lib/domain/status";
 import { isRunning, rowColor, durationLabel } from "@/lib/domain/rental";
@@ -112,6 +113,7 @@ export default function BookingsTab({
                       <StatusBadge status={b.booking_status} label={isRunning(b) ? "Sedang Berjalan" : undefined} />
                       <span className="text-[10px] text-ink-secondary">{b.payment_status}{b.due > 0 && ` · sisa ${formatRupiah(b.due)}`}</span>
                       {lateDays > 0 && <StatusBadge status="overdue" label={b.picked_up_at ? `Belum Dikembalikan (${formatLate(b, now)})` : "Jadwal lewat, belum diserahkan"} />}
+                      {lateFee(b, u, now).hours > 0 && <span className="text-[10px] font-bold text-danger-text">{lateFeeText(lateFee(b, u, now))}</span>}
                       {b.booking_status === "Completed" && <RepairBadge repaired={b.vehicle_repaired} />}
                     </div>
                   </td>

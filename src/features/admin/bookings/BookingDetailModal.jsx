@@ -8,7 +8,9 @@ import { buildCustomerWhatsAppUrl, findSimilarUnits, formatLate, formatTarif, ge
 import { getStatusLabel } from "@/lib/domain/status";
 import { getServiceLabel } from "@/lib/data/services";
 import { findFleetConflict } from "@/lib/domain/guards";
-import RentalPanel from "../components/RentalPanel";
+import RentalPanel, { saveDraft } from "../components/RentalPanel";
+import { lateFee, lateFeeText } from "@/lib/domain/lateFee";
+import { useRental } from "@/context/RentalContext";
 import PaymentBox from "./PaymentBox";
 import Corrections from "./Corrections";
 import StatusBadge from "@/components/ui/StatusBadge";
@@ -28,6 +30,16 @@ export default function BookingDetailModal({
   onChangeUnit,
 }) {
   const [showOffers, setShowOffers] = useState(false);
+  const { reload, showToast } = useRental();
+  async function keepDraft() {
+    try {
+      if (await saveDraft(booking)) await reload();
+      return true;
+    } catch (err) {
+      showToast(`Data belum tersimpan, status tidak diubah. ${err.message}`, "error");
+      return false;
+    }
+  }
   const overdueDays = getOverdueDays(booking, now);
   const isPartner = isPartnerBooking(booking);
   const unitName = unit ? unit.unit_name : booking.unit_id;
@@ -49,6 +61,7 @@ export default function BookingDetailModal({
   async function confirmWithSource(source) {
     if (source === "own" && garage && !window.confirm(`${garage}\nTetap konfirmasi memakai unit sendiri?`)) return;
     if (source === "partner" && !window.confirm(`Konfirmasi booking ${booking.booking_id} memakai unit rekanan?`)) return;
+    if (!(await keepDraft())) return;
     if ((await onUpdateStatus(booking.booking_id, "Confirmed", { unit_source: source })).ok) onClose();
   }
 
@@ -160,7 +173,7 @@ export default function BookingDetailModal({
             </div>
           </div>
           <PaymentBox key={`pay-${booking.booking_id}`} booking={booking} />
-          <RentalPanel key={booking.booking_id} booking={booking} unitName={unit?.unit_name || booking.unit_id} business={business} vehicles={unit?.vehicles} now={now} />
+          <RentalPanel key={booking.booking_id} booking={booking} unitName={unit?.unit_name || booking.unit_id} business={business} vehicles={unit?.vehicles} unit={unit} now={now} />
           <div className="flex flex-wrap gap-2">
             {isPending && !conflict && (
               <>
@@ -169,7 +182,7 @@ export default function BookingDetailModal({
               </>
             )}
             {booking.booking_status === "Confirmed" && (
-              <button onClick={() => window.confirm(`Kendaraan ${booking.customer_name} sudah kembali?${booking.due > 0 ? `\nSisa tagihan Rp ${Number(booking.due).toLocaleString("id-ID")} BELUM dibayar.` : ""}`) && onUpdateStatus(booking.booking_id, "Completed")} className="flex-1 py-2 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg text-xs font-semibold cursor-pointer">Dikembalikan</button>
+              <button onClick={async () => window.confirm(`Kendaraan ${booking.customer_name} sudah kembali?${booking.due > 0 ? `\nSisa tagihan Rp ${Number(booking.due).toLocaleString("id-ID")} BELUM dibayar.` : ""}${lateFee(booking, unit).hours ? `\n${lateFeeText(lateFee(booking, unit))}. Catat di menu Tagihan.` : ""}`) && (await keepDraft()) && onUpdateStatus(booking.booking_id, "Completed")} className="flex-1 py-2 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg text-xs font-semibold cursor-pointer">Dikembalikan</button>
             )}
             {isPending && (
               <button onClick={() => { const reason = window.prompt("Alasan tolak:"); if (reason?.trim()) { onUpdateStatus(booking.booking_id, "Rejected", { reason }); onClose(); } }} className="flex-1 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">Tolak</button>
@@ -217,7 +230,7 @@ export default function BookingDetailModal({
             </div>
           )}
           <a
-            href={buildCustomerWhatsAppUrl(business.business_name, booking, unitName)}
+            href={buildCustomerWhatsAppUrl(business.business_name, booking, unitName, unit, now)}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full py-2.5 rounded-xl bg-accent-soft text-accent-text border border-accent/30 text-xs font-bold flex items-center justify-center gap-2"

@@ -73,10 +73,10 @@ export default function OverviewTab({ owner, units, bookings, stats, onAddUnit, 
       {owner ? <FinanceSummary bookings={bookings}>{operations}</FinanceSummary> : operations}
       <div className="space-y-2">
         <ColumnChart
-          title="5 armada paling laris, 30 hari terakhir"
-          items={popular.filter((u) => u.value).slice(0, 5)}
-          series={[{ key: "value", label: "Jumlah sewa", tone: "bg-brand" }]}
-          format={(n) => `${n} kali`}
+          title="5 armada paling lama disewa, 30 hari terakhir"
+          items={popular.filter((u) => u.value).slice(0, 5).map((u) => ({ label: `${u.label} (${u.value}x)`, value: u.days }))}
+          series={[{ key: "value", label: "Lama sewa (hari)", tone: "bg-brand" }]}
+          format={(n) => `${n} hari`}
           short={String}
         />
         {idle.length > 0 && (

@@ -1,3 +1,4 @@
+import { lateFee, lateFeeText } from "../domain/lateFee.js";
 import { findFleetConflict } from "@/lib/domain/guards";
 import { isPartnerHistory } from "@/lib/domain/partner";
 import { getServiceLabel } from "@/lib/data/services";
@@ -236,13 +237,16 @@ export function buildWhatsAppUrl(waNumber, businessName, booking, unitName) {
   return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
-export function buildCustomerWhatsAppUrl(businessName, booking, unitName) {
+export function buildCustomerWhatsAppUrl(businessName, booking, unitName, unit, now = new Date()) {
   let number = String(booking.phone_number || "").replace(/[^0-9]/g, "");
   if (number.startsWith("0")) number = "62" + number.slice(1);
   else if (number.startsWith("8")) number = "62" + number;
 
-  const overdue = getOverdueDays(booking) > 0;
-  const message = overdue
+  const overdue = getOverdueDays(booking, now) > 0;
+  const penalty = lateFee(booking, unit, now);
+  const message = penalty.hours
+    ? `Halo ${booking.customer_name}, kami dari ${businessName}. Sewa ${unitName} (kode booking ${booking.booking_id}) jatuh tempo pada ${booking.end_date} ${booking.end_time || ""} WIB dan sudah terlambat ${formatLate(booking, now)}. ${lateFeeText(penalty)} (toleransi 1 jam, lalu 10% tarif harian per jam). Denda bertambah selama unit belum kembali. Mohon segera kembalikan unit. Terima kasih.`
+    : overdue
     ? `Halo ${booking.customer_name}, kami dari ${businessName}. Masa sewa ${unitName} (kode booking ${booking.booking_id}) sudah jatuh tempo pada ${booking.end_date}. Mohon konfirmasi pengembalian unit. Terima kasih.`
     : `Halo ${booking.customer_name}, kami dari ${businessName}. Kami ingin mengonfirmasi pemesanan ${unitName} (kode booking ${booking.booking_id}) tanggal ${booking.start_date} s/d ${booking.end_date}. Terima kasih.`;
 

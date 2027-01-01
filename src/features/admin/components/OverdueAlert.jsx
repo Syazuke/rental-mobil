@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { formatLate } from "@/lib/utils/format";
+import { lateFee, lateFeeText } from "@/lib/domain/lateFee";
 import { BellRing, CheckCircle2, ChevronDown, MessageCircle, UserRound } from "lucide-react";
 
 const waLink = (number, message) => {
@@ -37,16 +38,18 @@ export default function OverdueAlert({ overdueBookings, units, business, now, on
         <div className="mt-3 space-y-2 lg:max-h-72 lg:overflow-y-auto">
           {overdueBookings.map(({ booking: b }) => {
             const late = formatLate(b, now);
-            const unit = units.find((x) => x.unit_id === b.unit_id)?.unit_name || b.unit_id;
+            const found = units.find((x) => x.unit_id === b.unit_id);
+            const unit = found?.unit_name || b.unit_id;
+            const penalty = lateFeeText(lateFee(b, found, now));
             const car = b.plate_number ? `${unit} (${b.plate_number})` : unit;
             const due = `${b.end_date} ${b.end_time || ""}`.trim();
-            const toCustomer = `Halo ${b.customer_name}, kami dari ${business.business_name}. Sewa ${car} dengan kode ${b.booking_id} sudah jatuh tempo pada ${due} (terlambat ${late}). Mohon segera kembalikan unit atau hubungi kami untuk perpanjangan.`;
-            const toOwner = `Laporan keterlambatan\n\nKode: ${b.booking_id}\nPelanggan: ${b.customer_name}\nNo. WA: ${b.phone_number}\nUnit: ${car}\nJatuh tempo: ${due}\nTerlambat: ${late}`;
+            const toCustomer = `Halo ${b.customer_name}, kami dari ${business.business_name}. Sewa ${car} dengan kode ${b.booking_id} sudah jatuh tempo pada ${due} (terlambat ${late}).${penalty ? ` ${penalty}.` : ""} Mohon segera kembalikan unit atau hubungi kami untuk perpanjangan.`;
+            const toOwner = `Laporan keterlambatan\n\nKode: ${b.booking_id}\nPelanggan: ${b.customer_name}\nNo. WA: ${b.phone_number}\nUnit: ${car}\nJatuh tempo: ${due}\nTerlambat: ${late}${penalty ? `\n${penalty}` : ""}`;
             return (
               <div key={b.booking_id} className="bg-surface rounded-xl border border-danger-border px-3 py-2.5 flex flex-col lg:flex-row lg:items-center gap-2">
                 <div className="flex-1 min-w-0">
                   <div className="text-sm text-ink">
-                    <span className="font-bold">{b.customer_name}</span> <span className="text-danger-text font-semibold">&bull; {!b.picked_up_at ? "serah terima belum dicatat: kendaraan jalan atau batal?" : late === "0 menit" ? "baru jatuh tempo" : `terlambat ${late}`}</span>
+                    <span className="font-bold">{b.customer_name}</span> <span className="text-danger-text font-semibold">&bull; {!b.picked_up_at ? "serah terima belum dicatat: kendaraan jalan atau batal?" : late === "0 menit" ? "baru jatuh tempo" : `terlambat ${late}`}{penalty && ` • ${penalty}`}</span>
                   </div>
                   <div className="text-xs text-ink-muted mt-0.5 break-words">{car} &bull; {b.booking_id} &bull; Jatuh tempo {due} &bull; {b.phone_number}</div>
                 </div>

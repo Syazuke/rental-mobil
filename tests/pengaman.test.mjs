@@ -62,7 +62,7 @@ test("Pelunasan yang kurang dari sisa ditolak", async () => {
 test("perpanjangan tanpa plat tidak boleh menabrak booking lain", async () => {
   setup();
   const execute = globalThis.db.execute;
-  globalThis.db.execute = async (sql, p) => (sql.startsWith("SELECT booking_id, history") && sql.includes("unit_id = ?") ? [[{ booking_id: "B", history: "[]" }]] : execute(sql, p));
+  globalThis.db.execute = async (sql, p) => (sql.startsWith("SELECT booking_id, history") && sql.includes("unit_id = ?") ? [[{ booking_id: "B", history: "[]", start_date: "2027-03-05", start_time: "08:00", end_date: "2027-03-07", end_time: "08:00" }]] : execute(sql, p));
   assert.equal((await call(detail.PATCH, admin, sewa({ end_date: "2027-03-06" }))).status, 409);
 });
 test("denda pada booking batal ditolak", async () => {

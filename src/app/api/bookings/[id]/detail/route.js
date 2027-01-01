@@ -11,11 +11,12 @@ import {
   isValidDateStr,
 } from "@/lib/utils/format";
 
-import { normalizeDurationUnit } from "@/lib/domain/pricing";
 import { rentalDays, rentalHours } from "@/lib/domain/guards";
 import { handoverChecks } from "@/lib/domain/handover";
 import { assertCapacity, findVehicle, overlapping } from "@/lib/server/fleet";
 import { assertBookingOpen } from "@/lib/server/period";
+import { assertHonorUnpaid } from "@/lib/server/honor";
+import { MIN_RENTAL_HOURS, normalizeDurationUnit } from "@/lib/domain/pricing";
 import { renterHistory } from "@/lib/server/renterHistory";
 import { nowWib, paidOf } from "@/lib/server/schedule";
 
@@ -41,22 +42,25 @@ export const PATCH = handle(async (request, { params }) => {
     await conn.execute("SELECT unit_id FROM units WHERE unit_id = ? FOR UPDATE", [found.unit_id]);
     const [[b]] = await conn.execute("SELECT * FROM bookings WHERE booking_id = ? FOR UPDATE", [id]);
     if (["Rejected", "Cancelled"].includes(b.booking_status)) throw new HttpError(409, "Booking sudah dibatalkan.");
+    if (body.version !== undefined && body.version !== JSON.parse(b.history || "[]").length) {
+      throw new HttpError(409, "Data sudah diubah orang lain. Tutup detail ini, buka lagi, lalu ulangi perubahan.");
+    }
 
     const next = {
-      start_time: text(body.start_time, 5),
-      end_time: text(body.end_time, 5),
-      end_date: text(body.end_date, 10),
-      package_hours: Number(body.package_hours) === 12 ? 12 : 24,
-      nik: text(body.nik, 20),
-      address: text(body.address, 255),
+      start_time: text(body.start_time ?? b.start_time, 5),
+      end_time: text(body.end_time ?? b.end_time, 5),
+      end_date: text(body.end_date ?? b.end_date, 10),
+      package_hours: Number(body.package_hours ?? b.package_hours) === 12 ? 12 : 24,
+      nik: text(body.nik ?? b.nik, 20),
+      address: text(body.address ?? b.address, 255),
       address_ktp: text(body.address_ktp ?? b.address_ktp, 255),
-      plate_number: text(body.plate_number, 15).toUpperCase(),
-      driver_name: text(body.driver_name, 100),
+      plate_number: text(body.plate_number ?? b.plate_number, 15).toUpperCase(),
+      driver_name: text(body.driver_name ?? b.driver_name, 100),
       estimated_price: Number((body.estimated_price === "" ? null : body.estimated_price) ?? b.estimated_price),
-      source: text(body.source, 20),
-      source_detail: text(body.source_detail, 100),
+      source: text(body.source ?? b.source, 20),
+      source_detail: text(body.source_detail ?? b.source_detail, 100),
       // Setelah selesai, catatan kerusakan hanya diubah lewat Cek unit.
-      damage_note: b.booking_status === "Completed" ? b.damage_note : text(body.damage_note, 500),
+      damage_note: b.booking_status === "Completed" ? b.damage_note : text(body.damage_note ?? b.damage_note, 500),
       customer_name: text(body.customer_name ?? b.customer_name, 100),
       phone_number: text(body.phone_number ?? b.phone_number, 20),
       start_date: text(body.start_date ?? b.start_date, 10),
@@ -77,6 +81,7 @@ export const PATCH = handle(async (request, { params }) => {
 
     if (b.booking_status === "Completed" && ["driver_name", "start_date", "start_time", "end_date", "end_time"].some((k) => next[k] !== (b[k] || ""))) {
       ownerOnly(admin, "mengubah sopir atau waktu sewa yang sudah selesai");
+      await assertHonorUnpaid(conn, id);
     }
 
     const partner = isPartnerBooking({ history: JSON.parse(b.history || "[]") });
@@ -134,7 +139,10 @@ export const PATCH = handle(async (request, { params }) => {
     if (next.start_date !== b.start_date && b.picked_up_at) ownerOnly(admin, "mengubah tanggal mulai sewa yang sudah berjalan");
     const start = `${next.start_date} ${next.start_time}`;
     const rescheduled = start !== `${b.start_date} ${b.start_time}` || newEnd !== oldEnd;
-    if (priceChanged || next.plate_number !== (b.plate_number || "") || rescheduled) await assertBookingOpen(conn, b);
+    const oldElapsedHours = calcHours(`${b.start_date}T${b.start_time}`, `${b.end_date}T${b.end_time}`);
+    if (rescheduled && elapsedHours < MIN_RENTAL_HOURS && elapsedHours < oldElapsedHours) ownerOnly(admin, `menyewakan kurang dari ${MIN_RENTAL_HOURS} jam`);
+    const plateChanged = next.plate_number !== (b.plate_number || "");
+    if (priceChanged || plateChanged || rescheduled) await assertBookingOpen(conn, b);
 
     if (next.plate_number) {
       const v = await findVehicle(conn, next.plate_number);
@@ -144,7 +152,7 @@ export const PATCH = handle(async (request, { params }) => {
       if (b.booking_status === "Confirmed" && (await overlapping(conn, id, "plate_number", v.plate, start, newEnd)).length) throw new HttpError(409, "Kendaraan ini terpakai di waktu tersebut.");
     }
     if (next.driver_name && b.booking_status === "Confirmed" && (await overlapping(conn, id, "driver_name", next.driver_name, start, newEnd)).length) throw new HttpError(409, "Sopir ini sudah bertugas di waktu tersebut.");
-    if (b.booking_status === "Confirmed" && !partner && rescheduled) await assertCapacity(conn, id, b.unit_id, start, newEnd);
+    if (b.booking_status === "Confirmed" && !partner && (rescheduled || plateChanged)) await assertCapacity(conn, id, b.unit_id, start, newEnd, next.plate_number);
     const before = Object.fromEntries(Object.keys(next).map((k) => [k, b[k]]));
     await audit(conn, admin, "data_sewa", id, before, next);
 

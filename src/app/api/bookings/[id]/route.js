@@ -6,6 +6,7 @@ import { parseBusinessData } from "@/lib/domain/business";
 import { isPartner, paidOf } from "@/lib/server/schedule";
 import { assertCapacity, overlapping } from "@/lib/server/fleet";
 import { assertBookingOpen } from "@/lib/server/period";
+import { assertHonorUnpaid } from "@/lib/server/honor";
 import { billing } from "@/lib/domain/finance";
 
 const STATUSES = ["Confirmed", "Rejected", "Cancelled", "Completed"];
@@ -35,10 +36,9 @@ export const PATCH = handle(async (request, { params }) => {
       if (body.correction === "reopen") {
         if (booking.booking_status !== "Completed") throw new HttpError(409, "Hanya sewa yang sudah dikembalikan yang bisa dibuka lagi.");
         await assertBookingOpen(conn, booking);
-        const [paidTrip] = await conn.execute("SELECT p.id FROM finance_payroll p JOIN finance_transactions t ON t.id = p.trx_id AND t.cancel_reason IS NULL WHERE FIND_IN_SET(?, p.trip_ids)", [id]);
-        if (paidTrip.length) throw new HttpError(409, "Honor sopir perjalanan ini sudah dibayar. Batalkan transaksi gajinya dulu.");
+        await assertHonorUnpaid(conn, id);
         const start = `${booking.start_date} ${booking.start_time}`, end = `${booking.end_date} ${booking.end_time}`;
-        if (!isPartner(booking)) await assertCapacity(conn, id, booking.unit_id, start, end);
+        if (!isPartner(booking)) await assertCapacity(conn, id, booking.unit_id, start, end, booking.plate_number);
         if (booking.plate_number && (await overlapping(conn, id, "plate_number", booking.plate_number, start, end)).length) throw new HttpError(409, "Kendaraan ini sudah dipakai booking lain.");
         await conn.execute("UPDATE bookings SET booking_status = 'Confirmed', returned_at = NULL, vehicle_repaired = 0 WHERE booking_id = ?", [id]);
         note = "Koreksi: batal ditandai dikembalikan";
@@ -129,7 +129,7 @@ export const PATCH = handle(async (request, { params }) => {
       (body.partner === true || body.unit_source === "partner");
     if (body.status === "Confirmed" && !partner) {
       // Booking rekanan tidak memakai armada sendiri.
-      await assertCapacity(conn, id, booking.unit_id, `${booking.start_date} ${booking.start_time}`, `${booking.end_date} ${booking.end_time}`);
+      await assertCapacity(conn, id, booking.unit_id, `${booking.start_date} ${booking.start_time}`, `${booking.end_date} ${booking.end_time}`, booking.plate_number);
     }
     if (body.status === "Confirmed") {
       const start = `${booking.start_date} ${booking.start_time}`, end = `${booking.end_date} ${booking.end_time}`;

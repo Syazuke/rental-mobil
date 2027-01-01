@@ -1,3 +1,4 @@
+import { isPartnerHistory } from "./partner.js";
 import { buildStatements, COA } from "./akuntansi.js";
 import { buildBoard, plateKey } from "./armada.js";
 
@@ -26,7 +27,7 @@ export function unplatedCount({ vehicles, bookings, day }) {
   const plates = new Set(vehicles.map((v) => plateKey(v.plate)));
   const units = new Set(vehicles.map((v) => v.unit_id));
   return bookings.filter((b) => b.booking_status === "Confirmed" && !plates.has(plateKey(b.plate_number))
-    && units.has(b.unit_id) && !(b.history || []).some((h) => h.partner || h.unit_source === "partner") && b.start_date <= day && b.end_date >= day).length;
+    && units.has(b.unit_id) && !isPartnerHistory(b.history || []) && b.start_date <= day && b.end_date >= day).length;
 }
 
 export function usageAhead({ vehicles, bookings, now, days = 7 }) {

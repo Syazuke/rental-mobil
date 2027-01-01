@@ -1,3 +1,4 @@
+import { fitsFleet, toSlot } from "@/lib/domain/capacity";
 import { HttpError } from "@/lib/server/http";
 import { isPartner } from "@/lib/server/schedule";
 
@@ -12,10 +13,18 @@ export async function overlapping(conn, id, column, value, start, end) {
   return rows;
 }
 
-export async function assertCapacity(conn, id, unitId, start, end) {
-  const others = (await overlapping(conn, id, "unit_id", unitId, start, end)).filter((o) => !isPartner(o));
-  const [[fleet]] = await conn.execute("SELECT COUNT(*) AS n FROM vehicles WHERE unit_id = ? AND ownership <> 'Rekanan'", [unitId]);
-  if (others.length >= Math.max(1, fleet.n)) throw new HttpError(409, `Semua kendaraan model ini terpakai (${others.map((o) => o.booking_id).join(", ")}).`);
+export async function assertCapacity(conn, id, unitId, start, end, plate = "") {
+  const [rows] = await conn.execute(
+    "SELECT booking_id, history, plate_number, picked_up_at, start_date, start_time, end_date, end_time FROM bookings WHERE unit_id = ? AND booking_status = 'Confirmed' AND booking_id <> ? FOR UPDATE",
+    [unitId, id]
+  );
+  const [vehicles] = await conn.execute("SELECT plate FROM vehicles WHERE unit_id = ? AND ownership <> 'Rekanan'", [unitId]);
+  const now = jakartaNow();
+  const others = rows.filter((row) => !isPartner(row)).map((row) => ({ ...toSlot(row, now), id: row.booking_id }));
+  const target = { start, end, plate };
+  if (fitsFleet(target, others, vehicles.map((v) => v.plate))) return;
+  const clashes = others.filter((o) => o.start < end && start < o.end).map((o) => o.id);
+  throw new HttpError(409, `Semua kendaraan model ini terpakai (${clashes.join(", ")}).`);
 }
 
 export async function findVehicle(conn, key) {

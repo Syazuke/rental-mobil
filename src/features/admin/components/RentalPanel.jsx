@@ -121,7 +121,7 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
     const payLater = start && !(booking.paid > 0);
     if (payLater && !window.confirm("Belum ada pembayaran tercatat.\nTekan OK untuk tetap memulai sewa dengan BAYAR DI AKHIR.")) return setBusy(false);
     try {
-      await api(url, "PATCH", { ...body, ...(priceEdited && { estimated_price }), start, ...(start && { checks, pay_later: payLater }) });
+      await api(url, "PATCH", { ...body, version: form.history?.length, ...(priceEdited && { estimated_price }), start, ...(start && { checks, pay_later: payLater }) });
       setPersonal(await api(url));
       await reload();
       setDirty(false);
@@ -131,7 +131,7 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
     } catch (err) {
       showToast(err.message, "error");
       // Status pembayaran mungkin sudah berubah di perangkat lain.
-      if (start) await reload();
+      if (start || err.status === 409) await reload();
     } finally {
       setBusy(false);
     }

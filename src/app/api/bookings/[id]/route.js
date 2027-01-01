@@ -8,6 +8,7 @@ import { assertCapacity, overlapping } from "@/lib/server/fleet";
 import { assertBookingOpen } from "@/lib/server/period";
 import { assertHonorUnpaid } from "@/lib/server/honor";
 import { billing } from "@/lib/domain/finance";
+import { assertNotBlacklisted } from "@/lib/server/customers";
 
 const STATUSES = ["Confirmed", "Rejected", "Cancelled", "Completed"];
 
@@ -123,6 +124,8 @@ export const PATCH = handle(async (request, { params }) => {
       const { due } = billing(booking, rows, extras);
       if (due > 0) throw new HttpError(409, `Sisa tagihan Rp${due.toLocaleString("id-ID")} belum dibayar. Catat pembayarannya dulu, atau minta Owner menutup sewa ini.`);
     }
+
+    if (body.status === "Confirmed") await assertNotBlacklisted(conn, booking.nik);
 
     const partner =
       body.status === "Confirmed" &&

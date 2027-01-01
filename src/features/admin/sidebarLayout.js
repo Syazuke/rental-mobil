@@ -37,8 +37,8 @@ export function buildSidebarCssVars(width) {
   return {
     "--admin-sidebar-width": `${clamped}px`,
     "--admin-sidebar-progress": String(progress.toFixed(4)),
-    "--admin-sidebar-label": `${lerp(10, 13)}px`,
-    "--admin-sidebar-group-label": `${lerp(9, 10)}px`,
+    "--admin-sidebar-label": `${lerp(12, 14)}px`,
+    "--admin-sidebar-group-label": `${lerp(12, 13)}px`,
     "--admin-sidebar-icon": `${lerp(18, 22)}px`,
     "--admin-sidebar-logo": `${lerp(36, 44)}px`,
     "--admin-sidebar-item-px": `${lerp(8, 14)}px`,

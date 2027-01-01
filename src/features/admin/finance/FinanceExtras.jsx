@@ -5,6 +5,7 @@ import { formatRupiah } from "@/lib/utils/format";
 import { billing, payTotal } from "@/lib/domain/finance";
 import { DRIVER_DAY_RATE, driverHonor, driverRecap, paidTripIds } from "@/lib/domain/payroll";
 import { BUTTON, FIELD, Card, Field, Table } from "../components/ui";
+import NamaNik from "@/features/admin/components/NamaNik";
 
 const EXTRA = { booking_id: "", extra: "", partner_cost: "", note: "" };
 const PAY = { name: "", salary: "", allowance: "", bonus: "", deduction: "" };
@@ -45,7 +46,7 @@ export default function FinanceExtras({ section, bookings, rows, extras, payroll
         title="Denda, Tambahan, dan Utang Rekanan"
         description="Semua periode."
         head={["Booking", "Penyewa", "Denda / Tambahan", "Tarif Rekanan", "Utang Rekanan", "Catatan"]}
-        rows={partners.map((b) => ({ key: b.booking_id, cells: [b.booking_id, b.customer_name, formatRupiah(b.extra), formatRupiah(b.partnerCost), formatRupiah(b.owed), b.note] }))}
+        rows={partners.map((b) => ({ key: b.booking_id, cells: [b.booking_id, <NamaNik nama={b.customer_name} nik={b.nik_masked} phone={b.phone_number} />, formatRupiah(b.extra), formatRupiah(b.partnerCost), formatRupiah(b.owed), b.note] }))}
       />
         </>
       )}

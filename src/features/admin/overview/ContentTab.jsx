@@ -55,7 +55,7 @@ export default function ContentTab({ bForm, setBForm, onSubmit, readOnly }) {
                   onChange={updateField(field)}
                   className={INPUT_CLASS}
                 />
-                <p className="text-[11px] text-ink-muted mt-1 leading-relaxed">{hint}</p>
+                <p className="text-xs text-ink-muted mt-1 leading-relaxed">{hint}</p>
               </div>
             ))}
           </div>

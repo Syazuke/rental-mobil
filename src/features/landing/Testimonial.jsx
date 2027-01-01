@@ -56,7 +56,7 @@ export default function StatsAndTestimonials({ stats, testimonials: propTestimon
                 <div className="font-extrabold text-lg sm:text-xl leading-none">
                   {value}
                 </div>
-                <div className="text-[11px] sm:text-xs text-ink-muted mt-1">
+                <div className="text-xs sm:text-xs text-ink-muted mt-1">
                   {label}
                 </div>
               </div>
@@ -98,11 +98,11 @@ export default function StatsAndTestimonials({ stats, testimonials: propTestimon
                   <div className="font-bold text-xs text-ink truncate">
                     {item.title}
                   </div>
-                  <div className="flex items-center gap-1 text-[11px] text-ink-muted mt-0.5 truncate">
+                  <div className="flex items-center gap-1 text-xs text-ink-muted mt-0.5 truncate">
                     <MapPin className="w-3 h-3 shrink-0 text-brand-text" />
                     <span className="truncate">{item.location}</span>
                   </div>
-                  <div className="text-[10px] text-ink-subtle mt-0.5">
+                  <div className="text-xs text-ink-subtle mt-0.5">
                     {item.handover_date}
                   </div>
                 </div>

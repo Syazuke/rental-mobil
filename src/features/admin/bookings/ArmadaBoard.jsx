@@ -43,7 +43,7 @@ export default function ArmadaBoard({ units, bookings, now, onOpenDetail }) {
       </div>
 
       <div className="overflow-x-auto bg-surface border border-line rounded-2xl">
-        <table className="w-full text-xs border-collapse [&_th]:border [&_th]:border-line [&_td]:border [&_td]:border-line">
+        <table className="w-full text-sm border-collapse [&_th]:border [&_th]:border-line [&_td]:border [&_td]:border-line">
           <thead>
             <tr>
               <th className="sticky left-0 bg-surface text-left p-2 min-w-36">Kendaraan</th>

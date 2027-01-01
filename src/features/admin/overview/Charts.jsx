@@ -43,13 +43,13 @@ export function ColumnChart({ title, items, series, max, format = String, short 
                 const text = `${item.label}: ${x.label} ${format(item[x.key])}`;
                 return (
                   <div key={x.key} title={text} aria-label={text} className="h-full w-full max-w-10 flex flex-col justify-end items-center">
-                    <span className="text-[10px] whitespace-nowrap">{value || scroll ? short(value) : ""}</span>
+                    <span className="text-xs whitespace-nowrap">{value || scroll ? short(value) : ""}</span>
                     <div className={`w-full rounded-t ${x.tone}`} style={{ height: `${(value / top) * 85}%` }} />
                   </div>
                 );
               })}
             </div>
-            <span className={`mt-1.5 text-center text-ink-muted ${scroll ? "h-10 text-[10px] leading-tight line-clamp-3" : "text-[11px] truncate"}`}>{item.label}</span>
+            <span className={`mt-1.5 text-center text-ink-muted ${scroll ? "h-10 text-xs leading-tight line-clamp-3" : "text-xs truncate"}`}>{item.label}</span>
           </li>
         ))}
       </ul>

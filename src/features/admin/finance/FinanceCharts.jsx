@@ -43,7 +43,7 @@ export default function FinanceCharts({ rows, month }) {
     <div className="space-y-3">
       <div className="flex gap-2">
         {Object.keys(periods).map((key) => (
-          <button key={key} onClick={() => setMode(key)} className={`px-4 py-2 rounded-full text-xs font-semibold ${mode === key ? "bg-brand text-brand-fg" : "border border-line"}`}>{key}</button>
+          <button key={key} onClick={() => setMode(key)} className={`px-4 py-2 rounded-full text-sm font-semibold ${mode === key ? "bg-brand text-brand-fg" : "border border-line"}`}>{key}</button>
         ))}
       </div>
       <Chart title={`Keuangan ${mode}`} data={recap(rows, periods[mode])} series={[["Uang Masuk", "#34d399"], ["Uang Keluar", "#f87171"]]} />

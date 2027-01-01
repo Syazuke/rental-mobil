@@ -42,7 +42,7 @@ export default function AdminSidebar({
           <div className="font-bold text-sm leading-tight truncate">
             {business.business_name}
           </div>
-          <div className="text-[11px] text-brand-text">Admin Dashboard</div>
+          <div className="text-xs text-brand-text">Admin Dashboard</div>
         </div>
         <div className="lg:hidden shrink-0">
           <ThemeToggle />
@@ -52,7 +52,7 @@ export default function AdminSidebar({
             <div className="font-bold leading-tight truncate text-[length:var(--admin-sidebar-label,10px)]">
               {business.business_name}
             </div>
-            <div className="text-[11px] text-brand-text truncate">
+            <div className="text-xs text-brand-text truncate">
               Admin Dashboard
             </div>
           </div>
@@ -104,7 +104,7 @@ export default function AdminSidebar({
                   >
                     {pendingCount > 0 && (
                       <span
-                        className={`px-1.5 py-0.5 lg:px-1 lg:py-0 lg:min-w-[16px] lg:h-[16px] lg:flex lg:items-center lg:justify-center text-[10px] lg:text-[9px] rounded-full font-bold ${
+                        className={`px-1.5 py-0.5 lg:px-1 lg:py-0 lg:min-w-[16px] lg:h-[16px] lg:flex lg:items-center lg:justify-center text-xs lg:text-xs rounded-full font-bold ${
                           active
                             ? "bg-black text-brand"
                             : "bg-accent text-accent-fg"
@@ -115,7 +115,7 @@ export default function AdminSidebar({
                     )}
                     {overdueCount > 0 && (
                       <span
-                        className="px-1.5 py-0.5 lg:px-1 lg:py-0 lg:min-w-[16px] lg:h-[16px] lg:flex lg:items-center lg:justify-center text-[10px] lg:text-[9px] rounded-full bg-red-500 text-white font-bold"
+                        className="px-1.5 py-0.5 lg:px-1 lg:py-0 lg:min-w-[16px] lg:h-[16px] lg:flex lg:items-center lg:justify-center text-xs lg:text-xs rounded-full bg-red-500 text-white font-bold"
                         title="Booking terlambat"
                       >
                         {overdueCount}

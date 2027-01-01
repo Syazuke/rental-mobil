@@ -4,13 +4,14 @@ import { useState } from "react";
 import { formatLate } from "@/lib/utils/format";
 import { lateFee, lateFeeText } from "@/lib/domain/lateFee";
 import { BellRing, CheckCircle2, ChevronDown, MessageCircle, UserRound } from "lucide-react";
+import NamaNik from "./NamaNik";
 
 const waLink = (number, message) => {
   const digits = String(number || "").replace(/[^0-9]/g, "").replace(/^0/, "62");
   return digits.length >= 10 ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : null;
 };
 
-const BUTTON = "px-3 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition";
+const BUTTON = "px-3 py-2 rounded-lg text-sm font-bold inline-flex items-center gap-1.5 transition";
 
 function WaButton({ href, icon: Icon, label, missing, className }) {
   if (!href) return <span title={missing} className={`${BUTTON} border border-line text-ink-muted opacity-60`}><Icon className="w-3.5 h-3.5" /> {missing}</span>;
@@ -48,10 +49,11 @@ export default function OverdueAlert({ overdueBookings, units, business, now, on
             return (
               <div key={b.booking_id} className="bg-surface rounded-xl border border-danger-border px-3 py-2.5 flex flex-col lg:flex-row lg:items-center gap-2">
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm text-ink">
-                    <span className="font-bold">{b.customer_name}</span> <span className="text-danger-text font-semibold">&bull; {!b.picked_up_at ? "serah terima belum dicatat: kendaraan jalan atau batal?" : late === "0 menit" ? "baru jatuh tempo" : `terlambat ${late}`}{penalty && ` • ${penalty}`}</span>
+                  <div className="text-sm text-ink flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <NamaNik nama={b.customer_name} nik={b.nik_masked} phone={b.phone_number} />
+                    <span className="text-danger-text font-semibold">&bull; {!b.picked_up_at ? "serah terima belum dicatat: kendaraan jalan atau batal?" : late === "0 menit" ? "baru jatuh tempo" : `terlambat ${late}`}{penalty && ` • ${penalty}`}</span>
                   </div>
-                  <div className="text-xs text-ink-muted mt-0.5 break-words">{car} &bull; {b.booking_id} &bull; Jatuh tempo {due} &bull; {b.phone_number}</div>
+                  <div className="text-xs text-ink-muted mt-0.5 break-words">{car} &bull; {b.booking_id} &bull; Jatuh tempo {due}</div>
                 </div>
                 <div className="flex flex-wrap gap-2 shrink-0">
                   <button type="button" onClick={() => onOpenDetail(b.booking_id)} className={`${BUTTON} border border-line text-ink cursor-pointer`}>Buka booking</button>

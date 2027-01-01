@@ -75,7 +75,7 @@ export default function ImageUploadInput({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="shrink-0 px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink-secondary text-xs font-semibold hover:bg-hover transition inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+          className="shrink-0 px-3.5 py-2.5 rounded-xl bg-elevated border border-line text-ink-secondary text-sm font-semibold hover:bg-hover transition inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
         >
           {uploading ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -85,8 +85,8 @@ export default function ImageUploadInput({
           {uploading ? "Mengunggah..." : "Unggah"}
         </button>
       </div>
-      {error && <p className="text-[11px] text-danger-text mt-1">{error}</p>}
-      {help && <p className="text-[11px] text-ink-muted mt-1">{help}</p>}
+      {error && <p className="text-xs text-danger-text mt-1">{error}</p>}
+      {help && <p className="text-xs text-ink-muted mt-1">{help}</p>}
     </div>
   );
 }

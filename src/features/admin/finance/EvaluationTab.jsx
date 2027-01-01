@@ -133,7 +133,7 @@ export default function EvaluationTab({ units, bookings, getCategoryName, owner 
         </div>
         <div className="flex gap-2">
           {PERIODS.map((p) => (
-            <button key={p.id} onClick={() => setPeriod(p.id)} className={`px-4 py-2 rounded-full text-xs font-semibold ${period === p.id ? "bg-brand text-brand-fg" : "bg-surface text-ink-secondary border border-line"}`}>
+            <button key={p.id} onClick={() => setPeriod(p.id)} className={`px-4 py-2 rounded-full text-sm font-semibold ${period === p.id ? "bg-brand text-brand-fg" : "bg-surface text-ink-secondary border border-line"}`}>
               {p.label}
             </button>
           ))}

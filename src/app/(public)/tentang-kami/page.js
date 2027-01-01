@@ -26,7 +26,7 @@ function SectionLabel({ children, dark = false, className = "" }) {
   return (
     <div className={`flex items-center gap-3 ${className}`}>
       <span
-        className={`text-[11px] font-bold uppercase tracking-[0.24em] ${
+        className={`text-xs font-bold uppercase tracking-[0.24em] ${
           dark ? "text-brand" : "text-[color:var(--about-brand-text)]"
         }`}
       >
@@ -101,7 +101,7 @@ export default async function TentangKamiPage() {
             <div className="lg:col-span-5 lg:pl-4">
               <div className="rounded-[28px] border border-white/10 bg-white/[0.06] p-5 sm:p-7">
                 <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-white/55">
+                  <span className="text-xs font-bold uppercase tracking-[0.24em] text-white/55">
                     {hero.summaryHeading}
                   </span>
                   <span className="h-1.5 w-1.5 rounded-full bg-brand shadow-[0_0_18px_rgba(242,186,5,0.8)]" />
@@ -148,7 +148,7 @@ export default async function TentangKamiPage() {
                     <Clock className="h-5 w-5" />
                   </span>
                   <div className="min-w-0">
-                    <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/55">
+                    <div className="text-xs font-bold uppercase tracking-[0.2em] text-white/55">
                       {story.badgeLabel}
                     </div>
                     <div className="mt-0.5 break-words text-sm font-semibold text-white">
@@ -249,7 +249,7 @@ export default async function TentangKamiPage() {
                       <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand text-[color:var(--about-brand-fg)] shadow-[0_10px_30px_-10px_rgba(242,186,5,0.8)]">
                         <Icon className="h-5 w-5" />
                       </span>
-                      <span className="text-[11px] font-bold uppercase tracking-[0.28em] text-white/55">
+                      <span className="text-xs font-bold uppercase tracking-[0.28em] text-white/55">
                         {item.kind}
                       </span>
                     </div>
@@ -311,7 +311,7 @@ export default async function TentangKamiPage() {
                             {item.tags.map((tag) => (
                               <span
                                 key={tag}
-                                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-brand-soft px-3 py-1 text-[11px] font-semibold text-[color:var(--about-brand-text)]"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-brand-soft px-3 py-1 text-xs font-semibold text-[color:var(--about-brand-text)]"
                               >
                                 <Car className="h-3 w-3" />
                                 {tag}
@@ -356,7 +356,7 @@ export default async function TentangKamiPage() {
 
               <div className="lg:col-span-6">
                 <div className="lg:ml-auto lg:max-w-lg">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.09] px-4 py-2 text-[11px] font-semibold text-white/75">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.09] px-4 py-2 text-xs font-semibold text-white/75">
                     <span className="relative flex h-2 w-2">
                       <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
                       <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
@@ -375,7 +375,7 @@ export default async function TentangKamiPage() {
                         <MessageCircle className="h-5 w-5" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-black/60">
+                        <span className="block text-xs font-bold uppercase tracking-[0.22em] text-black/60">
                           {cta.whatsappLabel}
                         </span>
                         <span className="mt-1 block break-words text-base font-extrabold leading-snug tracking-[-0.01em] sm:text-lg">
@@ -395,7 +395,7 @@ export default async function TentangKamiPage() {
                         <Phone className="h-5 w-5" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-white/60">
+                        <span className="block text-xs font-bold uppercase tracking-[0.22em] text-white/60">
                           {cta.callLabel}
                         </span>
                         <span className="mt-1 block break-words text-base font-extrabold leading-snug tracking-[-0.01em] sm:text-lg">

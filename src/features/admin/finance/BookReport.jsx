@@ -7,6 +7,7 @@ import { buildLedger, periodRange, reportText } from "@/lib/domain/ledger";
 import { formatRupiah as rp, todayISO } from "@/lib/utils/format";
 import Closing from "./Closing";
 import { BUTTON, FIELD, Card, Segmented, Stat, Table, shortDate } from "../components/ui";
+import NamaNik from "@/features/admin/components/NamaNik";
 
 
 function download(l, owner) {
@@ -56,7 +57,7 @@ export default function BookReport({ rows, bookings, extras, owner, showToast })
       {view === "Laporan" && (
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 items-start">
           <Card title="Teks laporan" description="Sama dengan yang disalin ke WhatsApp">
-            <pre className="text-xs whitespace-pre-wrap break-words max-h-[32rem] overflow-y-auto">{text}</pre>
+            <pre className="text-sm whitespace-pre-wrap break-words max-h-[32rem] overflow-y-auto">{text}</pre>
           </Card>
           {owner && <div className="space-y-4 min-w-0">
             <Table title="Buku Besar per Akun" head={["Akun", "Transaksi", "Masuk", "Keluar"]} rows={l.accounts.map((a) => ({ key: a.name, cells: [a.name, a.entries.length, rp(a.in), rp(a.out)] }))} />
@@ -67,7 +68,7 @@ export default function BookReport({ rows, bookings, extras, owner, showToast })
       {view === "Buku Besar" && (
         <>
           <Table title="Jurnal Kas" head={["Tanggal", "Akun", "Keterangan", "Metode", "Masuk", "Keluar", ...(owner ? ["Saldo"] : []), "Diinput oleh"]} rows={l.entries.map((e) => ({ key: e.id, cells: [e.trx_date, e.category, e.label, e.method, rp(e.in), rp(e.out), ...(owner ? [rp(e.balance)] : []), e.created_by] }))} />
-          <Table title="Piutang Saat Ini" head={["Booking", "Penyewa", "Sisa"]} rows={l.receivables.map((b) => ({ key: b.booking_id, cells: [b.booking_id, b.customer_name, rp(b.due)] }))} />
+          <Table title="Piutang Saat Ini" head={["Booking", "Penyewa", "Sisa"]} rows={l.receivables.map((b) => ({ key: b.booking_id, cells: [b.booking_id, <NamaNik nama={b.customer_name} nik={b.nik_masked} phone={b.phone_number} />, rp(b.due)] }))} />
           <Table title="Transaksi Dibatalkan" head={["Tanggal", "Akun", "Jumlah", "Alasan", "Diinput", "Dibatalkan"]} rows={l.cancelled.map((r) => ({ key: r.id, cells: [r.trx_date, r.category, rp(r.amount), r.cancel_reason, r.created_by, r.cancelled_by || "-"] }))} />
         </>
       )}

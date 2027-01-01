@@ -48,7 +48,7 @@ export default function Navbar({ canAccessDashboard = false }) {
             <div className="font-bold text-sm sm:text-base text-ink line-clamp-2">
               {business.business_name}
             </div>
-            <div className="text-[11px] text-brand-text hidden sm:block">
+            <div className="text-xs text-brand-text hidden sm:block">
               {business.tagline || "Sewa Mobil & Motor"}
             </div>
           </div>

@@ -65,7 +65,7 @@ export default function AdminLoginPage() {
           </button>
         </form>
 
-        <Link href="/" className="block text-center mt-4 text-xs font-semibold text-ink-muted hover:text-brand-text">
+        <Link href="/" className="block text-center mt-4 text-sm font-semibold text-ink-muted hover:text-brand-text">
           &larr; Kembali ke Website Publik
         </Link>
       </div>

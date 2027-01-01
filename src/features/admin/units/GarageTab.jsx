@@ -80,7 +80,7 @@ export default function GarageTab() {
       </PageHeader>
       <input placeholder="Cari plat, model, warna, atau no. rangka" value={search} onChange={(e) => setSearch(e.target.value)} className={`${FIELD} w-full`} />
       <div className="overflow-x-auto bg-surface border border-line rounded-2xl">
-        <table className="w-full text-xs text-left [&_th]:p-2 [&_td]:p-2 [&_tr]:border-b [&_tr]:border-line">
+        <table className="w-full text-sm text-left [&_th]:p-2 [&_td]:p-2 [&_tr]:border-b [&_tr]:border-line">
           <thead><tr><th>Kendaraan</th><th>Warna / Tahun</th><th>No. rangka / mesin</th><th>STNK</th><th>Pajak</th><th /></tr></thead>
           <tbody>
             {shown.map((v) => (
@@ -128,7 +128,7 @@ export default function GarageTab() {
               </button>
             </div>
 
-            <form onSubmit={submit} className="p-6 grid sm:grid-cols-2 gap-4 text-xs text-ink-muted">
+            <form onSubmit={submit} className="p-6 grid sm:grid-cols-2 gap-4 text-sm text-ink-muted">
               <label className="grid gap-1">Plat nomor<input required disabled={!isNew} value={form.plate} onChange={set("plate")} className={`${FIELD} disabled:opacity-60`} /></label>
               <label className="grid gap-1">Model unit<select required value={form.unit_id} onChange={set("unit_id")} className={FIELD}><option value="">Pilih</option>{units.map((u) => <option key={u.unit_id} value={u.unit_id}>{u.unit_name}</option>)}</select></label>
               <label className="grid gap-1">Kepemilikan<select value={form.ownership} onChange={set("ownership")} className={FIELD}><option>Milik</option><option>Titipan</option><option>Rekanan</option></select></label>

@@ -37,16 +37,16 @@ export default function UnitsTab({ units, getCategoryName, onAddUnit, onEditUnit
                 <td data-label="Harga sewa" className="px-5 py-3.5">
                   <div className="font-semibold text-brand-text">{formatTarif(u.price)}/hari</div>
                   {Number(u.hourly_price) > 0 && (
-                    <div className="text-[11px] text-ink-muted">{formatTarif(u.hourly_price)}/jam</div>
+                    <div className="text-xs text-ink-muted">{formatTarif(u.hourly_price)}/jam</div>
                   )}
                   {Number(u.monthly_price) > 0 && (
-                    <div className="text-[11px] text-ink-muted">{formatTarif(u.monthly_price)}/bulan</div>
+                    <div className="text-xs text-ink-muted">{formatTarif(u.monthly_price)}/bulan</div>
                   )}
                   {Number(u.yearly_price) > 0 && (
-                    <div className="text-[11px] text-ink-muted">{formatTarif(u.yearly_price)}/tahun</div>
+                    <div className="text-xs text-ink-muted">{formatTarif(u.yearly_price)}/tahun</div>
                   )}
                   {u.service_type && (
-                    <div className="text-[11px] text-ink-muted">{u.service_type}</div>
+                    <div className="text-xs text-ink-muted">{u.service_type}</div>
                   )}
                 </td>
                 <td data-label="Armada" className="px-5 py-3.5">
@@ -62,14 +62,14 @@ export default function UnitsTab({ units, getCategoryName, onAddUnit, onEditUnit
                           <div className="text-xs text-ink-muted break-words">{fleet.plates.join(", ")}</div>
                         )}
                         {fleet.maintenanceCount > 0 && (
-                          <div className="text-[11px] font-semibold text-danger-text">{fleet.maintenanceCount} di bengkel</div>
+                          <div className="text-xs font-semibold text-danger-text">{fleet.maintenanceCount} di bengkel</div>
                         )}
                       </>
                     );
                   })()}
                 </td>
                 <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                  <button onClick={() => onEditUnit(u)} className="px-3 py-1.5 rounded-lg bg-brand-soft text-brand-text text-xs font-semibold hover:bg-brand hover:text-brand-fg transition cursor-pointer">Edit</button>
+                  <button onClick={() => onEditUnit(u)} className="px-3 py-1.5 rounded-lg bg-brand-soft text-brand-text text-sm font-semibold hover:bg-brand hover:text-brand-fg transition cursor-pointer">Edit</button>
                 </td>
               </tr>
             ))}

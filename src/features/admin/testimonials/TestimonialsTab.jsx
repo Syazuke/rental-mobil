@@ -86,14 +86,14 @@ export default function TestimonialsTab({
                     <button
                       type="button"
                       onClick={() => onEdit(item)}
-                      className="px-3 py-1.5 rounded-lg bg-brand-soft text-brand-text text-xs font-semibold hover:bg-brand hover:text-brand-fg transition cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-brand-soft text-brand-text text-sm font-semibold hover:bg-brand hover:text-brand-fg transition cursor-pointer"
                     >
                       Edit
                     </button>
                     <button
                       type="button"
                       onClick={() => onToggleActive(item)}
-                      className="px-3 py-1.5 rounded-lg bg-elevated text-ink-secondary border border-line text-xs font-semibold hover:bg-hover transition cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-elevated text-ink-secondary border border-line text-sm font-semibold hover:bg-hover transition cursor-pointer"
                     >
                       {item.active ? "Nonaktifkan" : "Aktifkan"}
                     </button>

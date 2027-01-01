@@ -19,7 +19,7 @@ export default function MobileNav({ items, tab, onSelectTab, alertCount, onLogou
     onSelectTab(id);
     window.scrollTo(0, 0);
   };
-  const cell = (active) => `relative min-w-0 flex flex-col items-center gap-1 py-2 text-[11px] cursor-pointer ${active ? "text-brand-text font-bold" : "text-ink-muted font-medium"}`;
+  const cell = (active) => `relative min-w-0 flex flex-col items-center gap-1 py-2 text-xs cursor-pointer ${active ? "text-brand-text font-bold" : "text-ink-muted font-medium"}`;
   const row = "flex items-center gap-3 rounded-xl border border-line px-3 py-3 text-sm text-left cursor-pointer";
 
   return (
@@ -46,7 +46,7 @@ export default function MobileNav({ items, tab, onSelectTab, alertCount, onLogou
           <button key={id} type="button" onClick={() => choose(id)} aria-current={tab === id ? "page" : undefined} className={cell(tab === id && !open)}>
             <Icon className="w-5 h-5" />
             <span className="max-w-full truncate">{shortLabel}</span>
-            {id === "bookings" && alertCount > 0 && <span className="absolute top-1 left-1/2 ml-2 min-w-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold">{alertCount}</span>}
+            {id === "bookings" && alertCount > 0 && <span className="absolute top-1 left-1/2 ml-2 min-w-4 px-1 rounded-full bg-red-500 text-white text-xs font-bold">{alertCount}</span>}
           </button>
         ))}
         <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className={cell(open || rest.some((item) => item.id === tab))}>

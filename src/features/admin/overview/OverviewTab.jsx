@@ -9,6 +9,7 @@ import FinanceSummary from "./FinanceSummary";
 import { isRunning } from "@/lib/domain/rental";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { Card, PageHeader, Stat, BUTTON, shortDate } from "../components/ui";
+import NamaNik from "@/features/admin/components/NamaNik";
 
 export default function OverviewTab({ owner, units, bookings, stats, onAddUnit, onGoToBookings, onOpenBookingDetail }) {
   const today = todayISO();
@@ -36,10 +37,12 @@ export default function OverviewTab({ owner, units, bookings, stats, onAddUnit, 
           <li key={b.booking_id}>
             <button onClick={() => onOpenBookingDetail(b.booking_id)} className="w-full flex items-center justify-between gap-3 py-2.5 text-left hover:bg-hover cursor-pointer">
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-ink truncate">{b.customer_name}</span>
+                <span className="block truncate">
+                  <NamaNik nama={b.customer_name} nik={b.nik_masked} phone={b.phone_number} />
+                </span>
                 <span className="block text-xs text-ink-muted truncate">{unitName(b.unit_id)} &bull; {when(b)}</span>
               </span>
-              <StatusBadge status={b.booking_status} label={isRunning(b) ? "Sedang Berjalan" : undefined} />
+              <StatusBadge status={b.booking_status} paymentStatus={b.payment_status} label={isRunning(b) ? "Sedang Berjalan" : undefined} />
             </button>
           </li>
         ))}

@@ -29,7 +29,7 @@ export default function UnitCashDetail({ unit, bookings, rows, first, last }) {
         ))}
       </ul>
       {!d.rows.length && <p className="text-xs text-ink-muted">Belum ada uang masuk atau keluar pada periode ini.</p>}
-      <p className="text-[11px] text-ink-muted">Berdasarkan tanggal transaksi. Gaji, honor sopir, biaya kantor, penyusutan, dan pokok angsuran tidak termasuk.</p>
+      <p className="text-xs text-ink-muted">Berdasarkan tanggal transaksi. Gaji, honor sopir, biaya kantor, penyusutan, dan pokok angsuran tidak termasuk.</p>
     </div>
   );
 }

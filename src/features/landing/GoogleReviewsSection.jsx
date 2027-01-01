@@ -134,13 +134,13 @@ export default function GoogleReviewsSection() {
                     {review.author}
                   </h3>
                   {review.isNew && (
-                    <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-bold text-brand-text">
+                    <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-bold text-brand-text">
                       Baru
                     </span>
                   )}
                 </div>
                 {review.meta && (
-                  <div className="text-[11px] text-ink-subtle mt-0.5 truncate">
+                  <div className="text-xs text-ink-subtle mt-0.5 truncate">
                     {review.meta}
                   </div>
                 )}
@@ -149,7 +149,7 @@ export default function GoogleReviewsSection() {
 
             <div className="flex items-center gap-2 mt-4">
               <RatingStars rating={review.rating} />
-              <span className="text-[11px] text-ink-muted">
+              <span className="text-xs text-ink-muted">
                 {review.relativeTime}
               </span>
             </div>

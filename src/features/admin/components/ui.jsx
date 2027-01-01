@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { isValidElement, useState } from "react";
 
 export const FIELD = "w-full bg-elevated border border-line rounded-lg px-3 py-2 text-sm text-ink placeholder:text-ink-subtle min-w-0";
 export const BUTTON = "bg-brand hover:bg-brand-hover text-brand-fg font-semibold rounded-lg px-4 py-2 text-sm cursor-pointer disabled:opacity-50";
@@ -69,11 +69,18 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const PAGE = 10;
 export const shortDate = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
+function cellText(value) {
+  if (typeof value === "string" || typeof value === "number") return String(value);
+  if (Array.isArray(value)) return value.map(cellText).join(" ");
+  if (isValidElement(value)) return cellText(value.props?.children);
+  return "";
+}
+
 export function Table({ title, description, head, rows }) {
   const [query, setQuery] = useState("");
   const [all, setAll] = useState(false);
   const needle = query.trim().toLowerCase();
-  const found = needle ? rows.filter((r) => r.cells.some((c) => (typeof c === "string" || typeof c === "number") && String(c).toLowerCase().includes(needle))) : rows;
+  const found = needle ? rows.filter((r) => r.cells.some((c) => cellText(c).toLowerCase().includes(needle))) : rows;
   const shown = all ? found : found.slice(0, PAGE);
   const money = head.map((_, i) => rows.some((r) => typeof r.cells[i] === "string" && MONEY.test(r.cells[i])));
   const align = (i) => (money[i] ? "xl:text-right tabular-nums xl:whitespace-nowrap" : "");

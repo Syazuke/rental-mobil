@@ -8,6 +8,7 @@ import BillActions from "./BillActions";
 import dynamic from "next/dynamic";
 const BookReport = dynamic(() => import("./BookReport"));
 import { Card, Field, FIELD, BUTTON, PageHeader, Stat, Table } from "../components/ui";
+import NamaNik from "@/features/admin/components/NamaNik";
 import { api } from "@/lib/utils/api";
 import SheetButton from "./SheetButton";
 const downloadFinanceReport = async (data) => (await import("@/lib/domain/financeExport")).downloadFinanceReport(data);
@@ -68,6 +69,10 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
   }
 
   const owner = role === "owner";
+  const renterOf = (bookingId) => bookings.find((b) => b.booking_id === bookingId);
+  const renterCell = (b) => (
+    <NamaNik nama={b.customer_name} nik={b.nik_masked} phone={b.phone_number} />
+  );
   const canExport = owner ? section === "finance" : ["transactions", "bills"].includes(section);
   const categories = owner ? CATEGORIES : CATEGORIES.filter((c) => !OWNER_CATEGORIES.includes(c));
   const s = summarize(rows, month);
@@ -93,12 +98,12 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
     return [
       cancelled && held > 0 && {
         key: `${b.booking_id}-dp`,
-        cells: [b.booking_id, b.customer_name, "Uang booking batal: kembalikan atau hanguskan", formatRupiah(held),
+        cells: [b.booking_id, renterCell(b), "Uang booking batal: kembalikan atau hanguskan", formatRupiah(held),
           owner ? <span key="aksi">{link("Kembalikan", "refund", b, held)}{link("Hanguskan", "forfeit", b, held, "text-danger-text")}</span> : "Menunggu Owner"],
       },
       (cancelled || b.booking_status === "Completed") && deposit > 0 && {
         key: `${b.booking_id}-jm`,
-        cells: [b.booking_id, b.customer_name, "Jaminan belum dikembalikan", formatRupiah(deposit), link("Kembalikan jaminan", "deposit", b, deposit)],
+        cells: [b.booking_id, renterCell(b), "Jaminan belum dikembalikan", formatRupiah(deposit), link("Kembalikan jaminan", "deposit", b, deposit)],
       },
     ].filter(Boolean);
   });
@@ -172,7 +177,21 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
         rows={rows.filter((r) => r.trx_date.startsWith(month)).map((r) => ({
           key: r.id,
           muted: Boolean(r.cancel_reason),
-          cells: [r.trx_date, r.category, r.booking_id || "-", r.cancel_reason ? `Batal oleh ${r.cancelled_by || "-"}: ${r.cancel_reason}` : r.description, r.method, formatRupiah(r.amount), r.created_by, !r.cancel_reason && <button onClick={() => cancel(r.id)} className="text-danger-text cursor-pointer">Batalkan</button>],
+          cells: [
+            r.trx_date,
+            r.category,
+            r.booking_id ? (
+              <div key="booking" className="space-y-0.5">
+                <div className="text-sm font-semibold text-ink">{r.booking_id}</div>
+                {renterOf(r.booking_id) && renterCell(renterOf(r.booking_id))}
+              </div>
+            ) : "-",
+            r.cancel_reason ? `Batal oleh ${r.cancelled_by || "-"}: ${r.cancel_reason}` : r.description,
+            r.method,
+            formatRupiah(r.amount),
+            r.created_by,
+            !r.cancel_reason && <button onClick={() => cancel(r.id)} className="text-danger-text cursor-pointer">Batalkan</button>,
+          ],
         }))}
       />
         </>
@@ -184,7 +203,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
         title="Tagihan Belum Lunas"
         description={owner ? `Semua periode. Total piutang ${formatRupiah(receivable)}.` : "Semua periode."}
         head={["Booking", "Penyewa", "Keadaan", "Total", "Dibayar", "Sisa", "Tindakan"]}
-        rows={bills.map((b) => ({ key: b.booking_id, cells: [b.booking_id, b.customer_name, b.urgency.label, formatRupiah(b.total), formatRupiah(b.paid), formatRupiah(b.due), link("Catat pembayaran", "pay", b, b.due)] }))}
+        rows={bills.map((b) => ({ key: b.booking_id, cells: [b.booking_id, renterCell(b), b.urgency.label, formatRupiah(b.total), formatRupiah(b.paid), formatRupiah(b.due), link("Catat pembayaran", "pay", b, b.due)] }))}
       />
         </>
       )}

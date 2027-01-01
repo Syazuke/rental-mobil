@@ -179,8 +179,9 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
       <Section title="2. Kendaraan">
         {input("plate_number", "Plat nomor atau no. rangka", { list: `plat-${booking.booking_id}` })}
         <datalist id={`plat-${booking.booking_id}`}>
-          {vehicles.map((v) => <option key={v.plate} value={v.plate}>{v.ownership}{v.chassis ? ` · ${v.chassis}` : ""}</option>)}
+          {vehicles.map((v) => <option key={v.plate} value={v.plate}>{v.ownership}{v.chassis ? ` · ${v.chassis}` : ""}{Number(v.maintenance) ? " · Di bengkel" : ""}</option>)}
         </datalist>
+        {vehicles.some((v) => Number(v.maintenance) && v.plate === form.plate_number.replace(/\s+/g, "").toUpperCase()) && <div className="sm:col-span-2 font-bold text-danger-text">Plat ini sedang di bengkel.</div>}
         {needsDriver && input("driver_name", "Nama sopir")}
         {booking.chassis && <div className="sm:col-span-2">No. rangka: {booking.chassis}</div>}
       </Section>

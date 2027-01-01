@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { FileSpreadsheet, Search } from "lucide-react";
 import WalkInButton from "./WalkInButton";
+import { useRental } from "@/context/RentalContext";
+import { garageWarning } from "@/lib/domain/garage";
 import { formatLate, formatRupiah, getOverdueDays, isPartnerBooking } from "@/lib/utils/format";
 import { BOOKING_STATUS_GROUPS } from "@/lib/domain/status";
 import { isRunning, rowColor, durationLabel } from "@/lib/domain/rental";
@@ -33,6 +35,7 @@ export default function BookingsTab({
   onExport,
 }) {
   const [query, setQuery] = useState("");
+  const { bookings } = useRental();
   const needle = query.trim().toLowerCase();
   const shown = needle
     ? filteredBookings.filter((b) => [b.booking_id, b.customer_name, b.phone_number, b.plate_number, units.find((x) => x.unit_id === b.unit_id)?.unit_name].join(" ").toLowerCase().includes(needle))
@@ -97,6 +100,7 @@ export default function BookingsTab({
                     <div className="font-medium text-ink-secondary flex items-center gap-1.5 flex-wrap">
                       <span>{u ? u.unit_name : b.unit_id}</span>
                       {isPartnerBooking(b) && <StatusBadge status="rekanan" label="Rekanan" />}
+                      {garageWarning(bookings, b, u) && <span title={garageWarning(bookings, b, u)} className="px-2 py-0.5 rounded-full text-[10px] font-bold border border-danger-border bg-danger-soft text-danger-text">Tidak ada di garasi</span>}
                     </div>
                     <div className="text-xs text-ink-muted">{b.start_date} {b.start_time} s/d {b.end_date} {b.end_time} ({durationLabel(b)})</div>
                     {isRunning(b) && <div className="text-xs text-sky-400">{b.plate_number} {b.driver_name && `• Sopir: ${b.driver_name}`}</div>}

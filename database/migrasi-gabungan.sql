@@ -337,3 +337,8 @@ WHERE NOT EXISTS (SELECT 1 FROM testimonials WHERE image_url = '/images/testimon
 SET @q := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'bookings' AND COLUMN_NAME = 'address_ktp') = 0,
   'ALTER TABLE bookings ADD COLUMN address_ktp VARCHAR(255) NOT NULL DEFAULT ''''', 'DO 0');
 PREPARE s FROM @q; EXECUTE s; DEALLOCATE PREPARE s;
+
+-- Penanda bengkel per plat
+SET @q := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vehicles' AND COLUMN_NAME = 'maintenance') = 0,
+  'ALTER TABLE vehicles ADD COLUMN maintenance TINYINT(1) NOT NULL DEFAULT 0', 'DO 0');
+PREPARE s FROM @q; EXECUTE s; DEALLOCATE PREPARE s;

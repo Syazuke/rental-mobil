@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRental } from "@/context/RentalContext";
+import { garageStatus } from "@/lib/domain/garage";
 import { api } from "@/lib/utils/api";
 import { addDaysISO, addMonthsISO, addYearsISO, billedDays, calcHours, calendarMonthsBetween, calendarYearsBetween, formatTarif, nowDateTimeLocal } from "@/lib/utils/format";
 import { computeBookingPrice, durationPeriod, MIN_RENTAL_HOURS, normalizeDurationUnit } from "@/lib/domain/pricing";
@@ -14,7 +15,7 @@ const clock = () => nowDateTimeLocal().slice(11, 16);
 const empty = () => ({ start_time: clock(), end_time: clock(),  customer_name: "", phone_number: "", unit_id: "", start_date: today(), end_date: addDaysISO(today(), 1), duration_unit: "day", driver: false, source: "Datang langsung", source_detail: "", service: "Lepas Kunci", price: "", paid: "", method: "Tunai" });
 
 export default function WalkInForm({ onSaved }) {
-  const { units, business, reload, showToast } = useRental();
+  const { units, bookings, business, reload, showToast } = useRental();
   const [form, setForm] = useState(empty);
   const [saving, setSaving] = useState(false);
 
@@ -42,6 +43,8 @@ export default function WalkInForm({ onSaved }) {
     addon: form.driver ? "driver" : "none",
   });
 
+  const garage = unit ? garageStatus(bookings, { unit_id: form.unit_id, start_date: form.start_date, start_time: form.start_time, end_date: form.end_date, end_time: form.end_time }, unit).warning : "";
+
   const manual = form.service !== "Lepas Kunci" && form.service !== "Dengan Sopir";
   const needsPrice = manual || !pricing.total;
 
@@ -65,6 +68,7 @@ export default function WalkInForm({ onSaved }) {
     if (isHourly && durationValue < MIN_RENTAL_HOURS) return showToast(`Durasi sewa minimal ${MIN_RENTAL_HOURS} jam.`, "error");
     if (kind === "month" && packageUnits < 1) return showToast("Pilih tanggal kembali minimal 1 bulan penuh.", "error");
     if (kind === "year" && packageUnits < 1) return showToast("Pilih tanggal kembali minimal 1 tahun penuh.", "error");
+    if (garage && !window.confirm(`${garage}\nTetap simpan dan konfirmasi memakai unit sendiri?`)) return;
     setSaving(true);
     let id;
     const body = {
@@ -112,6 +116,7 @@ export default function WalkInForm({ onSaved }) {
         <option value="">Pilih unit</option>
         {units.filter((u) => u.active).map((u) => <option key={u.unit_id} value={u.unit_id}>{u.unit_name} · {formatTarif(u.hourly_price)}/jam · {formatTarif(u.price)}/hari{u.monthly_price > 0 ? ` · ${formatTarif(u.monthly_price)}/bulan` : ""}{u.yearly_price > 0 ? ` · ${formatTarif(u.yearly_price)}/tahun` : ""}</option>)}
       </select>
+      {garage && <p className="text-xs font-bold text-danger-text sm:col-span-2 xl:col-span-4">{garage}</p>}
       <input required placeholder="Dari siapa / dari mana" value={form.source_detail} onChange={set("source_detail")} className={FIELD} />
       <select value={form.source} onChange={set("source")} className={FIELD}>{["Datang langsung", "Langganan", "Pegawai", "Rekanan"].map((s) => <option key={s}>{s}</option>)}</select>
       <label className="grid gap-1 text-xs text-ink-muted">Tipe Waktu<select value={kind} onChange={(e) => { const next = e.target.value; setForm({ ...form, duration_unit: next, end_date: next === "day" || next === "hour" ? form.end_date : next === "month" ? addMonthsISO(form.start_date, 1) : addYearsISO(form.start_date, 1) }); }} className={FIELD}>{DURATION_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>

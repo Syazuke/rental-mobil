@@ -198,6 +198,8 @@ async function saveVehicle(body, admin) {
     stnk_expiry: text(body.stnk_expiry, 10) || null,
     note: text(body.note, 255) || null,
   };
+  // Hanya diubah bila dikirim, supaya penanda bengkel tidak terhapus.
+  if (typeof body.maintenance === "boolean") data.maintenance = body.maintenance ? 1 : 0;
   if (data.year && (data.year < 1980 || data.year > new Date().getFullYear() + 1)) throw new HttpError(400, "Tahun kendaraan tidak valid.");
   for (const date of [data.tax_due, data.stnk_expiry]) {
     if (date && !isValidDateStr(date)) throw new HttpError(400, "Tanggal pajak atau STNK tidak valid.");

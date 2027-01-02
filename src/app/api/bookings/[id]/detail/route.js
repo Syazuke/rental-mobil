@@ -20,6 +20,7 @@ import { MIN_RENTAL_HOURS, normalizeDurationUnit } from "@/lib/domain/pricing";
 import { renterHistory } from "@/lib/server/renterHistory";
 import { assertNotBlacklisted } from "@/lib/server/customers";
 import { nowWib, paidOf } from "@/lib/server/schedule";
+import { syncPartner } from "@/lib/server/rekan";
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -197,6 +198,7 @@ export const PATCH = handle(async (request, { params }) => {
       history: JSON.stringify(history),
     };
     await conn.execute(`UPDATE bookings SET ${Object.keys(data).map((k) => `${k} = ?`).join(", ")} WHERE booking_id = ?`, [...Object.values(data), id]);
+    await syncPartner(conn, id);
     return { ok: true };
   });
 });

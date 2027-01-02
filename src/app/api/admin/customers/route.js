@@ -6,7 +6,7 @@ import { renterProfile } from "@/lib/server/renterProfile";
 
 async function everyone() {
   const [bookings, payments, extras, flags] = await Promise.all([
-    query("SELECT * FROM bookings"),
+    query("SELECT * FROM bookings WHERE partner_direction <> 'pinjamkan'"),
     query("SELECT * FROM finance_transactions WHERE cancel_reason IS NULL"),
     query("SELECT * FROM finance_booking_extras"),
     query("SELECT * FROM customer_flags ORDER BY id DESC"),

@@ -10,6 +10,7 @@ const BookReport = dynamic(() => import("./BookReport"));
 import { Card, Field, FIELD, BUTTON, PageHeader, Stat, Table } from "../components/ui";
 import { api } from "@/lib/utils/api";
 import SheetButton from "./SheetButton";
+import PartnerSection from "./PartnerSection";
 const downloadFinanceReport = async (data) => (await import("@/lib/domain/financeExport")).downloadFinanceReport(data);
 import { depositHeld } from "@/lib/domain/guards";
 import { formatRupiah, getOverdueBookings } from "@/lib/utils/format";
@@ -186,6 +187,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
           />
         </>
       )}
+      {section === "bills" && <PartnerSection month={month} owner={owner} showToast={showToast} onChanged={load} />}
       <FinanceExtras section={section} bookings={bookings} rows={rows} extras={more.extras} payroll={more.payroll} month={month} send={send} owner={owner} />
       {action && <BillActions action={action} saving={saving} onClose={() => setAction(null)} onSubmit={(body) => send(body, () => setAction(null))} />}
       {section === "finance" && <Table title="Rincian Pengeluaran" head={["Kategori", "Jumlah"]} rows={EXPENSES.filter((c) => s.expenses[c]).map((c) => ({ key: c, cells: [c, formatRupiah(s.expenses[c])] }))} />}

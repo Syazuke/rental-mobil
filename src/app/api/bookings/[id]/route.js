@@ -9,6 +9,8 @@ import { assertBookingOpen } from "@/lib/server/period";
 import { assertHonorUnpaid } from "@/lib/server/honor";
 import { billing } from "@/lib/domain/finance";
 import { assertNotBlacklisted } from "@/lib/server/customers";
+import { clearBorrow, setBorrow } from "@/lib/server/rekan";
+import { PARTNER_CUT } from "@/lib/domain/rekan";
 
 const STATUSES = ["Confirmed", "Rejected", "Cancelled", "Completed"];
 
@@ -117,7 +119,7 @@ export const PATCH = handle(async (request, { params }) => {
     }
 
     if (body.status === "Cancelled" && booking.picked_up_at) ownerOnly(admin, "membatalkan sewa yang sudah berjalan");
-    if (body.status === "Completed" && !booking.picked_up_at) ownerOnly(admin, "menutup sewa yang belum pernah dimulai");
+    if (body.status === "Completed" && !booking.picked_up_at && booking.partner_direction !== "pinjamkan") ownerOnly(admin, "menutup sewa yang belum pernah dimulai");
     if (body.status === "Completed" && admin.role !== "owner") {
       const [rows] = await conn.execute("SELECT * FROM finance_transactions WHERE booking_id = ? AND cancel_reason IS NULL", [id]);
       const [extras] = await conn.execute("SELECT * FROM finance_booking_extras WHERE booking_id = ?", [id]);
@@ -130,6 +132,8 @@ export const PATCH = handle(async (request, { params }) => {
     const partner =
       body.status === "Confirmed" &&
       (body.partner === true || body.unit_source === "partner");
+    const partnerName = text(body.partner_name, 100) || booking.partner_name;
+    if (partner && !partnerName) throw new HttpError(400, "Isi nama rekan.");
     if (body.status === "Confirmed" && !partner) {
       // Booking rekanan tidak memakai armada sendiri.
       await assertCapacity(conn, id, booking.unit_id, `${booking.start_date} ${booking.start_time}`, `${booking.end_date} ${booking.end_time}`, booking.plate_number);
@@ -163,6 +167,8 @@ export const PATCH = handle(async (request, { params }) => {
       JSON.stringify(history),
       id,
     ]);
+    if (partner) await setBorrow(conn, id, partnerName, PARTNER_CUT);
+    else if (body.status === "Confirmed") await clearBorrow(conn, id);
     if (resetRepair) await conn.execute("UPDATE bookings SET returned_at = ? WHERE booking_id = ?", [new Date(), id]);
     return { ok: true };
   });

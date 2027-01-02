@@ -1,11 +1,15 @@
 import { HttpError, audit } from "@/lib/server/http";
 import { assertCapacity } from "@/lib/server/fleet";
 import { assertOpen } from "@/lib/server/period";
+import { setBorrow } from "@/lib/server/rekan";
+import { PARTNER_CUT } from "@/lib/domain/rekan";
 
 // Konfirmasi dan pembayaran pesanan di tempat, di dalam transaksi yang sama dengan pembuatannya.
 // Kalau salah satu gagal, pesanannya ikut dibatalkan.
-export async function confirmWalkIn(conn, admin, bookingId, booking, { unit_source, paid, method }) {
+export async function confirmWalkIn(conn, admin, bookingId, booking, { unit_source, paid, method, partner_name }) {
   const partner = unit_source === "partner";
+  const partnerName = String(partner_name ?? "").trim().slice(0, 100);
+  if (partner && !partnerName) throw new HttpError(400, "Isi nama rekan.");
   if (!partner) await assertCapacity(conn, bookingId, booking.unit_id, `${booking.start_date} ${booking.start_time}`, `${booking.end_date} ${booking.end_time}`);
 
   const history = [...booking.history, {
@@ -17,6 +21,8 @@ export async function confirmWalkIn(conn, admin, bookingId, booking, { unit_sour
   }];
   await conn.execute("UPDATE bookings SET booking_status = 'Confirmed', history = ? WHERE booking_id = ?", [JSON.stringify(history), bookingId]);
   await audit(conn, admin, "booking", bookingId, { status: "Pending" }, { status: "Confirmed", unit_source: partner ? "partner" : "own" });
+
+  if (partner) await setBorrow(conn, bookingId, partnerName, PARTNER_CUT);
 
   const amount = Number(paid) || 0;
   if (!amount) return;

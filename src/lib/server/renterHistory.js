@@ -13,7 +13,7 @@ export async function renterHistory({ booking_id, nik, phone_number }) {
   const phones = intl ? [intl, `+${intl}`, `0${intl.slice(2)}`] : [phone_number];
   const rows = await query(
     `SELECT b.*, u.unit_name FROM bookings b LEFT JOIN units u ON u.unit_id = b.unit_id
-    WHERE b.booking_id <> ? AND (b.picked_up_at IS NOT NULL OR b.booking_status = 'Completed')
+    WHERE b.booking_id <> ? AND b.partner_direction <> 'pinjamkan' AND (b.picked_up_at IS NOT NULL OR b.booking_status = 'Completed')
       AND (b.phone_number IN (${marks(phones)})${nik ? " OR b.nik = ?" : ""})
     ORDER BY b.start_date DESC`,
     [booking_id, ...phones, ...(nik ? [nik] : [])]

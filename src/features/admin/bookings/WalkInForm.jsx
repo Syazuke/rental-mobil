@@ -102,7 +102,8 @@ export default function WalkInForm({ onSaved, prefill }) {
     if (isHourly && durationValue < MIN_RENTAL_HOURS) return showToast(`Durasi sewa minimal ${MIN_RENTAL_HOURS} jam.`, "error");
     if (kind === "month" && packageUnits < 1) return showToast("Pilih tanggal kembali minimal 1 bulan penuh.", "error");
     if (kind === "year" && packageUnits < 1) return showToast("Pilih tanggal kembali minimal 1 tahun penuh.", "error");
-    if (full && !window.confirm("Semua mobil sendiri terpakai di jadwal ini.\nSimpan dan konfirmasi memakai unit rekanan?")) return;
+    const partnerName = full ? window.prompt("Semua mobil sendiri terpakai di jadwal ini.\nSimpan memakai unit rekanan. Nama rekan:")?.trim() : "";
+    if (full && !partnerName) return;
     if (!full && garage && !window.confirm(`${garage}\nTetap simpan dan konfirmasi memakai unit sendiri?`)) return;
     setSaving(true);
     const body = {
@@ -119,7 +120,7 @@ export default function WalkInForm({ onSaved, prefill }) {
       notes: `Layanan: ${form.service}. Pesanan di tempat`,
       manual_price: needsPrice ? Number(form.price) : undefined,
       // Pesanan, konfirmasi, dan pembayaran disimpan sekaligus: berhasil semua atau batal semua.
-      confirm: { unit_source: full ? "partner" : "own", paid: Number(form.paid) || 0, method: form.method },
+      confirm: { unit_source: full ? "partner" : "own", partner_name: partnerName, paid: Number(form.paid) || 0, method: form.method },
     };
     try {
       await api("/api/bookings", "POST", body).catch((err) => {

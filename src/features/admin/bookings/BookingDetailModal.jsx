@@ -74,9 +74,10 @@ export default function BookingDetailModal({
   ].some((value) => Number(value) > 0);
   async function confirmWithSource(source) {
     if (source === "own" && garage && !window.confirm(`${garage}\nTetap konfirmasi memakai unit sendiri?`)) return;
-    if (source === "partner" && !window.confirm(`Konfirmasi booking ${booking.customer_name} memakai unit rekanan?`)) return;
+    const partnerName = source === "partner" ? window.prompt(`Booking ${booking.customer_name} memakai unit rekanan.\nNama rekan:`, booking.partner_name || "")?.trim() : "";
+    if (source === "partner" && !partnerName) return;
     if (!(await keepDraft())) return;
-    if ((await onUpdateStatus(booking.booking_id, "Confirmed", { unit_source: source })).ok) onClose();
+    if ((await onUpdateStatus(booking.booking_id, "Confirmed", { unit_source: source, partner_name: partnerName })).ok) onClose();
   }
 
   return (

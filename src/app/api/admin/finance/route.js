@@ -1,3 +1,4 @@
+import { syncPartner } from "@/lib/server/rekan";
 import { handle, HttpError, readJson, requireAdmin, audit, ownerOnly, text } from "@/lib/server/http";
 import { query, transaction } from "@/lib/server/db";
 import { driverHonor, paidTripIds } from "@/lib/domain/payroll";
@@ -98,6 +99,7 @@ export const POST = handle(async (request) => {
       "INSERT INTO finance_booking_extras (booking_id, extra, partner_cost, note) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE extra = VALUES(extra), partner_cost = VALUES(partner_cost), note = VALUES(note)",
       [id, money(body.extra), partnerCost, text(body.note)]
     );
+    await syncPartner(conn, id);
     });
     return { ok: true };
   }

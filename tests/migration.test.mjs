@@ -37,3 +37,8 @@ test("migrasi baru menghapus tabel area dan kolom area dokumentasi", () => {
   assert.match(hapusArea, /information_schema\.COLUMNS/);
   assert.equal(/\barea_pages\b|\barea_id\b/.test(seed), false);
 });
+
+test("tidak ada file migrasi kosong, dan kolom rekanan dibuat", () => {
+  for (const file of readdirSync("database/migrations")) assert.ok(readFileSync(`database/migrations/${file}`, "utf8").trim(), file);
+  for (const column of ["partner_name", "partner_direction", "partner_cut"]) assert.match(sql, new RegExp("`" + column + "`"), column);
+});

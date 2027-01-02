@@ -64,6 +64,15 @@ export function billUrgency(booking, overdue, today) {
   return { rank: 4, label: "Akan datang" };
 }
 
+// Urutan tampilan Buku Transaksi: tanggal terbaru di atas, lalu input terbaru.
+export function sortTransactionsNewestFirst(rows) {
+  return [...(rows || [])].sort(
+    (a, b) =>
+      String(b.trx_date || "").localeCompare(String(a.trx_date || "")) ||
+      Number(b.id || 0) - Number(a.id || 0),
+  );
+}
+
 export function periodsOf(rows, month) {
   const [y, m] = month.split("-").map(Number);
   const last = new Date(Date.UTC(y, m, 0)).getUTCDate();

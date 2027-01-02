@@ -14,7 +14,7 @@ import SheetButton from "./SheetButton";
 const downloadFinanceReport = async (data) => (await import("@/lib/domain/financeExport")).downloadFinanceReport(data);
 import { depositHeld } from "@/lib/domain/guards";
 import { formatRupiah, getOverdueBookings } from "@/lib/utils/format";
-import { billing, billUrgency, BOOKING_REQUIRED, CATEGORIES, OWNER_CATEGORIES, EXPENSES, NON_CASH, REFUNDS, summarize } from "@/lib/domain/finance";
+import { billing, billUrgency, BOOKING_REQUIRED, CATEGORIES, OWNER_CATEGORIES, EXPENSES, NON_CASH, REFUNDS, sortTransactionsNewestFirst, summarize } from "@/lib/domain/finance";
 
 const URL = "/api/admin/finance";
 
@@ -178,7 +178,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast, 
       <Table
         title="Buku Transaksi"
         head={["Tanggal", "Kategori", "Booking", "Keterangan", "Metode", "Jumlah", "Diinput oleh", ""]}
-        rows={rows.filter((r) => r.trx_date.startsWith(month)).map((r) => ({
+        rows={sortTransactionsNewestFirst(rows.filter((r) => r.trx_date.startsWith(month))).map((r) => ({
           key: r.id,
           muted: Boolean(r.cancel_reason),
           cells: [

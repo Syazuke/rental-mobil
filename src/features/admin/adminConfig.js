@@ -18,7 +18,7 @@ import {
 import { DEFAULT_UNIT_IMAGE } from "@/lib/utils/constants";
 
 export const ADMIN_NAV_ITEMS = [
-  { group: "Operasional", id: "overview", icon: LayoutDashboard, label: "Overview", shortLabel: "Overview" },
+  { group: "Operasional", id: "overview", icon: LayoutDashboard, label: "Beranda", shortLabel: "Beranda" },
   { id: "bookings", icon: CalendarCheck2, label: "Booking", shortLabel: "Booking" },
   { id: "board", icon: CalendarRange, label: "Armada", shortLabel: "Armada" },
   { id: "customers", icon: Users, label: "Pelanggan", shortLabel: "Pelanggan" },

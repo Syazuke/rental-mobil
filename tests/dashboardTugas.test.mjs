@@ -71,15 +71,12 @@ test("Overview menata tugas hari ini di atas, keuangan dan grafik di bawah", () 
   const source = readFileSync("src/features/admin/overview/OverviewTab.jsx", "utf8");
   const at = (text) => source.indexOf(text);
   assert.ok(at("Tugas hari ini") >= 0, "judul tugas hari ini ada");
-  assert.ok(at("Mobil di rekan") > at("Tugas hari ini"), "slot mobil rekan setelah tugas");
-  assert.ok(at("<FinanceSummary") > at("Mobil di rekan"), "keuangan setelah tugas dan mobil rekan");
+  assert.ok(at("<FinanceSummary") > at("Tugas hari ini"), "keuangan setelah tugas");
   assert.ok(at("5 armada paling lama disewa") > at("<FinanceSummary"), "grafik bawah setelah keuangan");
   for (const label of ["Antar", "Kembali", "Telat", "Tagih"]) {
     assert.match(source, new RegExp(label), `label tugas ${label}`);
   }
   assert.match(source, /buildTodayTasks/);
-  assert.match(source, /buildPartnerCarsSlot/);
-  assert.match(source, /emptyMessage/);
   assert.match(source, /\{owner && <FinanceSummary/, "ringkasan keuangan mengikuti hak akses");
 });
 

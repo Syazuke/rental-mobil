@@ -3,8 +3,8 @@
 import { Plus } from "lucide-react";
 import { formatRupiah, todayISO } from "@/lib/utils/format";
 import { buildBoard } from "@/lib/domain/armada";
-import { popularUnits, unplatedCount } from "@/lib/domain/grafik";
-import { buildTodayTasks, buildPartnerCarsSlot } from "@/lib/domain/dashboardTasks";
+import { popularUnits, unplatedCount, usageAhead } from "@/lib/domain/grafik";
+import { buildTodayTasks } from "@/lib/domain/dashboardTasks";
 import { ColumnChart } from "./Charts";
 import FinanceSummary from "./FinanceSummary";
 import { isRunning } from "@/lib/domain/rental";
@@ -17,7 +17,6 @@ export default function OverviewTab({
   units,
   bookings,
   stats,
-  partnerCars,
   refreshToken,
   onAddUnit,
   onGoToBookings,
@@ -38,13 +37,15 @@ export default function OverviewTab({
     today,
   });
   const lateBookings = tasks.telat.map((item) => item.booking);
-  const partnerSlot = buildPartnerCarsSlot(partnerCars);
+  const dayName = (day) => new Date(`${day}T00:00:00`).toLocaleDateString("id-ID", { weekday: "short", day: "numeric" });
+  const usage = usageAhead({ vehicles, bookings, now }).map((d) => ({ label: dayName(d.day), value: d.used }));
+  const totalDue = tasks.tagih.reduce((n, b) => n + Number(b.due), 0);
   const popular = popularUnits({ units, bookings, today });
   const idle = popular.filter((u) => !u.value);
 
-  const list = (title, items, when, empty) => (
+  // Daftar kosong tidak ditampilkan supaya yang perlu dikerjakan langsung terlihat.
+  const list = (title, items, when) => items.length > 0 && (
     <Card title={`${title} (${items.length})`}>
-      {!items.length && <p className="text-sm text-ink-subtle">{empty}</p>}
       <ul className="divide-y divide-line-subtle">
         {items.slice(0, 6).map((b) => (
           <li key={b.booking_id}>
@@ -64,60 +65,42 @@ export default function OverviewTab({
     </Card>
   );
 
+  const hasTasks = tasks.telat.length + tasks.antar.length + tasks.kembali.length + pending.length + tasks.tagih.length > 0;
+
   return (
     <div className="space-y-5">
-      <PageHeader title="Overview" description={shortDate(today)}>
+      <PageHeader title="Beranda" description={shortDate(today)}>
         {onAddUnit && <button onClick={onAddUnit} className={`${BUTTON} inline-flex items-center gap-2`}><Plus className="w-4 h-4" /> Tambah Unit</button>}
       </PageHeader>
 
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        <Stat label="Telat kembali" value={tasks.counts.telat} tone={tasks.counts.telat ? "text-danger-text" : "text-ink"} onClick={onGoToBookings} />
+        <Stat label="Antar hari ini" value={tasks.counts.antar} onClick={onGoToBookings} />
+        <Stat label="Kembali hari ini" value={tasks.counts.kembali} onClick={onGoToBookings} />
+        <Stat label="Menunggu konfirmasi" value={pending.length} onClick={onGoToBookings} />
+        <Stat label="Sedang disewa" value={running.length} onClick={onGoToBookings} />
+        <Stat label="Mobil tanpa jadwal" value={`${available} dari ${vehicles.length}`} />
+      </div>
+
       <section className="space-y-3" aria-labelledby="tugas-hari-ini">
-        <div>
-          <h2 id="tugas-hari-ini" className="text-lg font-extrabold text-ink">Tugas hari ini</h2>
-          <p className="text-sm text-ink-muted">{shortDate(today)} &bull; Antar, kembali, telat, dan tagih.</p>
-        </div>
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          <Stat label="Antar" value={tasks.counts.antar} onClick={onGoToBookings} />
-          <Stat label="Kembali" value={tasks.counts.kembali} onClick={onGoToBookings} />
-          <Stat label="Telat" value={tasks.counts.telat} tone={tasks.counts.telat ? "text-danger-text" : "text-ink"} onClick={onGoToBookings} />
-          <Stat label="Tagih" value={tasks.counts.tagih} onClick={onGoToBookings} />
-        </div>
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-4 items-start">
-          {list("Antar", tasks.antar, (b) => `${shortDate(b.start_date)} ${b.start_time || ""}`.trim(), "Tidak ada serah terima hari ini.")}
-          {list("Kembali", tasks.kembali, (b) => `jam ${b.end_time || "-"}`, "Tidak ada unit kembali hari ini.")}
-          {list("Telat", lateBookings, (b) => `jatuh tempo ${shortDate(b.end_date)}`, "Tidak ada sewa lewat jadwal.")}
-          {list("Tagih", tasks.tagih, (b) => `sisa ${formatRupiah(b.due)}`, "Tidak ada tagihan tertunda.")}
+        <h2 id="tugas-hari-ini" className="text-lg font-extrabold text-ink">Tugas hari ini</h2>
+        {!hasTasks && <p className="text-sm text-ink-muted">Tidak ada yang perlu ditindaklanjuti.</p>}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-start">
+          {list("Telat", lateBookings, (b) => `jatuh tempo ${shortDate(b.end_date)}`)}
+          {list("Antar", tasks.antar, (b) => `${shortDate(b.start_date)} ${b.start_time || ""}`.trim())}
+          {list("Kembali", tasks.kembali, (b) => `jam ${b.end_time || "-"}`)}
+          {list("Perlu konfirmasi", pending, (b) => `mulai ${shortDate(b.start_date)}`)}
+          {list(`Tagih ${formatRupiah(totalDue)}`, tasks.tagih, (b) => `sisa ${formatRupiah(b.due)}`)}
         </div>
       </section>
 
-      <Card
-        title="Mobil di rekan"
-        description="Unit titipan rekanan yang sedang berjalan."
-      >
-        {partnerSlot.ready ? (
-          <ul className="divide-y divide-line-subtle text-sm">
-            {partnerSlot.items.map((item, index) => (
-              <li key={item.booking_id || item.plate_number || index} className="flex items-center justify-between gap-3 py-2 text-ink">
-                <span>{item.label || item.plate_number || item.name || "Unit rekan"}</span>
-                {item.status && <StatusBadge status={item.status} />}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-ink-muted">{partnerSlot.emptyMessage}</p>
-        )}
-      </Card>
-
-      <section className="space-y-4" aria-label="Ringkasan operasional">
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          <Stat label="Lewat jadwal kembali" value={stats.overdueCount} tone={stats.overdueCount ? "text-danger-text" : "text-ink"} onClick={onGoToBookings} />
-          <Stat label="Menunggu konfirmasi" value={pending.length} onClick={onGoToBookings} />
-          <Stat label="Sedang disewa" value={running.length} onClick={onGoToBookings} />
-          <Stat label="Mobil tanpa jadwal hari ini" value={`${available} dari ${vehicles.length}`} />
-        </div>
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-3 items-start">
-          {list("Perlu konfirmasi", pending, (b) => `mulai ${shortDate(b.start_date)}`, "Tidak ada booking baru.")}
-        </div>
-      </section>
+      <ColumnChart
+        title={`Mobil terpakai 7 hari ke depan (total ${vehicles.length})`}
+        items={usage}
+        series={[{ key: "value", label: "Mobil terpakai", tone: "bg-brand" }]}
+        max={Math.max(1, vehicles.length)}
+        short={String}
+      />
 
       {owner && <FinanceSummary bookings={bookings} refreshToken={refreshToken} />}
 

@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRental } from "@/context/RentalContext";
 import { api } from "@/lib/utils/api";
 import RenterHistory from "@/features/admin/bookings/RenterHistory";
 import CustomerStatus from "@/features/admin/customers/CustomerStatus";
+import useRenterLookup from "@/features/admin/customers/useRenterLookup";
+import { autofill } from "@/lib/domain/autofill";
+import { INPUT, Section } from "./formParts";
 import { handoverChecks } from "@/lib/domain/handover";
 import { downloadInvoice } from "@/lib/domain/invoice";
 import { isRunning, lateHours } from "@/lib/domain/rental";
@@ -12,7 +15,6 @@ import { lateFee, lateFeeText } from "@/lib/domain/lateFee";
 import { normalizeDurationUnit } from "@/lib/domain/pricing";
 import { addDaysISO, addHoursDateTime, addMonthsISO, addYearsISO, formatLate, formatRupiah } from "@/lib/utils/format";
 
-const INPUT = "w-full mt-1 px-3 py-2.5 rounded-lg bg-elevated border border-line text-ink text-sm";
 const SOURCES = ["Website", "Datang langsung", "Langganan", "Pegawai", "Rekanan"];
 
 // Isian yang belum disimpan, per booking. Tetap ada walau detail ditutup; hilang bila halaman dimuat ulang.
@@ -26,15 +28,6 @@ export async function saveDraft(booking) {
   await api(detailUrl(booking.booking_id), "PATCH", { ...edits, version: booking.history?.length });
   drafts.delete(booking.booking_id);
   return true;
-}
-
-function Section({ title, children }) {
-  return (
-    <fieldset className="space-y-2">
-      <legend className="text-sm font-bold text-ink mb-1">{title}</legend>
-      <div className="grid sm:grid-cols-2 gap-3">{children}</div>
-    </fieldset>
-  );
 }
 
 export default function RentalPanel({ booking, unitName, business, vehicles = [], unit, now }) {
@@ -51,6 +44,16 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
   const form = { ...full, ...edits };
   const dirty = Object.keys(edits).length > 0;
   const url = detailUrl(booking.booking_id);
+  const lookup = useRenterLookup(form.nik, form.phone_number, booking.booking_id);
+  const filled = useRef({});
+
+  // Hanya saat admin mengetik NIK; data yang sudah tersimpan tidak diubah sendiri.
+  useEffect(() => {
+    if (!lookup.ready || edits.nik === undefined) return;
+    const { changes, filled: next } = autofill(form, lookup.full ? lookup.result?.profile : null, filled.current);
+    filled.current = next;
+    for (const [key, value] of Object.entries(changes)) set(key, value);
+  }, [lookup.full, lookup.ready, lookup.result?.profile, edits.nik !== undefined]);
 
   useEffect(() => {
     api(url).then(setPersonal).catch((err) => showToast(err.message, "error"));
@@ -162,7 +165,7 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
   }
 
   return (
-    <div className="p-4 rounded-2xl border border-line space-y-5 text-xs text-ink-muted">
+    <div className="p-4 rounded-2xl border border-line space-y-5 text-sm text-ink-muted">
       {(late > 0 || penalty.hours > 0) && (
         <div className="text-danger-text font-semibold">
           Terlambat {formatLate(booking, now)}: {penalty.hours ? lateFeeText(penalty) : "masih dalam toleransi 1 jam"}
@@ -170,9 +173,9 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
       )}
 
       <Section title="1. Pelanggan">
+        {input("nik", "NIK (16 digit, cocokkan dengan KTP)", { inputMode: "numeric", maxLength: 16 })}
         {input("customer_name", "Nama penyewa", { maxLength: 100 })}
         {input("phone_number", "No. WhatsApp", { inputMode: "tel", maxLength: 20 })}
-        {input("nik", "NIK (16 digit, cocokkan dengan KTP)", { inputMode: "numeric", maxLength: 16 })}
         {input("address", "Alamat tinggal", { maxLength: 255 })}
         {input("address_ktp", "Alamat KTP", { maxLength: 255, disabled: sameAddress, onEdit: () => setSameChoice(false) })}
         <label className="flex items-center gap-2 self-end py-2.5">
@@ -189,8 +192,8 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
         {input("source_detail", "Dari siapa / dari mana")}
       </Section>
 
-      <CustomerStatus nik={form.nik} phone={form.phone_number} />
-      <RenterHistory items={personal.renter_history} />
+      <CustomerStatus lookup={lookup} name={form.customer_name} />
+      <RenterHistory items={lookup.result?.history ?? personal.renter_history} />
 
       <Section title="2. Kendaraan">
         {input("plate_number", "Plat nomor atau no. rangka", { list: `plat-${booking.booking_id}` })}
@@ -254,7 +257,7 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
       <div className="flex flex-wrap gap-2">
         <button disabled={busy || !personal} onClick={() => save()} className="px-4 py-2.5 rounded-lg bg-brand text-brand-fg font-semibold cursor-pointer disabled:opacity-50">{dirty ? "Simpan perubahan" : "Simpan"}</button>
         {booking.booking_status === "Confirmed" && !running && (
-          <button disabled={busy || !personal || missing.length > 0 || unchecked} onClick={() => save(true)} className="px-4 py-2.5 rounded-lg bg-sky-600 text-white font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Mulai Sewa</button>
+          <button disabled={busy || !personal || missing.length > 0 || unchecked} onClick={() => save(true)} className="px-4 py-2.5 rounded-lg bg-info-solid text-white font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Mulai Sewa</button>
         )}
         <button disabled={!personal} onClick={invoice} className="px-4 py-2.5 rounded-lg border border-line text-ink-secondary cursor-pointer">Unduh Invoice</button>
       </div>

@@ -1,6 +1,8 @@
 import { handle, HttpError, readJson, requireAdmin, audit, ownerOnly, text } from "@/lib/server/http";
 import { query, transaction } from "@/lib/server/db";
 import { customerList, phoneKey } from "@/lib/domain/customers";
+import { renterHistory } from "@/lib/server/renterHistory";
+import { renterProfile } from "@/lib/server/renterProfile";
 
 async function everyone() {
   const [bookings, payments, extras, flags] = await Promise.all([
@@ -26,7 +28,12 @@ export const GET = handle(async (request) => {
   if (nik || phone) {
     const byNik = /^\d{16}$/.test(nik) ? people.find((p) => p.nik === nik) : null;
     const byPhone = phone ? people.filter((p) => p !== byNik && p.phone && phoneKey(p.phone) === phoneKey(phone)) : [];
-    return { match: byNik ? masked(byNik, 0) : null, samePhone: byPhone.map(masked) };
+    const full = /^\d{16}$/.test(nik) ? nik : "";
+    const [profile, history] = await Promise.all([
+      full ? renterProfile(full) : null,
+      renterHistory({ booking_id: text(params.get("exclude"), 30), nik: full, phone_number: phone }),
+    ]);
+    return { match: byNik ? masked(byNik, 0) : null, samePhone: byPhone.map(masked), profile, history };
   }
   const q = text(params.get("q"), 100).toLowerCase();
   const found = q ? people.filter((p) => [p.nik, p.name, p.phone].some((v) => String(v).toLowerCase().includes(q))) : people;

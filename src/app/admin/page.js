@@ -331,6 +331,7 @@ export default function AdminDashboardPage() {
           business={business}
           now={now}
           onChangeUnit={changeBookingUnit}
+          onRepeat={() => { setDetailBookingId(null); setTab("bookings"); }}
           onClose={() => setDetailBookingId(null)}
           onUpdateStatus={updateBookingStatus}
           onSetVehicleRepaired={setVehicleRepaired}

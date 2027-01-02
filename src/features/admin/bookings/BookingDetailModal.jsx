@@ -15,6 +15,8 @@ import PaymentBox from "./PaymentBox";
 import Corrections from "./Corrections";
 import StatusBadge from "@/components/ui/StatusBadge";
 import OfferList from "./OfferList";
+import { repeatFields, requestRepeat } from "./pesanLagi";
+import { api } from "@/lib/utils/api";
 import UnitCheck from "./UnitCheck";
 
 export default function BookingDetailModal({
@@ -28,6 +30,7 @@ export default function BookingDetailModal({
   onUpdateStatus,
   onSetVehicleRepaired,
   onChangeUnit,
+  onRepeat,
 }) {
   const [showOffers, setShowOffers] = useState(false);
   const { reload, showToast } = useRental();
@@ -38,6 +41,17 @@ export default function BookingDetailModal({
     } catch (err) {
       showToast(`Data belum tersimpan, status tidak diubah. ${err.message}`, "error");
       return false;
+    }
+  }
+  async function pesanLagi() {
+    try {
+      const { nik, address, address_ktp } = await api(`/api/bookings/${encodeURIComponent(booking.booking_id)}/detail`);
+      const values = { ...repeatFields(booking), nik, address, address_ktp, customer_name: booking.customer_name, phone_number: booking.phone_number, source: "Langganan", source_detail: "Pesan lagi" };
+      if (!units.some((u) => u.unit_id === values.unit_id && u.active)) values.unit_id = "";
+      onRepeat();
+      requestRepeat(values);
+    } catch (err) {
+      showToast(err.message, "error");
     }
   }
   const overdueDays = getOverdueDays(booking, now);
@@ -60,7 +74,7 @@ export default function BookingDetailModal({
   ].some((value) => Number(value) > 0);
   async function confirmWithSource(source) {
     if (source === "own" && garage && !window.confirm(`${garage}\nTetap konfirmasi memakai unit sendiri?`)) return;
-    if (source === "partner" && !window.confirm(`Konfirmasi booking ${booking.booking_id} memakai unit rekanan?`)) return;
+    if (source === "partner" && !window.confirm(`Konfirmasi booking ${booking.customer_name} memakai unit rekanan?`)) return;
     if (!(await keepDraft())) return;
     if ((await onUpdateStatus(booking.booking_id, "Confirmed", { unit_source: source })).ok) onClose();
   }
@@ -74,7 +88,7 @@ export default function BookingDetailModal({
         </div>
         <div className="p-3 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div><div className="text-xs text-ink-muted">Kode Booking</div><div className="text-lg font-extrabold text-brand-text">{booking.booking_id}</div></div>
+            <div><div className="text-lg font-extrabold text-ink">{booking.customer_name}</div><div className="text-sm text-ink-muted">{booking.phone_number}</div></div>
             <div className="flex flex-wrap justify-end gap-1.5">
               <StatusBadge status={booking.booking_status} />
               {isPartner && <StatusBadge status="rekanan" label="Unit Rekanan" />}
@@ -105,7 +119,7 @@ export default function BookingDetailModal({
           {conflict && (
             <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs space-y-3">
               <div className="text-red-400">
-                <strong>Unit ini bentrok</strong> dengan {conflict.booking_id} ({conflict.customer_name}, {conflict.start_date} s/d {conflict.end_date}). Peringatan bentrok hanya terlihat admin. Tawarkan unit pengganti atau konfirmasi memakai unit rekanan.
+                <strong>Unit ini bentrok</strong> dengan pesanan {conflict.customer_name} ({conflict.start_date} s/d {conflict.end_date}). Peringatan bentrok hanya terlihat admin. Tawarkan unit pengganti atau konfirmasi memakai unit rekanan.
               </div>
               {candidates.length === 0 && (
                 <div className="text-ink-muted">Tidak ada unit mirip yang tersedia di tanggal ini.</div>
@@ -177,7 +191,7 @@ export default function BookingDetailModal({
           <div className="flex flex-wrap gap-2">
             {isPending && !conflict && (
               <>
-                <button onClick={() => confirmWithSource("own")} className="flex-1 py-2 rounded-xl bg-accent hover:bg-accent-hover text-black text-xs font-semibold cursor-pointer">Konfirmasi — Unit Sendiri</button>
+                <button onClick={() => confirmWithSource("own")} className="flex-1 py-2 rounded-xl bg-accent hover:bg-accent-hover text-accent-fg text-xs font-semibold cursor-pointer">Konfirmasi — Unit Sendiri</button>
                 <button onClick={() => confirmWithSource("partner")} className="flex-1 py-2 rounded-xl bg-elevated border border-line text-ink text-xs font-semibold cursor-pointer">Konfirmasi — Rekanan</button>
               </>
             )}
@@ -191,6 +205,12 @@ export default function BookingDetailModal({
               <button onClick={() => { const reason = window.prompt("Alasan batalkan:"); if (reason?.trim()) { onUpdateStatus(booking.booking_id, "Cancelled", { reason }); onClose(); } }} className="flex-1 py-2 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-white text-xs font-semibold cursor-pointer">Batalkan</button>
             )}
           </div>
+
+          {onRepeat && (
+            <button type="button" onClick={pesanLagi} className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-elevated border border-line text-ink text-sm font-semibold hover:bg-hover cursor-pointer">
+              <Repeat className="w-4 h-4" /> Pesan lagi
+            </button>
+          )}
 
           {booking.booking_status === "Completed" && <UnitCheck key={`check-${booking.booking_id}`} booking={booking} />}
 

@@ -87,6 +87,11 @@ npm run dev
 | `admin_users` | Akun admin |
 | `admin_sessions` | Sesi login admin |
 | `login_attempts` | Pembatasan percobaan login |
+| `vehicles` | Kendaraan per plat atau no. rangka |
+| `finance_*` | Transaksi, gaji, aset, tutup kas, dan tutup buku |
+| `customer_flags` | Catatan dan blacklist pelanggan |
+| `audit_log` | Riwayat perubahan |
+| `area_pages`, `testimonials` | Konten website |
 
 ## Keamanan Login
 

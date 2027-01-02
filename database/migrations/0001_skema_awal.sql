@@ -97,6 +97,9 @@ CREATE TABLE IF NOT EXISTS `bookings` (
   `source_detail` varchar(100) NOT NULL DEFAULT '',
   `returned_at` datetime DEFAULT NULL,
   `damage_note` varchar(500) NOT NULL DEFAULT '',
+  `partner_name` varchar(100) NOT NULL DEFAULT '',
+  `partner_direction` varchar(12) NOT NULL DEFAULT '',
+  `partner_cut` int(10) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `booking_id` (`booking_id`),
   KEY `unit_id` (`unit_id`,`booking_status`,`start_date`,`end_date`),
@@ -255,4 +258,22 @@ CREATE TABLE IF NOT EXISTS `testimonials` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`testimonial_id`),
   KEY `idx_testimonials_area` (`area_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Catatan pelanggan bermasalah dan blacklist. Tidak pernah dihapus, hanya dicabut.
+CREATE TABLE IF NOT EXISTS `customer_flags` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `nik` char(16) NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `phone_number` varchar(20) NOT NULL DEFAULT '',
+  `level` varchar(12) NOT NULL,
+  `reason` varchar(500) NOT NULL,
+  `created_by` varchar(50) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `resolved_at` datetime DEFAULT NULL,
+  `resolved_by` varchar(50) NOT NULL DEFAULT '',
+  `resolved_note` varchar(500) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  KEY `idx_flags_nik` (`nik`),
+  KEY `idx_flags_phone` (`phone_number`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

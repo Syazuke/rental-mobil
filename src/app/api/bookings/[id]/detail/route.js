@@ -18,6 +18,7 @@ import { assertBookingOpen } from "@/lib/server/period";
 import { assertHonorUnpaid } from "@/lib/server/honor";
 import { MIN_RENTAL_HOURS, normalizeDurationUnit } from "@/lib/domain/pricing";
 import { renterHistory } from "@/lib/server/renterHistory";
+import { assertNotBlacklisted } from "@/lib/server/customers";
 import { nowWib, paidOf } from "@/lib/server/schedule";
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -159,6 +160,7 @@ export const PATCH = handle(async (request, { params }) => {
     let pickedUp = b.picked_up_at;
     let startNote = "";
     if (body.start === true) {
+      await assertNotBlacklisted(conn, next.nik);
       if (next.source !== "Website" && !next.source_detail) throw new HttpError(400, "Isi asal pelanggan: dari siapa atau dari mana.");
       if (b.booking_status !== "Confirmed") throw new HttpError(409, "Konfirmasi booking terlebih dahulu.");
       if (!next.nik || !next.address || !next.address_ktp || !next.plate_number || !next.source) throw new HttpError(400, "Lengkapi NIK, alamat tinggal, alamat KTP, plat/no. rangka, dan sumber pelanggan.");

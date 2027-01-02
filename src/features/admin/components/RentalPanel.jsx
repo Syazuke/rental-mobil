@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRental } from "@/context/RentalContext";
 import { api } from "@/lib/utils/api";
 import RenterHistory from "@/features/admin/bookings/RenterHistory";
+import CustomerStatus from "@/features/admin/customers/CustomerStatus";
 import { handoverChecks } from "@/lib/domain/handover";
 import { downloadInvoice } from "@/lib/domain/invoice";
 import { isRunning, lateHours } from "@/lib/domain/rental";
@@ -188,6 +189,7 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
         {input("source_detail", "Dari siapa / dari mana")}
       </Section>
 
+      <CustomerStatus nik={form.nik} phone={form.phone_number} />
       <RenterHistory items={personal.renter_history} />
 
       <Section title="2. Kendaraan">

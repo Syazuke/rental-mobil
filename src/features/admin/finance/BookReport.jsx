@@ -25,20 +25,20 @@ function download(l, owner) {
   XLSX.writeFile(wb, `buku-besar-${l.from}-${l.to}.xlsx`);
 }
 
-export default function BookReport({ rows, bookings, extras, owner, showToast }) {
+export default function BookReport({ rows, bookings, extras, owner, salary, showToast }) {
   const { units } = useRental();
   const [mode, setMode] = useState("Harian");
   const [date, setDate] = useState(todayISO());
   const [view, setView] = useState("Laporan");
   const l = buildLedger({ rows, bookings, units, extras, ...Object.fromEntries(periodRange(mode, date).map((v, i) => [i ? "to" : "from", v])) });
-  const text = reportText(l, owner);
+  const text = reportText(l, owner) + (salary ? "" : "\n(belum termasuk gaji)");
 
   const cards = [...(owner ? [["Saldo sebelumnya", l.opening], ["Masuk", l.in], ["Keluar", l.out], ["Saldo akhir", l.closing], ["Saldo tunai", l.cash], ["Saldo bank", l.bank]] : []), ["Jaminan dipegang", l.deposit]];
 
   return (
     <div className="space-y-5">
       <Segmented options={["Laporan", "Buku Besar", "Tutup Kas & Buku"]} value={view} onChange={setView} />
-      {view === "Tutup Kas & Buku" ? <Closing owner={owner} showToast={showToast} /> : (
+      {view === "Tutup Kas & Buku" ? <Closing owner={owner} salary={salary} showToast={showToast} /> : (
         <>
           <Card>
             <div className="flex flex-wrap items-center gap-2">

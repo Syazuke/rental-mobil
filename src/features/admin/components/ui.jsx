@@ -72,7 +72,7 @@ export const shortDate = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateStrin
 function cellText(value) {
   if (typeof value === "string" || typeof value === "number") return String(value);
   if (Array.isArray(value)) return value.map(cellText).join(" ");
-  if (isValidElement(value)) return cellText(value.props?.children);
+  if (isValidElement(value)) return cellText([value.props?.nama, value.props?.phone, value.props?.children]);
   return "";
 }
 

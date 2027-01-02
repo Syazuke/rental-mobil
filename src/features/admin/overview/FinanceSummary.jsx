@@ -55,6 +55,7 @@ export default function FinanceSummary({ bookings, children, refreshToken }) {
 
   return (
     <>
+      {data.salaryHidden && <p className="text-sm text-ink-muted">Angka di halaman ini belum termasuk gaji, jadi laba, kas, dan bank tampak lebih besar daripada sebenarnya.</p>}
       {s.warnings.map((w) => <p key={w} role="alert" className="border border-line rounded-lg p-3 text-sm text-danger-text">{w}</p>)}
       <Card title="Keuangan bulan ini">
         {row([

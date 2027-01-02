@@ -1,5 +1,6 @@
 "use client";
 
+import { hasFullAccess } from "@/lib/domain/roles";
 import { useEffect, useRef, useState } from "react";
 import { useRental } from "@/context/RentalContext";
 import { api } from "@/lib/utils/api";
@@ -60,7 +61,7 @@ export default function RentalPanel({ booking, unitName, business, vehicles = []
   }, [url, booking.history?.length]);
 
   useEffect(() => {
-    api("/api/auth/me").then((me) => setOwner(me.role === "owner")).catch((e) => showToast(e.message, "error"));
+    api("/api/auth/me").then((me) => setOwner(hasFullAccess(me.role))).catch((e) => showToast(e.message, "error"));
   }, []);
 
   if (["Rejected", "Cancelled"].includes(booking.booking_status)) return null;

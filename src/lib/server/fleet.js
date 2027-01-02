@@ -30,6 +30,6 @@ export async function assertCapacity(conn, id, unitId, start, end, plate = "") {
 export async function findVehicle(conn, key) {
   const k = String(key).replace(/\s+/g, "").toUpperCase();
   const [[v]] = await conn.execute("SELECT * FROM vehicles WHERE REPLACE(plate, ' ', '') = ? OR chassis = ?", [k, k]);
-  if (!v) throw new HttpError(400, "Plat atau no. rangka belum terdaftar. Minta owner mendaftarkannya.");
+  if (!v) throw new HttpError(400, "Plat atau no. rangka belum terdaftar. Daftarkan dulu di data kendaraan.");
   return v;
 }

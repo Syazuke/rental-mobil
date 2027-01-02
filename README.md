@@ -53,10 +53,11 @@ Tidak ada akun bawaan. Jalankan perintah di bawah dua kali: username `owner` den
 
 | Akses | Owner | Admin |
 |---|---|---|
-| Booking, unit, kategori, konten, transaksi, tagihan, evaluasi mobil | Ya | Ya |
-| Ringkasan laba dan grafik keuangan | Ya | Tidak |
-| Penggajian | Ya | Tidak |
-| Export Excel | Lengkap, termasuk laba dan gaji | Booking, transaksi, dan pesanan tanpa gaji dan laba |
+| Semua menu selain gaji, termasuk harga, koreksi, pembatalan, blacklist, aset, akuntansi, dan tutup buku | Ya | Ya |
+| Penggajian dan transaksi Gaji | Ya | Tidak |
+| Laba, kas, dan bank | Lengkap | Dihitung tanpa gaji |
+| Saldo menurut sistem saat tutup kas | Ya | Tidak |
+| Export Excel | Lengkap | Lengkap tanpa gaji |
 
 ```bat
 node --env-file=.env.local scripts/create-admin.mjs

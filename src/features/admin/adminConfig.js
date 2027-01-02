@@ -1,3 +1,4 @@
+import { canSeePayroll } from "@/lib/domain/roles";
 import {
   ArrowLeftRight,
   BookOpen,
@@ -25,18 +26,18 @@ export const ADMIN_NAV_ITEMS = [
   { id: "categories", icon: Tags, label: "Kategori", shortLabel: "Kategori" },
   { group: "Keuangan", id: "transactions", icon: ArrowLeftRight, label: "Transaksi", shortLabel: "Transaksi" },
   { id: "bills", icon: Receipt, label: "Tagihan & Rekanan", shortLabel: "Tagihan" },
-  { id: "finance", report: true, ownerOnly: true, icon: Wallet, label: "Ringkasan & Grafik", shortLabel: "Ringkasan" },
+  { id: "finance", report: true, icon: Wallet, label: "Ringkasan & Grafik", shortLabel: "Ringkasan" },
   { id: "books", report: true, icon: BookOpen, label: "Laporan & Buku Besar", shortLabel: "Buku Besar" },
-  { id: "accounting", report: true, ownerOnly: true, icon: BookOpen, label: "Akuntansi", shortLabel: "Akuntansi" },
+  { id: "accounting", report: true, icon: BookOpen, label: "Akuntansi", shortLabel: "Akuntansi" },
   { id: "evaluation", report: true, icon: BarChart3, label: "Evaluasi Kendaraan", shortLabel: "Evaluasi Kendaraan" },
-  { id: "payroll", ownerOnly: true, icon: Banknote, label: "Penggajian", shortLabel: "Gaji" },
+  { id: "payroll", salaryOnly: true, icon: Banknote, label: "Penggajian", shortLabel: "Gaji" },
   { group: "Website", id: "testimonials", icon: Camera, label: "Dokumentasi Pelanggan", shortLabel: "Dokumentasi" },
   { id: "content", icon: Settings, label: "Konten Bisnis", shortLabel: "Konten" },
 ];
 
 export const FINANCE_TABS = ["finance", "transactions", "books", "bills", "payroll"];
 
-const allowed = (role) => ADMIN_NAV_ITEMS.filter((item) => role === "owner" || !item.ownerOnly);
+const allowed = (role) => ADMIN_NAV_ITEMS.filter((item) => canSeePayroll(role) || !item.salaryOnly);
 
 export const getReportTabs = (role) => allowed(role).filter((item) => item.report);
 

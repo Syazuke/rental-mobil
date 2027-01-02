@@ -42,6 +42,8 @@ export default function AccountingTab({ bookings, showToast }) {
         <input type="month" aria-label="Bulan" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className={FIELD.replace("w-full", "w-auto")} />
       </PageHeader>
 
+      {data.salaryHidden && <p className="text-sm text-ink-muted">Angka di halaman ini belum termasuk gaji, jadi laba, kas, dan bank tampak lebih besar daripada sebenarnya.</p>}
+
       {s.warnings.map((w) => <p key={w} role="alert" className="border border-line rounded-lg p-3 text-sm text-danger-text">{w}</p>)}
 
       {groups.map(([title, cards]) => (

@@ -52,11 +52,11 @@ test("tutup kas menyimpan saldo tunai menurut sistem", async () => {
   assert.equal((await call(closing.POST, admin, { action: "count", date: today, counted: 850000 })).status, 200);
   assert.deepEqual(saved[0].slice(1, 3), [850000, 900000]);
 });
-test("Admin tidak bisa menghitung ulang, menutup buku, atau mundur jauh", async () => {
+test("Admin bisa menghitung ulang, menutup buku, dan mundur jauh", async () => {
   setup({ counted: [{ count_date: today }] });
-  assert.equal((await call(closing.POST, admin, { action: "count", date: today, counted: 900000 })).status, 403);
-  assert.equal((await call(closing.POST, admin, { action: "close", period: "2026-01" })).status, 403);
-  assert.equal((await call(closing.POST, admin, { action: "count", date: "2026-01-06", counted: 1 })).status, 403);
+  assert.equal((await call(closing.POST, admin, { action: "count", date: today, counted: 900000 })).status, 200);
+  assert.equal((await call(closing.POST, admin, { action: "close", period: "2026-01" })).status, 200);
+  assert.equal((await call(closing.POST, admin, { action: "count", date: "2026-01-06", counted: 1 })).status, 200);
 });
 test("bulan berjalan tidak bisa ditutup", async () => {
   setup();

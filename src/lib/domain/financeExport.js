@@ -1,5 +1,6 @@
 import XLSX from "xlsx-js-style";
 import { billing, cashSign, EXPENSES, OLD_DP, payTotal, periodsOf, INCOME as INC, REFUNDS as REF, OTHER_IN, OTHER_OUT as OOUT } from "./finance.js";
+import { canSeePayroll, hasFullAccess } from "./roles.js";
 import { renterCells } from "./renterExport.js";
 import { addTripSheets } from "./tripSheets.js";
 
@@ -21,8 +22,10 @@ function sheet(rows, widths) {
 }
 
 export function buildFinanceWorkbook({ role, rows: allRows, bookings, month, businessName, extras = [], payroll = [], renters = [], units = [] }) {
-  const owner = role === "owner";
-  const rows = owner ? allRows : allRows.filter((r) => r.category !== "Gaji");
+  const owner = hasFullAccess(role);
+  const salary = canSeePayroll(role);
+  if (!salary) businessName = `${businessName} (belum termasuk gaji)`;
+  const rows = salary ? allRows : allRows.filter((r) => r.category !== "Gaji");
   const [y, m] = month.split("-").map(Number);
   const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const date = (d) => `${month}-${String(d).padStart(2, "0")}`;
@@ -151,8 +154,8 @@ export function buildFinanceWorkbook({ role, rows: allRows, bookings, month, bus
   add("Transaksi", trx, [10, 12, 24, 14, 30, 10, 14, 14, 20, 16, 8, 24, 20, 18]);
   add("Pesanan", orders, cols.map((c) => c[2]));
   wb.Sheets.Pesanan["!autofilter"] = { ref: `A4:${column(cols.length - 1)}${lastOrder}` };
+  if (salary) add("Gaji", pay, [22, 14, 14, 14, 14, 14, 12, 14, 14, 16, 16]);
   if (owner) {
-    add("Gaji", pay, [22, 14, 14, 14, 14, 14, 12, 14, 14, 16, 16]);
     add("Rekap", rekap, [12, 12, 12, ...Array(EXPENSES.length + 5).fill(18)]);
     add("Buku_Besar", books, [12, 10, 32, 14, 14, 14, 16]);
   }
@@ -164,7 +167,7 @@ export async function downloadFinanceReport(data) {
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(body.error || "Gagal mengambil data laporan mobil.");
   const wb = addTripSheets(buildFinanceWorkbook(data), { ...body, month: data.month, businessName: data.businessName });
-  XLSX.writeFile(wb, `${data.role === "owner" ? "Keuangan" : "Transaksi_Pesanan"}_${data.month}.xlsx`);
+  XLSX.writeFile(wb, `${hasFullAccess(data.role) ? "Keuangan" : "Transaksi_Pesanan"}_${data.month}.xlsx`);
 }
 
 // Laporan booking: lembar Pesanan yang sama persis. Lembar Transaksi ikut karena dirujuk rumusnya.

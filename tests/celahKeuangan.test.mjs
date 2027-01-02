@@ -65,13 +65,12 @@ test("jaminan kembali tidak boleh melebihi jaminan diterima", async () => {
   assert.equal((await call(finance.POST, admin, trx("Jaminan Dikembalikan", 700000))).status, 409);
   assert.equal((await call(finance.POST, admin, trx("Jaminan Dikembalikan", 500000))).status, 200);
 });
-test("Admin tidak bisa membatalkan transaksi hari lalu", async () => {
+test("Admin bisa membatalkan transaksi hari lalu", async () => {
   setup({ rows: [row(1, "Pelunasan", 500000, { created_at: "2026-01-05 09:00:00" })] });
-  assert.equal((await call(finance.POST, admin, { cancel_id: 1, reason: "x" })).status, 403);
-  assert.equal((await call(finance.POST, owner, { cancel_id: 1, reason: "x" })).status, 200);
+  assert.equal((await call(finance.POST, admin, { cancel_id: 1, reason: "x" })).status, 200);
 });
-test("Admin tidak bisa membatalkan transaksi orang lain", async () => {
-  setup({ rows: [row(1, "Pelunasan", 500000, { created_by: "owner" })] });
+test("Admin tidak bisa membatalkan transaksi gaji", async () => {
+  setup({ rows: [row(1, "Gaji", 500000, { created_by: "owner" })] });
   assert.equal((await call(finance.POST, admin, { cancel_id: 1, reason: "x" })).status, 403);
 });
 test("Admin masih bisa membatalkan salah ketiknya hari ini", async () => {
@@ -82,18 +81,18 @@ test("DP yang sudah dikembalikan tidak bisa dibatalkan duluan", async () => {
   setup({ rows: [row(1, "DP", 200000), row(2, "Pengembalian DP", 200000)] });
   assert.equal((await call(finance.POST, owner, { cancel_id: 1, reason: "x" })).status, 409);
 });
-test("Admin tidak menerima data modal Owner dari API", async () => {
-  setup({ rows: [row(1, "Saldo Awal", 9000000), row(2, "Ambil Owner", 100000), row(3, "DP", 1000)] });
+test("Admin menerima semua transaksi kecuali gaji", async () => {
+  setup({ rows: [row(1, "Saldo Awal", 9000000), row(2, "Gaji", 100000), row(3, "DP", 1000)] });
   globalThis.user = admin;
-  assert.deepEqual((await finance.GET()).body.rows.map((r) => r.category), ["DP"]);
+  assert.deepEqual((await finance.GET()).body.rows.map((r) => r.category), ["Saldo Awal", "DP"]);
 });
-test("Admin tidak bisa membatalkan sewa yang sedang jalan (menghapus tagihan)", async () => {
+test("Admin bisa membatalkan sewa yang sedang jalan", async () => {
   setup({ booking: { picked_up_at: "2027-03-01 08:00:00" } });
-  assert.equal((await call(status.PATCH, admin, { status: "Cancelled", reason: "x" })).status, 403);
+  assert.equal((await call(status.PATCH, admin, { status: "Cancelled", reason: "x" })).status, 200);
 });
-test("Admin tidak bisa menutup sewa yang belum dimulai", async () => {
+test("Admin bisa menutup sewa yang belum dimulai", async () => {
   setup();
-  assert.equal((await call(status.PATCH, admin, { status: "Completed" })).status, 403);
+  assert.equal((await call(status.PATCH, admin, { status: "Completed" })).status, 200);
 });
 test("perpendek lalu kembalikan jadwal tidak menagih dua kali", async () => {
   const s = setup();

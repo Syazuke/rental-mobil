@@ -7,7 +7,7 @@ import { BUTTON, FIELD, Card, Field, Table, shortDate } from "../components/ui";
 
 const URL = "/api/admin/closing";
 
-export default function Closing({ owner, showToast }) {
+export default function Closing({ owner, salary, showToast }) {
   const [data, setData] = useState({ counts: [], periods: [] });
   const [form, setForm] = useState({ date: todayISO(), counted: "", note: "" });
   const [period, setPeriod] = useState("");
@@ -43,8 +43,8 @@ export default function Closing({ owner, showToast }) {
       </Card>
       <Table
         title="Riwayat Tutup Kas"
-        head={["Tanggal", "Dihitung", ...(owner ? ["Menurut sistem", "Selisih"] : []), "Oleh", "Catatan"]}
-        rows={data.counts.map((c) => ({ key: c.count_date, cells: [c.count_date, rp(c.counted), ...(owner ? [rp(c.expected), `${rp(c.counted - c.expected)}${Number(c.now) !== Number(c.expected) ? " (catatan berubah setelah ditutup)" : ""}`] : []), c.counted_by, c.note] }))}
+        head={["Tanggal", "Dihitung", ...(salary ? ["Menurut sistem", "Selisih"] : []), "Oleh", "Catatan"]}
+        rows={data.counts.map((c) => ({ key: c.count_date, cells: [c.count_date, rp(c.counted), ...(salary ? [rp(c.expected), `${rp(c.counted - c.expected)}${Number(c.now) !== Number(c.expected) ? " (catatan berubah setelah ditutup)" : ""}`] : []), c.counted_by, c.note] }))}
       />
       {owner && (
         <div className="bg-surface border border-line rounded-2xl p-4 flex flex-wrap items-center gap-2 text-sm">

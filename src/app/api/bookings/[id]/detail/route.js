@@ -1,4 +1,4 @@
-import { handle, HttpError, readJson, requireAdmin, audit, ownerOnly, text } from "@/lib/server/http";
+import { handle, HttpError, readJson, requireAdmin, audit, requireFullAccess, text } from "@/lib/server/http";
 import { query, transaction } from "@/lib/server/db";
 import {
   addMonthsISO,
@@ -20,6 +20,7 @@ import { MIN_RENTAL_HOURS, normalizeDurationUnit } from "@/lib/domain/pricing";
 import { renterHistory } from "@/lib/server/renterHistory";
 import { assertNotBlacklisted } from "@/lib/server/customers";
 import { nowWib, paidOf } from "@/lib/server/schedule";
+import { syncPartner } from "@/lib/server/rekan";
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -81,7 +82,7 @@ export const PATCH = handle(async (request, { params }) => {
     if (!Number.isInteger(next.estimated_price) || next.estimated_price < 0 || next.estimated_price > 1000000000) throw new HttpError(400, "Total biaya tidak valid.");
 
     if (b.booking_status === "Completed" && ["driver_name", "start_date", "start_time", "end_date", "end_time"].some((k) => next[k] !== (b[k] || ""))) {
-      ownerOnly(admin, "mengubah sopir atau waktu sewa yang sudah selesai");
+      requireFullAccess(admin, "mengubah sopir atau waktu sewa yang sudah selesai");
       await assertHonorUnpaid(conn, id);
     }
 
@@ -129,19 +130,19 @@ export const PATCH = handle(async (request, { params }) => {
       : days.duration;
     const extra = hourly ? hours.extra : extraUnits;
     // Harga tidak pernah diketik admin: perpanjangan dihitung sistem, selain itu hanya owner.
-    if (priceChanged) ownerOnly(admin, "mengubah harga sewa");
+    if (priceChanged) requireFullAccess(admin, "mengubah harga sewa");
     // Harga 0 berarti belum ditentukan: jangan diisi dengan biaya perpanjangan saja.
     const addExtra = !priceChanged && extra > 0 && Number(b.estimated_price) > 0;
     const extraRental = addExtra ? extra * Number(b.unit_price_snapshot) : 0;
     const extraDriverDays = monthly || yearly ? Math.max(0, billed - oldDuration) : extra;
     const extraDriver = addExtra && !hourly ? extraDriverDays * driverRate : 0;
     if (!priceChanged) next.estimated_price += extraRental + extraDriver;
-    if (newEnd < oldEnd && (b.picked_up_at || b.booking_status === "Completed")) ownerOnly(admin, "memendekkan sewa yang sudah berjalan");
-    if (next.start_date !== b.start_date && b.picked_up_at) ownerOnly(admin, "mengubah tanggal mulai sewa yang sudah berjalan");
+    if (newEnd < oldEnd && (b.picked_up_at || b.booking_status === "Completed")) requireFullAccess(admin, "memendekkan sewa yang sudah berjalan");
+    if (next.start_date !== b.start_date && b.picked_up_at) requireFullAccess(admin, "mengubah tanggal mulai sewa yang sudah berjalan");
     const start = `${next.start_date} ${next.start_time}`;
     const rescheduled = start !== `${b.start_date} ${b.start_time}` || newEnd !== oldEnd;
     const oldElapsedHours = calcHours(`${b.start_date}T${b.start_time}`, `${b.end_date}T${b.end_time}`);
-    if (rescheduled && elapsedHours < MIN_RENTAL_HOURS && elapsedHours < oldElapsedHours) ownerOnly(admin, `menyewakan kurang dari ${MIN_RENTAL_HOURS} jam`);
+    if (rescheduled && elapsedHours < MIN_RENTAL_HOURS && elapsedHours < oldElapsedHours) requireFullAccess(admin, `menyewakan kurang dari ${MIN_RENTAL_HOURS} jam`);
     const plateChanged = next.plate_number !== (b.plate_number || "");
     if (priceChanged || plateChanged || rescheduled) await assertBookingOpen(conn, b);
 
@@ -197,6 +198,7 @@ export const PATCH = handle(async (request, { params }) => {
       history: JSON.stringify(history),
     };
     await conn.execute(`UPDATE bookings SET ${Object.keys(data).map((k) => `${k} = ?`).join(", ")} WHERE booking_id = ?`, [...Object.values(data), id]);
+    await syncPartner(conn, id);
     return { ok: true };
   });
 });

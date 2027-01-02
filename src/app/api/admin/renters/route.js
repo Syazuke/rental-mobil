@@ -1,4 +1,4 @@
-import { handle, requireAdmin, audit, ownerOnly } from "@/lib/server/http";
+import { handle, requireAdmin, audit, requireFullAccess } from "@/lib/server/http";
 import { transaction } from "@/lib/server/db";
 
 export const dynamic = "force-dynamic";
@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 // Data pribadi penyewa: hanya owner, dan setiap unduhan tercatat di log.
 export const GET = handle(async () => {
   const admin = await requireAdmin();
-  ownerOnly(admin, "mengunduh data penyewa");
+  requireFullAccess(admin, "mengunduh data penyewa");
   return transaction(async (conn) => {
     const [rows] = await conn.execute(
       `SELECT b.booking_id, b.customer_name, b.nik, b.address, b.address_ktp, b.phone_number, u.unit_name, b.plate_number,

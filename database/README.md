@@ -5,7 +5,6 @@
 | `migrations/` | Struktur tabel, berurutan | `npm run db:migrate` |
 | `seeds/` | Data awal, hanya untuk database baru | `npm run db:seed` |
 | `seeds/opsional/` | Foto katalog tambahan | Impor manual bila diperlukan |
-| `legacy/` | Migrasi lama | Hanya untuk database yang strukturnya tertinggal |
 
 Aturan:
 
@@ -14,8 +13,12 @@ Aturan:
 - Tulis migrasi agar aman diulang (`IF NOT EXISTS`).
 - Data tidak ditaruh di `migrations/`.
 
-## Database lama yang strukturnya tertinggal
+## Setup lokal (database baru)
 
-`npm run db:migrate` akan berhenti dan menyebut kolom yang kurang. Backup dulu, lalu impor dari `legacy/`:
-`finance.sql` bila tabel keuangan belum ada, `migrasi-v4.sql` bila kolom `bookings.nik` belum ada,
-kemudian `migrasi-gabungan.sql`. Setelah itu jalankan lagi `npm run db:migrate`.
+1. Buat database kosong `rental_mobil` di MariaDB/MySQL.
+2. Salin `.env.example` menjadi `.env.local`, lalu sesuaikan akun database.
+3. `npm install`
+4. `npm run db:migrate`
+5. `npm run db:seed` (lewati bila ingin tabel tetap kosong)
+6. `node --env-file=.env.local scripts/create-admin.mjs`
+7. `npm run dev`

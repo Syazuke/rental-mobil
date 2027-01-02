@@ -50,7 +50,7 @@ async function migrate() {
   if (oldDatabase) {
     const missing = await missingColumns(await read(files[0]));
     if (missing.length) {
-      throw new Error(`Struktur database lama tertinggal: ${missing.join(", ")}.\nBaca database/README.md bagian "Database lama". Belum ada yang diubah selain tabel schema_migrations.`);
+      throw new Error(`Struktur database lama tertinggal: ${missing.join(", ")}.\nGunakan database baru yang kosong. Belum ada yang diubah selain tabel schema_migrations.`);
     }
     // Database lama sudah berisi data: data awal tidak boleh dimasukkan lagi.
     for (const name of await sqlFiles("seeds")) await record(name);

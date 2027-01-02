@@ -266,7 +266,7 @@ export default function BookingDetailModal({
                   <span className="font-bold text-ink">{getStatusLabel(h.status)}</span>
                   <span className="text-ink-subtle"> &bull; {h.time}</span>
                   {h.unit_source && (
-                    <span className="ml-1.5 text-[10px] font-bold text-brand-text">
+                    <span className="ml-1.5 text-xs font-bold text-brand-text">
                       ({h.unit_source === "partner" ? "Rekanan" : "Unit Sendiri"})
                     </span>
                   )}

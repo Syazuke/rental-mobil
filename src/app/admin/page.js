@@ -1,5 +1,6 @@
 "use client";
 
+import { hasFullAccess } from "@/lib/domain/roles";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useRental } from "@/context/RentalContext";
@@ -118,7 +119,7 @@ export default function AdminDashboardPage() {
     try {
       const [{ rows, extras }, renterData] = await Promise.all([
         api("/api/admin/finance"),
-        role === "owner" ? api("/api/admin/renters") : { rows: [] },
+        hasFullAccess(role) ? api("/api/admin/renters") : { rows: [] },
       ]);
       const { downloadOrderReport } = await import("@/lib/domain/financeExport");
       downloadOrderReport({
@@ -199,12 +200,12 @@ export default function AdminDashboardPage() {
 
           {tab === "overview" && (
             <OverviewTab
-              owner={role === "owner"}
+              owner={hasFullAccess(role)}
               units={units}
               bookings={bookings}
               stats={stats}
               refreshToken={refreshToken}
-              onAddUnit={role === "owner" ? () => openUnitModal() : undefined}
+              onAddUnit={hasFullAccess(role) ? () => openUnitModal() : undefined}
               onGoToBookings={() => setTab("bookings")}
               onOpenBookingDetail={setDetailBookingId}
             />
@@ -215,7 +216,7 @@ export default function AdminDashboardPage() {
             <UnitsTab
               units={units}
               getCategoryName={getCategoryName}
-              onAddUnit={role === "owner" ? () => openUnitModal() : undefined}
+              onAddUnit={hasFullAccess(role) ? () => openUnitModal() : undefined}
               onEditUnit={openUnitModal}
               onToggleUnitActive={toggleUnitActive}
             />
@@ -236,7 +237,7 @@ export default function AdminDashboardPage() {
 
           {tab === "board" && <ArmadaTab units={units} bookings={bookings} now={now} onOpenDetail={setDetailBookingId} />}
 
-          {tab === "accounting" && role === "owner" && <AccountingTab bookings={bookings} showToast={showToast} />}
+          {tab === "accounting" && hasFullAccess(role) && <AccountingTab bookings={bookings} showToast={showToast} />}
 
           {tab === "categories" && (
             <CategoriesTab
@@ -273,13 +274,13 @@ export default function AdminDashboardPage() {
               bForm={bForm}
               setBForm={setBForm}
               onSubmit={handleSaveBusiness}
-              readOnly={role !== "owner"}
+              readOnly={!hasFullAccess(role)}
             />
           )}
 
           {tab === "customers" && <CustomersTab role={role} showToast={showToast} />}
 
-          {tab === "evaluation" && <EvaluationTab units={units} bookings={bookings} getCategoryName={getCategoryName} owner={role === "owner"} />}
+          {tab === "evaluation" && <EvaluationTab units={units} bookings={bookings} getCategoryName={getCategoryName} owner={hasFullAccess(role)} />}
 
           {FINANCE_TABS.includes(tab) && (inReports || navItems.some((item) => item.id === tab)) && (
             <FinanceTab
@@ -298,7 +299,7 @@ export default function AdminDashboardPage() {
       {unitModal.open && (
         <UnitFormModal
           unit={unitModal.unit}
-          canEditPrice={role === "owner"}
+          canEditPrice={hasFullAccess(role)}
           categories={categories}
           onSave={handleSaveUnit}
           onClose={closeUnitModal}

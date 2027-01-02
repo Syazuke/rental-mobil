@@ -1,5 +1,6 @@
 "use client";
 
+import { hasFullAccess } from "@/lib/domain/roles";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/utils/api";
 import { Card, Field, FIELD, BUTTON, PageHeader, Stat } from "../components/ui";
@@ -13,7 +14,7 @@ export default function CustomersTab({ role, showToast }) {
   const [filter, setFilter] = useState("");
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
-  const owner = role === "owner";
+  const owner = hasFullAccess(role);
 
   const load = useCallback(() => api("/api/admin/customers").then((d) => setRows(d.rows)).catch((e) => showToast(e.message, "error")), [showToast]);
   useEffect(() => { load(); }, []);

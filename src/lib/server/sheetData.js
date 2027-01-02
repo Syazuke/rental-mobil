@@ -1,10 +1,9 @@
+import { canSeePayroll, hasFullAccess } from "@/lib/domain/roles";
 import XLSX from "xlsx-js-style";
 import { query } from "@/lib/server/db";
 import { buildFinanceWorkbook } from "@/lib/domain/financeExport";
 import { addTripSheets } from "@/lib/domain/tripSheets";
 import { parseBusinessData } from "@/lib/domain/business";
-
-const HIDDEN_FROM_ADMIN = "'Gaji', 'Saldo Awal', 'Setoran Owner', 'Ambil Owner', 'Angsuran Kendaraan', 'Bunga Angsuran', 'Utang Awal Kendaraan', 'Beli Kendaraan'";
 
 const paid = (method) => `COALESCE((SELECT SUM(IF(f.category IN ('DP', 'Pelunasan'), f.amount, -CAST(f.amount AS SIGNED)))
   FROM finance_transactions f
@@ -29,11 +28,12 @@ function toRows(ws) {
 }
 
 export async function sheetReport(role, month) {
-  const owner = role === "owner";
+  const owner = hasFullAccess(role);
+  const salary = canSeePayroll(role);
   const [rows, extras, payroll, bookings, units, renters, trips, vehicles, [settings]] = await Promise.all([
-    query(`SELECT * FROM finance_transactions ${owner ? "" : `WHERE category NOT IN (${HIDDEN_FROM_ADMIN})`} ORDER BY trx_date, id`),
+    query(`SELECT * FROM finance_transactions ${salary ? "" : "WHERE category <> 'Gaji'"} ORDER BY trx_date, id`),
     query("SELECT * FROM finance_booking_extras"),
-    !owner ? [] : query("SELECT p.*, t.created_by AS paid_by, (SELECT a.username FROM audit_log a WHERE a.action = 'tambah_gaji' AND CAST(a.ref AS UNSIGNED) = p.id ORDER BY a.id DESC LIMIT 1) AS input_by FROM finance_payroll p LEFT JOIN finance_transactions t ON t.id = p.trx_id AND t.cancel_reason IS NULL ORDER BY p.period, p.id"),
+    !salary ? [] : query("SELECT p.*, t.created_by AS paid_by, (SELECT a.username FROM audit_log a WHERE a.action = 'tambah_gaji' AND CAST(a.ref AS UNSIGNED) = p.id ORDER BY a.id DESC LIMIT 1) AS input_by FROM finance_payroll p LEFT JOIN finance_transactions t ON t.id = p.trx_id AND t.cancel_reason IS NULL ORDER BY p.period, p.id"),
     query("SELECT * FROM bookings ORDER BY id DESC"),
     query("SELECT unit_id, unit_name FROM units"),
     !owner ? [] : query(

@@ -1,37 +1,27 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
-const sql = readFileSync("database/legacy/migrasi-gabungan.sql", "utf8");
+const sql = readdirSync("database/migrations").filter((f) => f.endsWith(".sql")).sort()
+  .map((f) => readFileSync(`database/migrations/${f}`, "utf8")).join("\n");
+const seed = readFileSync("database/seeds/01_data_awal.sql", "utf8");
 
-test("migrasi gabungan tidak menghapus data", () => {
-  assert.equal(/\b(DROP|TRUNCATE|DELETE)\b/i.test(sql), false);
+test("migrasi tidak menghapus data", () => {
+  assert.equal(/\b(DROP|TRUNCATE|DELETE\s+FROM)\b/i.test(sql), false);
 });
 
-test("migrasi gabungan menyiapkan semua tabel dan kolom v5 sampai v12", () => {
-  for (const table of ["audit_log", "vehicles", "area_pages", "finance_cash_counts", "finance_periods"]) {
-    assert.match(sql, new RegExp(`CREATE TABLE IF NOT EXISTS ${table}`), table);
+test("migrasi menyiapkan tabel dan kolom penting", () => {
+  for (const table of ["audit_log", "vehicles", "area_pages", "testimonials", "finance_cash_counts", "finance_periods", "customer_flags"]) {
+    assert.match(sql, new RegExp("CREATE TABLE IF NOT EXISTS `" + table + "`"), table);
   }
-  for (const column of ["role", "source_detail", "cancelled_by", "slug", "hourly_price", "monthly_price", "yearly_price", "duration_value", "rental_fee", "deposit_fee", "trip_ids"]) {
-    assert.match(sql, new RegExp(`ADD COLUMN ${column} `), column);
+  for (const column of ["role", "source_detail", "cancelled_by", "slug", "hourly_price", "monthly_price", "yearly_price", "duration_value", "rental_fee", "deposit_fee", "trip_ids", "hero_image", "attractions", "area_id"]) {
+    assert.match(sql, new RegExp("`" + column + "`"), column);
   }
 });
 
-test("halaman area awal berupa lima draft yang belum terbit", () => {
-  assert.equal((sql.match(/'draft',\s*0/g) || []).length, 5);
-});
-
-test("migrasi menambah kolom foto header, wisata, dan area dokumentasi secara aman", () => {
-  for (const column of ["hero_image", "attractions", "area_id"]) {
-    assert.match(sql, new RegExp(`ADD COLUMN ${column} `), column);
-  }
-  assert.match(sql, /CREATE TABLE IF NOT EXISTS testimonials/);
+test("data awal: lima draft halaman area dan lima foto dokumentasi", () => {
+  assert.equal((seed.match(/'draft',\s*0/g) || []).length, 5);
   for (let index = 1; index <= 5; index += 1) {
-    assert.match(
-      sql,
-      new RegExp(`/images/testimonials/testimonial${index}\\.jpg`),
-      `foto testimonial${index}.jpg harus dipertahankan`,
-    );
+    assert.match(seed, new RegExp(`/images/testimonials/testimonial${index}\\.jpg`));
   }
-  assert.match(sql, /WHERE NOT EXISTS \(SELECT 1 FROM testimonials WHERE image_url/);
 });

@@ -1,3 +1,4 @@
+import { hasFullAccess } from "@/lib/domain/roles";
 import { handle, HttpError, readJson, requireAdmin, audit, text } from "@/lib/server/http";
 import { query, transaction } from "@/lib/server/db";
 import { findVehicle, overlapping, assertCapacity, jakartaNow } from "@/lib/server/fleet";
@@ -36,7 +37,7 @@ export const GET = handle(async (request) => {
     [month]
   );
 
-  const owner = admin.role === "owner";
+  const owner = hasFullAccess(admin.role);
   const shape = (b) => ({
     booking_id: b.booking_id,
     partner_name: b.partner_name,

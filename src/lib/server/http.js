@@ -1,3 +1,4 @@
+import { hasFullAccess } from "@/lib/domain/roles";
 import { NextResponse } from "next/server";
 import { getAdmin } from "@/lib/server/auth";
 
@@ -39,8 +40,8 @@ export async function readJson(request) {
 }
 
 export const text = (value, max = 255) => String(value ?? "").trim().slice(0, max);
-export const ownerOnly = (admin, what) => {
-  if (admin.role !== "owner") throw new HttpError(403, `Hanya owner yang bisa ${what}.`);
+export const requireFullAccess = (admin, what) => {
+  if (!hasFullAccess(admin.role)) throw new HttpError(403, `Akun ini tidak bisa ${what}.`);
 };
 
 // Jejak perubahan: hanya ditambah, tidak pernah diubah oleh aplikasi.

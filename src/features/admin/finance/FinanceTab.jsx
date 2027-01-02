@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { canSeePayroll, hasFullAccess } from "@/lib/domain/roles";
+import { useCallback, useEffect, useRef, useState } from "react";
+import NamaNik from "@/features/admin/components/NamaNik";
 import FinanceCharts from "./FinanceCharts";
 import { useRental } from "@/context/RentalContext";
 import FinanceExtras from "./FinanceExtras";
@@ -14,14 +16,14 @@ import PartnerSection from "./PartnerSection";
 const downloadFinanceReport = async (data) => (await import("@/lib/domain/financeExport")).downloadFinanceReport(data);
 import { depositHeld } from "@/lib/domain/guards";
 import { formatRupiah, getOverdueBookings } from "@/lib/utils/format";
-import { billing, billUrgency, BOOKING_REQUIRED, CATEGORIES, OWNER_CATEGORIES, EXPENSES, NON_CASH, REFUNDS, summarize } from "@/lib/domain/finance";
+import { billing, billUrgency, sortTransactionsNewestFirst, BOOKING_REQUIRED, CATEGORIES, EXPENSES, NON_CASH, REFUNDS, summarize } from "@/lib/domain/finance";
 
 const URL = "/api/admin/finance";
 
 // NIK dan alamat hanya diambil untuk owner, saat Excel diunduh.
 async function exportFinance(data, showToast) {
   try {
-    const renters = data.role === "owner" ? (await api("/api/admin/renters")).rows : [];
+    const renters = hasFullAccess(data.role) ? (await api("/api/admin/renters")).rows : [];
     await downloadFinanceReport({ ...data, renters });
   } catch (e) {
     showToast(e.message, "error");
@@ -29,7 +31,7 @@ async function exportFinance(data, showToast) {
 }
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
 
-export default function FinanceTab({ section, role, title, bookings, showToast }) {
+export default function FinanceTab({ section, role, title, bookings, refreshToken, showToast }) {
   const [rows, setRows] = useState([]);
   const [month, setMonth] = useState(today().slice(0, 7));
   const [form, setForm] = useState({ trx_date: today(), category: "DP", booking_id: "", method: "Transfer", amount: "", description: "", plate: "" });
@@ -38,8 +40,9 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
   const [action, setAction] = useState(null);
   const { reload, business, units } = useRental();
 
-  const load = useCallback(() => api(URL).then((d) => { setRows(d.rows); setMore(d); }).catch((e) => showToast(e.message, "error")), [showToast]);
-  useEffect(() => { load(); }, []);
+  // silent: refresh otomatis tidak memunculkan pesan galat setiap 30 detik.
+  const load = useCallback((silent) => api(URL).then((d) => { setRows(d.rows); setMore(d); }).catch((e) => silent || showToast(e.message, "error")), [showToast]);
+  useEffect(() => { if (refreshToken) load(true); else load(); }, [refreshToken]);
 
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
@@ -68,9 +71,10 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
     if (reason?.trim()) send({ cancel_id: id, reason });
   }
 
-  const owner = role === "owner";
+  const owner = hasFullAccess(role);
+  const salary = canSeePayroll(role);
   const canExport = ["finance", "transactions", "bills", "books", "payroll"].includes(section);
-  const categories = owner ? CATEGORIES : CATEGORIES.filter((c) => !OWNER_CATEGORIES.includes(c));
+  const categories = salary ? CATEGORIES : CATEGORIES.filter((c) => c !== "Gaji");
   const s = summarize(rows, month);
   const groups = [
     ["Hasil bulan ini", [["Pendapatan sewa", s.income], ["Total pengeluaran", s.expense], ["Selisih kas operasional", s.profit], ["Di luar laba", s.other]]],
@@ -86,6 +90,8 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
     .map((b) => ({ ...b, urgency: billUrgency(b, late.has(b.booking_id), today()) }))
     .sort((a, b) => a.urgency.rank - b.urgency.rank || a.start_date.localeCompare(b.start_date));
   const receivable = bills.reduce((n, b) => n + b.due, 0);
+  const penyewa = (b) => <NamaNik nama={b.customer_name} nik={b.nik_masked} phone={b.phone_number} />;
+  const byId = new Map(bookings.map((b) => [b.booking_id, b]));
   const followUps = bookings.flatMap((b) => {
     const cancelled = ["Cancelled", "Rejected"].includes(b.booking_status);
     const { paid, forfeited } = billing(b, rows, more.extras);
@@ -94,12 +100,12 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
     return [
       cancelled && held > 0 && {
         key: `${b.booking_id}-dp`,
-        cells: [b.booking_id, b.customer_name, "Uang booking batal: kembalikan atau hanguskan", formatRupiah(held),
+        cells: [b.booking_id, penyewa(b), "Uang booking batal: kembalikan atau hanguskan", formatRupiah(held),
           owner ? <span key="aksi">{link("Kembalikan", "refund", b, held)}{link("Hanguskan", "forfeit", b, held, "text-danger-text")}</span> : "Menunggu Owner"],
       },
       (cancelled || b.booking_status === "Completed") && deposit > 0 && {
         key: `${b.booking_id}-jm`,
-        cells: [b.booking_id, b.customer_name, "Jaminan belum dikembalikan", formatRupiah(deposit), link("Kembalikan jaminan", "deposit", b, deposit)],
+        cells: [b.booking_id, penyewa(b), "Jaminan belum dikembalikan", formatRupiah(deposit), link("Kembalikan jaminan", "deposit", b, deposit)],
       },
     ].filter(Boolean);
   });
@@ -114,6 +120,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
         {canExport && <button onClick={() => exportFinance({ ...more, role, rows, bookings, month, units, businessName: business.business_name }, showToast)} className={BUTTON}>Export Excel</button>}
         {canExport && <SheetButton />}
       </PageHeader>
+      {!salary && ["finance", "books"].includes(section) && <p className="text-sm text-ink-muted">Semua angka di halaman ini belum termasuk gaji, jadi laba dan saldo tampak lebih besar daripada sebenarnya.</p>}
       {section === "finance" && (
         <>
           {groups.map(([name, cards]) => (
@@ -127,7 +134,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
           <FinanceCharts rows={rows} month={month} />
         </>
       )}
-      {section === "books" && <BookReport rows={rows} bookings={bookings} extras={more.extras} owner={owner} showToast={showToast} />}
+      {section === "books" && <BookReport rows={rows} bookings={bookings} extras={more.extras} owner={owner} salary={salary} showToast={showToast} />}
       {section === "transactions" && (
         <>
           <Card title="Catat transaksi">
@@ -167,11 +174,11 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
           </Card>
           <Table
             title="Buku Transaksi"
-            head={["Tanggal", "Kategori", "Booking", "Keterangan", "Metode", "Jumlah", "Diinput oleh", ""]}
-            rows={rows.filter((r) => r.trx_date.startsWith(month)).map((r) => ({
+            head={["Tanggal", "Kategori", "Booking", "Penyewa", "Keterangan", "Metode", "Jumlah", "Diinput oleh", ""]}
+            rows={sortTransactionsNewestFirst(rows.filter((r) => r.trx_date.startsWith(month))).map((r) => ({
               key: r.id,
               muted: Boolean(r.cancel_reason),
-              cells: [r.trx_date, r.category, r.booking_id || "-", r.cancel_reason ? `Batal oleh ${r.cancelled_by || "-"}: ${r.cancel_reason}` : r.description, r.method, formatRupiah(r.amount), r.created_by, !r.cancel_reason && <button onClick={() => cancel(r.id)} className="text-danger-text cursor-pointer">Batalkan</button>],
+              cells: [r.trx_date, r.category, r.booking_id || "-", byId.has(r.booking_id) ? penyewa(byId.get(r.booking_id)) : "-", r.cancel_reason ? `Batal oleh ${r.cancelled_by || "-"}: ${r.cancel_reason}` : r.description, r.method, formatRupiah(r.amount), r.created_by, !r.cancel_reason && <button onClick={() => cancel(r.id)} className="text-danger-text cursor-pointer">Batalkan</button>],
             }))}
           />
         </>
@@ -183,7 +190,7 @@ export default function FinanceTab({ section, role, title, bookings, showToast }
             title="Tagihan Belum Lunas"
             description={owner ? `Semua periode. Total piutang ${formatRupiah(receivable)}.` : "Semua periode."}
             head={["Booking", "Penyewa", "Keadaan", "Total", "Dibayar", "Sisa", "Tindakan"]}
-            rows={bills.map((b) => ({ key: b.booking_id, cells: [b.booking_id, b.customer_name, b.urgency.label, formatRupiah(b.total), formatRupiah(b.paid), formatRupiah(b.due), link("Catat pembayaran", "pay", b, b.due)] }))}
+            rows={bills.map((b) => ({ key: b.booking_id, cells: [b.booking_id, penyewa(b), b.urgency.label, formatRupiah(b.total), formatRupiah(b.paid), formatRupiah(b.due), link("Catat pembayaran", "pay", b, b.due)] }))}
           />
         </>
       )}

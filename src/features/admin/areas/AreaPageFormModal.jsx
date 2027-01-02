@@ -221,7 +221,7 @@ export default function AreaPageFormModal({ page, onSave, onClose }) {
                 placeholder="otomatis dari judul bila kosong"
                 className={INPUT_CLASS}
               />
-              <p className="text-[11px] text-ink-muted mt-1">
+              <p className="text-xs text-ink-muted mt-1">
                 Publik: /area/&lt;slug&gt;
               </p>
             </div>
@@ -290,7 +290,7 @@ export default function AreaPageFormModal({ page, onSave, onClose }) {
               onChange={updateContent("meta_description")}
               className={INPUT_CLASS}
             />
-            <p className="text-[11px] text-ink-muted mt-1">
+            <p className="text-xs text-ink-muted mt-1">
               Disarankan 50-180 karakter saat ini {descriptionLength} karakter.
             </p>
           </div>
@@ -306,7 +306,7 @@ export default function AreaPageFormModal({ page, onSave, onClose }) {
               onChange={updateContent("intro")}
               className={INPUT_CLASS}
             />
-            <p className="text-[11px] text-ink-muted mt-1">
+            <p className="text-xs text-ink-muted mt-1">
               40-600 karakter.
             </p>
           </div>
@@ -323,7 +323,7 @@ export default function AreaPageFormModal({ page, onSave, onClose }) {
               className={INPUT_CLASS}
             />
             <p
-              className={`text-[11px] mt-1 ${
+              className={`text-xs mt-1 ${
                 uniqueLength >= 80 ? "text-ink-muted" : "text-accent"
               }`}
             >
@@ -344,7 +344,7 @@ export default function AreaPageFormModal({ page, onSave, onClose }) {
               placeholder={"Satu poin per baris\nMinimal 2 poin, maksimal 6 poin"}
               className={INPUT_CLASS}
             />
-            <p className="text-[11px] text-ink-muted mt-1">
+            <p className="text-xs text-ink-muted mt-1">
               Satu poin per baris. Minimal 2 poin dan maksimal 6 poin.
             </p>
           </div>
@@ -486,7 +486,7 @@ export default function AreaPageFormModal({ page, onSave, onClose }) {
                 placeholder="mis. WhatsApp Bapak Andi, 29 Des 2026"
                 className={`${INPUT_CLASS} disabled:opacity-60`}
               />
-              <p className="text-[11px] text-ink-muted mt-1">
+              <p className="text-xs text-ink-muted mt-1">
                 Wajib diisi saat klien sudah mengonfirmasi.
               </p>
             </div>

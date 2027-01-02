@@ -1,4 +1,5 @@
-import { handle, HttpError, readJson, requireAdmin, audit, ownerOnly, text } from "@/lib/server/http";
+import { canSeePayroll } from "@/lib/domain/roles";
+import { handle, HttpError, readJson, requireAdmin, audit, requireFullAccess, text } from "@/lib/server/http";
 import { query, transaction } from "@/lib/server/db";
 import { cashSign } from "@/lib/domain/finance";
 import { isValidDateStr } from "@/lib/utils/format";
@@ -9,10 +10,11 @@ const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jak
 const cashUntil = (rows, date) => rows.filter((r) => r.method === "Tunai" && !r.cancel_reason && r.trx_date <= date).reduce((n, r) => n + cashSign(r.category) * Number(r.amount), 0);
 
 export const GET = handle(async () => {
-  const owner = (await requireAdmin()).role === "owner";
+  // "Menurut sistem" memuat gaji, jadi hanya untuk yang boleh melihat gaji.
+  const salary = canSeePayroll((await requireAdmin()).role);
   const counts = await query("SELECT * FROM finance_cash_counts ORDER BY count_date DESC LIMIT 62");
   const periods = await query("SELECT * FROM finance_periods ORDER BY period DESC");
-  if (!owner) return { counts: counts.map(({ count_date, counted, note, counted_by }) => ({ count_date, counted, note, counted_by })), periods };
+  if (!salary) return { counts: counts.map(({ count_date, counted, note, counted_by }) => ({ count_date, counted, note, counted_by })), periods };
   const rows = await query("SELECT trx_date, category, method, amount, cancel_reason FROM finance_transactions");
   return { periods, counts: counts.map((c) => ({ ...c, now: cashUntil(rows, c.count_date) })) };
 });
@@ -29,10 +31,10 @@ export const POST = handle(async (request) => {
       const counted = Number(body.counted);
       const age = (Date.parse(today()) - Date.parse(date)) / 86400000;
       if (!isValidDateStr(date) || age < 0) throw new HttpError(400, "Tanggal tidak valid.");
-      if (age > 1) ownerOnly(admin, "menutup kas lebih dari 1 hari ke belakang");
+      if (age > 1) requireFullAccess(admin, "menutup kas lebih dari 1 hari ke belakang");
       if (body.counted === "" || !Number.isInteger(counted) || counted < 0 || counted > 4000000000) throw new HttpError(400, "Isi jumlah uang tunai yang dihitung.");
       const [old] = await conn.execute("SELECT * FROM finance_cash_counts WHERE count_date = ?", [date]);
-      if (old.length) ownerOnly(admin, "menghitung ulang kas yang sudah ditutup");
+      if (old.length) requireFullAccess(admin, "menghitung ulang kas yang sudah ditutup");
       const [rows] = await conn.execute("SELECT trx_date, category, method, amount, cancel_reason FROM finance_transactions");
       await audit(conn, admin, "tutup_kas", date, old[0], { counted });
       await conn.execute(
@@ -42,7 +44,7 @@ export const POST = handle(async (request) => {
       return;
     }
 
-    ownerOnly(admin, "menutup atau membuka buku");
+    requireFullAccess(admin, "menutup atau membuka buku");
     const period = text(body.period, 7);
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) throw new HttpError(400, "Bulan tidak valid.");
     if (body.action === "close") {

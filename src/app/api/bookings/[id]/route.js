@@ -1,4 +1,5 @@
-import { handle, HttpError, readJson, requireAdmin, audit, ownerOnly, text } from "@/lib/server/http";
+import { hasFullAccess } from "@/lib/domain/roles";
+import { handle, HttpError, readJson, requireAdmin, audit, requireFullAccess, text } from "@/lib/server/http";
 import { transaction } from "@/lib/server/db";
 import { getStatusLabel } from "@/lib/domain/status";
 import { computeBookingPrice, normalizeDurationUnit, unitPriceFor } from "@/lib/domain/pricing";
@@ -32,7 +33,7 @@ export const PATCH = handle(async (request, { params }) => {
     await audit(conn, admin, "booking", id, { status: booking.booking_status, unit_id: booking.unit_id, price: booking.estimated_price, repaired: booking.vehicle_repaired }, body);
 
     if (body.correction !== undefined) {
-      ownerOnly(admin, "mengoreksi status booking");
+      requireFullAccess(admin, "mengoreksi status booking");
       const reason = text(body.reason);
       if (!reason) throw new HttpError(400, "Alasan koreksi wajib diisi.");
       let note;
@@ -70,7 +71,7 @@ export const PATCH = handle(async (request, { params }) => {
       const durationUnit = normalizeDurationUnit(booking.duration_unit);
       const durationValue = Number(booking.duration_value) || Number(booking.duration) || 1;
       const nextRate = unitPriceFor(next, durationUnit);
-      if (nextRate !== Number(booking.unit_price_snapshot) && (await paidOf(conn, id)) > 0) ownerOnly(admin, "mengganti unit berbeda harga setelah ada pembayaran");
+      if (nextRate !== Number(booking.unit_price_snapshot) && (await paidOf(conn, id)) > 0) requireFullAccess(admin, "mengganti unit berbeda harga setelah ada pembayaran");
       const [[settings]] = await conn.execute("SELECT data FROM business_settings WHERE setting_id = 1");
       const pricing = computeBookingPrice({
         unit: next,
@@ -118,9 +119,9 @@ export const PATCH = handle(async (request, { params }) => {
       throw new HttpError(409, `Booking berstatus ${getStatusLabel(booking.booking_status)} tidak bisa diubah menjadi ${getStatusLabel(body.status)}.`);
     }
 
-    if (body.status === "Cancelled" && booking.picked_up_at) ownerOnly(admin, "membatalkan sewa yang sudah berjalan");
-    if (body.status === "Completed" && !booking.picked_up_at && booking.partner_direction !== "pinjamkan") ownerOnly(admin, "menutup sewa yang belum pernah dimulai");
-    if (body.status === "Completed" && admin.role !== "owner") {
+    if (body.status === "Cancelled" && booking.picked_up_at) requireFullAccess(admin, "membatalkan sewa yang sudah berjalan");
+    if (body.status === "Completed" && !booking.picked_up_at && booking.partner_direction !== "pinjamkan") requireFullAccess(admin, "menutup sewa yang belum pernah dimulai");
+    if (body.status === "Completed" && !hasFullAccess(admin.role)) {
       const [rows] = await conn.execute("SELECT * FROM finance_transactions WHERE booking_id = ? AND cancel_reason IS NULL", [id]);
       const [extras] = await conn.execute("SELECT * FROM finance_booking_extras WHERE booking_id = ?", [id]);
       const { due } = billing(booking, rows, extras);

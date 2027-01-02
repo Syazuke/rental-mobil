@@ -80,13 +80,12 @@ test("Overview menata tugas hari ini di atas, keuangan dan grafik di bawah", () 
   assert.match(source, /buildTodayTasks/);
   assert.match(source, /buildPartnerCarsSlot/);
   assert.match(source, /emptyMessage/);
-  assert.match(source, /\{owner && <FinanceSummary/, "ringkasan keuangan tetap khusus owner");
+  assert.match(source, /\{owner && <FinanceSummary/, "ringkasan keuangan mengikuti hak akses");
 });
 
-test("hak akses owner dan admin di halaman admin tidak berubah", () => {
+test("admin mendapat akses penuh di halaman admin", () => {
   const source = readFileSync("src/app/admin/page.js", "utf8");
-  assert.match(source, /owner=\{role === "owner"\}/);
-  assert.match(source, /role === "owner" && <AccountingTab/);
-  assert.match(source, /onAddUnit=\{role === "owner" \? \(\) => openUnitModal\(\) : undefined\}/);
-  assert.match(source, /readOnly=\{role !== "owner"\}/);
+  assert.match(source, /owner=\{hasFullAccess\(role\)\}/);
+  assert.match(source, /hasFullAccess\(role\) && <AccountingTab/);
+  assert.match(source, /readOnly=\{!hasFullAccess\(role\)\}/);
 });

@@ -1,4 +1,5 @@
-import { handle, HttpError, readJson, requireAdmin, audit, ownerOnly, text } from "@/lib/server/http";
+import { hasFullAccess } from "@/lib/domain/roles";
+import { handle, HttpError, readJson, requireAdmin, audit, requireFullAccess, text } from "@/lib/server/http";
 import { query, transaction } from "@/lib/server/db";
 import { customerList, phoneKey } from "@/lib/domain/customers";
 import { renterHistory } from "@/lib/server/renterHistory";
@@ -37,7 +38,7 @@ export const GET = handle(async (request) => {
   }
   const q = text(params.get("q"), 100).toLowerCase();
   const found = q ? people.filter((p) => [p.nik, p.name, p.phone].some((v) => String(v).toLowerCase().includes(q))) : people;
-  const owner = admin.role === "owner";
+  const owner = hasFullAccess(admin.role);
   return { owner, rows: found.map((p) => (owner ? p : masked(p, found.indexOf(p)))) };
 });
 
@@ -47,7 +48,7 @@ export const POST = handle(async (request) => {
 
   return transaction(async (conn) => {
     if (body.resolve_id !== undefined) {
-      ownerOnly(admin, "mencabut catatan pelanggan");
+      requireFullAccess(admin, "mencabut catatan pelanggan");
       const note = text(body.note, 500);
       if (!note) throw new HttpError(400, "Alasan pencabutan wajib diisi.");
       const [[flag]] = await conn.execute("SELECT * FROM customer_flags WHERE id = ? FOR UPDATE", [Number(body.resolve_id) || 0]);
@@ -67,7 +68,7 @@ export const POST = handle(async (request) => {
     if (!/^\d{16}$/.test(data.nik)) throw new HttpError(400, "NIK harus 16 digit.");
     if (data.name.length < 2) throw new HttpError(400, "Nama minimal 2 karakter.");
     if (data.reason.length < 5) throw new HttpError(400, "Tulis alasan yang jelas: kejadian apa dan kapan.");
-    if (data.level === "blacklist") ownerOnly(admin, "memasukkan pelanggan ke blacklist");
+    if (data.level === "blacklist") requireFullAccess(admin, "memasukkan pelanggan ke blacklist");
     const [same] = await conn.execute("SELECT id FROM customer_flags WHERE nik = ? AND level = ? AND reason = ? AND resolved_at IS NULL FOR UPDATE", [data.nik, data.level, data.reason]);
     if (same.length) throw new HttpError(409, "Catatan yang sama sudah ada.");
     const keys = Object.keys(data);

@@ -150,7 +150,7 @@ export default function TestimonialFormModal({
                   </option>
                 ))}
               </select>
-              <p className="text-[11px] text-ink-muted mt-1">
+              <p className="text-xs text-ink-muted mt-1">
                 Pilih halaman area agar foto tampil di dokumentasi area
                 tersebut.
               </p>

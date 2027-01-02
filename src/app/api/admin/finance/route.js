@@ -1,31 +1,33 @@
+import { canSeePayroll, hasFullAccess } from "@/lib/domain/roles";
 import { syncPartner } from "@/lib/server/rekan";
-import { handle, HttpError, readJson, requireAdmin, audit, ownerOnly, text } from "@/lib/server/http";
+import { handle, HttpError, readJson, requireAdmin, audit, requireFullAccess, text } from "@/lib/server/http";
 import { query, transaction } from "@/lib/server/db";
 import { driverHonor, paidTripIds } from "@/lib/domain/payroll";
 import { assertBookingOpen, assertOpen } from "@/lib/server/period";
-import { adminMayCancel, breaksBalance, depositHeld } from "@/lib/domain/guards";
-import { BOOKING_REQUIRED, CATEGORIES, EXPENSES, billing, NON_CASH, OWNER_CATEGORIES, REFUNDS } from "@/lib/domain/finance";
+import { breaksBalance, depositHeld } from "@/lib/domain/guards";
+import { BOOKING_REQUIRED, CATEGORIES, EXPENSES, billing, NON_CASH, REFUNDS } from "@/lib/domain/finance";
 import { isValidDateStr } from "@/lib/utils/format";
 
 export const dynamic = "force-dynamic";
 
 export const GET = handle(async () => {
-  const owner = (await requireAdmin()).role === "owner";
+  const salary = canSeePayroll((await requireAdmin()).role);
   const [rows, extras, payroll, assets] = await Promise.all([
-    query(`SELECT * FROM finance_transactions ${owner ? "" : "WHERE category NOT IN ('Gaji', 'Saldo Awal', 'Setoran Owner', 'Ambil Owner', 'Angsuran Kendaraan', 'Bunga Angsuran', 'Utang Awal Kendaraan', 'Beli Kendaraan')"} ORDER BY trx_date, id`),
+    query(`SELECT * FROM finance_transactions ${salary ? "" : "WHERE category <> 'Gaji'"} ORDER BY trx_date, id`),
     query("SELECT * FROM finance_booking_extras"),
-    !owner ? [] : query("SELECT p.*, t.id IS NOT NULL AS paid, t.created_by AS paid_by, (SELECT a.username FROM audit_log a WHERE a.action = 'tambah_gaji' AND CAST(a.ref AS UNSIGNED) = p.id ORDER BY a.id DESC LIMIT 1) AS input_by FROM finance_payroll p LEFT JOIN finance_transactions t ON t.id = p.trx_id AND t.cancel_reason IS NULL ORDER BY p.period, p.id"),
-    !owner ? [] : query("SELECT * FROM finance_assets ORDER BY plate"),
+    !salary ? [] : query("SELECT p.*, t.id IS NOT NULL AS paid, t.created_by AS paid_by, (SELECT a.username FROM audit_log a WHERE a.action = 'tambah_gaji' AND CAST(a.ref AS UNSIGNED) = p.id ORDER BY a.id DESC LIMIT 1) AS input_by FROM finance_payroll p LEFT JOIN finance_transactions t ON t.id = p.trx_id AND t.cancel_reason IS NULL ORDER BY p.period, p.id"),
+    query("SELECT * FROM finance_assets ORDER BY plate"),
   ]);
   // Admin ikut menerima tarif rekanan: ia mencatat pembayarannya dan perlu tahu sisa utangnya.
-  return { rows, extras, payroll, assets };
+  return { rows, extras, payroll, assets, salaryHidden: !salary };
 });
 
 export const POST = handle(async (request) => {
   const admin = await requireAdmin();
   const body = await readJson(request);
-  const owner = admin.role === "owner";
-  if (!owner && (["payroll", "payroll_delete", "pay"].includes(body.action) || body.category === "Gaji")) {
+  const owner = hasFullAccess(admin.role);
+  const salary = canSeePayroll(admin.role);
+  if (!salary && (["payroll", "payroll_delete", "pay"].includes(body.action) || body.category === "Gaji")) {
     throw new HttpError(403, "Hanya owner yang bisa mengelola gaji.");
   }
 
@@ -35,8 +37,7 @@ export const POST = handle(async (request) => {
     await transaction(async (conn) => {
       const [[row]] = await conn.execute("SELECT * FROM finance_transactions WHERE id = ? AND cancel_reason IS NULL FOR UPDATE", [Number(body.cancel_id) || 0]);
       if (!row) throw new HttpError(404, "Transaksi aktif tidak ditemukan.");
-      const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
-      if (OWNER_CATEGORIES.includes(row.category) || !adminMayCancel(row, admin.username, today)) ownerOnly(admin, "membatalkan transaksi ini");
+      if (row.category === "Gaji" && !salary) throw new HttpError(403, "Hanya owner yang bisa mengelola gaji.");
       await assertOpen(conn, row.trx_date);
       if (row.booking_id) {
         const [related] = await conn.execute("SELECT * FROM finance_transactions WHERE booking_id = ? AND cancel_reason IS NULL", [row.booking_id]);
@@ -55,7 +56,7 @@ export const POST = handle(async (request) => {
   };
 
   if (body.action === "asset" || body.action === "asset_delete") {
-    ownerOnly(admin, "mengelola aset");
+    requireFullAccess(admin, "mengelola aset");
     await transaction(async (conn) => {
       if (body.action === "asset_delete") {
         const [[old]] = await conn.execute("SELECT * FROM finance_assets WHERE id = ? FOR UPDATE", [Number(body.id) || 0]);
@@ -92,8 +93,8 @@ export const POST = handle(async (request) => {
     await assertBookingOpen(conn, found);
     const [[old]] = await conn.execute("SELECT * FROM finance_booking_extras WHERE booking_id = ? FOR UPDATE", [id]);
     const partnerCost = owner ? money(body.partner_cost) : old?.partner_cost || 0;
-    if (!owner && money(body.partner_cost) && money(body.partner_cost) !== partnerCost) ownerOnly(admin, "mengisi tarif rekanan");
-    if (old && money(body.extra) < old.extra) ownerOnly(admin, "mengurangi denda");
+    if (!owner && money(body.partner_cost) && money(body.partner_cost) !== partnerCost) requireFullAccess(admin, "mengisi tarif rekanan");
+    if (old && money(body.extra) < old.extra) requireFullAccess(admin, "mengurangi denda");
     await audit(conn, admin, "denda_rekanan", id, old, { extra: money(body.extra), partner_cost: partnerCost, note: text(body.note) });
     await conn.execute(
       "INSERT INTO finance_booking_extras (booking_id, extra, partner_cost, note) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE extra = VALUES(extra), partner_cost = VALUES(partner_cost), note = VALUES(note)",
@@ -163,13 +164,12 @@ export const POST = handle(async (request) => {
   if (!isValidDateStr(date)) throw new HttpError(400, "Tanggal tidak valid.");
   const age = (Date.parse(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" })) - Date.parse(date)) / 86400000;
   if (age < 0) throw new HttpError(400, "Tanggal tidak boleh di masa depan.");
-  if (age > 2) ownerOnly(admin, "mencatat transaksi lebih dari 2 hari ke belakang");
+  if (age > 2) requireFullAccess(admin, "mencatat transaksi lebih dari 2 hari ke belakang");
   if (!CATEGORIES.includes(category)) throw new HttpError(400, "Kategori tidak valid.");
-  if (OWNER_CATEGORIES.includes(category)) ownerOnly(admin, `mencatat ${category}`);
   if (!NON_CASH.includes(category) && !["Tunai", "Transfer"].includes(method)) throw new HttpError(400, "Metode tidak valid.");
   if (!Number.isInteger(amount) || amount <= 0 || amount > 1000000000) throw new HttpError(400, "Jumlah harus lebih dari 0.");
   if (BOOKING_REQUIRED.includes(category) && !bookingId) throw new HttpError(400, "Kode booking wajib dipilih.");
-  if (EXPENSES.includes(category) && category !== "Sewa unit rekanan" && amount > 500000) ownerOnly(admin, "mencatat pengeluaran di atas Rp500.000");
+  if (EXPENSES.includes(category) && category !== "Sewa unit rekanan" && amount > 500000) requireFullAccess(admin, "mencatat pengeluaran di atas Rp500.000");
 
   if (category === "Lain-lain" && !text(body.description)) throw new HttpError(400, "Keterangan wajib diisi untuk Lain-lain.");
 
@@ -180,7 +180,7 @@ export const POST = handle(async (request) => {
     const limited = EXPENSES.filter((c) => c !== "Sewa unit rekanan");
     if (!owner && limited.includes(category)) {
       const [[spent]] = await conn.execute(`SELECT COALESCE(SUM(amount), 0) AS n FROM finance_transactions WHERE created_by = ? AND created_at >= CURDATE() AND cancel_reason IS NULL AND category IN (${limited.map(() => "?").join(", ")})`, [admin.username, ...limited]);
-      if (Number(spent.n) + amount > 500000) ownerOnly(admin, "mencatat pengeluaran lebih dari Rp500.000 dalam sehari");
+      if (Number(spent.n) + amount > 500000) requireFullAccess(admin, "mencatat pengeluaran lebih dari Rp500.000 dalam sehari");
     }
     const [same] = await conn.execute("SELECT id FROM finance_transactions WHERE category = ? AND amount = ? AND IFNULL(booking_id, '') = ? AND description = ? AND cancel_reason IS NULL AND created_at > NOW() - INTERVAL 60 SECOND FOR UPDATE", [category, amount, bookingId || "", text(body.description)]);
     if (same.length) throw new HttpError(409, "Transaksi sama baru saja dicatat. Beri keterangan berbeda bila memang dua.");
@@ -192,7 +192,7 @@ export const POST = handle(async (request) => {
       const bill = billing({ ...b, booking_status: b.booking_status === "Pending" ? "Confirmed" : b.booking_status }, rows, extras);
       if (["DP", "Pelunasan"].includes(category)) {
         if (["Cancelled", "Rejected"].includes(b.booking_status)) throw new HttpError(409, "Booking sudah batal.");
-        if (!bill.total) throw new HttpError(409, "Harga sewa booking ini belum diisi. Minta owner mengisi total biaya dulu.");
+        if (!bill.total) throw new HttpError(409, "Harga sewa booking ini belum diisi. Isi total biaya dulu.");
         if (amount > bill.due) throw new HttpError(409, `Melebihi sisa tagihan (${bill.due}).`);
         if (category === "Pelunasan" && amount < bill.due) throw new HttpError(409, `Pelunasan harus sebesar sisa tagihan (${bill.due}). Untuk bayar sebagian pilih DP.`);
       }
@@ -202,7 +202,7 @@ export const POST = handle(async (request) => {
         if (amount > bill.paid - bill.forfeited) throw new HttpError(409, `Melebihi uang muka yang tersisa (${bill.paid - bill.forfeited}).`);
       }
       if (category === "Jaminan Dikembalikan" && amount > depositHeld(rows)) throw new HttpError(409, `Melebihi jaminan yang dipegang (${depositHeld(rows)}).`);
-      if (category === "Sewa unit rekanan" && amount > bill.owed) throw new HttpError(409, "Melebihi utang rekanan yang disetujui owner.");
+      if (category === "Sewa unit rekanan" && amount > bill.owed) throw new HttpError(409, "Melebihi utang rekanan yang tercatat.");
     }
     if ([...REFUNDS, "Uang Muka Hangus"].includes(category) && !text(body.description)) throw new HttpError(400, "Alasan wajib diisi.");
     const [result] = await conn.execute(

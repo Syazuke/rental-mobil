@@ -77,8 +77,7 @@ test("denda dan harga di bulan yang sudah ditutup terkunci", async () => {
   assert.equal((await call(status.PATCH, owner, { correction: "reopen", reason: "x" })).status, 409);
   globalThis.closed = null;
 });
-test("hanya owner yang bisa mengoreksi status", async () => {
+test("admin bisa mengoreksi status", async () => {
   setup({ booking: { booking_status: "Completed" } });
-  assert.equal((await call(status.PATCH, admin, { correction: "reopen", reason: "x" })).status, 403);
-  assert.equal((await call(status.PATCH, owner, { correction: "reopen", reason: "x" })).status, 200);
+  assert.equal((await call(status.PATCH, admin, { correction: "reopen", reason: "x" })).status, 200);
 });

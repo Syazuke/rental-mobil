@@ -8,7 +8,7 @@ export const TONE = {
   lama: "bg-accent-soft text-accent-text border border-accent/30",
   baru: "border border-line text-ink-muted",
 };
-export const Badge = ({ status }) => <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${TONE[status]}`}>{STATUS_LABEL[status]}</span>;
+export const Badge = ({ status }) => <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${TONE[status]}`}>{STATUS_LABEL[status]}</span>;
 
 // Status penyewa dari hasil pencarian yang sedang berjalan (useRenterLookup).
 export default function CustomerStatus({ lookup, name }) {

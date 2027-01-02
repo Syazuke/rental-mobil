@@ -11,7 +11,7 @@ const PRIMARY = {
 
 export default function MobileNav({ items, tab, onSelectTab, alertCount, onLogout }) {
   const [open, setOpen] = useState(false);
-  const role = items.some((item) => item.id === "finance") ? "owner" : "admin";
+  const role = items.some((item) => item.id === "payroll") ? "owner" : "admin";
   const main = PRIMARY[role].map((id) => items.find((item) => item.id === id)).filter(Boolean);
   const rest = items.filter((item) => !main.includes(item));
   const choose = (id) => {

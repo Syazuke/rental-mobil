@@ -3,7 +3,7 @@ import {
   HttpError,
   readJson,
   audit,
-  ownerOnly,
+  requireFullAccess,
   requireAdmin,
   text,
 } from "@/lib/server/http";
@@ -99,7 +99,7 @@ async function saveUnit(body, admin) {
         || Number(unit.monthly_price || 0) !== monthlyPrice
         || Number(unit.yearly_price || 0) !== yearlyPrice;
       if (priceChanged) {
-        ownerOnly(admin, "mengubah harga unit");
+        requireFullAccess(admin, "mengubah harga unit");
         await audit(
           conn,
           admin,
@@ -131,7 +131,7 @@ async function saveUnit(body, admin) {
       return { unit_id: unitId };
     }
 
-    ownerOnly(admin, "menambah unit");
+    requireFullAccess(admin, "menambah unit");
     const [[last]] = await conn.execute(
       "SELECT MAX(CAST(SUBSTRING(unit_id, 5) AS UNSIGNED)) AS n FROM units FOR UPDATE",
     );
@@ -170,7 +170,7 @@ async function addCategory(body, admin) {
 }
 
 async function saveBusiness(body, admin) {
-  ownerOnly(admin, "mengubah data usaha dan rekening");
+  requireFullAccess(admin, "mengubah data usaha dan rekening");
   const data = serializeBusinessData(body);
   await transaction(async (conn) => {
     const [[old]] = await conn.execute("SELECT data FROM business_settings WHERE setting_id = 1 FOR UPDATE");
@@ -209,7 +209,7 @@ async function saveVehicle(body, admin) {
     if (!unit) throw new HttpError(400, "Pilih model unit.");
     const [[old]] = await conn.execute("SELECT * FROM vehicles WHERE plate = ? FOR UPDATE", [plate]);
     if (old && body.isNew) throw new HttpError(400, "Plat sudah terdaftar. Tekan Ubah pada daftar.");
-    if (old && old.ownership !== data.ownership) ownerOnly(admin, "mengubah status kepemilikan");
+    if (old && old.ownership !== data.ownership) requireFullAccess(admin, "mengubah status kepemilikan");
     // Tanpa cek ini, ON DUPLICATE KEY menimpa mobil lain yang no. rangkanya sama.
     if (data.chassis) {
       const [[used]] = await conn.execute("SELECT plate FROM vehicles WHERE chassis = ? AND plate <> ? FOR UPDATE", [data.chassis, plate]);

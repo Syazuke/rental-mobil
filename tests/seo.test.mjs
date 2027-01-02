@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { normalizeSiteUrl, toAbsoluteUrl } from "../src/lib/seo/site.js";
 import { buildPageMetadata } from "../src/lib/seo/metadata.js";
 import {
-  buildAreaPageSchema,
   buildAutoRentalSchema,
   buildBreadcrumbSchema,
   buildFaqSchema,
@@ -139,28 +138,6 @@ test("menyusun BreadcrumbList dan FAQPage dari data yang tampil", () => {
   assert.equal(buildFaqSchema([]), null);
 });
 
-test("menyusun schema Service halaman area hanya dari data halaman", () => {
-  const schema = buildAreaPageSchema({
-    page: {
-      slug: "sewa-mobil-tasikmalaya",
-      title: "Sewa Mobil Tasikmalaya",
-      meta_description: "Sewa mobil di Tasikmalaya dengan konfirmasi admin.",
-      service_label: "Sewa Mobil",
-      area_name: "Tasikmalaya",
-    },
-    business: { business_name: "cv.arshakarentcar" },
-    siteUrl: baseUrl,
-  });
-  assert.equal(schema["@type"], "Service");
-  assert.equal(schema.name, "Sewa Mobil Tasikmalaya");
-  assert.equal(schema.url, "https://rental.example.com/area/sewa-mobil-tasikmalaya");
-  assert.equal(schema.serviceType, "Sewa Mobil");
-  assert.equal(schema.areaServed, "Tasikmalaya");
-  assert.equal(schema.provider["@type"], "AutoRental");
-  assert.equal(schema.provider.name, "cv.arshakarentcar");
-  assert.equal(buildAreaPageSchema({ page: {}, siteUrl: baseUrl }), null);
-});
-
 test("menormalkan nomor WhatsApp ke format internasional", () => {
   assert.equal(normalizeWhatsAppNumber("081313355386"), "6281313355386");
   assert.equal(normalizeWhatsAppNumber("6281313355386"), "6281313355386");
@@ -190,31 +167,3 @@ test("membuat sitemap tanpa /booking dan dengan unit aktif", () => {
   assert.equal(new Set(urls).size, urls.length);
 });
 
-test("sitemap hanya memasukkan area yang terbit dan terkonfirmasi", () => {
-  const entries = buildSitemapEntries({
-    baseUrl,
-    now: new Date("2026-12-29T00:00:00.000Z"),
-    areaPages: [
-      {
-        slug: "sewa-mobil-tasikmalaya",
-        status: "published",
-        client_confirmed: true,
-      },
-      {
-        slug: "sewa-motor-tasikmalaya",
-        status: "published",
-        client_confirmed: false,
-      },
-      {
-        slug: "sewa-mobil-ciamis",
-        status: "draft",
-        client_confirmed: true,
-      },
-    ],
-  });
-  const urls = entries.map((entry) => entry.url);
-  assert.equal(urls.includes("https://rental.example.com/area"), false);
-  assert.equal(urls.includes("https://rental.example.com/area/sewa-mobil-tasikmalaya"), true);
-  assert.equal(urls.includes("https://rental.example.com/area/sewa-motor-tasikmalaya"), false);
-  assert.equal(urls.includes("https://rental.example.com/area/sewa-mobil-ciamis"), false);
-});

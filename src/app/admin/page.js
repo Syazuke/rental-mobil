@@ -13,8 +13,6 @@ import UnitsTab from "@/features/admin/units/UnitsTab";
 import BookingsTab from "@/features/admin/bookings/BookingsTab";
 import CategoriesTab from "@/features/admin/units/CategoriesTab";
 import ContentTab from "@/features/admin/overview/ContentTab";
-import AreaPagesTab from "@/features/admin/areas/AreaPagesTab";
-import AreaPageFormModal from "@/features/admin/areas/AreaPageFormModal";
 import TestimonialsTab from "@/features/admin/testimonials/TestimonialsTab";
 import TestimonialFormModal from "@/features/admin/testimonials/TestimonialFormModal";
 import FinanceTab from "@/features/admin/finance/FinanceTab";
@@ -37,7 +35,6 @@ export default function AdminDashboardPage() {
     categories,
     units,
     bookings,
-    areaPages,
     testimonials,
     getCategoryName,
     updateBookingStatus,
@@ -47,7 +44,6 @@ export default function AdminDashboardPage() {
     toggleUnitActive,
     addCategory,
     updateBusiness,
-    saveAreaPage,
     saveTestimonial,
     showToast,
     reload,
@@ -64,17 +60,13 @@ export default function AdminDashboardPage() {
     openUnitModal,
     closeUnitModal,
     handleSaveUnit,
-    openAreaModal,
-    closeAreaModal,
-    handleSaveAreaPage,
     openTestimonialModal,
     closeTestimonialModal,
     handleSaveTestimonial,
     handleToggleTestimonialActive,
     unitModal,
-    areaModal,
     testimonialModal,
-  } = useAdminModals({ saveUnit, saveAreaPage, saveTestimonial });
+  } = useAdminModals({ saveUnit, saveTestimonial });
   const [detailBookingId, setDetailBookingId] = useState(null);
 
   const [catName, setCatName] = useState("");
@@ -250,18 +242,9 @@ export default function AdminDashboardPage() {
             />
           )}
 
-          {tab === "areas" && (
-            <AreaPagesTab
-              areaPages={areaPages}
-              onAddArea={() => openAreaModal()}
-              onEditArea={openAreaModal}
-            />
-          )}
-
           {tab === "testimonials" && (
             <TestimonialsTab
               testimonials={testimonials}
-              areaPages={areaPages}
               onAdd={() => openTestimonialModal()}
               onEdit={openTestimonialModal}
               onToggleActive={handleToggleTestimonialActive}
@@ -305,18 +288,9 @@ export default function AdminDashboardPage() {
         />
       )}
 
-      {areaModal.open && (
-        <AreaPageFormModal
-          page={areaModal.page}
-          onSave={handleSaveAreaPage}
-          onClose={closeAreaModal}
-        />
-      )}
-
       {testimonialModal.open && (
         <TestimonialFormModal
           item={testimonialModal.item}
-          areaPages={areaPages}
           onSave={handleSaveTestimonial}
           onClose={closeTestimonialModal}
         />

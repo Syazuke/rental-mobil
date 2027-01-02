@@ -14,7 +14,6 @@ function getFormValues(item) {
       location: "",
       handover_date: "",
       image_url: "",
-      area_id: "",
       sort_order: 0,
       active: true,
     };
@@ -24,18 +23,12 @@ function getFormValues(item) {
     location: item.location || "",
     handover_date: item.handover_date || "",
     image_url: item.image_url || "",
-    area_id: item.area_id ? String(item.area_id) : "",
     sort_order: item.sort_order ?? 0,
     active: item.active !== false,
   };
 }
 
-export default function TestimonialFormModal({
-  item,
-  areaPages = [],
-  onSave,
-  onClose,
-}) {
+export default function TestimonialFormModal({ item, onSave, onClose }) {
   const [form, setForm] = useState(() => getFormValues(item));
 
   function updateField(field) {
@@ -56,7 +49,6 @@ export default function TestimonialFormModal({
         location: form.location.trim(),
         handover_date: form.handover_date.trim(),
         image_url: form.image_url.trim(),
-        area_id: form.area_id ? Number(form.area_id) : null,
         sort_order: Number(form.sort_order) || 0,
         active: Boolean(form.active),
       },
@@ -73,7 +65,7 @@ export default function TestimonialFormModal({
               {item ? "Edit Dokumentasi" : "Tambah Dokumentasi"}
             </h3>
             <p className="text-xs text-ink-muted mt-0.5">
-              Dokumentasi aktif tampil di beranda dan halaman area yang dipilih.
+              Dokumentasi aktif tampil di beranda.
             </p>
           </div>
           <button
@@ -133,40 +125,17 @@ export default function TestimonialFormModal({
             help="Format JPG, PNG, WebP, AVIF, atau GIF maksimal 4 MB."
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="text-xs font-semibold text-ink-secondary mb-1 block">
-                Tampilkan di Area
-              </label>
-              <select
-                value={form.area_id}
-                onChange={updateField("area_id")}
-                className={INPUT_CLASS}
-              >
-                <option value="">Tanpa area (hanya beranda)</option>
-                {(areaPages || []).map((page) => (
-                  <option key={page.area_id} value={page.area_id}>
-                    {page.area_name} — {page.title}
-                  </option>
-                ))}
-              </select>
-              <p className="text-[11px] text-ink-muted mt-1">
-                Pilih halaman area agar foto tampil di dokumentasi area
-                tersebut.
-              </p>
-            </div>
-            <div>
-              <label className="text-xs font-semibold text-ink-secondary mb-1 block">
-                Urutan Tampil
-              </label>
-              <input
-                type="number"
-                min={0}
-                value={form.sort_order}
-                onChange={updateField("sort_order")}
-                className={INPUT_CLASS}
-              />
-            </div>
+          <div>
+            <label className="text-xs font-semibold text-ink-secondary mb-1 block">
+              Urutan Tampil
+            </label>
+            <input
+              type="number"
+              min={0}
+              value={form.sort_order}
+              onChange={updateField("sort_order")}
+              className={INPUT_CLASS}
+            />
           </div>
 
           <label className="flex items-start gap-2.5 rounded-xl bg-elevated border border-line p-3.5 cursor-pointer">

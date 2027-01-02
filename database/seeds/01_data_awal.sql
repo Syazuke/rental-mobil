@@ -1,4 +1,4 @@
--- Data awal untuk database BARU: kategori, unit, info usaha, dokumentasi, draft halaman area.
+-- Data awal untuk database BARU: kategori, unit, info usaha, dokumentasi.
 -- Dijalankan sekali oleh: npm run db:seed
 
 INSERT IGNORE INTO categories (category_id, category_name, description) VALUES
@@ -80,80 +80,6 @@ UPDATE units
 SET slug = TRIM(BOTH '-' FROM REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LOWER(unit_name), ' ', '-'), '&', 'dan'), '.', ''), '/', '-'), '(', ''), ')', ''), ',', ''), '--', '-'))
 WHERE slug IS NULL OR slug = '';
 
--- Draft halaman area (belum terbit)
-INSERT IGNORE INTO area_pages
-  (slug, title, meta_title, meta_description, area_name, service_label, unit_group, intro, unique_info, highlights, status, client_confirmed)
-VALUES
-  (
-    'sewa-mobil-tasikmalaya',
-    'Sewa Mobil Tasikmalaya',
-    'Sewa Mobil Tasikmalaya Harian dan Rombongan',
-    'Sewa mobil di Tasikmalaya untuk perjalanan harian, keluarga, dan usaha. Ketersediaan unit dan total biaya dikonfirmasi admin sebelum pembayaran.',
-    'Tasikmalaya',
-    'Sewa Mobil',
-    'mobil',
-    'Pilihan sewa mobil harian untuk perjalanan dalam Kota Tasikmalaya, keluarga, dan kebutuhan usaha dengan proses pemesanan yang dikonfirmasi admin.',
-    'Halaman ini membahas kebutuhan sewa mobil harian di Kota Tasikmalaya, termasuk perjalanan kerja, keluarga, dan kunjungan usaha. Titik serah terima, ketersediaan unit, serta total biaya tidak dijanjikan otomatis dan selalu dikonfirmasi admin melalui WhatsApp sebelum pembayaran.',
-    '["Perjalanan harian dalam Kota Tasikmalaya","Kebutuhan keluarga dan kunjungan usaha","Ketersediaan dan biaya dikonfirmasi admin"]',
-    'draft',
-    0
-  ),
-  (
-    'sewa-motor-tasikmalaya',
-    'Sewa Motor Tasikmalaya',
-    'Sewa Motor Tasikmalaya Harian untuk Mobilitas Kota',
-    'Sewa motor di Tasikmalaya untuk mobilitas harian dan perjalanan singkat. Ketersediaan unit, syarat sewa, dan biaya dikonfirmasi admin sebelum pembayaran.',
-    'Tasikmalaya',
-    'Sewa Motor',
-    'motor',
-    'Layanan sewa motor untuk mobilitas harian di Tasikmalaya dengan syarat penyewa dan ketersediaan unit yang diperiksa admin sebelum pemesanan disetujui.',
-    'Halaman ini khusus membahas sewa motor untuk perjalanan harian di wilayah Tasikmalaya, seperti aktivitas kerja, kuliah, dan keperluan singkat lainnya. Penyewa perlu memiliki SIM C aktif untuk lepas kunci, dan admin akan mengonfirmasi unit, tarif, serta kelengkapan serah terima melalui WhatsApp.',
-    '["Mobilitas harian di wilayah Tasikmalaya","Sewa lepas kunci dengan SIM C aktif","Unit dan tarif dikonfirmasi admin"]',
-    'draft',
-    0
-  ),
-  (
-    'antar-jemput-stasiun',
-    'Antar Jemput Stasiun',
-    'Antar Jemput Stasiun Tasikmalaya dan Sekitarnya',
-    'Layanan antar jemput penumpang dari dan ke Stasiun Tasikmalaya. Jadwal penjemputan, titik temu, dan biaya dikonfirmasi admin melalui WhatsApp.',
-    'Tasikmalaya dan sekitarnya',
-    'Antar Jemput',
-    'mobil',
-    'Informasi layanan antar jemput penumpang yang menghubungkan Stasiun Tasikmalaya dengan alamat tujuan atau titik temu yang disepakati bersama admin.',
-    'Halaman ini membahas layanan antar jemput penumpang dari dan menuju Stasiun Tasikmalaya, termasuk penyesuaian waktu dengan jadwal kereta. Lokasi jemput, jumlah penumpang, ketersediaan kendaraan, dan biaya perjalanan dikonfirmasi admin terlebih dahulu agar tidak terjadi kesalahan jadwal.',
-    '["Penjemputan dari Stasiun Tasikmalaya","Pengantaran ke alamat atau titik temu","Jadwal dan biaya dikonfirmasi admin"]',
-    'draft',
-    0
-  ),
-  (
-    'sewa-mobil-ciamis',
-    'Sewa Mobil Ciamis',
-    'Sewa Mobil Ciamis untuk Perjalanan Harian dan Luar Kota',
-    'Sewa mobil untuk kebutuhan perjalanan di Ciamis dan sekitarnya. Ketersediaan unit, lokasi serah terima, dan total biaya dikonfirmasi admin sebelum pembayaran.',
-    'Ciamis',
-    'Sewa Mobil',
-    'mobil',
-    'Layanan sewa mobil bagi pelanggan di Ciamis untuk perjalanan harian, keluarga, maupun perjalanan ke luar kota dengan konfirmasi admin terlebih dahulu.',
-    'Halaman ini membahas kebutuhan sewa mobil untuk perjalanan yang dimulai atau berakhir di wilayah Ciamis, termasuk rute menuju Tasikmalaya, Banjar, atau Pangandaran. Lokasi serah terima, ketersediaan unit, dan total biaya bergantung pada jadwal yang dikonfirmasi admin melalui WhatsApp.',
-    '["Perjalanan harian dan keluarga di Ciamis","Rute luar kota sesuai kesepakatan","Lokasi serah terima dikonfirmasi admin"]',
-    'draft',
-    0
-  ),
-  (
-    'sewa-mobil-garut',
-    'Sewa Mobil Garut',
-    'Sewa Mobil Garut untuk Perjalanan Wisata dan Keluarga',
-    'Sewa mobil untuk perjalanan di Garut dan sekitarnya. Ketersediaan unit, titik jemput, dan total biaya dikonfirmasi admin sebelum pembayaran.',
-    'Garut',
-    'Sewa Mobil',
-    'mobil',
-    'Pilihan sewa mobil bagi pelanggan di Garut untuk perjalanan wisata, keluarga, dan keperluan usaha dengan proses konfirmasi unit oleh admin.',
-    'Halaman ini membahas sewa mobil untuk perjalanan yang dimulai atau berakhir di wilayah Garut, seperti kunjungan wisata, acara keluarga, dan keperluan usaha. Titik jemput, rute, ketersediaan unit, serta total biaya selalu dikonfirmasi admin melalui WhatsApp sebelum pelanggan melakukan pembayaran.',
-    '["Perjalanan wisata dan keluarga di Garut","Titik jemput sesuai kesepakatan","Ketersediaan unit dikonfirmasi admin"]',
-    'draft',
-    0
-  );
 
 -- Jam operasional
 UPDATE business_settings

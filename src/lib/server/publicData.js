@@ -2,13 +2,10 @@ import { cache } from "react";
 import { query } from "@/lib/server/db";
 import { toPublicUnit } from "@/lib/domain/units";
 import { parseBusinessData } from "@/lib/domain/business";
-import { getAreaPageBySlug, getPublishedAreaPages } from "@/lib/server/areaPages";
 import { getActiveTestimonials } from "@/lib/server/testimonials";
 
 export {
   parseBusinessData,
-  getAreaPageBySlug,
-  getPublishedAreaPages,
   getActiveTestimonials,
 };
 

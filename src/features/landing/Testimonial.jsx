@@ -2,15 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { CalendarCheck, CarFront, Gauge, MapPin, Users, X } from "lucide-react";
+import { CalendarCheck, Gauge, MapPin, Users, X } from "lucide-react";
 import { useRental } from "@/context/RentalContext";
 
 export default function StatsAndTestimonials({ stats, testimonials: propTestimonials }) {
-  const { units = [], business = {}, testimonials: contextTestimonials = [] } = useRental() || {};
+  const { business = {}, testimonials: contextTestimonials = [] } = useRental() || {};
   const [selectedPhoto, setSelectedPhoto] = useState(null);
 
   const defaultStats = [
-    { icon: CarFront, value: `${units.length * 5}+`, label: "Unit Armada" },
     { icon: Users, value: "1 Rb+", label: "Pelanggan" },
     { icon: CalendarCheck, value: "3+", label: "Tahun Pengalaman" },
     { icon: Gauge, value: "24", label: "Jam" },
@@ -43,7 +42,7 @@ export default function StatsAndTestimonials({ stats, testimonials: propTestimon
           Kepercayaan pelanggan menjadi prioritas utama kami dalam memberikan
           armada terbaik.
         </p>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6">
           {items.map(({ icon: Icon, value, label }) => (
             <div
               key={label}

@@ -8,7 +8,7 @@ export default function ImageUploadInput({
   label,
   value,
   onChange,
-  folder = "areas",
+  folder = "testimonials",
   help = "",
   compact = false,
 }) {

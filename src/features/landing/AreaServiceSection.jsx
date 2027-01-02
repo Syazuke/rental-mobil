@@ -25,7 +25,7 @@ const STEPS = [
 const FIELD_CLASS =
   "w-full min-h-11 rounded-xl border border-line bg-elevated px-4 py-2.5 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/30";
 
-export default function AreaServiceSection({ areaPages = [] }) {
+export default function AreaServiceSection() {
   const { business = {} } = useRental();
   const [city, setCity] = useState("");
   const [startDate, setStartDate] = useState("");

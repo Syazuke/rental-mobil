@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const sql = readFileSync("database/legacy/migrasi-gabungan.sql", "utf8");
+const hapusArea = readFileSync("database/migrations/0002_hapus_area.sql", "utf8");
+const seed = readFileSync("database/seeds/01_data_awal.sql", "utf8");
 
 test("migrasi gabungan tidak menghapus data", () => {
   assert.equal(/\b(DROP|TRUNCATE|DELETE)\b/i.test(sql), false);
@@ -34,4 +36,13 @@ test("migrasi menambah kolom foto header, wisata, dan area dokumentasi secara am
     );
   }
   assert.match(sql, /WHERE NOT EXISTS \(SELECT 1 FROM testimonials WHERE image_url/);
+});
+
+test("migrasi baru menghapus tabel area dan kolom area dokumentasi", () => {
+  assert.match(hapusArea, /DROP TABLE IF EXISTS `area_pages`/);
+  assert.match(hapusArea, /ALTER TABLE `testimonials` DROP INDEX `idx_testimonials_area`/);
+  assert.match(hapusArea, /ALTER TABLE `testimonials` DROP COLUMN `area_id`/);
+  assert.match(hapusArea, /information_schema\.STATISTICS/);
+  assert.match(hapusArea, /information_schema\.COLUMNS/);
+  assert.equal(/\barea_pages\b|\barea_id\b/.test(seed), false);
 });

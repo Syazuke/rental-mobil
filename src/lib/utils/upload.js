@@ -1,4 +1,4 @@
-export async function uploadImage(file, folder = "areas") {
+export async function uploadImage(file, folder = "testimonials") {
   const form = new FormData();
   form.append("file", file);
   form.append("folder", folder);

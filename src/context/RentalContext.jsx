@@ -49,7 +49,6 @@ export function RentalProvider({ children, initialData = null }) {
   const [categories, setCategories] = useState(initialData?.categories || []);
   const [units, setUnits] = useState(initialData?.units || []);
   const [bookings, setBookings] = useState(initialData?.bookings || []);
-  const [areaPages, setAreaPages] = useState(initialData?.areaPages || []);
   const [testimonials, setTestimonials] = useState(initialData?.testimonials || []);
   const [loading, setLoading] = useState(!initialData);
   const pathname = usePathname();
@@ -67,7 +66,6 @@ export function RentalProvider({ children, initialData = null }) {
       setCategories(data.categories);
       setUnits(data.units);
       setBookings(data.bookings);
-      setAreaPages(data.areaPages || []);
       setTestimonials(data.testimonials || []);
       if (data.business) setBusiness({ ...EMPTY_BUSINESS, ...data.business });
     } finally {
@@ -184,17 +182,6 @@ export function RentalProvider({ children, initialData = null }) {
     );
   }
 
-  function saveAreaPage(data, existingId = null) {
-    return mutate(
-      "/api/admin/areas",
-      "POST",
-      { ...data, area_id: existingId || data.area_id || null },
-      existingId
-        ? `Halaman area ${data.title} diperbarui.`
-        : `Halaman area ${data.title} berhasil ditambahkan.`,
-    );
-  }
-
   function saveTestimonial(data, existingId = null) {
     return mutate(
       "/api/admin/testimonials",
@@ -220,7 +207,6 @@ export function RentalProvider({ children, initialData = null }) {
         categories,
         units,
         bookings,
-        areaPages,
         testimonials,
         getCategoryName,
         reload,
@@ -235,7 +221,6 @@ export function RentalProvider({ children, initialData = null }) {
         toggleUnitActive,
         addCategory,
         updateBusiness,
-        saveAreaPage,
         saveTestimonial,
         loading,
       }}

@@ -11,7 +11,6 @@ import { transaction } from "@/lib/server/db";
 import { isValidDateStr } from "@/lib/utils/format";
 import { uniqueSlug } from "@/lib/utils/slug";
 import { serializeBusinessData } from "@/lib/domain/business";
-import { saveAreaPage } from "@/lib/server/areaPages";
 import { saveTestimonial } from "@/lib/server/testimonials";
 
 const UNIT_STATUSES = ["available", "rented", "maintenance", "inactive"];
@@ -227,7 +226,6 @@ const ACTIONS = {
   units: saveUnit,
   categories: addCategory,
   business: saveBusiness,
-  areas: saveAreaPage,
   testimonials: saveTestimonial,
 };
 

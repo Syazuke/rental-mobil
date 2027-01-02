@@ -1,10 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Clock, MapPin, MapPinned, Navigation } from "lucide-react";
+import { ArrowRight, Clock, MapPin, Navigation } from "lucide-react";
 import {
   getCategoryNameFromList,
   getPublicShellData,
-  getPublishedAreaPages,
 } from "@/lib/server/publicData";
 import { RENTAL_LOCATION } from "@/lib/utils/location";
 import { getSiteUrl } from "@/lib/seo/site";
@@ -53,10 +52,7 @@ export async function generateMetadata() {
 }
 
 export default async function HomePage() {
-  const [{ business, categories, units }, areaPages] = await Promise.all([
-    getPublicShellData(),
-    getPublishedAreaPages(),
-  ]);
+  const { business, categories, units } = await getPublicShellData();
   const siteUrl = getSiteUrl();
   const activeUnits = units.filter((unit) => unit.active !== false);
   const featured = activeUnits
@@ -115,72 +111,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <AreaServiceSection areaPages={areaPages} />
-
-      {areaPages.length > 0 && (
-        <section
-          id="area-layanan"
-          aria-labelledby="area-layanan-heading"
-          className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12"
-        >
-          <div className="mb-8 text-center">
-            <h2
-              id="area-layanan-heading"
-              className="text-2xl sm:text-4xl font-extrabold tracking-tight text-ink"
-            >
-              Sewa mobil &amp; motor di area Anda
-            </h2>
-            <p className="text-sm sm:text-base text-ink-muted leading-relaxed mt-3">
-              Pilih area layanan untuk melihat informasi, unit yang tersedia,
-              dan proses pemesanan di kota Anda.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            {areaPages.map((page) => (
-              <article
-                key={page.area_id}
-                className="rounded-2xl border border-line bg-surface card-shadow overflow-hidden flex flex-col transition hover:border-brand hover:shadow-lg"
-              >
-                {page.hero_image ? (
-                  <div className="relative h-40 w-full bg-elevated">
-                    <Image
-                      src={page.hero_image}
-                      alt={`Foto area ${page.area_name}`}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover object-center"
-                    />
-                  </div>
-                ) : (
-                  <div className="h-24 w-full bg-brand-soft border-b border-brand/15 flex items-center justify-center">
-                    <MapPinned className="w-8 h-8 text-brand-text" />
-                  </div>
-                )}
-                <div className="p-5 flex flex-col flex-1">
-                  <h3 className="text-lg font-bold text-ink leading-tight mb-2">
-                    {page.title}
-                  </h3>
-                  <p className="text-xs text-ink-muted inline-flex items-center gap-1 mb-3">
-                    <MapPin className="w-3.5 h-3.5 shrink-0" />
-                    {page.area_name}
-                  </p>
-                  <p className="text-sm text-ink-muted leading-relaxed mb-5">
-                    {page.intro || page.meta_description}
-                  </p>
-                  <Link
-                    href={`/area/${page.slug}`}
-                    className="mt-auto inline-flex items-center justify-center gap-1.5 w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-semibold text-sm transition"
-                  >
-                    Lihat area
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
+      <AreaServiceSection />
 
       <RentalStepsSection />
       <JsonLd data={autoRental} />

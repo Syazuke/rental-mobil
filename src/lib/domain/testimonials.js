@@ -14,12 +14,6 @@ export const TESTIMONIAL_LIMITS = {
   sortOrderMax: 100000,
 };
 
-export function parseTestimonialAreaId(value) {
-  if (value === null || value === undefined || value === "") return null;
-  const id = Number(value);
-  return Number.isInteger(id) && id > 0 ? id : null;
-}
-
 export function mapTestimonialRow(row) {
   if (!row) return null;
   return {
@@ -28,7 +22,6 @@ export function mapTestimonialRow(row) {
     location: cleanLine(row.location),
     handover_date: cleanLine(row.handover_date),
     image_url: cleanLine(row.image_url),
-    area_id: parseTestimonialAreaId(row.area_id),
     active: Boolean(Number(row.active)),
     sort_order: Number(row.sort_order) || 0,
     created_at: row.created_at || null,
@@ -49,19 +42,12 @@ export function activeTestimonials(rows = []) {
   return sortTestimonials(rows).filter((item) => item.active);
 }
 
-export function testimonialsForArea(rows = [], areaId) {
-  const id = parseTestimonialAreaId(areaId);
-  if (!id) return [];
-  return activeTestimonials(rows).filter((item) => item.area_id === id);
-}
-
-export function validateTestimonialInput(input = {}, { areaIds = [] } = {}) {
+export function validateTestimonialInput(input = {}) {
   const errors = [];
   const title = cleanLine(input.title);
   const location = cleanLine(input.location);
   const handoverDate = cleanLine(input.handover_date);
   const imageUrl = cleanLine(input.image_url);
-  const areaId = parseTestimonialAreaId(input.area_id);
   const active = input.active === undefined ? true : Boolean(input.active);
   const sortOrder =
     input.sort_order === undefined || input.sort_order === ""
@@ -88,9 +74,6 @@ export function validateTestimonialInput(input = {}, { areaIds = [] } = {}) {
   ) {
     errors.push("Foto dokumentasi harus berupa file gambar lokal.");
   }
-  if (areaId !== null && !areaIds.map(Number).includes(areaId)) {
-    errors.push("Area dokumentasi tidak ditemukan.");
-  }
   if (
     !Number.isInteger(sortOrder) ||
     sortOrder < 0 ||
@@ -107,7 +90,6 @@ export function validateTestimonialInput(input = {}, { areaIds = [] } = {}) {
       location,
       handover_date: handoverDate,
       image_url: imageUrl,
-      area_id: areaId,
       active,
       sort_order: Number.isInteger(sortOrder) ? sortOrder : 0,
     },

@@ -24,12 +24,8 @@ export async function getAllTestimonials() {
 
 export async function saveTestimonial(body = {}, admin) {
   return transaction(async (conn) => {
-    const [areaRows] = await conn.execute(
-      "SELECT area_id FROM area_pages ORDER BY area_id",
-    );
-    const areaIds = areaRows.map((row) => Number(row.area_id));
     const testimonialId = Number(body.testimonial_id) || 0;
-    const validation = validateTestimonialInput(body, { areaIds });
+    const validation = validateTestimonialInput(body);
     if (!validation.ok) throw new HttpError(400, validation.errors[0]);
     const data = validation.data;
 
@@ -48,14 +44,13 @@ export async function saveTestimonial(body = {}, admin) {
       data.location,
       data.handover_date,
       data.image_url,
-      data.area_id,
       data.active ? 1 : 0,
       data.sort_order,
     ];
 
     if (existing) {
       await conn.execute(
-        "UPDATE testimonials SET title = ?, location = ?, handover_date = ?, image_url = ?, area_id = ?, active = ?, sort_order = ? WHERE testimonial_id = ?",
+        "UPDATE testimonials SET title = ?, location = ?, handover_date = ?, image_url = ?, active = ?, sort_order = ? WHERE testimonial_id = ?",
         [...values, testimonialId],
       );
       await audit(
@@ -70,7 +65,7 @@ export async function saveTestimonial(body = {}, admin) {
     }
 
     const [result] = await conn.execute(
-      "INSERT INTO testimonials (title, location, handover_date, image_url, area_id, active, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO testimonials (title, location, handover_date, image_url, active, sort_order) VALUES (?, ?, ?, ?, ?, ?)",
       values,
     );
     await audit(conn, admin, "dokumentasi", result.insertId, null, data);

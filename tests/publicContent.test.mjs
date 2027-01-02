@@ -14,7 +14,6 @@ test("halaman publik utama dirender di server sebagai Server Component", () => {
     "src/app/(public)/tentang-kami/page.js",
     "src/app/(public)/hubungi-kami/page.js",
     "src/app/(public)/syarat-ketentuan/page.js",
-    "src/app/(public)/area/[slug]/page.js",
   ];
   for (const path of pages) {
     assert.equal(existsSync(path), true, `${path} harus ada`);
@@ -46,6 +45,10 @@ test("beranda tidak menampilkan statistik dan testimoni buatan", () => {
   assert.equal(home.includes("Testimonial"), false);
   assert.equal(home.includes("1 Rb+"), false);
   assert.equal(home.includes("Tahun Pengalaman"), false);
+  const stats = read("src/features/landing/Testimonial.jsx");
+  assert.equal(stats.includes("Unit Armada"), false);
+  assert.equal(stats.includes("CarFront"), false);
+  assert.equal(stats.includes("units.length"), false);
 });
 
 test("semua gambar publik memakai next/image", () => {
@@ -101,43 +104,27 @@ test("URL detail memakai slug dan ID lama diarahkan permanen", () => {
   assert.match(detail, /getUnitBySlugOrId/);
 });
 
-test("halaman area hanya memakai data terbit dan terkonfirmasi", () => {
-  const detail = read("src/app/(public)/area/[slug]/page.js");
-  assert.match(detail, /getAreaPageBySlug/);
-  assert.match(detail, /notFound\(\)/);
-  assert.match(detail, /buildAreaPageSchema/);
-  assert.match(detail, /noopener noreferrer/);
+test("halaman, section, dan database area sudah dihapus", () => {
+  assert.equal(existsSync("src/app/(public)/area/[slug]/page.js"), false);
+  assert.equal(existsSync("src/lib/domain/areaPages.js"), false);
+  assert.equal(existsSync("src/lib/server/areaPages.js"), false);
+  const home = read("src/app/(public)/page.js");
+  assert.equal(home.includes("getPublishedAreaPages"), false);
+  assert.equal(home.includes("area-layanan"), false);
+  assert.equal(home.includes("Lihat area"), false);
   const api = read("src/app/api/data/route.js");
-  assert.match(api, /const areaPages = admin/);
-  assert.match(api, /areaPages,/);
+  assert.equal(api.includes("areaPages"), false);
   const footer = read("src/components/layout/Footer.jsx");
-  assert.match(footer, /href="\/#area-layanan"/);
-  const server = read("src/lib/server/areaPages.js");
-  assert.match(server, /status = 'published' AND client_confirmed = 1/);
-  assert.match(server, /Halaman hanya bisa diterbitkan setelah dikonfirmasi klien/);
+  assert.equal(footer.includes("area-layanan"), false);
+  const nav = read("src/features/admin/adminConfig.js");
+  assert.equal(nav.includes('"areas"'), false);
 });
 
-test("halaman area terhubung langsung ke booking aktual", () => {
-  const detail = read("src/app/(public)/area/[slug]/page.js");
-  assert.match(detail, /buildAreaBookingPrefill/);
-  assert.match(detail, /BookingTrigger/);
-  assert.match(detail, /bookingPrefill=\{bookingPrefill\}/);
-  assert.match(detail, /showHourly/);
+test("kartu kendaraan terhubung langsung ke booking aktual", () => {
   const card = read("src/features/kendaraan/VehicleCard.jsx");
   assert.match(card, /BookingTrigger/);
   assert.match(card, /bookingPrefill/);
   assert.match(card, /Pesan unit ini/);
   const form = read("src/features/booking/BookingForm.jsx");
   assert.match(form, /useState\(prefill\.notes \|\| ""\)/);
-});
-
-test("tombol area terbit tampil di beranda dan detail area", () => {
-  const home = read("src/app/(public)/page.js");
-  assert.match(home, /getPublishedAreaPages/);
-  assert.match(home, /href=\{`\/area\/\$\{page\.slug\}`\}/);
-  assert.match(home, /Lihat area/);
-  const detail = read("src/app/(public)/area/[slug]/page.js");
-  assert.match(detail, /getPublishedAreaPages/);
-  assert.match(detail, /otherAreaPages/);
-  assert.match(detail, /Area layanan lainnya/);
 });

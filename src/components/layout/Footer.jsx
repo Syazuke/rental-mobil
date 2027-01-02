@@ -120,11 +120,6 @@ export default function Footer({ canAccessDashboard = false }) {
                 </Link>
               </li>
               <li>
-                <Link href="/#area-layanan" className="hover:text-brand-text">
-                  Area layanan
-                </Link>
-              </li>
-              <li>
                 <Link href="/syarat-ketentuan" className="hover:text-brand-text">
                   Syarat &amp; ketentuan
                 </Link>

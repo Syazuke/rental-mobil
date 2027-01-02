@@ -5,7 +5,6 @@ import { billing } from "@/lib/domain/finance";
 import { isPartnerBooking } from "@/lib/utils/format";
 import { mapUnitRow, toPublicUnit } from "@/lib/domain/units";
 import { parseBusinessData } from "@/lib/domain/business";
-import { mapAreaPageRow } from "@/lib/domain/areaPages";
 import { mapTestimonialRow } from "@/lib/domain/testimonials";
 import { maskNik } from "@/lib/domain/privacy";
 
@@ -22,9 +21,6 @@ export const GET = handle(async () => {
   );
   const bookings = admin
     ? await query("SELECT b.*, v.chassis FROM bookings b LEFT JOIN vehicles v ON REPLACE(v.plate, ' ', '') = REPLACE(b.plate_number, ' ', '') ORDER BY b.id DESC")
-    : [];
-  const areaPages = admin
-    ? (await query("SELECT * FROM area_pages ORDER BY area_id")).map(mapAreaPageRow)
     : [];
   const testimonials = (
     await query(
@@ -76,7 +72,6 @@ export const GET = handle(async () => {
     business: settings
       ? { ...parseBusinessData(settings.data), ...(!admin && { owner_wa: undefined }) }
       : null,
-    areaPages,
     testimonials,
     bookings: bookings.map(({ id, created_at, nik, address, address_ktp, ...b }) => ({
       ...b,

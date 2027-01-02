@@ -90,30 +90,6 @@ export function buildBreadcrumbSchema(items = [], siteUrl) {
   };
 }
 
-export function buildAreaPageSchema({ page, business = {}, siteUrl } = {}) {
-  const title = clean(page?.title);
-  const slug = clean(page?.slug);
-  if (!title || !slug) return null;
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    name: title,
-    url: toAbsoluteUrl(`/area/${slug}`, siteUrl),
-  };
-  const serviceType = clean(page?.service_label);
-  if (serviceType) schema.serviceType = serviceType;
-  const areaServed = clean(page?.area_name);
-  if (areaServed) schema.areaServed = areaServed;
-  const description =
-    clean(page?.meta_description) || clean(page?.intro) || clean(page?.unique_info);
-  if (description) schema.description = description;
-  const providerName = clean(business?.business_name);
-  if (providerName) {
-    schema.provider = { "@type": "AutoRental", name: providerName };
-  }
-  return schema;
-}
-
 export function buildFaqSchema(faqs = []) {
   const valid = (faqs || [])
     .filter((item) => clean(item?.q) && clean(item?.a))

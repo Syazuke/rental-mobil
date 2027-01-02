@@ -5,15 +5,10 @@ import { TestimonialStatusBadge } from "./TestimonialFormModal";
 
 export default function TestimonialsTab({
   testimonials = [],
-  areaPages = [],
   onAdd,
   onEdit,
   onToggleActive,
 }) {
-  const areaMap = new Map(
-    (areaPages || []).map((page) => [Number(page.area_id), page]),
-  );
-
   return (
     <div>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -22,7 +17,7 @@ export default function TestimonialsTab({
             Dokumentasi Pelanggan
           </h1>
           <p className="text-sm text-ink-muted">
-            Unggah foto serah terima, pilih area tampil, dan atur status aktif.
+            Unggah foto serah terima, atur urutan, dan status aktif.
           </p>
         </div>
         <button
@@ -41,7 +36,6 @@ export default function TestimonialsTab({
             <tr>
               <th className="px-5 py-3.5">Foto &amp; Judul</th>
               <th className="px-5 py-3.5">Lokasi &amp; Tanggal</th>
-              <th className="px-5 py-3.5">Area</th>
               <th className="px-5 py-3.5">Urutan</th>
               <th className="px-5 py-3.5">Status</th>
               <th className="px-5 py-3.5 text-right">Aksi</th>
@@ -49,7 +43,6 @@ export default function TestimonialsTab({
           </thead>
           <tbody className="divide-y divide-line-subtle">
             {(testimonials || []).map((item) => {
-              const area = item.area_id ? areaMap.get(Number(item.area_id)) : null;
               return (
                 <tr key={item.testimonial_id} className="hover:bg-hover">
                   <td className="px-5 py-3.5">
@@ -72,9 +65,6 @@ export default function TestimonialsTab({
                   <td data-label="Lokasi & Tanggal" className="px-5 py-3.5 text-ink-muted">
                     <div>{item.location || "-"}</div>
                     <div className="text-xs">{item.handover_date || "-"}</div>
-                  </td>
-                  <td data-label="Area" className="px-5 py-3.5 text-ink-muted">
-                    {area ? area.area_name || area.title : "Tanpa area"}
                   </td>
                   <td data-label="Urutan" className="px-5 py-3.5 text-ink-muted">
                     {item.sort_order}
@@ -104,7 +94,7 @@ export default function TestimonialsTab({
             {(testimonials || []).length === 0 && (
               <tr>
                 <td
-                  colSpan={6}
+                  colSpan={5}
                   className="px-5 py-10 text-center text-sm text-ink-muted"
                 >
                   Belum ada dokumentasi pelanggan. Tambahkan foto serah terima

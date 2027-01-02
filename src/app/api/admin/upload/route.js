@@ -7,7 +7,7 @@ import { matchesImageType } from "@/lib/domain/images";
 
 export const runtime = "nodejs";
 
-const FOLDERS = new Set(["areas", "testimonials"]);
+const FOLDERS = new Set(["testimonials"]);
 const ALLOWED_TYPES = {
   "image/jpeg": ".jpg",
   "image/png": ".png",
@@ -54,7 +54,7 @@ export const POST = handle(async (request) => {
 
   const folder = FOLDERS.has(String(form.get("folder") || ""))
     ? String(form.get("folder"))
-    : "areas";
+    : "testimonials";
   const filename = `${Date.now()}-${randomBytes(6).toString("hex")}${extension}`;
   const url = `/uploads/${folder}/${filename}`;
 

@@ -20,6 +20,7 @@ import TestimonialFormModal from "@/features/admin/testimonials/TestimonialFormM
 import FinanceTab from "@/features/admin/finance/FinanceTab";
 import AccountingTab from "@/features/admin/finance/AccountingTab";
 import EvaluationTab from "@/features/admin/finance/EvaluationTab";
+import CustomersTab from "@/features/admin/customers/CustomersTab";
 import { ADMIN_NAV_ITEMS, FINANCE_TABS, getNavItems, getReportTabs } from "@/features/admin/adminConfig";
 import UnitFormModal from "@/features/admin/units/UnitFormModal";
 import BookingDetailModal from "@/features/admin/bookings/BookingDetailModal";
@@ -43,6 +44,7 @@ export default function AdminDashboardPage() {
     changeBookingUnit,
     setVehicleRepaired,
     saveUnit,
+    toggleUnitActive,
     addCategory,
     updateBusiness,
     saveAreaPage,
@@ -215,6 +217,7 @@ export default function AdminDashboardPage() {
               getCategoryName={getCategoryName}
               onAddUnit={role === "owner" ? () => openUnitModal() : undefined}
               onEditUnit={openUnitModal}
+              onToggleUnitActive={toggleUnitActive}
             />
           )}
 
@@ -274,6 +277,8 @@ export default function AdminDashboardPage() {
             />
           )}
 
+          {tab === "customers" && <CustomersTab role={role} showToast={showToast} />}
+
           {tab === "evaluation" && <EvaluationTab units={units} bookings={bookings} getCategoryName={getCategoryName} owner={role === "owner"} />}
 
           {FINANCE_TABS.includes(tab) && (inReports || navItems.some((item) => item.id === tab)) && (
@@ -326,6 +331,7 @@ export default function AdminDashboardPage() {
           business={business}
           now={now}
           onChangeUnit={changeBookingUnit}
+          onRepeat={() => { setDetailBookingId(null); setTab("bookings"); }}
           onClose={() => setDetailBookingId(null)}
           onUpdateStatus={updateBookingStatus}
           onSetVehicleRepaired={setVehicleRepaired}

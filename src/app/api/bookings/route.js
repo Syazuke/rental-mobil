@@ -19,6 +19,8 @@ import {
   isValidDateStr,
   isValidDateTimeStr,
 } from "@/lib/utils/format";
+import { assertNotBlacklisted } from "@/lib/server/customers";
+import { confirmWalkIn } from "@/lib/server/walkIn";
 
 const PHONE_PATTERN = /^(\+62|62|0)8[1-9][0-9]{6,11}$/;
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -121,7 +123,13 @@ export const POST = handle(async (request) => {
   // Walk-in (staf) boleh melengkapi alamat saat serah terima.
   if (!staff && !text(body.address, 255)) throw new HttpError(400, "Alamat tinggal wajib diisi.");
 
+  // Pesanan di tempat langsung dikonfirmasi, jadi NIK wajib ada untuk dicek blacklist.
+  const confirm = walkIn && body.confirm ? body.confirm : null;
+  const nik = walkIn ? text(body.nik, 20) : "";
+  if (confirm && !/^\d{16}$/.test(nik)) throw new HttpError(400, "NIK harus 16 digit.");
+
   return transaction(async (conn) => {
+    await assertNotBlacklisted(conn, nik);
     const unitKey = text(body.unit_id, 20);
     await conn.execute("SELECT unit_id FROM units WHERE unit_id = ? FOR UPDATE", [unitKey]);
     if (!(staff && body.allow_duplicate === true)) {
@@ -173,6 +181,7 @@ export const POST = handle(async (request) => {
       source_detail: walkIn ? text(body.source_detail, 100) : "",
       phone_number: phone,
       address: text(body.address, 255),
+      ...(walkIn ? { nik, address_ktp: text(body.address_ktp, 255) } : {}),
       unit_id: unit.unit_id,
       start_date: start,
       end_date: end,
@@ -214,6 +223,7 @@ export const POST = handle(async (request) => {
       bookingId,
       result.insertId,
     ]);
+    if (confirm) await confirmWalkIn(conn, staff, bookingId, booking, confirm);
     return {
       booking: {
         booking_id: bookingId,
@@ -222,6 +232,8 @@ export const POST = handle(async (request) => {
         pricing_complete: pricing.complete,
         source: undefined,
         source_detail: undefined,
+        nik: undefined,
+        address_ktp: undefined,
         duration_unit: durationUnit,
         duration_value: durationValue,
         ...(isHourly ? { start_datetime: startDatetime, end_datetime: endDatetime } : {}),

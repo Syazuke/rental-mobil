@@ -12,6 +12,7 @@ import {
   MapPinned,
   Settings,
   Tags,
+  Users,
   Wallet,
 } from "lucide-react";
 import { DEFAULT_UNIT_IMAGE } from "@/lib/utils/constants";
@@ -20,6 +21,7 @@ export const ADMIN_NAV_ITEMS = [
   { group: "Operasional", id: "overview", icon: LayoutDashboard, label: "Overview", shortLabel: "Overview" },
   { id: "bookings", icon: CalendarCheck2, label: "Booking", shortLabel: "Booking" },
   { id: "board", icon: CalendarRange, label: "Armada", shortLabel: "Armada" },
+  { id: "customers", icon: Users, label: "Pelanggan", shortLabel: "Pelanggan" },
   { group: "Katalog", id: "units", icon: CarFront, label: "Unit", shortLabel: "Unit" },
   { id: "categories", icon: Tags, label: "Kategori", shortLabel: "Kategori" },
   { group: "Keuangan", id: "transactions", icon: ArrowLeftRight, label: "Transaksi", shortLabel: "Transaksi" },

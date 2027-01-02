@@ -3,7 +3,7 @@ import { readCheck } from "@/lib/domain/unitCheck";
 import { query } from "@/lib/server/db";
 import { normalizeWhatsAppNumber } from "@/lib/utils/whatsapp";
 
-const LATE_HOURS = 6;
+import { LATE_GRACE_HOURS } from "@/lib/domain/lateFee";
 const toTime = (value) => Date.parse(`${value.replace(" ", "T")}+07:00`);
 const marks = (list) => list.map(() => "?").join(", ");
 
@@ -28,13 +28,16 @@ export async function renterHistory({ booking_id, nik, phone_number }) {
     booking_id: r.booking_id,
     customer_name: r.customer_name,
     unit_name: r.unit_name || r.unit_id,
+    unit_id: r.unit_id,
+    service_package: r.service_package,
+    service_addon: r.service_addon,
     start_date: r.start_date,
     matched: nik && r.nik === nik ? "NIK" : "No. HP",
     other_nik: Boolean(nik && r.nik && r.nik !== nik),
     running: r.booking_status !== "Completed",
     check: readCheck(r.damage_note || "").status,
     damage_note: r.damage_note || "",
-    late: Boolean(r.returned_at) && toTime(r.returned_at) - toTime(`${r.end_date} ${r.end_time}`) >= LATE_HOURS * 3600000,
+    late: Boolean(r.returned_at) && toTime(r.returned_at) - toTime(`${r.end_date} ${r.end_time}`) > LATE_GRACE_HOURS * 3600000,
     due: billing(r, payments, extras).due,
   }));
 }

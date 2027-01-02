@@ -15,7 +15,7 @@ export function garageStatus(bookings, booking, unit, now = new Date()) {
   const target = toSlot(booking, stamp);
   const others = bookings
     .filter((b) => b.booking_id !== booking.booking_id && b.unit_id === booking.unit_id && b.booking_status === "Confirmed" && !isPartner(b))
-    .map((b) => ({ ...toSlot(b, stamp), id: b.booking_id }));
+    .map((b) => ({ ...toSlot(b, stamp), id: b.customer_name || b.booking_id }));
   const plates = healthy.map((v) => v.plate);
   const free = plates.filter((plate) => fitsFleet({ ...target, plate }, others, plates));
 
